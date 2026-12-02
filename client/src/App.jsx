@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 
 const API_BASE = (import.meta.env.VITE_SERVER_URL || 'http://localhost:3001').replace(/\/$/, '');
+const APP_VERSION = import.meta.env.VITE_APP_VERSION || import.meta.env.VITE_VERSION || 'GUI:1.0.1+API:1.0.1alpha';
 
 // ─── Card art store (localStorage, persists across sessions) ─────────────────
 const ArtStore = {
@@ -578,7 +579,7 @@ function ArtManager({ onClose }) {
 }
 
 // ─── Stable component ─────────────────────────────────────────────────────────
-function Stable({ player, isMe, onCardSelect, selectedCardId, selectedCardIds, highlight, winCondition, artMap, onHover, onZoom, allowOwnClick }) {
+function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, selectedCardId, selectedCardIds, highlight, winCondition, artMap, onHover, onZoom, allowOwnClick }) {
   const count = player.unicornCount || 0;
   const close = count >= (winCondition || 7) - 1;
 
@@ -601,15 +602,25 @@ function Stable({ player, isMe, onCardSelect, selectedCardId, selectedCardIds, h
 
   return (
     <div style={{
-      border:`2px solid ${isMe ? 'rgba(180,79,255,0.7)' : highlight ? 'rgba(255,79,163,0.7)' : 'rgba(255,255,255,0.07)'}`,
+      border:`2px solid ${highlight ? 'rgba(255,79,163,0.8)' : isCurrentTurn ? '#ffe066' : isMe ? 'rgba(180,79,255,0.7)' : 'rgba(255,255,255,0.07)'}`,
       borderRadius:12, padding:'8px 10px',
-      background: isMe ? 'rgba(180,79,255,0.05)' : 'rgba(255,255,255,0.015)',
-      boxShadow: highlight ? '0 0 20px rgba(255,79,163,0.15)' : 'none', transition:'all 0.2s',
+      background: isMe ? 'rgba(180,79,255,0.05)' : isCurrentTurn ? 'rgba(255,224,102,0.04)' : 'rgba(255,255,255,0.015)',
+      boxShadow: highlight ? '0 0 20px rgba(255,79,163,0.2)' : isCurrentTurn ? '0 0 18px rgba(255,224,102,0.35)' : 'none', transition:'all 0.2s',
     }}>
-      <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6 }}>
-        <span style={{ fontWeight:800, fontSize:13, color: isMe ? 'var(--c-purple)' : 'var(--c-text)' }}>
+      <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6, flexWrap:'wrap' }}>
+        <span style={{ fontWeight:800, fontSize:13, color: isCurrentTurn ? 'var(--c-yellow)' : isMe ? 'var(--c-purple)' : 'var(--c-text)' }}>
           {player.isBot ? '🤖 ' : ''}{player.name}{isMe ? ' (you)' : ''}
         </span>
+        {statusBadge && (
+          <span style={{
+            background: statusBadge.bg,
+            color: statusBadge.color,
+            border: `1px solid ${statusBadge.border}`,
+            borderRadius: 20, padding: '1px 8px', fontSize: 10, fontWeight: 700,
+          }}>
+            {statusBadge.text}
+          </span>
+        )}
         <span style={{ background: close ? 'rgba(255,224,102,0.25)' : 'rgba(180,79,255,0.2)', borderRadius:20, padding:'1px 8px', fontSize:11, fontWeight:700, color: close ? 'var(--c-yellow)' : 'var(--c-purple)' }}>
           {count}/{winCondition || 7} 🦄
         </span>
@@ -2960,8 +2971,19 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
             <div style={{ fontSize:10, color:'var(--c-muted)', textTransform:'uppercase', letterSpacing:1, marginBottom:6 }}>Opponents</div>
             {/* auto-FIT, not auto-fill: auto-fill keeps empty column tracks, so a lone opponent was squeezed into one 240px column (cards wrapping needlessly) instead of getting the full row. */}
             <div className="game-board-opponents" style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))', gap:8 }}>
-              {state.playerOrder.filter(pid=>pid!==effectivePid).map(pid => (
-                <Stable key={pid} player={state.players[pid]} isMe={false} artMap={artMap}
+              {state.playerOrder.filter(pid=>pid!==effectivePid).map(pid => {
+                const isTurn = state.currentPlayer === pid;
+                const statusBadge = state.superNeighPlayerId === pid
+                  ? { text: `⚡ Moderate use ${state.superNeighCard?.name || 'Neigh'}`, bg: 'rgba(255,79,163,0.22)', color: '#ff4fa3', border: 'rgba(255,79,163,0.55)' }
+                  : state.pendingCardPlayerId === pid
+                  ? { text: '⏳ Wait Neigh…', bg: 'rgba(255,224,102,0.18)', color: '#ffe066', border: 'rgba(255,224,102,0.45)' }
+                  : state.pendingEffect?.playerId === pid
+                  ? { text: '⚙️ Processing…', bg: 'rgba(79,200,255,0.18)', color: '#4fc8ff', border: 'rgba(79,200,255,0.45)' }
+                  : isTurn
+                  ? { text: '▶ Currently in turn', bg: 'rgba(255,224,102,0.15)', color: '#ffe066', border: 'rgba(255,224,102,0.4)' }
+                  : null;
+                return (
+                <Stable key={pid} player={state.players[pid]} isMe={false} isCurrentTurn={isTurn} statusBadge={statusBadge} artMap={artMap}
                   highlight={targetMode==='stable' || (needsStableClick && pendingEffect?.type!=='move_unicorn_to_deck_draw') || needsDestroyStep ||
                     ['steal_downgrade','steal_baby','beginning_destroy_end_turn','may_destroy_optional',
                      'all_may_destroy_unicorn','choose_destroy','choose_steal',
@@ -2979,7 +3001,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   onHover={setHoverCard}
                   onZoom={setZoomedCard}
                 />
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -2989,7 +3012,20 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
               <div style={{ fontSize:10, color:'var(--c-muted)', textTransform:'uppercase', letterSpacing:1, marginBottom:6 }}>
                 {me.name}'s Stable {localMode && effectivePid!==playerId ? '(viewing)' : '(you)'}
               </div>
-              <Stable player={me} isMe={true} artMap={artMap} winCondition={winCondition}
+              <Stable player={me} isMe={true}
+                isCurrentTurn={state.currentPlayer === effectivePid}
+                statusBadge={
+                  state.superNeighPlayerId === effectivePid
+                    ? { text: `⚡ Moderate use ${state.superNeighCard?.name || 'Neigh'}`, bg: 'rgba(255,79,163,0.22)', color: '#ff4fa3', border: 'rgba(255,79,163,0.55)' }
+                    : state.pendingCardPlayerId === effectivePid
+                    ? { text: '⏳ Wait Neigh…', bg: 'rgba(255,224,102,0.18)', color: '#ffe066', border: 'rgba(255,224,102,0.45)' }
+                    : state.pendingEffect?.playerId === effectivePid
+                    ? { text: '⚙️ Processing…', bg: 'rgba(79,200,255,0.18)', color: '#4fc8ff', border: 'rgba(79,200,255,0.45)' }
+                    : state.currentPlayer === effectivePid
+                    ? { text: '▶ Currently in turn', bg: 'rgba(255,224,102,0.15)', color: '#ffe066', border: 'rgba(255,224,102,0.4)' }
+                    : null
+                }
+                artMap={artMap} winCondition={winCondition}
                 highlight={needsSacrifice || ((pendingEffect?.type==='destroy_upgrade_or_sacrifice_downgrade' || pendingEffect?.type==='beginning_destroy_end_turn' || pendingEffect?.type==='move_unicorn_to_deck_draw') && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_upgrade_or_downgrade_between_stables' && !moveUpgState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_own_unicorn_steal_unicorn' && !swapState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_unicorn_any_stable_not_own' && !dominatrixState && pendingEffect?.playerId===effectivePid) || (['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player'].includes(pendingEffect?.type) && !downgradeMoveState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='return_one_each_stable' && pendingEffect?.remaining?.includes(effectivePid))}
                 onCardSelect={handleStableClick}
                 selectedCardId={tgtCid}
@@ -3402,11 +3438,16 @@ export default function App() {
 
   return (
     <div>
-      {/* Connection indicator */}
-      <div
-        style={{ position:'fixed', top:10, left:10, zIndex:999, width:8, height:8, borderRadius:'50%', background: connected?'var(--c-green)':'var(--c-red)', boxShadow: connected?'0 0 8px rgba(79,255,160,0.6)':'0 0 8px rgba(255,85,85,0.6)', transition:'background 0.3s' }}
-        title={connected ? 'Connected' : 'Reconnecting…'}
-      />
+      {/* Connection indicator + version */}
+      <div style={{ position:'fixed', top:10, left:10, zIndex:999, display:'flex', alignItems:'center', gap:6, pointerEvents:'none', userSelect:'none' }}>
+        <div
+          style={{ width:8, height:8, borderRadius:'50%', background: connected?'var(--c-green)':'var(--c-red)', boxShadow: connected?'0 0 8px rgba(79,255,160,0.6)':'0 0 8px rgba(255,85,85,0.6)', transition:'background 0.3s' }}
+          title={connected ? 'Connected' : 'Reconnecting…'}
+        />
+        <span style={{ fontSize:10, color:'var(--c-muted)', opacity:0.45, fontWeight:300, letterSpacing:0.3 }}>
+          version {APP_VERSION}
+        </span>
+      </div>
 
       {/* Error toast */}
       {error && (

@@ -225,11 +225,11 @@ function botTickLoop(roomId, iterations) {
   // one jump) so other bots still get their own regular chance to act — e.g. a
   // second bot deciding whether to counter-Neigh — instead of being blocked for
   // up to the full MIN_HUMAN_NEIGH_WAIT_MS by one bot's wait.
-  const delay = kind === 'turn_action' ? 700 + Math.random() * 600
-    : (kind === 'neigh_resolve' || kind === 'superneigh_resolve') ? 1300
-    : (kind === 'neigh_decision' || kind === 'superneigh_decision') ? 450
+  const delay = kind === 'turn_action' ? 1800 + Math.random() * 700
+    : (kind === 'neigh_resolve' || kind === 'superneigh_resolve') ? 2000
+    : (kind === 'neigh_decision' || kind === 'superneigh_decision') ? 1200
     : kind === 'neigh_wait' ? Math.min(1000, waitMs || 1000)
-    : 350;
+    : 1000;
   setTimeout(() => botTickLoop(roomId, iterations + 1), delay);
 }
 
