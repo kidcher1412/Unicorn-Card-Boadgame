@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 
+const API_BASE = (import.meta.env.VITE_SERVER_URL || 'http://localhost:3001').replace(/\/$/, '');
+
 // ─── Card art store (localStorage, persists across sessions) ─────────────────
 const ArtStore = {
   KEY: 'uu_card_art',
@@ -20,7 +22,7 @@ const ArtStore = {
   all() { return { ...this.folder, ...this.load() }; },
   async loadFolder(refresh = false) {
     try {
-      const r = await fetch('/api/art-manifest' + (refresh ? '?refresh=1' : ''));
+      const r = await fetch(`${API_BASE}/api/art-manifest` + (refresh ? '?refresh=1' : ''));
       if (r.ok) {
         const j = await r.json();
         this.folder = j.art || {};
@@ -348,7 +350,7 @@ function ArtManager({ onClose }) {
     setBulkBusy(true);
     setBulkResult(null);
     try {
-      const res = await fetch('/api/card-names');
+      const res = await fetch(`${API_BASE}/api/card-names`);
       if (!res.ok) throw new Error('card-names fetch failed');
       const cardNames = await res.json(); // [{name, expansion}]
       const byNormalized = new Map();
@@ -831,7 +833,7 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
     if (!name.trim()) { setError('Enter your name first'); return; }
     setCreating(true); setError('');
     try {
-      const r = await fetch('/api/rooms', { method:'POST' });
+      const r = await fetch(`${API_BASE}/api/rooms`, { method:'POST' });
       if (!r.ok) throw new Error('Server error');
       const { roomId } = await r.json();
       localStorage.setItem('uu_name', name.trim());
@@ -3287,9 +3289,7 @@ export default function App() {
 
   const initialRoom = new URLSearchParams(window.location.search).get('room');
 
-  const wsUrl = window.location.protocol === 'https:'
-    ? `wss://${window.location.host}`
-    : `ws://${window.location.host.replace(':5173', ':3001')}`;
+  const wsUrl = API_BASE.replace(/^http/, 'ws');
 
   const { connected, send, on } = useGameSocket(wsUrl);
 
@@ -3374,7 +3374,7 @@ export default function App() {
   const handlePlayVsBot = async (name, difficulty) => {
     localStorage.setItem('uu_name', name);
     try {
-      const r = await fetch('/api/rooms', { method:'POST' });
+      const r = await fetch(`${API_BASE}/api/rooms`, { method:'POST' });
       if (!r.ok) throw new Error('Server error');
       const { roomId: newRoomId } = await r.json();
       pendingBotDifficulty.current = difficulty || 'medium';

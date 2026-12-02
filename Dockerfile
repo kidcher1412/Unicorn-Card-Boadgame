@@ -1,10 +1,14 @@
 FROM node:20-alpine
 
 WORKDIR /app
+# VITE API URL - configured at build time
+ARG VITE_SERVER_URL=https://unicorn-card-boadgame.onrender.com
+ENV VITE_SERVER_URL=${VITE_SERVER_URL}
 
 # Install server deps
 COPY server/package*.json ./server/
-RUN cd server && npm install --production
+
+RUN cd server && npm install uuid@9 && npm install --production
 
 # Install and build client
 COPY client/package*.json ./client/
