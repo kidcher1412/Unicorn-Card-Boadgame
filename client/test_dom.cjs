@@ -1,0 +1,206 @@
+/**
+ * test_dom.cjs — renders the REAL React components in jsdom and checks what ends up in the DOM.
+ *   • Card Art Manager: cards with art AND without, the expected file name, near-miss hints, filters
+ *   • Hand panel: shrink / normal / expand, drag + keyboard resize, card-size toggle, hover never shifts layout
+ * No browser needed. Run: npm run test:dom   (from client/)
+ */
+'use strict';
+const fs = require('fs'), path = require('path');
+const esbuild = require('esbuild');
+const { JSDOM } = require('jsdom');
+const { Game } = require('../server/game');
+
+let fails = 0, passes = 0;
+const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' — ' + d)); c ? passes++ : fails++; };
+
+(async () => {
+  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
+  const { window } = dom;
+  global.window = window; global.document = window.document; global.localStorage = window.localStorage;
+  Object.defineProperty(global, 'navigator', { value: window.navigator, configurable: true });
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  window.HTMLElement.prototype.scrollIntoView = function () {};
+  window.matchMedia = window.matchMedia || (() => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
+
+  const manifest = { folderFound: true, matched: 2, totalCards: 4, unmatched: ['Rainbow Aura Upgrade.png'], duplicates: [],
+    art: { 'Alluring Narwhal': '/art/a.png', 'Neigh': '/art/n.png' },
+    missing: [{ name: 'Rainbow Aura', expansion: 'base', expected: 'Rainbow Aura.png', nearMiss: ['Rainbow Aura Upgrade.png'] },
+              { name: "Neigh, M'Lord", expansion: null, expected: "Neigh, M'Lord.png", nearMiss: [] }] };
+  global.fetch = window.fetch = async () => ({ ok: true, json: async () => manifest });
+
+  // Bundle the real App.jsx, plus the three things this test needs exported.
+  const srcDir = path.join(__dirname, 'src');
+  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard };\n';
+  const out = await esbuild.build({ stdin: { contents: src, resolveDir: srcDir, sourcefile: 'App.jsx', loader: 'jsx' },
+    bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic', external: ['react', 'react-dom', 'react-dom/client'], logLevel: 'error' });
+  const m = { exports: {} }; new Function('module', 'exports', 'require', out.outputFiles[0].text)(m, m.exports, require);
+  const { ArtManager, ArtStore, GameBoard } = m.exports;
+  const React = require('react'); const { createRoot } = require('react-dom/client'); const { act } = React;
+  const text = () => document.body.textContent;
+  const btn = label => [...document.querySelectorAll('button')].find(b => b.textContent.includes(label));
+
+  console.log('── Card Art Manager ──');
+  let root = createRoot(document.getElementById('root'));
+  await act(async () => { root.render(React.createElement(ArtManager, { onClose() {} })); });
+  await act(async () => { await ArtStore.loadFolder(); });
+  ok(text().includes('Has art (2)') && text().includes('Missing art (2)'), 'filter chips show the counts');
+  ok(!!document.querySelector('img[alt="Alluring Narwhal"]') && text().includes('Rainbow Aura') && text().includes("Neigh, M'Lord"), 'cards with art AND cards without are listed');
+  ok(text().includes('Rainbow Aura.png') && text().includes("Neigh, M'Lord.png"), 'each missing card shows the expected file name');
+  ok(text().includes('Close match in the folder') && text().includes('Rainbow Aura Upgrade.png'), 'a near-miss file in the folder is called out');
+  ok(text().includes('2 missing'), 'footer reports the missing count');
+  await act(async () => { btn('Missing art (2)').click(); });
+  ok(!document.querySelector('img[alt="Alluring Narwhal"]') && text().includes('Rainbow Aura.png'), '"Missing" view hides cards that have art');
+  await act(async () => { btn('Has art (2)').click(); });
+  ok(!!document.querySelector('img[alt="Alluring Narwhal"]') && !text().includes('Rainbow Aura.png'), '"Has art" view hides missing cards');
+  await act(async () => { btn('All').click(); });
+  const input = document.querySelector('input.input[placeholder^="Search"]');
+  await act(async () => { Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(input, "m'lord"); input.dispatchEvent(new window.Event('input', { bubbles: true })); });
+  ok(text().includes("Neigh, M'Lord.png") && !text().includes('Rainbow Aura.png'), 'search filters the missing cards too');
+  await act(async () => { ArtStore.set("Neigh, M'Lord", 'data:image/png;base64,AAAA'); });
+  ok(!text().includes("Neigh, M'Lord.png") && text().includes('Missing art (1)'), 'uploading art moves a card out of the missing list');
+  await act(async () => { root.unmount(); });
+
+  console.log('\n── Hand panel size ──');
+  const g = new Game('T'); g.addPlayer('p1', 'Ann'); g.addPlayer('p2', 'Bob'); g.updateSettings({ expansions: [], winCondition: 7 }); g.startGame();
+  const state = JSON.parse(JSON.stringify(g.stateFor('p1')));
+  document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+  await act(async () => { root.render(React.createElement(GameBoard, { state, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1.3, setCardScale() {} })); });
+  const side = () => document.querySelector('.game-board-sidebar');
+  const group = () => document.querySelector('[aria-label="Hand panel size"]');
+  const press = async label => { await act(async () => { group().querySelector(`button[aria-label="${label}"]`).click(); }); };
+  const cards = () => [...side().querySelectorAll('.game-card')];
+  const n = state.players.p1.hand.length;
+  ok(!!side() && !!group(), 'sidebar and the three size buttons render');
+  ok(side().style.width === '268px' && side().className.includes('hand-view-normal'), 'starts at normal width');
+  ok(cards().filter(c => c.className.includes('game-card-lg')).length >= n, `all ${n} hand cards are full-size at normal`);
+  await press('Expand the hand panel');
+  ok(side().style.width === '480px' && side().className.includes('hand-view-max'), 'Expand → wide');
+  ok(localStorage.getItem('uu_hand_view') === 'max', 'the choice is remembered');
+  await press('Shrink the hand panel');
+  ok(side().style.width === '208px' && side().className.includes('hand-view-min'), 'Shrink → slim');
+  ok(cards().filter(c => c.className.includes('game-card-sm')).length >= n, 'hand cards switch to the small size when shrunk');
+  ok(group().querySelector('[aria-pressed="true"]').getAttribute('aria-label') === 'Shrink the hand panel', 'the active size button is marked pressed');
+  await press('Normal size');
+  ok(side().style.width === '268px', 'back to normal');
+
+  console.log('\n── Hand: hover never shifts layout, resizable, card-size toggle ──');
+  localStorage.clear();
+  await act(async () => { root.unmount(); });
+  document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+  await act(async () => { root.render(React.createElement(GameBoard, { state, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+  const grid2 = () => side().querySelector('.hand-grid');
+  const handle = () => side().querySelector('.hand-resize-handle');
+  const wrappers = () => [...grid2().children];
+  const fire = async (el, type) => { await act(async () => { el.dispatchEvent(new window.MouseEvent(type, { bubbles: true, cancelable: true })); }); };
+  const key = async k => { await act(async () => { handle().dispatchEvent(new window.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); }); };
+  const sideHtml = () => side().innerHTML;
+
+  ok(!!grid2() && grid2().style.gridTemplateColumns.includes('auto-fill'), 'hand is an auto-fill grid (more cards per row when wider)');
+  // hand comes BEFORE Last Played / discard button, so nothing above it can change height
+  const sc2 = side().firstElementChild.nextElementSibling; // scroll container
+  const kids = [...sc2.children];
+  const iHand = kids.indexOf(grid2()), iLast = kids.findIndex(k => k.textContent.includes('Last Played')), iDisc = kids.findIndex(k => k.textContent.includes('Browse Discard Pile'));
+  ok(iHand === 1, 'hand grid sits directly under its header (index 1)', 'index ' + iHand);
+  ok(iLast === -1 || iLast > iHand, 'Last Played panel is below the hand');
+  ok(iDisc > iHand, 'Browse Discard Pile button is below the hand');
+
+  // hovering the FIRST card must not change the sidebar's own DOM (the old bug removed Last Played above the hand)
+  const before = sideHtml();
+  await fire(wrappers()[0], 'mouseover');
+  ok(sideHtml() === before, 'hovering the first hand card does not change anything inside the sidebar');
+  const tip = document.querySelector('.hand-hover-detail');
+  ok(!!tip && !side().contains(tip), 'hover detail is a floating tooltip outside the sidebar layout');
+  ok(tip && tip.textContent.includes(state.players.p1.hand[0].name), 'tooltip shows the hovered card');
+  await fire(wrappers()[0], 'mouseout');
+  ok(!document.querySelector('.hand-hover-detail'), 'tooltip disappears when the mouse leaves');
+  ok(sideHtml() === before, 'sidebar is byte-identical after hover in/out');
+
+  // keyboard / separator resize
+  ok(handle().getAttribute('role') === 'separator' && handle().tabIndex === 0, 'resize handle is a focusable separator');
+  const w0 = parseInt(side().style.width, 10);
+  await key('ArrowLeft');
+  ok(parseInt(side().style.width, 10) === w0 + 24, '← widens the panel by 24px', side().style.width);
+  await key('End');
+  const wEnd = parseInt(side().style.width, 10);
+  ok(wEnd > 480 && wEnd <= 760, 'End → as wide as the window allows (>480)', side().style.width);
+  ok(localStorage.getItem('uu_hand_width') === String(wEnd), 'custom width is remembered');
+  ok(!group().querySelector('[aria-pressed="true"][aria-label$="size"], [aria-pressed="true"][aria-label="Normal size"], [aria-pressed="true"][aria-label="Shrink the hand panel"], [aria-pressed="true"][aria-label="Expand the hand panel"]'), 'no preset button is pressed while the width is custom');
+  await key('Home');
+  ok(parseInt(side().style.width, 10) === 180, 'Home → minimum width (180)');
+  // pointer drag: moving the pointer 100px left widens by 100px
+  await key('Home');
+  const startW = parseInt(side().style.width, 10);
+  await act(async () => { handle().dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, clientX: 500, button: 0 })); });
+  await act(async () => { handle().dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 400 })); });
+  ok(parseInt(side().style.width, 10) === startW + 100, 'dragging 100px left widens by 100px', side().style.width);
+  ok(side().style.transition === 'none', 'no width animation while dragging (no lag)');
+  await act(async () => { handle().dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true })); });
+  ok(side().style.transition !== 'none', 'animation restored after drag');
+  await act(async () => { handle().dispatchEvent(new window.MouseEvent('dblclick', { bubbles: true })); });
+  ok(side().style.width === '268px' && localStorage.getItem('uu_hand_width') === null, 'double-click resets to normal and forgets the custom width');
+
+  // independent card-size toggle
+  const toggle = () => group().querySelector('button[aria-label$="cards in hand"]');
+  ok(!!toggle() && toggle().getAttribute('aria-pressed') === 'false', 'card-size toggle present, off at normal');
+  await act(async () => { toggle().click(); });
+  ok(side().style.width === '268px' && cards().filter(c => c.className.includes('game-card-sm')).length >= n, 'toggle shrinks cards WITHOUT changing panel width');
+  ok(localStorage.getItem('uu_hand_cards') === 'small', 'card size remembered');
+  await act(async () => { toggle().click(); });
+  ok(cards().filter(c => c.className.includes('game-card-lg')).length >= n, 'toggle back → full-size cards');
+  await press('Expand the hand panel');
+  ok(localStorage.getItem('uu_hand_cards') === null && localStorage.getItem('uu_hand_width') === null, 'choosing a preset clears the custom overrides');
+
+  console.log('\n── Effect prompts added by the card-text audit ──');
+  const prompt = async (pendingEffect, sent) => {
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    const st = JSON.parse(JSON.stringify(state)); st.pendingEffect = pendingEffect; st.phase = 'beginning';
+    await act(async () => { root.render(React.createElement(GameBoard, { state: st, playerId: 'p1', send: m => sent.push(m), onLeave() {}, cardScale: 1, setCardScale() {} })); });
+  };
+  { const sent = []; await prompt({ type: 'flare_gun_offer', playerId: 'p1', targetId: 'p2', cardId: 'x', remaining: [] }, sent);
+    ok(text().includes('Flare Gun') && text().includes('Bob'), 'Flare Gun offer names the Instant and whose turn is starting');
+    ok(!!btn('Play Flare Gun') && !!btn('Let their turn start'), 'Flare Gun offer has Play and Decline buttons');
+    await act(async () => { btn('Play Flare Gun').click(); });
+    ok(sent.some(m => m.type === 'resolve_effect' && m.extra && m.extra.use === true), 'Play sends resolve_effect {use:true}');
+    await act(async () => { btn('Let their turn start').click(); });
+    ok(sent.some(m => m.type === 'resolve_effect' && m.extra && m.extra.use === false), 'Decline sends resolve_effect {use:false}'); }
+  { const sent = []; await prompt({ type: 'target_discard', playerId: 'p1', giveTo: 'p2', source: 'Silver Tongue' }, sent);
+    ok(text().includes('GIVE') && text().includes('Bob') && !text().includes('to DISCARD'), 'a forced "give a card" is worded as GIVE (not DISCARD)'); }
+  { const sent = []; await prompt({ type: 'target_discard', playerId: 'p1' }, sent); ok(text().includes('DISCARD'), 'a normal forced discard still says DISCARD'); }
+  { const sent = []; await prompt({ type: 'choose_opponent_pull_random', playerId: 'p1', lookAndTake: true }, sent); ok(text().includes('look at their hand'), 'Winged Horrorcorn prompt says look at their hand'); }
+
+  console.log('\n── Multi-card picker and player chooser ──');
+  { const sent = []; const base = JSON.parse(JSON.stringify(state.players.p1.hand[0] || state.players.p2.stable[0]));
+    const opts = ['m1', 'm2', 'm3'].map(id => ({ ...base, id, name: 'Pick ' + id }));
+    await prompt({ type: 'from_discard_pick', playerId: 'p1', options: opts, addToHand: true, count: 2 }, sent);
+    const head = [...document.querySelectorAll('div')].find(d => d.textContent.startsWith('Choose exactly 2 (0/2 selected)') && d.children.length === 0);
+    ok(!!head, 'a count-2 pick says "Choose exactly 2 (0/2 selected)"');
+    const row = head && head.nextElementSibling; const cards = row ? [...row.children] : [];
+    ok(cards.length === 3, 'all 3 options are shown: ' + cards.length);
+    const takeBtn = () => [...document.querySelectorAll('button')].find(b => b.textContent.includes('Take 2'));
+    ok(!!takeBtn() && takeBtn().disabled, '"Take 2" is disabled until 2 cards are selected');
+    ok(![...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Skip'), 'a mandatory multi-pick has no Skip button');
+    await act(async () => { cards[0].click(); }); ok(sent.length === 0, 'selecting one card sends nothing yet');
+    await act(async () => { cards[2].click(); }); ok(takeBtn() && !takeBtn().disabled, '"Take 2" enables once 2 are selected');
+    await act(async () => { cards[1].click(); });   // a third click must be ignored (cannot exceed the limit)
+    await act(async () => { takeBtn().click(); });
+    const m = sent.find(x => x.type === 'resolve_effect'); ok(m && m.selectedCardIds.length === 2 && m.selectedCardIds.includes('m1') && m.selectedCardIds.includes('m3'), 'sends exactly the two chosen ids (third click ignored): ' + JSON.stringify(m && m.selectedCardIds)); }
+  { const sent = []; await prompt({ type: 'from_discard_pick', playerId: 'p1', options: [{ ...JSON.parse(JSON.stringify(state.players.p1.hand[0] || state.players.p2.stable[0])), id: 'solo' }], addToHand: true, count: 1 }, sent);
+    ok([...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Skip'), 'a normal single pick keeps its Skip button');
+    ok(!text().includes('Choose exactly'), 'a normal single pick is unchanged'); }
+  { const sent = []; await prompt({ type: 'choose_players_force_sacrifice', playerId: 'p1', maxPlayers: 1, candidates: ['p2'], source: 'Prismatic Bray' }, sent);
+    ok(text().includes('Prismatic Bray') && text().includes('up to 1 player'), 'Prismatic Bray prompt names the limit');
+    const boxes = [...document.querySelectorAll('input[type=checkbox]')]; ok(boxes.length === 1, 'only players who can sacrifice are listed: ' + boxes.length);
+    await act(async () => { boxes[0].click(); });
+    const confirm = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Confirm')); ok(!!confirm && confirm.textContent.includes('sacrifice'), 'confirm button says sacrifice');
+    await act(async () => { confirm.click(); });
+    const m = sent.find(x => x.type === 'resolve_effect'); ok(m && JSON.stringify(m.extra.chosenPlayerIds) === '["p2"]', 'sends chosenPlayerIds: ' + JSON.stringify(m && m.extra)); }
+
+  console.log('\n── Opponent stables fill the row ──');
+  const grid = document.querySelector('.game-board-opponents');
+  ok(!!grid && grid.style.gridTemplateColumns.includes('auto-fit'), 'opponents grid uses auto-fit so a lone opponent spans the full width', grid && grid.style.gridTemplateColumns);
+  ok(grid.children.length === 1, 'one opponent → one stable panel');
+
+  console.log(`\n── Results: ${passes} passed, ${fails} failed ──`);
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

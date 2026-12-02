@@ -1,0 +1,310 @@
+@import url('https://fonts.googleapis.com/css2?family=Righteous&family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --c-bg: #0d0618;
+  --c-bg2: #150d2a;
+  --c-surface: #1e1035;
+  --c-border: #3a1f6e;
+  --c-pink: #ff4fa3;
+  --c-purple: #b44fff;
+  --c-blue: #4fb8ff;
+  --c-yellow: #ffe066;
+  --c-green: #4fffa0;
+  --c-red: #ff5555;
+  --c-orange: #ff9a3c;
+  --c-rainbow: linear-gradient(135deg, #ff4fa3, #b44fff, #4fb8ff, #4fffa0, #ffe066);
+  --c-text: #f0e6ff;
+  --c-muted: #8a7aaa;
+  --radius: 12px;
+  --radius-card: 10px;
+  box-sizing: border-box;
+  /* Keep content clear of notches/home-indicators on phones that draw
+     edge-to-edge (viewport-fit=cover in index.html enables these; they're 0
+     everywhere else, including normal browser tabs — only relevant if this is
+     installed/opened as a standalone PWA). Living on :root (not body) so it
+     composes correctly with the height:100% chain below instead of adding to
+     a 100vh child and pushing content off-screen. */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html, body, #root { height: 100%; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--c-bg);
+  color: var(--c-text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(180,79,255,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 80%, rgba(255,79,163,0.10) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#root { position: relative; z-index: 1; }
+
+.font-title { font-family: 'Righteous', cursive; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--c-bg2); }
+::-webkit-scrollbar-thumb { background: var(--c-border); border-radius: 3px; }
+
+/* Card type colors */
+.card-baby_unicorn    { --card-color: #fff; --card-bg: #2a1e3f; }
+.card-basic_unicorn   { --card-color: #b0d4ff; --card-bg: #1a2a4a; }
+.card-magical_unicorn { --card-color: #e0b0ff; --card-bg: #2a1a4a; }
+.card-magic           { --card-color: #ffe066; --card-bg: #2a2a10; }
+.card-instant         { --card-color: #ff9a3c; --card-bg: #2a1a00; }
+.card-upgrade         { --card-color: #4fffa0; --card-bg: #0a2a1a; }
+.card-downgrade       { --card-color: #ff5555; --card-bg: #2a0a0a; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 15px rgba(180,79,255,0.4); }
+  50% { box-shadow: 0 0 30px rgba(255,79,163,0.6), 0 0 60px rgba(180,79,255,0.3); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes bounce-in {
+  0% { transform: scale(0.8); opacity: 0; }
+  60% { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes confetti-fall {
+  0%   { transform: translateY(-10px) rotate(0deg);   opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-glow { animation: glow-pulse 2s ease-in-out infinite; }
+.animate-slide-in { animation: slide-in 0.3s ease-out; }
+.animate-bounce-in { animation: bounce-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 20px; border-radius: var(--radius);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  font-size: 14px; cursor: pointer; border: none;
+  transition: all 0.2s; user-select: none;
+  letter-spacing: 0.3px;
+}
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-primary {
+  background: linear-gradient(135deg, #b44fff, #ff4fa3);
+  color: white;
+  box-shadow: 0 4px 20px rgba(180,79,255,0.4);
+}
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 6px 30px rgba(255,79,163,0.5);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--c-surface);
+  color: var(--c-text);
+  border: 1.5px solid var(--c-border);
+}
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--c-purple);
+  background: rgba(180,79,255,0.1);
+}
+
+.btn-danger {
+  background: rgba(255,85,85,0.15);
+  color: var(--c-red);
+  border: 1.5px solid rgba(255,85,85,0.4);
+}
+.btn-danger:hover:not(:disabled) {
+  background: rgba(255,85,85,0.25);
+}
+
+.btn-success {
+  background: rgba(79,255,160,0.15);
+  color: var(--c-green);
+  border: 1.5px solid rgba(79,255,160,0.4);
+}
+.btn-success:hover:not(:disabled) {
+  background: rgba(79,255,160,0.25);
+}
+
+.btn-neigh {
+  background: linear-gradient(135deg, #ff9a3c, #ff5555);
+  color: white;
+  font-size: 13px;
+  padding: 8px 16px;
+  box-shadow: 0 4px 15px rgba(255,85,85,0.4);
+  animation: glow-pulse 1.5s ease-in-out infinite;
+}
+
+.input {
+  background: var(--c-surface);
+  border: 1.5px solid var(--c-border);
+  border-radius: var(--radius);
+  color: var(--c-text);
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.input:focus { border-color: var(--c-purple); }
+.input::placeholder { color: var(--c-muted); }
+
+.panel {
+  background: var(--c-surface);
+  border: 1.5px solid var(--c-border);
+  border-radius: var(--radius);
+}
+
+.game-card { touch-action: manipulation; }
+
+/* ─── Touch target sizing ───────────────────────────────────────────────── */
+/* The "small" card variant is used everywhere a card must be tapped to select
+   it (stables, steal/destroy targets, search results, etc). At 58x82 it's fine
+   for a mouse but tight for a fingertip, so it's enlarged on narrower/touch
+   screens rather than left at its desktop size. These use calc(...*var(--card-scale))
+   rather than a flat px value so the user's own size preference (see
+   CardSizeControl) still multiplies on top of the mobile bump instead of being
+   overridden by it — !important here is only to win over the base .game-card-sm
+   rule at the same specificity, not to lock out the scale variable. */
+@media (max-width: 700px) {
+  .game-card-sm { width: calc(66px * var(--card-scale, 1)) !important; height: calc(94px * var(--card-scale, 1)) !important; }
+}
+@media (max-width: 480px) {
+  .game-card-sm { width: calc(62px * var(--card-scale, 1)) !important; height: calc(88px * var(--card-scale, 1)) !important; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .game-card { margin: 1px; }
+  .game-card-sm { width: calc(66px * var(--card-scale, 1)) !important; height: calc(94px * var(--card-scale, 1)) !important; }
+}
+
+/* ─── Mobile responsive ─────────────────────────────────────────────────── */
+@media (max-width: 700px) {
+  /* Game board: stack main area and sidebar vertically */
+  .game-board-inner {
+    flex-direction: column !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .game-board-sidebar {
+    width: 100% !important;
+    border-left: none !important;
+    border-top: 1px solid var(--c-border) !important;
+    max-height: 380px;
+  }
+  /* Hand panel size on narrow screens: the panel is stacked under the board, so it grows/shrinks in height. */
+  .game-board-sidebar.hand-view-min { max-height: 210px !important; }
+  .game-board-sidebar.hand-view-max { max-height: 75vh !important; }
+  .game-board-main {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .game-board-opponents {
+    grid-template-columns: 1fr !important;
+  }
+  /* Shrink card sizes on mobile */
+  .btn { font-size: 12px !important; padding: 8px 12px !important; }
+  .input { font-size: 13px !important; }
+  /* Header: give up the title text first so the essentials (menu, turn
+     indicator, deck/discard counts) never get clipped by the page's
+     overflow-x:hidden — wrapping is the fallback if it still doesn't fit. */
+  .game-header-title { display: none; }
+}
+
+@media (max-width: 380px) {
+  .game-header-topLabel { display: none; }
+}
+
+@media (max-width: 700px) {
+  .card-row { gap: 7px !important; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .card-row { gap: 7px !important; }
+}
+
+@media (max-width: 480px) {
+  .game-board-sidebar { max-height: 300px; }
+}
+
+/* Any element meant to be tapped (not just clicked) should meet the ~24px
+   minimum touch-target guidance, even when visually small. zoom-btn keeps its
+   visual size but gets a larger invisible hit area via an absolutely
+   positioned pseudo-element so it doesn't shift the card's layout. */
+.zoom-btn::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+/* ─── Adjustable card size (CardSizeControl) ────────────────────────────── */
+/* Rows/grids of cards need to wrap and, where they can't wrap (a single hand
+   row meant to stay on one line), scroll horizontally — otherwise a larger
+   --card-scale would just clip or overflow the page at max-width:100%. */
+.card-row, .stable-row {
+  flex-wrap: wrap;
+}
+.hand-row {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  flex-wrap: nowrap;
+  scrollbar-width: thin;
+}
+
+
+/* ─── Hand panel: grid, resize handle, floating hover tooltip ───────────── */
+/* The hand is an auto-fill grid so a wider panel shows more cards per row (columns set inline). */
+.hand-grid { display: grid; gap: 8px; justify-items: center; margin-bottom: 10px; }
+
+.hand-resize-handle {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 8px;
+  cursor: col-resize; z-index: 6; touch-action: none; outline: none;
+}
+.hand-resize-handle::after {
+  content: ''; position: absolute; left: 2px; top: 50%; width: 3px; height: 40px; margin-top: -20px;
+  border-radius: 2px; background: rgba(255,255,255,0.18); transition: background 0.15s;
+}
+.hand-resize-handle:hover::after,
+.hand-resize-handle:focus-visible::after,
+.hand-resize-handle.dragging::after { background: var(--c-purple); }
+
+/* Hover detail floats beside the sidebar and ignores the mouse, so it can never move the hand. */
+.hand-hover-detail {
+  position: fixed; top: 64px; right: var(--hover-right, 12px); width: 250px; max-width: calc(100vw - 16px);
+  z-index: 60; pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+@media (max-width: 700px) {
+  .hand-resize-handle { display: none; }
+  .hand-hover-detail { left: 8px; right: 8px; width: auto; }
+}
+@media (hover: none) { .hand-hover-detail { display: none; } }
