@@ -220,11 +220,13 @@ function SpellArrowItem({ item, onDone }) {
 }
 
 function ShatterItem({ item, artMap, onDone }) {
+  const wholeRef = useRef(null);
   const leftRef = useRef(null);
   const rightRef = useRef(null);
   const flashRef = useRef(null);
 
   useEffect(() => {
+    const w = wholeRef.current;
     const l = leftRef.current;
     const r = rightRef.current;
     const f = flashRef.current;
@@ -233,33 +235,61 @@ function ShatterItem({ item, artMap, onDone }) {
       return;
     }
 
+    // Phase 1 (~0.5s): telegraph / wind-up — card pulses & emits light before shattering
+    if (w) {
+      animate(w, {
+        scale: [1, 1.24, 1.06, 1.22, 1.05],
+        duration: 480,
+        ease: 'inOutQuad',
+      });
+    }
     if (f) {
       animate(f, {
-        scale: [0.4, 1.7],
-        opacity: [0.95, 0],
-        duration: 420,
-        ease: 'outExpo',
+        scale: [0.85, 1.28, 1.05, 1.38],
+        opacity: [0.35, 0.95, 0.55, 1],
+        duration: 480,
+        ease: 'inOutQuad',
       });
     }
 
-    animate(l, {
-      translateX: [0, -34],
-      translateY: [0, 56],
-      rotate: [0, -24],
-      opacity: [1, 0],
-      duration: 650,
-      ease: 'outCubic',
-    });
+    // Phase 2 (after 500ms): tear & shatter
+    const shatterTimer = setTimeout(() => {
+      if (w) w.style.opacity = '0';
+      l.style.opacity = '1';
+      r.style.opacity = '1';
 
-    animate(r, {
-      translateX: [0, 36],
-      translateY: [0, 62],
-      rotate: [0, 26],
-      opacity: [1, 0],
-      duration: 650,
-      ease: 'outCubic',
-      onComplete: () => onDone(item.id),
-    });
+      if (f) {
+        animate(f, {
+          scale: [1.1, 2.0],
+          opacity: [1, 0],
+          duration: 380,
+          ease: 'outExpo',
+        });
+      }
+
+      animate(l, {
+        translateX: [0, -34],
+        translateY: [0, 56],
+        rotate: [0, -24],
+        opacity: [1, 0],
+        duration: 620,
+        ease: 'outCubic',
+      });
+
+      animate(r, {
+        translateX: [0, 36],
+        translateY: [0, 62],
+        rotate: [0, 26],
+        opacity: [1, 0],
+        duration: 620,
+        ease: 'outCubic',
+        onComplete: () => onDone(item.id),
+      });
+    }, 500);
+
+    return () => {
+      clearTimeout(shatterTimer);
+    };
   }, [item.id, onDone]);
 
   const { rect, card, mode } = item;
@@ -277,34 +307,49 @@ function ShatterItem({ item, artMap, onDone }) {
         zIndex: 9950,
       }}
     >
-      {/* Impact flash ring */}
+      {/* Wind-up & impact glow ring */}
       <div
         ref={flashRef}
         style={{
           position: 'absolute',
-          inset: -10,
-          borderRadius: 14,
+          inset: -12,
+          borderRadius: 16,
           border: `3px solid ${glowColor}`,
-          boxShadow: `0 0 24px ${glowColor}`,
+          background: `radial-gradient(circle, ${glowColor}55 0%, transparent 72%)`,
+          boxShadow: `0 0 28px ${glowColor}, 0 0 48px ${glowColor}88`,
         }}
       />
-      {/* Left torn half */}
+      {/* Intact card pulsing during 0.5s wind-up */}
+      <div
+        ref={wholeRef}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          borderRadius: 10,
+          boxShadow: `0 0 22px ${glowColor}`,
+        }}
+      >
+        <CardGhostFace card={card} artMap={artMap} />
+      </div>
+      {/* Left torn half (hidden until 0.5s shatter) */}
       <div
         ref={leftRef}
         style={{
           position: 'absolute',
           inset: 0,
+          opacity: 0,
           clipPath: 'polygon(0 0, 55% 0, 44% 34%, 57% 66%, 46% 100%, 0 100%)',
         }}
       >
         <CardGhostFace card={card} artMap={artMap} />
       </div>
-      {/* Right torn half */}
+      {/* Right torn half (hidden until 0.5s shatter) */}
       <div
         ref={rightRef}
         style={{
           position: 'absolute',
           inset: 0,
+          opacity: 0,
           clipPath: 'polygon(55% 0, 100% 0, 100% 100%, 46% 100%, 57% 66%, 44% 34%)',
         }}
       >
@@ -357,6 +402,227 @@ function FlyCardItem({ item, artMap, onDone }) {
   );
 }
 
+const SPOTLIGHT_TYPE_COLOR = {
+  baby_unicorn: '#ffffff',
+  basic_unicorn: '#b0d4ff',
+  magical_unicorn: '#e0b0ff',
+  magic: '#ffe066',
+  instant: '#ff9a3c',
+  upgrade: '#4fffa0',
+  downgrade: '#ff5555',
+};
+
+const SPOTLIGHT_TYPE_LABEL = {
+  baby_unicorn: 'Baby Unicorn',
+  basic_unicorn: 'Basic Unicorn',
+  magical_unicorn: 'Magical Unicorn',
+  magic: 'Magic',
+  instant: 'Instant',
+  upgrade: 'Upgrade',
+  downgrade: 'Downgrade',
+};
+
+function SpotlightItem({ item, artMap, onDone }) {
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) {
+      onDone(item.id);
+      return;
+    }
+
+    const enterAnim = animate(el, {
+      opacity: [0, 1],
+      scale: [0.76, 1.03, 1],
+      translateY: [22, 0],
+      duration: 340,
+      ease: 'outBack',
+    });
+
+    const holdTimer = setTimeout(() => {
+      animate(el, {
+        opacity: [1, 0],
+        scale: [1, 1.06],
+        translateY: [0, -14],
+        duration: 420,
+        ease: 'inQuad',
+        onComplete: () => onDone(item.id),
+      });
+    }, 1550);
+
+    return () => {
+      clearTimeout(holdTimer);
+      try { enterAnim?.pause(); } catch {}
+    };
+  }, [item.id, onDone]);
+
+  const card = item.card || {};
+  const art = artMap?.[card.name] || null;
+  const clr = SPOTLIGHT_TYPE_COLOR[card.type] || '#e0b0ff';
+  const typeLabel = SPOTLIGHT_TYPE_LABEL[card.type] || card.type || 'Card';
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        pointerEvents: 'none',
+        zIndex: 9995,
+        padding: 16,
+      }}
+    >
+      <div
+        ref={wrapRef}
+        style={{
+          opacity: 0,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 14,
+          maxWidth: 'min(440px, 92vw)',
+          background: 'rgba(18, 9, 36, 0.94)',
+          border: `2px solid ${clr}`,
+          borderRadius: 16,
+          padding: '12px 16px',
+          boxShadow: `0 18px 50px rgba(0,0,0,0.78), 0 0 36px ${clr}55`,
+          backdropFilter: 'blur(8px)',
+        }}
+      >
+        <div
+          style={{
+            width: 82,
+            height: 114,
+            flexShrink: 0,
+            borderRadius: 10,
+            background: '#1e1035',
+            border: `2px solid ${clr}aa`,
+            overflow: 'hidden',
+            position: 'relative',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: `0 6px 20px ${clr}33`,
+          }}
+        >
+          {art ? (
+            <img src={art} alt={card.name || ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          ) : (
+            <div style={{ fontSize: 38 }}>{card.emoji || '🦄'}</div>
+          )}
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {item.playerName && (
+            <div style={{ fontSize: 10, fontWeight: 800, color: '#ff4fa3', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 3 }}>
+              ✨ {item.playerName} activated
+            </div>
+          )}
+          <div style={{ fontWeight: 900, fontSize: 15, color: '#fff', lineHeight: 1.25, marginBottom: 3 }}>
+            {card.emoji} {card.name}
+          </div>
+          <div style={{ fontSize: 10, fontWeight: 700, color: clr, textTransform: 'uppercase', letterSpacing: 0.7, marginBottom: 6 }}>
+            {typeLabel}
+          </div>
+          <div style={{ fontSize: 12, color: '#e6daf8', lineHeight: 1.45, maxHeight: 96, overflow: 'hidden' }}>
+            {card.description || 'Card played.'}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FieldSpinItem({ item, artMap, onDone }) {
+  const cardRef = useRef(null);
+  const haloRef = useRef(null);
+
+  useEffect(() => {
+    const cardEl = cardRef.current;
+    const haloEl = haloRef.current;
+    if (!cardEl) {
+      onDone(item.id);
+      return;
+    }
+
+    const spinAnim = animate(cardEl, {
+      scale: [1, 1.75, 1.55],
+      rotate: [0, 360],
+      opacity: [0.9, 1, 1],
+      duration: 620,
+      ease: 'outCubic',
+    });
+
+    const haloAnim = haloEl
+      ? animate(haloEl, {
+          scale: [0.7, 2.5],
+          opacity: [0.95, 0],
+          duration: 720,
+          ease: 'outQuad',
+        })
+      : null;
+
+    const timer = setTimeout(() => {
+      animate(cardEl, {
+        scale: [1.55, 0.95],
+        opacity: [1, 0],
+        duration: 320,
+        ease: 'inQuad',
+        onComplete: () => onDone(item.id),
+      });
+    }, 680);
+
+    return () => {
+      clearTimeout(timer);
+      try { spinAnim?.pause(); haloAnim?.pause(); } catch {}
+    };
+  }, [item.id, onDone]);
+
+  const { rect, card } = item;
+  const w = Math.max(58, rect.width || 64);
+  const h = Math.max(82, rect.height || 90);
+  const left = rect.left + (rect.width - w) / 2;
+  const top = rect.top + (rect.height - h) / 2;
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        left,
+        top,
+        width: w,
+        height: h,
+        pointerEvents: 'none',
+        zIndex: 9992,
+      }}
+    >
+      <div
+        ref={haloRef}
+        style={{
+          position: 'absolute',
+          inset: -10,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(255,224,102,0.85) 0%, rgba(180,79,255,0.45) 50%, transparent 72%)',
+          boxShadow: '0 0 32px rgba(255,224,102,0.9)',
+        }}
+      />
+      <div
+        ref={cardRef}
+        style={{
+          width: '100%',
+          height: '100%',
+          borderRadius: 10,
+          boxShadow: '0 0 28px rgba(255,224,102,0.95), 0 0 54px rgba(180,79,255,0.75)',
+        }}
+      >
+        <CardGhostFace card={card} artMap={artMap} />
+      </div>
+    </div>
+  );
+}
+
 export const AnimationOverlay = forwardRef(function AnimationOverlay(
   { settings, boardRef, artMap, liveTargetArrow },
   ref
@@ -365,6 +631,8 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
   const [arrows, setArrows] = useState([]);
   const [shatters, setShatters] = useState([]);
   const [flights, setFlights] = useState([]);
+  const [spotlights, setSpotlights] = useState([]);
+  const [fieldSpins, setFieldSpins] = useState([]);
   const idSeq = useRef(1);
 
   const removeArrow = useCallback((id) => {
@@ -375,6 +643,12 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
   }, []);
   const removeFlight = useCallback((id) => {
     setFlights((prev) => prev.filter((x) => x.id !== id));
+  }, []);
+  const removeSpotlight = useCallback((id) => {
+    setSpotlights((prev) => prev.filter((x) => x.id !== id));
+  }, []);
+  const removeFieldSpin = useCallback((id) => {
+    setFieldSpins((prev) => prev.filter((x) => x.id !== id));
   }, []);
 
   const burstParticles = useCallback(
@@ -441,7 +715,9 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
       setShatters((prev) => [...prev.slice(-8), { id, rect, card, mode }]);
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
-      burstParticles(cx, cy, mode === 'sacrifice' ? 'sacrifice' : 'destroy', 26);
+      setTimeout(() => {
+        burstParticles(cx, cy, mode === 'sacrifice' ? 'sacrifice' : 'destroy', 26);
+      }, 500);
     },
     [settings, burstParticles]
   );
@@ -456,6 +732,40 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
     [settings]
   );
 
+  const launchCardSpotlight = useCallback(
+    (card, playerName = '') => {
+      if (!isBrowserEnv || !isAnimEnabled(settings, 'cardActivateSpotlight')) return;
+      if (!card) return;
+      const id = idSeq.current++;
+      setSpotlights((prev) => [...prev.slice(-2), { id, card, playerName }]);
+    },
+    [settings]
+  );
+
+  const launchFieldSpin = useCallback(
+    (rect, card) => {
+      if (!isBrowserEnv || !isAnimEnabled(settings, 'cardActivateSpotlight')) return;
+      if (!card) return;
+      const fallbackRect =
+        rect ||
+        (typeof window !== 'undefined'
+          ? {
+              left: window.innerWidth / 2 - 32,
+              top: window.innerHeight / 2 - 45,
+              width: 64,
+              height: 90,
+            }
+          : null);
+      if (!fallbackRect) return;
+      const id = idSeq.current++;
+      setFieldSpins((prev) => [...prev.slice(-4), { id, rect: fallbackRect, card }]);
+      const cx = fallbackRect.left + (fallbackRect.width || 64) / 2;
+      const cy = fallbackRect.top + (fallbackRect.height || 90) / 2;
+      burstParticles(cx, cy, 'magic', 22);
+    },
+    [settings, burstParticles]
+  );
+
   useImperativeHandle(
     ref,
     () => ({
@@ -464,8 +774,10 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
       launchArrow,
       launchShatter,
       launchFlight,
+      launchCardSpotlight,
+      launchFieldSpin,
     }),
-    [burstParticles, triggerShake, launchArrow, launchShatter, launchFlight]
+    [burstParticles, triggerShake, launchArrow, launchShatter, launchFlight, launchCardSpotlight, launchFieldSpin]
   );
 
   const initParticles = useCallback(async (engine) => {
@@ -490,7 +802,7 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
         position: 'fixed',
         inset: 0,
         pointerEvents: 'none',
-        zIndex: 9900,
+        zIndex: 9980,
         overflow: 'hidden',
       }}
     >
@@ -542,6 +854,16 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
       {/* Flying draw / return-to-hand cards */}
       {flights.map((item) => (
         <FlyCardItem key={item.id} item={item} artMap={artMap} onDone={removeFlight} />
+      ))}
+
+      {/* Field / stable card activation spin + glow */}
+      {fieldSpins.map((item) => (
+        <FieldSpinItem key={item.id} item={item} artMap={artMap} onDone={removeFieldSpin} />
+      ))}
+
+      {/* Played card spotlight (card + description on top of UI) */}
+      {spotlights.map((item) => (
+        <SpotlightItem key={item.id} item={item} artMap={artMap} onDone={removeSpotlight} />
       ))}
     </div>
   );

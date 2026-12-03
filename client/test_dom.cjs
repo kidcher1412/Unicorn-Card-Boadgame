@@ -33,11 +33,11 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
 
   // Bundle the real App.jsx, plus the three things this test needs exported.
   const srcDir = path.join(__dirname, 'src');
-  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard, CardSizeControl, CardSizeStore, MobileFullscreenGate };\n';
+  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal };\n';
   const out = await esbuild.build({ stdin: { contents: src, resolveDir: srcDir, sourcefile: 'App.jsx', loader: 'jsx' },
     bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic', external: ['react', 'react-dom', 'react-dom/client'], logLevel: 'error' });
   const m = { exports: {} }; new Function('module', 'exports', 'require', out.outputFiles[0].text)(m, m.exports, require);
-  const { ArtManager, ArtStore, GameBoard, CardSizeControl, CardSizeStore, MobileFullscreenGate } = m.exports;
+  const { ArtManager, ArtStore, GameBoard, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal } = m.exports;
   const React = require('react'); const { createRoot } = require('react-dom/client'); const { act } = React;
   const text = () => document.body.textContent;
   const btn = label => [...document.querySelectorAll('button')].find(b => b.textContent.includes(label));
@@ -262,6 +262,32 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     // Restore
     Object.defineProperty(window.navigator, 'userAgent', { value: origUA, configurable: true });
     window.innerWidth = origW; window.innerHeight = origH;
+  }
+
+  console.log('\n── Card play spotlight & field spin setting ──');
+  {
+    AnimSettingsStore.reset();
+    ok(AnimSettingsStore.load().cardActivateSpotlight === true, 'cardActivateSpotlight defaults to true');
+    await act(async () => { root.render(React.createElement(AnimSettingsModal, { onClose() {} })); });
+    ok(text().includes('Card Play Spotlight & Field Spin'), 'settings modal lists Card Play Spotlight & Field Spin toggle');
+    const row = [...document.querySelectorAll('div')].find(d => d.textContent.includes('Card Play Spotlight & Field Spin') && d.querySelectorAll('button[role="switch"]').length === 1);
+    const spotlightToggle = row && row.querySelector('button[role="switch"]');
+    ok(!!spotlightToggle && spotlightToggle.getAttribute('aria-checked') === 'true', 'spotlight toggle is checked by default');
+    await act(async () => { spotlightToggle.click(); });
+    ok(AnimSettingsStore.load().cardActivateSpotlight === false, 'clicking toggle turns cardActivateSpotlight off');
+  }
+
+  console.log('\n── Other player effect & played card broadcast ──');
+  {
+    const g2 = new Game('ROOM2');
+    g2.addPlayer('p1', 'Alice', { isHost: true });
+    g2.addPlayer('p2', 'Bob', { isHost: false });
+    g2.startGame();
+    g2._queueEffect({ type: 'move_self_steal_and_draw', playerId: 'p2', sourceCardId: 'card_123', options: [{ id: 'secret' }], fromBeginning: true });
+    const sForP1 = g2.stateFor('p1');
+    ok(sForP1.pendingEffect === null, 'p1 does not receive secret pendingEffect of p2');
+    ok(!!sForP1.activeEffect && sForP1.activeEffect.playerId === 'p2' && sForP1.activeEffect.sourceCardId === 'card_123', 'p1 receives safe activeEffect for p2');
+    ok(!('options' in sForP1.activeEffect), 'activeEffect does not leak secret options');
   }
 
   console.log(`\n── Results: ${passes} passed, ${fails} failed ──`);

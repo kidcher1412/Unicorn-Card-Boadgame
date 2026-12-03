@@ -1580,6 +1580,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const animOverlayRef = useRef(null);
   const prevStateRef   = useRef(null);
   const cardRectsRef   = useRef({});
+  const lastSpotlightIdRef = useRef(null);
+  const lastFieldSpinKeyRef = useRef(null);
   // Local mode: which player's perspective we're viewing
   const [localViewPid, setLocalViewPid] = useState(playerId);
   const chatRef = useRef(null);
@@ -1979,7 +1981,36 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
 
     if (prev && ov) {
       const prevLogLen = prev.log?.length || 0;
-      const newLogs = (state.log || []).slice(prevLogLen).map((l) => (typeof l === 'string' ? l : l?.text || '')).join(' ').toLowerCase();
+      const newLogs = (state.log || []).slice(prevLogLen).map((l) => (typeof l === 'string' ? l : l?.msg || l?.text || '')).join(' ').toLowerCase();
+      let justSpotlightedId = null;
+
+      // 0a. Played card spotlight (card + description on top of UI + sound)
+      if (state.lastPlayed?.card && state.lastPlayed.ts !== prev.lastPlayed?.ts && state.lastPlayed.card.id !== lastSpotlightIdRef.current) {
+        lastSpotlightIdRef.current = state.lastPlayed.card.id;
+        justSpotlightedId = state.lastPlayed.card.id;
+        ov.launchCardSpotlight(state.lastPlayed.card, state.players?.[state.lastPlayed.playerId]?.name || '');
+        SoundEngine.playSfx('activate');
+      } else if (state.pendingCard && state.pendingCard.id !== prev.pendingCard?.id && state.pendingCard.id !== lastSpotlightIdRef.current) {
+        lastSpotlightIdRef.current = state.pendingCard.id;
+        justSpotlightedId = state.pendingCard.id;
+        ov.launchCardSpotlight(state.pendingCard, state.players?.[state.pendingCardPlayerId]?.name || '');
+        SoundEngine.playSfx('activate');
+      } else if (state.superNeighCard && state.superNeighCard.id !== prev.superNeighCard?.id && state.superNeighCard.id !== lastSpotlightIdRef.current) {
+        lastSpotlightIdRef.current = state.superNeighCard.id;
+        justSpotlightedId = state.superNeighCard.id;
+        ov.launchCardSpotlight(state.superNeighCard, state.players?.[state.superNeighPlayerId]?.name || '');
+      } else if (
+        state.discardTop &&
+        state.discardTop.id !== prev.discardTop?.id &&
+        (state.discardCount || 0) > (prev.discardCount || 0) &&
+        state.discardTop.id !== lastSpotlightIdRef.current &&
+        (newLogs.includes('plays ') || newLogs.includes('played') || newLogs.includes('casts'))
+      ) {
+        lastSpotlightIdRef.current = state.discardTop.id;
+        justSpotlightedId = state.discardTop.id;
+        ov.launchCardSpotlight(state.discardTop, state.players?.[state.currentPlayer]?.name || '');
+        SoundEngine.playSfx('activate');
+      }
 
       // 1. Draw card -> fly from deck to hand
       const prevHand = prev.players?.[effectivePid]?.hand || [];
@@ -2024,6 +2055,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
             ov.burstParticles(to.x, to.y, 'magic', 14);
             SoundEngine.playSfx('place');
           }
+          if (cur.card && cur.card.id !== lastSpotlightIdRef.current && (newLogs.includes('plays ') || newLogs.includes('played') || newLogs.includes('casts'))) {
+            lastSpotlightIdRef.current = cur.card.id;
+            justSpotlightedId = cur.card.id;
+            ov.launchCardSpotlight(cur.card, state.players?.[cur.pid]?.name || '');
+            SoundEngine.playSfx('activate');
+          }
         }
       });
 
@@ -2041,8 +2078,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           if (rect) {
             const isSac = newLogs.includes('sacrific');
             ov.launchShatter(rect, was.card, isSac ? 'sacrifice' : 'destroy');
-            ov.triggerShake(0.95);
-            SoundEngine.playSfx('destroy');
+            setTimeout(() => {
+              ov.triggerShake(0.95);
+              SoundEngine.playSfx('destroy');
+            }, 500);
           }
         }
       });
@@ -2060,10 +2099,20 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         }
       }
 
-      // 4. Spell / Effect targeting another player
-      if (state.pendingEffect && (!prev.pendingEffect || state.pendingEffect.type !== prev.pendingEffect.type)) {
-        const tgt = state.pendingEffect.targetPlayerId;
-        const src = state.pendingEffect.playerId || state.currentPlayer;
+      // 4. Spell / Effect targeting another player + Field card activation spin
+      // Use activeEffect (broadcast to all players) with pendingEffect fallback so
+      // every player sees the animation when another player activates an effect.
+      const eff = state.activeEffect || state.pendingEffect;
+      const prevEff = prev.activeEffect || prev.pendingEffect;
+      if (eff && (
+        !prevEff ||
+        eff.type !== prevEff.type ||
+        eff.playerId !== prevEff.playerId ||
+        eff.sourceCardId !== prevEff.sourceCardId ||
+        eff.source !== prevEff.source
+      )) {
+        const tgt = eff.targetPlayerId;
+        const src = eff.playerId || state.currentPlayer;
         if (tgt && src && tgt !== src) {
           const from = getStableCenter(src);
           const to = getStableCenter(tgt);
@@ -2072,6 +2121,45 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
             ov.triggerShake(0.75);
             ov.burstParticles(to.x, to.y, 'magic', 20);
             SoundEngine.playSfx('magic');
+          }
+        }
+
+        // Field / stable card activation: zoom + 360° spin + glow + sound
+        const effPid = eff.playerId || state.currentPlayer;
+        const srcCid = eff.sourceCardId || eff.choices?.[0]?.cardId || null;
+        let spinEntry = srcCid ? (curStableMap[srcCid] || prevStableMap[srcCid]) : null;
+        if (!spinEntry && eff.source) {
+          const found = (state.players?.[effPid]?.stable || prev.players?.[effPid]?.stable || []).find(c => c.name === eff.source);
+          if (found) spinEntry = { pid: effPid, card: found };
+        }
+        if (spinEntry?.card && spinEntry.card.id !== justSpotlightedId && (prevStableMap[spinEntry.card.id] || eff.fromBeginning || state.phase === 'beginning')) {
+          const spinKey = `${spinEntry.card.id}:${eff.type}:${state.log?.length || 0}`;
+          if (lastFieldSpinKeyRef.current !== spinKey) {
+            lastFieldSpinKeyRef.current = spinKey;
+            const liveEl = document.querySelector(`[data-card-id="${spinEntry.card.id}"]`);
+            const rect = liveEl?.getBoundingClientRect() || cardRectsRef.current[spinEntry.card.id] || getStableEl(spinEntry.pid)?.getBoundingClientRect();
+            ov.launchFieldSpin(rect, spinEntry.card);
+            SoundEngine.playSfx('activate');
+          }
+        }
+      }
+
+      // 4b. Auto-resolved beginning-of-turn stable card activations (logged without pendingEffect)
+      if ((state.phase === 'beginning' || prev.phase === 'beginning') && newLogs) {
+        const curP = state.players?.[state.currentPlayer];
+        const autoTrig = (curP?.stable || []).find(c =>
+          c.effect?.trigger === 'beginning' &&
+          prevStableMap[c.id] &&
+          newLogs.includes((c.name || '').toLowerCase())
+        );
+        if (autoTrig) {
+          const spinKey = `${autoTrig.id}:auto:${state.log?.length || 0}`;
+          if (lastFieldSpinKeyRef.current !== spinKey) {
+            lastFieldSpinKeyRef.current = spinKey;
+            const liveEl = document.querySelector(`[data-card-id="${autoTrig.id}"]`);
+            const rect = liveEl?.getBoundingClientRect() || cardRectsRef.current[autoTrig.id] || getStableEl(state.currentPlayer)?.getBoundingClientRect();
+            ov.launchFieldSpin(rect, autoTrig);
+            SoundEngine.playSfx('activate');
           }
         }
       }

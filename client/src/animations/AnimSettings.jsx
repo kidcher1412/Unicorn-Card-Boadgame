@@ -10,6 +10,7 @@ export const DEFAULT_ANIM_SETTINGS = {
   screenShake: true,
   destroyShatter: true,
   particles: true,
+  cardActivateSpotlight: true,
 };
 
 export const ANIM_OPTION_META = [
@@ -48,6 +49,12 @@ export const ANIM_OPTION_META = [
     icon: '🎆',
     label: 'Magic Sparks & Particles (tsParticles)',
     desc: 'Particle bursts for spells, Neighs, steals, sacrifices, and victory fireworks.',
+  },
+  {
+    key: 'cardActivateSpotlight',
+    icon: '🌟',
+    label: 'Card Play Spotlight & Field Spin',
+    desc: 'Display played cards with description on top of screen, and zoom + 360° glow spin when stable cards activate.',
   },
 ];
 

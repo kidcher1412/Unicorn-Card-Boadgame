@@ -816,6 +816,7 @@ class Game {
       if (card.effect.targetType==='unicorn' && !this._isTargetableUnicorn(targetPlayerId, tc)) return { error:'That Unicorn cannot be targeted' };
     }
     this.pendingCard = { card, playerId:pid, cardIndex:idx, targetPlayerId, targetCardId, yayProtected };
+    this.lastPlayed = { card, playerId: pid, ts: Date.now() };
     this.neighWindow = !yayProtected;
     this.neighWindowOpenedAt = this.neighWindow ? Date.now() : null;
     this.neighPassed = new Set();
@@ -845,6 +846,7 @@ class Game {
     if (idx === -1) return { error:'Card not in hand' };
     const yayProtected = this._hasPassive(pid,'cards_cannot_be_neighed');
     this.pendingCard = { card, playerId:pid, cardIndex:idx, targetPlayerId:tPid, targetCardId:tCid, yayProtected, free };
+    this.lastPlayed = { card, playerId: pid, ts: Date.now() };
     this.neighWindow = !yayProtected;
     this.neighWindowOpenedAt = this.neighWindow ? Date.now() : null;
     this.neighPassed = new Set();
@@ -4107,6 +4109,15 @@ class Game {
       superNeighCard:this.superNeighWindow?this.superNeighPendingCard?.card:null,
       superNeighPlayerId:this.superNeighWindow?this.superNeighPendingCard?.playerId:null,
       lastNeigh:this.lastNeigh,
+      lastPlayed:this.lastPlayed || null,
+      activeEffect:this.pendingEffect ? {
+        type:this.pendingEffect.type,
+        playerId:this.pendingEffect.playerId,
+        targetPlayerId:this.pendingEffect.targetPlayerId || null,
+        sourceCardId:this.pendingEffect.sourceCardId || this.pendingEffect.choices?.[0]?.cardId || null,
+        source:this.pendingEffect.source || null,
+        fromBeginning:!!this.pendingEffect.fromBeginning,
+      } : null,
       neighChainLength:this.superNeighWindow?this.neighChain.length:0,
       // Every opponent who could still Neigh this and hasn't yet passed or played
       // one — lets the client show "waiting on: X, Y" and knows when it can render
