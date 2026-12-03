@@ -33,13 +33,14 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; }
 
-html, body, #root { height: 100%; }
+html, body, #root { height: 100%; height: 100dvh; }
 
 body {
   font-family: 'Nunito', sans-serif;
   background: var(--c-bg);
   color: var(--c-text);
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
 }
 
@@ -101,6 +102,11 @@ body::before {
   0%   { transform: translateY(-10px) rotate(0deg);   opacity: 1; }
   100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
 }
+@keyframes phone-rotate-hint {
+  0%, 100% { transform: rotate(0deg); }
+  40%, 60% { transform: rotate(-90deg); }
+}
+.phone-rotate-icon { animation: phone-rotate-hint 2.4s ease-in-out infinite; }
 
 .animate-float { animation: float 3s ease-in-out infinite; }
 .animate-glow { animation: glow-pulse 2s ease-in-out infinite; }
@@ -209,36 +215,85 @@ body::before {
 }
 
 /* ─── Mobile responsive ─────────────────────────────────────────────────── */
-@media (max-width: 700px) {
-  /* Game board: stack main area and sidebar vertically */
+/* Portrait phone: stack board and hand vertically inside the viewport (no page scroll) */
+@media (max-width: 700px) and (orientation: portrait) {
   .game-board-inner {
     flex-direction: column !important;
-    height: auto !important;
-    overflow: visible !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .game-board-main {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding: 6px !important;
+    gap: 6px !important;
   }
   .game-board-sidebar {
     width: 100% !important;
     border-left: none !important;
     border-top: 1px solid var(--c-border) !important;
-    max-height: 380px;
+    height: 44dvh;
+    max-height: 44dvh;
+    flex-shrink: 0 !important;
   }
-  /* Hand panel size on narrow screens: the panel is stacked under the board, so it grows/shrinks in height. */
-  .game-board-sidebar.hand-view-min { max-height: 210px !important; }
-  .game-board-sidebar.hand-view-max { max-height: 75vh !important; }
-  .game-board-main {
-    height: auto !important;
-    min-height: 0 !important;
-  }
+  .game-board-sidebar.hand-view-min { height: 28dvh !important; max-height: 28dvh !important; }
+  .game-board-sidebar.hand-view-max { height: 62dvh !important; max-height: 62dvh !important; }
   .game-board-opponents {
     grid-template-columns: 1fr !important;
+    gap: 6px !important;
   }
-  /* Shrink card sizes on mobile */
-  .btn { font-size: 12px !important; padding: 8px 12px !important; }
+  .btn { font-size: 12px !important; padding: 7px 10px !important; }
   .input { font-size: 13px !important; }
-  /* Header: give up the title text first so the essentials (menu, turn
-     indicator, deck/discard counts) never get clipped by the page's
-     overflow-x:hidden — wrapping is the fallback if it still doesn't fit. */
+  .game-header { padding: 5px 8px !important; row-gap: 4px !important; }
   .game-header-title { display: none; }
+  .game-log-box { height: 76px !important; padding: 6px 8px !important; line-height: 1.5 !important; }
+}
+
+/* Landscape phone (short height): keep side-by-side layout and compact chrome
+   so board + hand + actions fit without scrolling the page. */
+@media (max-height: 520px) and (max-width: 960px) {
+  .game-header {
+    padding: 4px 8px !important;
+    row-gap: 3px !important;
+  }
+  .game-header .btn {
+    font-size: 11px !important;
+    padding: 4px 7px !important;
+  }
+  .game-header-title,
+  .game-header-topLabel {
+    display: none;
+  }
+  .game-board-main {
+    padding: 6px !important;
+    gap: 6px !important;
+  }
+  .game-board-opponents {
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .stable-panel {
+    padding: 6px 8px !important;
+  }
+  .game-log-box {
+    height: 64px !important;
+    padding: 5px 8px !important;
+    line-height: 1.45 !important;
+  }
+  .game-board-sidebar {
+    max-width: 44vw !important;
+  }
+  .hand-panel-scroll {
+    padding: 6px !important;
+  }
+  .btn { font-size: 11px !important; padding: 6px 10px !important; }
+  .input { font-size: 12px !important; }
+}
+
+@media (max-height: 560px) {
+  .join-screen { margin: 16px auto !important; }
 }
 
 @media (max-width: 380px) {
@@ -252,8 +307,8 @@ body::before {
   .card-row { gap: 7px !important; }
 }
 
-@media (max-width: 480px) {
-  .game-board-sidebar { max-height: 300px; }
+@media (max-width: 480px) and (orientation: portrait) {
+  .game-board-sidebar { height: 42dvh; max-height: 42dvh; }
 }
 
 /* Any element meant to be tapped (not just clicked) should meet the ~24px
@@ -303,7 +358,7 @@ body::before {
   position: fixed; top: 64px; right: var(--hover-right, 12px); width: 250px; max-width: calc(100vw - 16px);
   z-index: 60; pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
 }
-@media (max-width: 700px) {
+@media (max-width: 700px), (pointer: coarse) {
   .hand-resize-handle { display: none; }
   .hand-hover-detail { left: 8px; right: 8px; width: auto; }
 }

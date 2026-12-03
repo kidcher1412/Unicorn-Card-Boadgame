@@ -57,13 +57,157 @@ if (typeof window !== 'undefined') ArtStore.loadFolder();   // pick up the serve
 // the one knob that needs to be read/written/applied.
 const CardSizeStore = {
   KEY: 'uu_card_scale',
-  MIN: 0.8, MAX: 2, DEFAULT: 1.3, // bigger-by-default per user feedback that cards were too small
+  MIN: 0.39, MAX: 2, DEFAULT: 1.3, // 0.39 / 1.3 = 30%; bigger-by-default per user feedback
   load() {
     const v = parseFloat(localStorage.getItem(this.KEY));
     return Number.isFinite(v) ? Math.min(this.MAX, Math.max(this.MIN, v)) : this.DEFAULT;
   },
   save(v) { try { localStorage.setItem(this.KEY, String(v)); } catch {} },
 };
+
+// ─── Phone & Fullscreen helpers ─────────────────────────────────────────────
+function isPhoneDevice() {
+  if (typeof window === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const mobileUa = /Android|iPhone|iPod|Windows Phone|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+  const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  const shortSide = Math.min(window.innerWidth || 0, window.innerHeight || 0);
+  const longSide = Math.max(window.innerWidth || 0, window.innerHeight || 0);
+  return (mobileUa || coarse) && shortSide > 0 && shortSide <= 600 && longSide <= 1000;
+}
+
+function isFullscreenActive() {
+  if (typeof document === 'undefined') return false;
+  return !!(
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    document.mozFullScreenElement ||
+    document.msFullscreenElement
+  );
+}
+
+async function requestAppFullscreen() {
+  if (typeof document === 'undefined') return false;
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+  if (!req) return false;
+  try {
+    await req.call(el);
+    try {
+      if (typeof screen !== 'undefined' && screen.orientation && typeof screen.orientation.lock === 'function') {
+        await screen.orientation.lock('landscape');
+      }
+    } catch {}
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function MobileFullscreenGate() {
+  const [isPhone, setIsPhone] = useState(() => isPhoneDevice());
+  const [isFs, setIsFs] = useState(() => isFullscreenActive());
+  const [isPortrait, setIsPortrait] = useState(() =>
+    typeof window !== 'undefined' ? window.innerHeight > window.innerWidth : false
+  );
+  const [fsUnsupported, setFsUnsupported] = useState(false);
+  const [dismissedNoFs, setDismissedNoFs] = useState(false);
+  const wasFsRef = useRef(isFs);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const sync = () => {
+      const fs = isFullscreenActive();
+      setIsPhone(isPhoneDevice());
+      setIsFs(fs);
+      setIsPortrait(window.innerHeight > window.innerWidth);
+      if (wasFsRef.current && !fs) {
+        // Exited fullscreen — always bring back the prompt
+        setDismissedNoFs(false);
+      }
+      wasFsRef.current = fs;
+    };
+    const events = ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'];
+    events.forEach(ev => document.addEventListener(ev, sync));
+    window.addEventListener('resize', sync);
+    window.addEventListener('orientationchange', sync);
+    return () => {
+      events.forEach(ev => document.removeEventListener(ev, sync));
+      window.removeEventListener('resize', sync);
+      window.removeEventListener('orientationchange', sync);
+    };
+  }, []);
+
+  if (!isPhone || isFs || (dismissedNoFs && !isPortrait)) return null;
+
+  const handleEnterFs = async () => {
+    const ok = await requestAppFullscreen();
+    if (!ok && !isFullscreenActive()) {
+      setFsUnsupported(true);
+    } else {
+      setFsUnsupported(false);
+    }
+  };
+
+  return (
+    <div
+      data-testid="mobile-fullscreen-gate"
+      style={{
+        position: 'fixed', inset: 0, zIndex: 10000,
+        background: 'rgba(13, 6, 24, 0.94)',
+        backdropFilter: 'blur(8px)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        padding: 16,
+      }}
+    >
+      <div
+        className="panel animate-bounce-in"
+        style={{
+          maxWidth: 380, width: '100%', padding: '22px 20px', textAlign: 'center',
+          border: '2px solid rgba(180, 79, 255, 0.55)',
+          boxShadow: '0 16px 48px rgba(0, 0, 0, 0.75)',
+        }}
+      >
+        <div className="phone-rotate-icon" style={{ fontSize: 42, marginBottom: 10, display: 'inline-block' }}>
+          {isPortrait ? '📱↻' : '⛶'}
+        </div>
+        <div className="font-title" style={{ fontSize: 19, color: 'var(--c-text)', marginBottom: 8 }}>
+          Xoay ngang &amp; Toàn màn hình
+        </div>
+        <div style={{ fontSize: 13, color: 'var(--c-muted)', lineHeight: 1.55, marginBottom: 16 }}>
+          {isPortrait
+            ? 'Hãy xoay ngang điện thoại và bấm nút bên dưới để vào chế độ toàn màn hình khi chơi, giúp hiển thị đầy đủ bàn chơi không bị che khuất.'
+            : 'Bấm nút bên dưới để vào chế độ toàn màn hình khi chơi. Nếu bạn thoát toàn màn hình, thông báo này sẽ hiện lại.'}
+        </div>
+        <button
+          className="btn btn-primary"
+          data-testid="enter-fullscreen-btn"
+          style={{ width: '100%', justifyContent: 'center', fontSize: 14, padding: '11px 16px' }}
+          onClick={handleEnterFs}
+        >
+          ⛶ Toàn màn hình để chơi
+        </button>
+        {fsUnsupported && (
+          <div style={{ marginTop: 12 }}>
+            <div style={{ fontSize: 11, color: 'var(--c-orange)', lineHeight: 1.45, marginBottom: 8 }}>
+              Trình duyệt trên thiết bị này không hỗ trợ toàn màn hình tự động (ví dụ iOS Safari). Hãy xoay ngang màn hình hoặc thêm trang vào Màn hình chính.
+            </div>
+            {!isPortrait && (
+              <button
+                className="btn btn-secondary"
+                data-testid="dismiss-no-fs-btn"
+                style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}
+                onClick={() => setDismissedNoFs(true)}
+              >
+                Tiếp tục chơi (đã xoay ngang)
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 // ─── Clipboard fallback for non-secure contexts (navigator.clipboard is only
 // defined on HTTPS/localhost) ──────────────────────────────────────────────
@@ -617,7 +761,7 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
   );
 
   return (
-    <div data-stable-pid={player.id} className={highlight ? 'stable-target-highlight' : undefined} style={{
+    <div data-stable-pid={player.id} className={highlight ? 'stable-panel stable-target-highlight' : 'stable-panel'} style={{
       border:`2px solid ${highlight ? 'rgba(255,79,163,0.8)' : isCurrentTurn ? '#ffe066' : isMe ? 'rgba(180,79,255,0.7)' : 'rgba(255,255,255,0.07)'}`,
       borderRadius:12, padding:'8px 10px',
       background: isMe ? 'rgba(180,79,255,0.05)' : isCurrentTurn ? 'rgba(255,224,102,0.04)' : 'rgba(255,255,255,0.015)',
@@ -694,7 +838,7 @@ function GameLog({ log }) {
   const ref = useRef(null);
   useEffect(() => { if (ref.current) ref.current.scrollTop = ref.current.scrollHeight; }, [log]);
   return (
-    <div ref={ref} style={{ height:120, overflowY:'auto', background:'rgba(0,0,0,0.3)', borderRadius:8, padding:'8px 10px', fontSize:11, lineHeight:1.9, color:'var(--c-muted)' }}>
+    <div ref={ref} className="game-log-box" style={{ height:120, overflowY:'auto', background:'rgba(0,0,0,0.3)', borderRadius:8, padding:'8px 10px', fontSize:11, lineHeight:1.9, color:'var(--c-muted)' }}>
       {log?.map((e, i) => (
         <div key={i} style={{ color: i === log.length-1 ? 'var(--c-text)' : undefined }}>{e.msg}</div>
       ))}
@@ -747,8 +891,8 @@ function CardZoom({ card, artMap, onClose }) {
         initial={motionOn ? { rotateY: -80, scale: 0.72, opacity: 0 } : false}
         animate={{ rotateY: 0, scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-        style={{ background:'var(--c-panel)', borderRadius:18, padding:20,
-          maxWidth:340, width:'90vw', boxShadow:'0 20px 60px rgba(0,0,0,0.8)', cursor:'default' }}
+        style={{ background:'var(--c-surface)', borderRadius:18, padding:20,
+          maxWidth:340, width:'90vw', maxHeight:'92dvh', overflowY:'auto', boxShadow:'0 20px 60px rgba(0,0,0,0.8)', cursor:'default' }}
       >
         {/* Large card art / emoji */}
         <div style={{ width:'100%', aspectRatio:'3/4', maxHeight:260, borderRadius:12, overflow:'hidden',
@@ -911,7 +1055,7 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
   };
 
   return (
-    <div style={{ maxWidth:420, margin:'80px auto', padding:'0 16px' }}>
+    <div className="join-screen" style={{ maxWidth:420, margin:'80px auto', padding:'0 16px' }}>
       <div style={{ textAlign:'center', marginBottom:36 }}>
         <div className="animate-float" style={{ fontSize:68, marginBottom:10 }}>🦄</div>
         <h1 className="font-title" style={{ fontSize:38, background:'linear-gradient(135deg,#ff4fa3,#b44fff,#4fb8ff)', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', marginBottom:6 }}>
@@ -1415,6 +1559,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const [showDiscardPile, setShowDiscardPile] = useState(false); // full discard pile browser modal
   const [chat, setChat]             = useState('');
   const [chatLog, setChatLog]       = useState([]);
+  const [chatOpen, setChatOpen]     = useState(() =>
+    typeof window !== 'undefined' ? !(isPhoneDevice() || window.innerHeight <= 520) : true
+  );
+  const [isPhone]                   = useState(() => isPhoneDevice());
   const [showLeave, setShowLeave]   = useState(false);
   const [showDebug, setShowDebug]   = useState(false);
   const [showAnimSettings, setShowAnimSettings] = useState(false);
@@ -2007,6 +2155,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           <CardSizeControl cardScale={cardScale} setCardScale={setCardScale} compact />
           <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 9px' }} onClick={()=>setShowAnimSettings(true)} title="Animation & 8-bit Sound Settings">✨ FX</button>
           <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 8px', opacity: bgmOn ? 1 : 0.55 }} onClick={toggleBgmQuick} title={bgmOn ? 'Mute 8-bit music' : 'Play 8-bit music'}>{bgmOn ? '🎵' : '🔇'}</button>
+          {isPhone && (
+            <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 8px' }} onClick={()=>{ if (isFullscreenActive()) { try { document.exitFullscreen?.(); } catch {} } else { requestAppFullscreen(); } }} title="Toggle fullscreen">⛶</button>
+          )}
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap', rowGap:6 }}>
           <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',rowGap:6}}>
@@ -3328,7 +3479,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
             onPointerDown={onHandResizeDown} onPointerMove={onHandResizeMove}
             onPointerUp={onHandResizeUp} onPointerCancel={onHandResizeUp} onLostPointerCapture={onHandResizeUp}
             onDoubleClick={()=>setHandView('normal')} onKeyDown={onHandResizeKey} />
-          <div style={{ flex:1, overflowY:'auto', scrollbarGutter:'stable', padding:10 }}>
+          <div className="hand-panel-scroll" style={{ flex:1, overflowY:'auto', scrollbarGutter:'stable', padding:10 }}>
             <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:6, marginBottom:7 }}>
               <div style={{ fontSize:10, color:'var(--c-muted)', textTransform:'uppercase', letterSpacing:1, minWidth:90, flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                 {me?.name}'s Hand ({me?.hand?.length||0}){(me?.handLimit||7)<7?` · limit ${me.handLimit}`:''}
@@ -3447,18 +3598,29 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           </div>
 
           {/* Chat */}
-          <div style={{ borderTop:'1px solid var(--c-border)', padding:8, flexShrink:0 }}>
-            <div style={{ fontSize:10, color:'var(--c-muted)', textTransform:'uppercase', letterSpacing:1, marginBottom:5 }}>Chat</div>
-            <div ref={chatRef} style={{ height:68, overflowY:'auto', fontSize:11, lineHeight:1.7, marginBottom:6, color:'var(--c-muted)' }}>
-              {chatLog.map((m,i) => <div key={i}><strong style={{ color:'var(--c-text)' }}>{m.name}:</strong> {m.text}</div>)}
-            </div>
-            <div style={{ display:'flex', gap:5 }}>
-              <input className="input" style={{ fontSize:11, padding:'6px 8px' }} placeholder="Say something…"
-                value={chat} onChange={e=>setChat(e.target.value)}
-                onKeyDown={e=>{ if(e.key==='Enter') sendChat(); }}
-              />
-              <button className="btn btn-secondary" style={{ padding:'6px 8px', fontSize:11 }} onClick={sendChat}>↵</button>
-            </div>
+          <div className="game-chat-box" style={{ borderTop:'1px solid var(--c-border)', padding: chatOpen ? 8 : '4px 8px', flexShrink:0 }}>
+            <button
+              type="button"
+              onClick={()=>setChatOpen(o=>!o)}
+              style={{ width:'100%', display:'flex', alignItems:'center', justifyContent:'space-between', background:'transparent', border:'none', color:'var(--c-muted)', fontSize:10, textTransform:'uppercase', letterSpacing:1, cursor:'pointer', padding:0, marginBottom: chatOpen ? 5 : 0 }}
+            >
+              <span>💬 Chat{!chatOpen && chatLog.length > 0 ? ` (${chatLog.length})` : ''}</span>
+              <span>{chatOpen ? '▼' : '▲'}</span>
+            </button>
+            {chatOpen && (
+              <>
+                <div ref={chatRef} style={{ height:68, overflowY:'auto', fontSize:11, lineHeight:1.7, marginBottom:6, color:'var(--c-muted)' }}>
+                  {chatLog.map((m,i) => <div key={i}><strong style={{ color:'var(--c-text)' }}>{m.name}:</strong> {m.text}</div>)}
+                </div>
+                <div style={{ display:'flex', gap:5 }}>
+                  <input className="input" style={{ fontSize:11, padding:'6px 8px' }} placeholder="Say something…"
+                    value={chat} onChange={e=>setChat(e.target.value)}
+                    onKeyDown={e=>{ if(e.key==='Enter') sendChat(); }}
+                  />
+                  <button className="btn btn-secondary" style={{ padding:'6px 8px', fontSize:11 }} onClick={sendChat}>↵</button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -3602,7 +3764,8 @@ export default function App() {
     document.documentElement.style.setProperty('--card-scale', cardScale);
   }, [cardScale]);
   const setCardScale = (v) => {
-    const clamped = Math.min(CardSizeStore.MAX, Math.max(CardSizeStore.MIN, v));
+    const rounded = Math.round(v * 100) / 100;
+    const clamped = Math.min(CardSizeStore.MAX, Math.max(CardSizeStore.MIN, rounded));
     setCardScaleState(clamped);
     CardSizeStore.save(clamped);
   };
@@ -3730,17 +3893,20 @@ export default function App() {
   };
 
   return (
-    <div>
-      {/* Connection indicator + version */}
-      <div style={{ position:'fixed', top:10, left:10, zIndex:999, display:'flex', alignItems:'center', gap:6, pointerEvents:'none', userSelect:'none' }}>
-        <div
-          style={{ width:8, height:8, borderRadius:'50%', background: connected?'var(--c-green)':'var(--c-red)', boxShadow: connected?'0 0 8px rgba(79,255,160,0.6)':'0 0 8px rgba(255,85,85,0.6)', transition:'background 0.3s' }}
-          title={connected ? 'Connected' : 'Reconnecting…'}
-        />
-        <span style={{ fontSize:10, color:'var(--c-muted)', opacity:0.45, fontWeight:300, letterSpacing:0.3 }}>
-          version {APP_VERSION}
-        </span>
-      </div>
+    <div style={screen === 'game' ? { height: '100%' } : undefined}>
+      <MobileFullscreenGate />
+      {/* Connection indicator + version (hidden in-game so it never overlaps the header Menu button) */}
+      {screen !== 'game' && (
+        <div style={{ position:'fixed', top:10, left:10, zIndex:999, display:'flex', alignItems:'center', gap:6, pointerEvents:'none', userSelect:'none' }}>
+          <div
+            style={{ width:8, height:8, borderRadius:'50%', background: connected?'var(--c-green)':'var(--c-red)', boxShadow: connected?'0 0 8px rgba(79,255,160,0.6)':'0 0 8px rgba(255,85,85,0.6)', transition:'background 0.3s' }}
+            title={connected ? 'Connected' : 'Reconnecting…'}
+          />
+          <span style={{ fontSize:10, color:'var(--c-muted)', opacity:0.45, fontWeight:300, letterSpacing:0.3 }}>
+            version {APP_VERSION}
+          </span>
+        </div>
+      )}
 
       {/* Error toast */}
       {error && (

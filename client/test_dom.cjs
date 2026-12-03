@@ -33,11 +33,11 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
 
   // Bundle the real App.jsx, plus the three things this test needs exported.
   const srcDir = path.join(__dirname, 'src');
-  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard };\n';
+  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard, CardSizeControl, CardSizeStore, MobileFullscreenGate };\n';
   const out = await esbuild.build({ stdin: { contents: src, resolveDir: srcDir, sourcefile: 'App.jsx', loader: 'jsx' },
     bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic', external: ['react', 'react-dom', 'react-dom/client'], logLevel: 'error' });
   const m = { exports: {} }; new Function('module', 'exports', 'require', out.outputFiles[0].text)(m, m.exports, require);
-  const { ArtManager, ArtStore, GameBoard } = m.exports;
+  const { ArtManager, ArtStore, GameBoard, CardSizeControl, CardSizeStore, MobileFullscreenGate } = m.exports;
   const React = require('react'); const { createRoot } = require('react-dom/client'); const { act } = React;
   const text = () => document.body.textContent;
   const btn = label => [...document.querySelectorAll('button')].find(b => b.textContent.includes(label));
@@ -203,6 +203,66 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
   const grid = document.querySelector('.game-board-opponents');
   ok(!!grid && grid.style.gridTemplateColumns.includes('auto-fit'), 'opponents grid uses auto-fit so a lone opponent spans the full width', grid && grid.style.gridTemplateColumns);
   ok(grid.children.length === 1, 'one opponent → one stable panel');
+
+  console.log('\n── Card size A- minimum (30%) ──');
+  {
+    function ScaleHarness() {
+      const [s, setS] = React.useState(CardSizeStore.DEFAULT);
+      const update = (v) => setS(Math.min(CardSizeStore.MAX, Math.max(CardSizeStore.MIN, Math.round(v * 100) / 100)));
+      return React.createElement(CardSizeControl, { cardScale: s, setCardScale: update });
+    }
+    await act(async () => { root.render(React.createElement(ScaleHarness)); });
+    const minus = () => document.querySelector('button[title="Smaller cards"]');
+    const pctText = () => document.querySelector('span[title="Card size"]').textContent;
+    ok(pctText() === '100%', 'starts at 100%', pctText());
+    for (let i = 0; i < 12; i++) {
+      await act(async () => { if (!minus().disabled) minus().click(); });
+    }
+    ok(pctText() === '30%', 'A- scales down to 30%', pctText());
+    ok(minus().disabled === true, 'A- is disabled at 30%');
+  }
+
+  console.log('\n── Mobile fullscreen & rotate gate ──');
+  {
+    // Desktop: gate must NOT appear
+    await act(async () => { root.render(React.createElement(MobileFullscreenGate)); });
+    ok(!document.querySelector('[data-testid="mobile-fullscreen-gate"]'), 'hidden on desktop');
+
+    // Simulate phone (Android portrait, not fullscreen)
+    const origUA = window.navigator.userAgent;
+    const origW = window.innerWidth, origH = window.innerHeight;
+    Object.defineProperty(window.navigator, 'userAgent', { value: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) Mobile', configurable: true });
+    window.innerWidth = 390; window.innerHeight = 844;
+    let fsEl = null;
+    Object.defineProperty(document, 'fullscreenElement', { get: () => fsEl, configurable: true });
+    let reqCalls = 0;
+    document.documentElement.requestFullscreen = async () => {
+      reqCalls++;
+      fsEl = document.documentElement;
+      document.dispatchEvent(new window.Event('fullscreenchange'));
+    };
+
+    await act(async () => { window.dispatchEvent(new window.Event('resize')); });
+    const gate = () => document.querySelector('[data-testid="mobile-fullscreen-gate"]');
+    ok(!!gate(), 'shows rotate + fullscreen prompt on phone when not fullscreen');
+    ok(gate().textContent.includes('Xoay ngang') && !!document.querySelector('[data-testid="enter-fullscreen-btn"]'), 'prompt has landscape message and fullscreen button');
+
+    // Click fullscreen button -> enters fullscreen -> gate hides
+    await act(async () => { document.querySelector('[data-testid="enter-fullscreen-btn"]').click(); });
+    ok(reqCalls === 1, 'clicking fullscreen button calls requestFullscreen');
+    ok(!gate(), 'gate hides once in fullscreen');
+
+    // Exit fullscreen -> gate reappears
+    await act(async () => {
+      fsEl = null;
+      document.dispatchEvent(new window.Event('fullscreenchange'));
+    });
+    ok(!!gate(), 'gate reappears when exiting fullscreen');
+
+    // Restore
+    Object.defineProperty(window.navigator, 'userAgent', { value: origUA, configurable: true });
+    window.innerWidth = origW; window.innerHeight = origH;
+  }
 
   console.log(`\n── Results: ${passes} passed, ${fails} failed ──`);
   process.exit(fails ? 1 : 0);
