@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import { AnimSettingsStore, AnimSettingsModal, useAnimSettings, isAnimEnabled } from './animations/AnimSettings';
 import { AnimationOverlay } from './animations/AnimationOverlay';
+import { AudioSettingsStore, SoundEngine } from './audio/SoundEngine';
 
 const API_BASE = (import.meta.env?.VITE_SERVER_URL || 'http://localhost:3001').replace(/\/$/, '');
 const APP_VERSION = import.meta.env?.VITE_APP_VERSION || import.meta.env?.VITE_VERSION || 'GUI:1.0.1+API:1.0.1alpha';
@@ -857,7 +858,7 @@ function JoinAnimSettingsButton() {
   return (
     <>
       <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={()=>setOpen(true)}>
-        ✨ Animation Settings
+        ✨ FX & 🎵 Sound Settings
       </button>
       {open && <AnimSettingsModal onClose={()=>setOpen(false)} />}
     </>
@@ -1317,6 +1318,7 @@ function GameOverScreen({ winner, players, winCondition, playerId, onBackToMenu 
   // Stagger the standings rows in
   const [visRows, setVisRows] = useState(0);
   useEffect(() => {
+    SoundEngine.playSfx('win');
     let i = 0;
     const t = setInterval(() => { i++; setVisRows(i); if (i >= sorted.length) clearInterval(t); }, 180);
     return () => clearInterval(t);
@@ -1416,6 +1418,14 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const [showLeave, setShowLeave]   = useState(false);
   const [showDebug, setShowDebug]   = useState(false);
   const [showAnimSettings, setShowAnimSettings] = useState(false);
+  const [bgmOn, setBgmOn] = useState(() => AudioSettingsStore.load().bgmEnabled);
+  useEffect(() => AudioSettingsStore.subscribe(() => setBgmOn(AudioSettingsStore.load().bgmEnabled)), []);
+  const toggleBgmQuick = () => {
+    const next = !bgmOn;
+    AudioSettingsStore.set('bgmEnabled', next);
+    SoundEngine.unlock();
+    SoundEngine.syncVolumes();
+  };
   const [liveTargetArrow, setLiveTargetArrow]   = useState(null);
   const { settings: animSettings } = useAnimSettings();
   const boardRef       = useRef(null);
@@ -1833,6 +1843,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         if (from && to && added) {
           ov.launchFlight(from, to, added, 'draw');
           ov.burstParticles(to.x, to.y, 'magic', 10);
+          SoundEngine.playSfx('draw');
         }
       }
 
@@ -1855,6 +1866,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           if (from && to) {
             ov.launchArrow(from, to, '#4fffa0', '🦄');
             ov.burstParticles(to.x, to.y, 'steal', 18);
+            SoundEngine.playSfx('steal');
           }
         } else if (!was) {
           const from = getRectCenter(cardRectsRef.current[cid]) || getStableCenter(state.currentPlayer) || getHandCenter();
@@ -1862,6 +1874,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           if (from && to) {
             ov.launchFlight(from, to, cur.card, 'enter');
             ov.burstParticles(to.x, to.y, 'magic', 14);
+            SoundEngine.playSfx('place');
           }
         }
       });
@@ -1874,13 +1887,14 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         if (returnedToHand) {
           const from = getRectCenter(cardRectsRef.current[cid]) || getStableCenter(was.pid);
           const to = was.pid === effectivePid ? getHandCenter() : getStableCenter(was.pid);
-          if (from && to) ov.launchFlight(from, to, was.card, 'return');
+          if (from && to) { ov.launchFlight(from, to, was.card, 'return'); SoundEngine.playSfx('return'); }
         } else {
           const rect = cardRectsRef.current[cid] || getStableEl(was.pid)?.getBoundingClientRect();
           if (rect) {
             const isSac = newLogs.includes('sacrific');
             ov.launchShatter(rect, was.card, isSac ? 'sacrifice' : 'destroy');
             ov.triggerShake(0.95);
+            SoundEngine.playSfx('destroy');
           }
         }
       });
@@ -1894,6 +1908,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           ov.launchArrow(from, to, '#ff9a3c', '🙅 NEIGH!');
           ov.triggerShake(1.15);
           ov.burstParticles(to.x, to.y, 'neigh', 26);
+          SoundEngine.playSfx('neigh');
         }
       }
 
@@ -1908,6 +1923,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
             ov.launchArrow(from, to, '#ffe066', '✨');
             ov.triggerShake(0.75);
             ov.burstParticles(to.x, to.y, 'magic', 20);
+            SoundEngine.playSfx('magic');
           }
         }
       }
@@ -1916,6 +1932,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       if (state.winner && !prev.winner && typeof window !== 'undefined') {
         const w = window.innerWidth || 1000;
         const h = window.innerHeight || 700;
+        SoundEngine.playSfx('win');
         ov.burstParticles(w * 0.5, h * 0.35, 'victory', 34);
         setTimeout(() => ov.burstParticles(w * 0.28, h * 0.45, 'victory', 28), 260);
         setTimeout(() => ov.burstParticles(w * 0.72, h * 0.45, 'victory', 28), 520);
@@ -1945,6 +1962,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     const w = window.innerWidth || 1000;
     const h = window.innerHeight || 700;
     ov.launchArrow({ x: w * 0.25, y: h * 0.7 }, { x: w * 0.65, y: h * 0.3 }, '#ffe066', '✨ SPELL!');
+    SoundEngine.playSfx('magic');
     setTimeout(() => {
       ov.triggerShake(1.0);
       ov.burstParticles(w * 0.65, h * 0.3, 'magic', 26);
@@ -1987,7 +2005,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           {localMode && <span style={{ fontSize:10, background:'rgba(79,255,160,0.15)', color:'var(--c-green)', borderRadius:4, padding:'2px 6px', fontWeight:700 }}>🖥️ LOCAL</span>}
           {debugMode && <button className="btn btn-secondary" style={{ fontSize:10, padding:'3px 8px', color:'var(--c-orange)' }} onClick={()=>setShowDebug(v=>!v)}>🐛 DEBUG</button>}
           <CardSizeControl cardScale={cardScale} setCardScale={setCardScale} compact />
-          <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 9px' }} onClick={()=>setShowAnimSettings(true)} title="Animation & FX Settings">✨ FX</button>
+          <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 9px' }} onClick={()=>setShowAnimSettings(true)} title="Animation & 8-bit Sound Settings">✨ FX</button>
+          <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 8px', opacity: bgmOn ? 1 : 0.55 }} onClick={toggleBgmQuick} title={bgmOn ? 'Mute 8-bit music' : 'Play 8-bit music'}>{bgmOn ? '🎵' : '🔇'}</button>
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap', rowGap:6 }}>
           <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',rowGap:6}}>
@@ -3557,6 +3576,25 @@ export default function App() {
   const [showArtMgr, setShowArtMgr] = useState(false);
   const [isSpectating, setIsSpectating] = useState(false);
   const [cardScale, setCardScaleState] = useState(() => CardSizeStore.load());
+
+  // Unlock 8-bit Web Audio on first user interaction + play soft UI click blips
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const onUnlock = () => SoundEngine.unlock();
+    const onClick = (e) => {
+      SoundEngine.unlock();
+      const target = e.target?.closest?.('button, .btn, .game-card-selectable');
+      if (target && !target.disabled) SoundEngine.playSfx('click');
+    };
+    document.addEventListener('pointerdown', onUnlock, { passive: true });
+    document.addEventListener('keydown', onUnlock, { passive: true });
+    document.addEventListener('click', onClick, { passive: true });
+    return () => {
+      document.removeEventListener('pointerdown', onUnlock);
+      document.removeEventListener('keydown', onUnlock);
+      document.removeEventListener('click', onClick);
+    };
+  }, []);
 
   // Applies globally via CSS var — every GameCard picks this up automatically,
   // wherever in the tree it's rendered, with no prop drilling needed.

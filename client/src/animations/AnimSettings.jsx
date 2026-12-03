@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { AudioSettingsStore, SoundEngine } from '../audio/SoundEngine';
 
 export const DEFAULT_ANIM_SETTINGS = {
   master: true,
@@ -143,6 +144,13 @@ function ToggleSwitch({ checked, onChange, disabled }) {
 
 export function AnimSettingsModal({ onClose, onTestBurst }) {
   const { settings, toggle, reset } = useAnimSettings();
+  const [audio, setAudio] = useState(() => AudioSettingsStore.load());
+  useEffect(() => AudioSettingsStore.subscribe(() => setAudio(AudioSettingsStore.load())), []);
+  const setAudioVal = (key, val) => {
+    AudioSettingsStore.set(key, val);
+    SoundEngine.unlock();
+    SoundEngine.syncVolumes();
+  };
 
   return (
     <AnimatePresence>
@@ -183,10 +191,10 @@ export function AnimSettingsModal({ onClose, onTestBurst }) {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
             <div>
               <div className="font-title" style={{ fontSize: 18, color: 'var(--c-purple)' }}>
-                ✨ Animation Settings
+                ✨ FX & 8-bit Sound Settings
               </div>
               <div style={{ fontSize: 11, color: 'var(--c-muted)', marginTop: 2 }}>
-                Toggle individual visual effects powered by Motion, Anime.js & tsParticles
+                Toggle animations (Motion, Anime.js, tsParticles) & 8-bit chiptune audio
               </div>
             </div>
             <button className="btn btn-secondary" style={{ padding: '5px 10px', fontSize: 12 }} onClick={onClose}>
@@ -251,9 +259,62 @@ export function AnimSettingsModal({ onClose, onTestBurst }) {
             ))}
           </div>
 
+          {/* 8-bit Audio & BGM Section */}
+          <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+            <div style={{ fontWeight: 800, fontSize: 13, color: 'var(--c-yellow)', marginBottom: 8 }}>
+              🎵 8-Bit Music & Sound Effects
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', borderRadius: 10, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 700, fontSize: 12, color: 'var(--c-text)' }}>🎶 8-Bit Background Music</div>
+                  <div style={{ fontSize: 10, color: 'var(--c-muted)', marginTop: 2 }}>Gentle chiptune melody loop</div>
+                </div>
+                <ToggleSwitch checked={!!audio.bgmEnabled} onChange={() => setAudioVal('bgmEnabled', !audio.bgmEnabled)} />
+              </div>
+
+              {audio.bgmEnabled && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 12px' }}>
+                  <span style={{ fontSize: 11, color: 'var(--c-muted)', minWidth: 85 }}>Music Volume</span>
+                  <input type="range" min="0" max="1" step="0.05" value={audio.bgmVolume}
+                    onChange={(e) => setAudioVal('bgmVolume', parseFloat(e.target.value))}
+                    style={{ flex: 1, accentColor: '#ff4fa3' }} />
+                  <span style={{ fontSize: 11, color: 'var(--c-text)', minWidth: 34, textAlign: 'right' }}>{Math.round(audio.bgmVolume * 100)}%</span>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', borderRadius: 10, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 700, fontSize: 12, color: 'var(--c-text)' }}>🔊 Game Sound Effects</div>
+                  <div style={{ fontSize: 10, color: 'var(--c-muted)', marginTop: 2 }}>Draw, place card, spells, Neigh, destroy, win</div>
+                </div>
+                <ToggleSwitch checked={!!audio.sfxEnabled} onChange={() => setAudioVal('sfxEnabled', !audio.sfxEnabled)} />
+              </div>
+
+              {audio.sfxEnabled && (
+                <>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 12px' }}>
+                    <span style={{ fontSize: 11, color: 'var(--c-muted)', minWidth: 85 }}>SFX Volume</span>
+                    <input type="range" min="0" max="1" step="0.05" value={audio.sfxVolume}
+                      onChange={(e) => setAudioVal('sfxVolume', parseFloat(e.target.value))}
+                      style={{ flex: 1, accentColor: '#b44fff' }} />
+                    <span style={{ fontSize: 11, color: 'var(--c-text)', minWidth: 34, textAlign: 'right' }}>{Math.round(audio.sfxVolume * 100)}%</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '8px 12px', borderRadius: 10, background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)' }}>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontWeight: 700, fontSize: 12, color: 'var(--c-text)' }}>🖱️ Button Click Blips</div>
+                      <div style={{ fontSize: 10, color: 'var(--c-muted)', marginTop: 2 }}>Soft 8-bit blip on UI buttons & cards</div>
+                    </div>
+                    <ToggleSwitch checked={!!audio.uiClick} onChange={() => setAudioVal('uiClick', !audio.uiClick)} />
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
           {/* Footer actions */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 16 }}>
-            <button className="btn btn-secondary" style={{ fontSize: 11, padding: '6px 12px' }} onClick={reset}>
+            <button className="btn btn-secondary" style={{ fontSize: 11, padding: '6px 12px' }} onClick={() => { reset(); AudioSettingsStore.reset(); SoundEngine.syncVolumes(); }}>
               ↺ Reset Defaults
             </button>
             <div style={{ display: 'flex', gap: 8 }}>
