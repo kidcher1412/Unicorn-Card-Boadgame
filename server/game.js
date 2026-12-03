@@ -53,6 +53,7 @@ class Game {
     this.discard = [];
     this.nursery = [];
     this.winner = null;
+    this.lastNeigh = null;
     this.log = [];
     this.pendingEffect = null;
     this.pendingEffectQueue = [];
@@ -498,6 +499,12 @@ class Game {
       this.pendingEffect = this.pendingEffectQueue.shift();
       return;
     }
+    const win = this.winner || this._checkWin();
+    if (win) {
+      if (!this.winner) { this.winner = win; this.addLog(`🎉 ${this.players[win].name} wins!`); }
+      this.phase = PHASES.GAME_OVER;
+      return;
+    }
     if (this._endTurnAfterEffects) { this._advanceTurn(); return; }
     this.phase = PHASES.END;
     this._endPhase();
@@ -506,6 +513,12 @@ class Game {
     this.pendingEffect = null;
     if (this.pendingEffectQueue.length > 0) {
       this.pendingEffect = this.pendingEffectQueue.shift();
+      return;
+    }
+    const win = this.winner || this._checkWin();
+    if (win) {
+      if (!this.winner) { this.winner = win; this.addLog(`🎉 ${this.players[win].name} wins!`); }
+      this.phase = PHASES.GAME_OVER;
       return;
     }
     if (this._endTurnAfterEffects) { this._advanceTurn(); return; }
@@ -892,6 +905,7 @@ class Game {
       this.addLog(`${player.name} Super Neigh! — ${neighedCard?.name || 'the Neigh'} is countered!`);
       this.neighChain.push({ card, playerId: pid });
       this.superNeighPendingCard = { card, playerId: pid };
+      this.lastNeigh = { playerId: pid, playerName: player.name, cardName: card.name, targetPlayerId: this.pendingCard?.playerId || null, targetCardName: this.pendingCard?.card?.name || null, ts: Date.now() };
       this.neighWindowOpenedAt = Date.now();
       this.neighPassed = new Set();
       return { ok:true, superNeighWindow:true };
@@ -908,6 +922,7 @@ class Game {
     this.superNeighWindow = true;
     this.neighChain = [{ card, playerId: pid }];
     this.superNeighPendingCard = { card, playerId: pid };
+    this.lastNeigh = { playerId: pid, playerName: player.name, cardName: card.name, targetPlayerId: this.pendingCard?.playerId || null, targetCardName: this.pendingCard?.card?.name || null, ts: Date.now() };
     this.neighWindowOpenedAt = Date.now();
     this.neighPassed = new Set();
     return { ok:true, superNeighWindow:true };
@@ -1715,7 +1730,21 @@ class Game {
 
   resolvePendingEffect(...a) {
     const _prev = this._srcName, _pt = this._srcType; this._srcName = (this.pendingEffect && this.pendingEffect.sourceName) || null; this._srcType = (this.pendingEffect && this.pendingEffect.sourceType) || null;
-    try { const r = this.resolvePendingEffectImpl(...a); this._reconcileLinkedSteals(); return r; } finally { this._srcName = _prev; this._srcType = _pt; }
+    try {
+      const r = this.resolvePendingEffectImpl(...a);
+      this._reconcileLinkedSteals();
+      if (!r?.error) {
+        const win = this.winner || this._checkWin();
+        if (win) {
+          if (!this.winner) { this.winner = win; this.addLog(`🎉 ${this.players[win].name} wins!`); }
+          this.phase = PHASES.GAME_OVER;
+          this.pendingEffect = null;
+          this.pendingEffectQueue = [];
+          return { ...(r && typeof r === 'object' ? r : { ok: true }), gameOver: true, winner: win };
+        }
+      }
+      return r;
+    } finally { this._srcName = _prev; this._srcType = _pt; }
   }
 
   resolvePendingEffectImpl(pid, selectedCardIds, extra) {
@@ -4077,6 +4106,7 @@ class Game {
       superNeighWindow:this.superNeighWindow,
       superNeighCard:this.superNeighWindow?this.superNeighPendingCard?.card:null,
       superNeighPlayerId:this.superNeighWindow?this.superNeighPendingCard?.playerId:null,
+      lastNeigh:this.lastNeigh,
       neighChainLength:this.superNeighWindow?this.neighChain.length:0,
       // Every opponent who could still Neigh this and hasn't yet passed or played
       // one — lets the client show "waiting on: X, Y" and knows when it can render

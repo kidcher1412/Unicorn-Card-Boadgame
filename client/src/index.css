@@ -308,3 +308,19 @@ body::before {
   .hand-hover-detail { left: 8px; right: 8px; width: auto; }
 }
 @media (hover: none) { .hand-hover-detail { display: none; } }
+
+/* ─── GPU-accelerated Card & Target Animations ──────────────────────────── */
+.game-card {
+  will-change: transform, box-shadow;
+}
+.game-card-selectable:hover {
+  transform: translateY(-5px) scale(1.04) !important;
+  box-shadow: 0 6px 20px rgba(180, 79, 255, 0.42) !important;
+}
+@keyframes target-ring-pulse {
+  0%, 100% { box-shadow: 0 0 14px rgba(255, 79, 163, 0.35); }
+  50% { box-shadow: 0 0 28px rgba(255, 79, 163, 0.75), 0 0 46px rgba(180, 79, 255, 0.35); }
+}
+.stable-target-highlight {
+  animation: target-ring-pulse 1.4s ease-in-out infinite;
+}

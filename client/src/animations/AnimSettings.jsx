@@ -1,0 +1,279 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+
+export const DEFAULT_ANIM_SETTINGS = {
+  master: true,
+  cardMotion: true,
+  cardPlayDraw: true,
+  targetingArrow: true,
+  screenShake: true,
+  destroyShatter: true,
+  particles: true,
+};
+
+export const ANIM_OPTION_META = [
+  {
+    key: 'cardMotion',
+    icon: '✨',
+    label: 'Card Spring & 3D Flip (Motion)',
+    desc: 'Smooth GPU spring physics when selecting, hovering, or revealing cards.',
+  },
+  {
+    key: 'cardPlayDraw',
+    icon: '🃏',
+    label: 'Draw, Enter Stable & Return to Hand',
+    desc: 'Cards fly from deck to hand, pop into stables, and shrink back when returned to hand.',
+  },
+  {
+    key: 'targetingArrow',
+    icon: '🏹',
+    label: 'Curved Spell & Targeting Arrows (Anime.js)',
+    desc: 'Glowing curved SVG arrows fly from caster to target and fade out on impact.',
+  },
+  {
+    key: 'screenShake',
+    icon: '💥',
+    label: 'Impact Screen Shake (Anime.js)',
+    desc: 'Subtle camera shake when spells hit, cards are destroyed, or Neighs clash.',
+  },
+  {
+    key: 'destroyShatter',
+    icon: '💔',
+    label: 'Destroy & Sacrifice Tear/Shatter (Anime.js)',
+    desc: 'Cards split in half and shatter into fragments when destroyed or sacrificed.',
+  },
+  {
+    key: 'particles',
+    icon: '🎆',
+    label: 'Magic Sparks & Particles (tsParticles)',
+    desc: 'Particle bursts for spells, Neighs, steals, sacrifices, and victory fireworks.',
+  },
+];
+
+export const AnimSettingsStore = {
+  KEY: 'uu_anim_settings',
+  listeners: new Set(),
+  load() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(this.KEY) || '{}');
+      return { ...DEFAULT_ANIM_SETTINGS, ...raw };
+    } catch {
+      return { ...DEFAULT_ANIM_SETTINGS };
+    }
+  },
+  save(settings) {
+    try {
+      localStorage.setItem(this.KEY, JSON.stringify(settings));
+    } catch {}
+    this._notify();
+  },
+  set(key, value) {
+    const cur = this.load();
+    cur[key] = !!value;
+    this.save(cur);
+  },
+  reset() {
+    this.save({ ...DEFAULT_ANIM_SETTINGS });
+  },
+  subscribe(fn) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  },
+  _notify() {
+    this.listeners.forEach((fn) => {
+      try { fn(); } catch {}
+    });
+  },
+};
+
+export function useAnimSettings() {
+  const [settings, setSettings] = useState(() => AnimSettingsStore.load());
+  useEffect(() => {
+    const sync = () => setSettings(AnimSettingsStore.load());
+    return AnimSettingsStore.subscribe(sync);
+  }, []);
+  const toggle = (key) => AnimSettingsStore.set(key, !settings[key]);
+  const reset = () => AnimSettingsStore.reset();
+  return { settings, toggle, reset };
+}
+
+export function isAnimEnabled(settings, key) {
+  if (!settings?.master) return false;
+  return settings[key] !== false;
+}
+
+function ToggleSwitch({ checked, onChange, disabled }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={onChange}
+      style={{
+        width: 42,
+        height: 24,
+        borderRadius: 999,
+        border: '1px solid rgba(255,255,255,0.18)',
+        background: checked ? 'linear-gradient(135deg, #ff4fa3, #b44fff)' : 'rgba(255,255,255,0.1)',
+        position: 'relative',
+        cursor: disabled ? 'not-allowed' : 'pointer',
+        opacity: disabled ? 0.45 : 1,
+        transition: 'background 0.2s',
+        flexShrink: 0,
+        padding: 0,
+      }}
+    >
+      <span
+        style={{
+          position: 'absolute',
+          top: 2,
+          left: checked ? 20 : 2,
+          width: 18,
+          height: 18,
+          borderRadius: '50%',
+          background: '#fff',
+          boxShadow: '0 1px 4px rgba(0,0,0,0.4)',
+          transition: 'left 0.18s cubic-bezier(0.34, 1.56, 0.64, 1)',
+        }}
+      />
+    </button>
+  );
+}
+
+export function AnimSettingsModal({ onClose, onTestBurst }) {
+  const { settings, toggle, reset } = useAnimSettings();
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 9990,
+          background: 'rgba(8, 4, 18, 0.78)',
+          backdropFilter: 'blur(6px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 16,
+        }}
+      >
+        <motion.div
+          initial={{ scale: 0.9, opacity: 0, y: 16 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          exit={{ scale: 0.92, opacity: 0, y: 12 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+          onClick={(e) => e.stopPropagation()}
+          className="panel"
+          style={{
+            width: '100%',
+            maxWidth: 480,
+            maxHeight: '88vh',
+            overflowY: 'auto',
+            padding: 20,
+            border: '1px solid rgba(180,79,255,0.45)',
+            boxShadow: '0 20px 60px rgba(0,0,0,0.65), 0 0 40px rgba(180,79,255,0.18)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+            <div>
+              <div className="font-title" style={{ fontSize: 18, color: 'var(--c-purple)' }}>
+                ✨ Animation Settings
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--c-muted)', marginTop: 2 }}>
+                Toggle individual visual effects powered by Motion, Anime.js & tsParticles
+              </div>
+            </div>
+            <button className="btn btn-secondary" style={{ padding: '5px 10px', fontSize: 12 }} onClick={onClose}>
+              ✕
+            </button>
+          </div>
+
+          {/* Master toggle */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              padding: '12px 14px',
+              borderRadius: 12,
+              background: settings.master ? 'rgba(180,79,255,0.14)' : 'rgba(255,255,255,0.04)',
+              border: `1px solid ${settings.master ? 'rgba(255,79,163,0.45)' : 'rgba(255,255,255,0.1)'}`,
+              marginBottom: 12,
+            }}
+          >
+            <div>
+              <div style={{ fontWeight: 800, fontSize: 13, color: '#fff' }}>🎬 Enable Game Animations</div>
+              <div style={{ fontSize: 11, color: 'var(--c-muted)', marginTop: 2 }}>
+                Master switch for all card, arrow, shake, shatter, and particle effects
+              </div>
+            </div>
+            <ToggleSwitch checked={settings.master} onChange={() => toggle('master')} />
+          </div>
+
+          {/* Individual toggles */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {ANIM_OPTION_META.map((opt) => (
+              <div
+                key={opt.key}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  padding: '10px 12px',
+                  borderRadius: 10,
+                  background: 'rgba(255,255,255,0.03)',
+                  border: '1px solid rgba(255,255,255,0.07)',
+                  opacity: settings.master ? 1 : 0.5,
+                }}
+              >
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: 700, fontSize: 12, color: 'var(--c-text)' }}>
+                    {opt.icon} {opt.label}
+                  </div>
+                  <div style={{ fontSize: 10, color: 'var(--c-muted)', marginTop: 2, lineHeight: 1.4 }}>
+                    {opt.desc}
+                  </div>
+                </div>
+                <ToggleSwitch
+                  checked={!!settings[opt.key]}
+                  disabled={!settings.master}
+                  onChange={() => toggle(opt.key)}
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* Footer actions */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 16 }}>
+            <button className="btn btn-secondary" style={{ fontSize: 11, padding: '6px 12px' }} onClick={reset}>
+              ↺ Reset Defaults
+            </button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              {onTestBurst && (
+                <button
+                  className="btn btn-secondary"
+                  style={{ fontSize: 11, padding: '6px 12px', borderColor: 'rgba(255,224,102,0.4)', color: 'var(--c-yellow)' }}
+                  onClick={onTestBurst}
+                >
+                  🎆 Test Effects
+                </button>
+              )}
+              <button className="btn btn-primary" style={{ fontSize: 12, padding: '6px 16px' }} onClick={onClose}>
+                Done
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+

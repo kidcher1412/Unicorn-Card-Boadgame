@@ -9,6 +9,11 @@
     "test:dom": "node test_dom.cjs"
   },
   "dependencies": {
+    "@tsparticles/engine": "^4.6.0",
+    "@tsparticles/react": "^4.6.0",
+    "@tsparticles/slim": "^4.6.0",
+    "animejs": "^5.0.0",
+    "motion": "^14.14.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },

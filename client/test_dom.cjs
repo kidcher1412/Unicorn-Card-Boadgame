@@ -17,6 +17,9 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
   const { window } = dom;
   global.window = window; global.document = window.document; global.localStorage = window.localStorage;
+  global.HTMLElement = window.HTMLElement; global.SVGElement = window.SVGElement; global.Element = window.Element;
+  global.requestAnimationFrame = window.requestAnimationFrame || (cb => setTimeout(() => cb(Date.now()), 16));
+  global.cancelAnimationFrame = window.cancelAnimationFrame || (id => clearTimeout(id));
   Object.defineProperty(global, 'navigator', { value: window.navigator, configurable: true });
   global.IS_REACT_ACT_ENVIRONMENT = true;
   window.HTMLElement.prototype.scrollIntoView = function () {};

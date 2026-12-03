@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { motion } from 'motion/react';
+import { AnimSettingsStore, AnimSettingsModal, useAnimSettings, isAnimEnabled } from './animations/AnimSettings';
+import { AnimationOverlay } from './animations/AnimationOverlay';
 
-const API_BASE = (import.meta.env.VITE_SERVER_URL || 'http://localhost:3001').replace(/\/$/, '');
-const APP_VERSION = import.meta.env.VITE_APP_VERSION || import.meta.env.VITE_VERSION || 'GUI:1.0.1+API:1.0.1alpha';
+const API_BASE = (import.meta.env?.VITE_SERVER_URL || 'http://localhost:3001').replace(/\/$/, '');
+const APP_VERSION = import.meta.env?.VITE_APP_VERSION || import.meta.env?.VITE_VERSION || 'GUI:1.0.1+API:1.0.1alpha';
 
 // ─── Card art store (localStorage, persists across sessions) ─────────────────
 const ArtStore = {
@@ -186,11 +189,23 @@ function GameCard({ card, selected, selectable, onClick, small, artMap }) {
   const art = artMap?.[card.name] || null;
   const bg  = TYPE_BG[card.type]  || '#1e1035';
   const clr = TYPE_CLR[card.type] || '#fff';
+  const motionOn = isAnimEnabled(AnimSettingsStore.load(), 'cardMotion');
+
+  const CardTag = motionOn ? motion.div : 'div';
+  const motionProps = motionOn
+    ? {
+        initial: { scale: 0.84, opacity: 0.5 },
+        animate: { scale: selected ? 1.06 : 1, y: selected ? -10 : 0, opacity: 1 },
+        transition: { type: 'spring', stiffness: 420, damping: 26 },
+      }
+    : {};
 
   return (
-    <div
-      className={`game-card ${small ? 'game-card-sm' : 'game-card-lg'}`}
+    <CardTag
+      data-card-id={card.id}
+      className={`game-card ${small ? 'game-card-sm' : 'game-card-lg'}${selectable ? ' game-card-selectable' : ''}`}
       onClick={selectable ? onClick : undefined}
+      {...motionProps}
       style={{
         width: sc(small ? 58 : 88), height: sc(small ? 82 : 124),
         borderRadius: 10,
@@ -201,7 +216,7 @@ function GameCard({ card, selected, selectable, onClick, small, artMap }) {
         cursor: selectable ? 'pointer' : 'default',
         touchAction: 'manipulation',
         transition: 'width 0.15s, height 0.15s, transform 0.15s, box-shadow 0.15s', flexShrink: 0, position: 'relative', overflow: 'hidden', userSelect: 'none',
-        transform: selected ? 'translateY(-10px) scale(1.06)' : 'none',
+        ...(motionOn ? {} : { transform: selected ? 'translateY(-10px) scale(1.06)' : 'none' }),
         boxShadow: selected ? '0 8px 24px rgba(255,79,163,0.5)' : selectable ? '0 0 10px rgba(180,79,255,0.25)' : 'none',
       }}
     >
@@ -228,7 +243,7 @@ function GameCard({ card, selected, selectable, onClick, small, artMap }) {
       {card.expansion && (
         <div style={{ position:'absolute', top:3, right:3, zIndex:2, width:5, height:5, borderRadius:'50%', background: EXP_META[card.expansion]?.color || '#888' }} />
       )}
-    </div>
+    </CardTag>
   );
 }
 
@@ -601,7 +616,7 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
   );
 
   return (
-    <div style={{
+    <div data-stable-pid={player.id} className={highlight ? 'stable-target-highlight' : undefined} style={{
       border:`2px solid ${highlight ? 'rgba(255,79,163,0.8)' : isCurrentTurn ? '#ffe066' : isMe ? 'rgba(180,79,255,0.7)' : 'rgba(255,255,255,0.07)'}`,
       borderRadius:12, padding:'8px 10px',
       background: isMe ? 'rgba(180,79,255,0.05)' : isCurrentTurn ? 'rgba(255,224,102,0.04)' : 'rgba(255,255,255,0.015)',
@@ -722,12 +737,18 @@ function CardZoom({ card, artMap, onClose }) {
   const art = artMap?.[card.name] || null;
   const bg  = TYPE_BG[card.type]  || '#1e1035';
   const clr = TYPE_CLR[card.type] || '#fff';
+  const motionOn = isAnimEnabled(AnimSettingsStore.load(), 'cardMotion');
   return (
     <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.82)', zIndex:950,
-      display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
-      <div onClick={e=>e.stopPropagation()} style={{ background:'var(--c-panel)', borderRadius:18, padding:20,
-        maxWidth:340, width:'90vw', boxShadow:'0 20px 60px rgba(0,0,0,0.8)', cursor:'default' }}
-        className="animate-bounce-in">
+      display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer', perspective: 1000 }}>
+      <motion.div
+        onClick={e=>e.stopPropagation()}
+        initial={motionOn ? { rotateY: -80, scale: 0.72, opacity: 0 } : false}
+        animate={{ rotateY: 0, scale: 1, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+        style={{ background:'var(--c-panel)', borderRadius:18, padding:20,
+          maxWidth:340, width:'90vw', boxShadow:'0 20px 60px rgba(0,0,0,0.8)', cursor:'default' }}
+      >
         {/* Large card art / emoji */}
         <div style={{ width:'100%', aspectRatio:'3/4', maxHeight:260, borderRadius:12, overflow:'hidden',
           background:bg, display:'flex', alignItems:'center', justifyContent:'center',
@@ -763,7 +784,7 @@ function CardZoom({ card, artMap, onClose }) {
         </div>
         <button className="btn btn-secondary" style={{ width:'100%', marginTop:14, justifyContent:'center' }}
           onClick={onClose}>Close</button>
-      </div>
+      </motion.div>
     </div>
   );
 }
@@ -828,6 +849,18 @@ function LeaveConfirm({ onConfirm, onCancel }) {
         </div>
       </div>
     </div>
+  );
+}
+
+function JoinAnimSettingsButton() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={()=>setOpen(true)}>
+        ✨ Animation Settings
+      </button>
+      {open && <AnimSettingsModal onClose={()=>setOpen(false)} />}
+    </>
   );
 }
 
@@ -944,6 +977,9 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
       <div style={{ marginTop:12, display:'flex', alignItems:'center', justifyContent:'center', gap:10 }}>
         <span style={{ fontSize:11, color:'var(--c-muted)' }}>🔍 Card size:</span>
         <CardSizeControl cardScale={cardScale} setCardScale={setCardScale} />
+      </div>
+      <div style={{ marginTop:10, textAlign:'center' }}>
+        <JoinAnimSettingsButton />
       </div>
 
       <div style={{ textAlign:'center', marginTop:12, fontSize:11, color:'var(--c-muted)', lineHeight:2 }}>
@@ -1379,6 +1415,13 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const [chatLog, setChatLog]       = useState([]);
   const [showLeave, setShowLeave]   = useState(false);
   const [showDebug, setShowDebug]   = useState(false);
+  const [showAnimSettings, setShowAnimSettings] = useState(false);
+  const [liveTargetArrow, setLiveTargetArrow]   = useState(null);
+  const { settings: animSettings } = useAnimSettings();
+  const boardRef       = useRef(null);
+  const animOverlayRef = useRef(null);
+  const prevStateRef   = useRef(null);
+  const cardRectsRef   = useRef({});
   // Local mode: which player's perspective we're viewing
   const [localViewPid, setLocalViewPid] = useState(playerId);
   const chatRef = useRef(null);
@@ -1394,14 +1437,31 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const { phase, pendingEffect, winCondition, neighWindow, neighBlocked, superNeighWindow } = state;
   const isMyEffect    = pendingEffect?.playerId === effectivePid; // true even on opponent's turn (e.g. AFU force-discard)
   const [recentNeigh, setRecentNeigh] = useState(null);
+  const lastNeighTsRef = useRef(null);
   useEffect(() => {
     if (state?.superNeighPlayerId) {
-      setRecentNeigh({ playerId: state.superNeighPlayerId, cardName: state.superNeighCard?.name || 'Neigh' });
+      setRecentNeigh({
+        playerId: state.superNeighPlayerId,
+        playerName: state.players?.[state.superNeighPlayerId]?.name || 'Someone',
+        cardName: state.superNeighCard?.name || 'Neigh',
+        targetCardName: state.pendingCard?.name || null,
+      });
     }
   }, [state?.superNeighPlayerId, state?.superNeighCard?.name]);
   useEffect(() => {
+    const ln = state?.lastNeigh;
+    if (!ln || ln.ts === lastNeighTsRef.current) return;
+    lastNeighTsRef.current = ln.ts;
+    setRecentNeigh({
+      playerId: ln.playerId,
+      playerName: ln.playerName || state.players?.[ln.playerId]?.name || 'Someone',
+      cardName: ln.cardName || 'Neigh',
+      targetCardName: ln.targetCardName || null,
+    });
+  }, [state?.lastNeigh?.ts]);
+  useEffect(() => {
     if (!recentNeigh) return;
-    const t = setTimeout(() => setRecentNeigh(null), 3500);
+    const t = setTimeout(() => setRecentNeigh(null), 8000);
     return () => clearTimeout(t);
   }, [recentNeigh]);
   const selCard       = me?.hand?.find(c => c.id === selCardId);
@@ -1719,8 +1779,194 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const phaseLabel = { beginning:'Beginning', draw:'Draw ↓', action:'Action ▶', end:'End', game_over:'Game Over' }[phase] || phase;
   const isHost = state.players[playerId]?.isHost;
 
+  const isTargetingActive = !!(
+    targetMode === 'stable' ||
+    targetMode === 'player' ||
+    needsStableClick ||
+    needsDestroyStep
+  );
+
+  useEffect(() => {
+    if (!isTargetingActive) setLiveTargetArrow(null);
+  }, [isTargetingActive]);
+
+  const handleBoardMouseMove = (e) => {
+    if (!isTargetingActive || !isAnimEnabled(animSettings, 'targetingArrow')) return;
+    let srcEl = selCardId ? document.querySelector(`[data-card-id="${selCardId}"]`) : null;
+    if (!srcEl) srcEl = document.querySelector(`[data-stable-pid="${effectivePid}"]`) || sidebarRef.current;
+    if (!srcEl) return;
+    const r = srcEl.getBoundingClientRect();
+    setLiveTargetArrow({
+      from: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
+      to: { x: e.clientX, y: e.clientY },
+      color: needsDestroyStep ? '#ff5555' : '#ff4fa3',
+    });
+  };
+
+  // Automatic state-diff animation engine (draw, enter/leave stable, shatter, return-to-hand, spells, neigh, win)
+  useEffect(() => {
+    const ov = animOverlayRef.current;
+    const prev = prevStateRef.current;
+    const getCenter = (el) => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      if (!r || (r.width === 0 && r.height === 0)) return null;
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    };
+    const getRectCenter = (r) => (r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null);
+    const getStableEl = (pid) => (pid ? document.querySelector(`[data-stable-pid="${pid}"]`) : null);
+    const getStableCenter = (pid) => getCenter(getStableEl(pid));
+    const getDeckCenter = () => getCenter(document.querySelector('[data-deck-badge="true"]'));
+    const getHandCenter = () => getCenter(sidebarRef.current);
+
+    if (prev && ov) {
+      const prevLogLen = prev.log?.length || 0;
+      const newLogs = (state.log || []).slice(prevLogLen).map((l) => (typeof l === 'string' ? l : l?.text || '')).join(' ').toLowerCase();
+
+      // 1. Draw card -> fly from deck to hand
+      const prevHand = prev.players?.[effectivePid]?.hand || [];
+      const curHand = state.players?.[effectivePid]?.hand || [];
+      if (curHand.length > prevHand.length && (state.deckCount ?? 0) < (prev.deckCount ?? 0)) {
+        const added = curHand.find((c) => !prevHand.some((p) => p.id === c.id));
+        const from = getDeckCenter();
+        const to = getHandCenter();
+        if (from && to && added) {
+          ov.launchFlight(from, to, added, 'draw');
+          ov.burstParticles(to.x, to.y, 'magic', 10);
+        }
+      }
+
+      // 2. Stable card diffs
+      const prevStableMap = {};
+      const curStableMap = {};
+      Object.entries(prev.players || {}).forEach(([pid, p]) => {
+        (p.stable || []).forEach((c) => { prevStableMap[c.id] = { pid, card: c }; });
+      });
+      Object.entries(state.players || {}).forEach(([pid, p]) => {
+        (p.stable || []).forEach((c) => { curStableMap[c.id] = { pid, card: c }; });
+      });
+
+      // Moved / Stolen between stables
+      Object.entries(curStableMap).forEach(([cid, cur]) => {
+        const was = prevStableMap[cid];
+        if (was && was.pid !== cur.pid) {
+          const from = getRectCenter(cardRectsRef.current[cid]) || getStableCenter(was.pid);
+          const to = getStableCenter(cur.pid);
+          if (from && to) {
+            ov.launchArrow(from, to, '#4fffa0', '🦄');
+            ov.burstParticles(to.x, to.y, 'steal', 18);
+          }
+        } else if (!was) {
+          const from = getRectCenter(cardRectsRef.current[cid]) || getStableCenter(state.currentPlayer) || getHandCenter();
+          const to = getStableCenter(cur.pid);
+          if (from && to) {
+            ov.launchFlight(from, to, cur.card, 'enter');
+            ov.burstParticles(to.x, to.y, 'magic', 14);
+          }
+        }
+      });
+
+      // Left stable (returned to hand vs destroyed/sacrificed)
+      Object.entries(prevStableMap).forEach(([cid, was]) => {
+        if (curStableMap[cid]) return;
+        const ownerHand = state.players?.[was.pid]?.hand || [];
+        const returnedToHand = ownerHand.some((c) => c.id === cid) || newLogs.includes('return') || newLogs.includes('hand');
+        if (returnedToHand) {
+          const from = getRectCenter(cardRectsRef.current[cid]) || getStableCenter(was.pid);
+          const to = was.pid === effectivePid ? getHandCenter() : getStableCenter(was.pid);
+          if (from && to) ov.launchFlight(from, to, was.card, 'return');
+        } else {
+          const rect = cardRectsRef.current[cid] || getStableEl(was.pid)?.getBoundingClientRect();
+          if (rect) {
+            const isSac = newLogs.includes('sacrific');
+            ov.launchShatter(rect, was.card, isSac ? 'sacrifice' : 'destroy');
+            ov.triggerShake(0.95);
+          }
+        }
+      });
+
+      // 3. Neigh / Super Neigh clash
+      const neighActor = state.superNeighPlayerId || (state.lastNeigh?.ts && state.lastNeigh.ts !== prev.lastNeigh?.ts ? state.lastNeigh.playerId : null);
+      if (neighActor && neighActor !== prev.superNeighPlayerId) {
+        const from = getStableCenter(neighActor);
+        const to = getStableCenter(state.lastNeigh?.targetPlayerId || state.pendingCardPlayerId || state.currentPlayer);
+        if (from && to) {
+          ov.launchArrow(from, to, '#ff9a3c', '🙅 NEIGH!');
+          ov.triggerShake(1.15);
+          ov.burstParticles(to.x, to.y, 'neigh', 26);
+        }
+      }
+
+      // 4. Spell / Effect targeting another player
+      if (state.pendingEffect && (!prev.pendingEffect || state.pendingEffect.type !== prev.pendingEffect.type)) {
+        const tgt = state.pendingEffect.targetPlayerId;
+        const src = state.pendingEffect.playerId || state.currentPlayer;
+        if (tgt && src && tgt !== src) {
+          const from = getStableCenter(src);
+          const to = getStableCenter(tgt);
+          if (from && to) {
+            ov.launchArrow(from, to, '#ffe066', '✨');
+            ov.triggerShake(0.75);
+            ov.burstParticles(to.x, to.y, 'magic', 20);
+          }
+        }
+      }
+
+      // 5. Winner fireworks
+      if (state.winner && !prev.winner && typeof window !== 'undefined') {
+        const w = window.innerWidth || 1000;
+        const h = window.innerHeight || 700;
+        ov.burstParticles(w * 0.5, h * 0.35, 'victory', 34);
+        setTimeout(() => ov.burstParticles(w * 0.28, h * 0.45, 'victory', 28), 260);
+        setTimeout(() => ov.burstParticles(w * 0.72, h * 0.45, 'victory', 28), 520);
+      }
+    }
+
+    prevStateRef.current = state;
+    let rafId = null;
+    if (typeof requestAnimationFrame === 'function') {
+      rafId = requestAnimationFrame(() => {
+        try {
+          const nextRects = {};
+          document.querySelectorAll('[data-card-id]').forEach((el) => {
+            const id = el.getAttribute('data-card-id');
+            if (id) nextRects[id] = el.getBoundingClientRect();
+          });
+          cardRectsRef.current = nextRects;
+        } catch {}
+      });
+    }
+    return () => { if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId); };
+  }, [state, effectivePid]);
+
+  const runTestEffects = () => {
+    const ov = animOverlayRef.current;
+    if (!ov || typeof window === 'undefined') return;
+    const w = window.innerWidth || 1000;
+    const h = window.innerHeight || 700;
+    ov.launchArrow({ x: w * 0.25, y: h * 0.7 }, { x: w * 0.65, y: h * 0.3 }, '#ffe066', '✨ SPELL!');
+    setTimeout(() => {
+      ov.triggerShake(1.0);
+      ov.burstParticles(w * 0.65, h * 0.3, 'magic', 26);
+    }, 320);
+  };
+
   return (
-    <div style={{ display:'flex', height:'100%', overflow:'hidden', flexDirection:'column' }}>
+    <div ref={boardRef} onMouseMove={handleBoardMouseMove} style={{ display:'flex', height:'100%', overflow:'hidden', flexDirection:'column' }}>
+      <AnimationOverlay ref={animOverlayRef} settings={animSettings} boardRef={boardRef} artMap={artMap} liveTargetArrow={liveTargetArrow} />
+      {showAnimSettings && <AnimSettingsModal onClose={()=>setShowAnimSettings(false)} onTestBurst={runTestEffects} />}
+      {recentNeigh && !superNeighWindow && (
+        <div className="animate-bounce-in" style={{
+          position: 'fixed', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 9600,
+          background: 'rgba(30, 16, 53, 0.95)', border: '1.5px solid #ff4fa3',
+          boxShadow: '0 8px 28px rgba(255,79,163,0.45)', borderRadius: 999,
+          padding: '6px 16px', fontSize: 12, fontWeight: 800, color: '#fff',
+          display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'none', whiteSpace: 'nowrap',
+        }}>
+          <span>🙅</span>
+          <span><span style={{ color: '#ff4fa3' }}>{recentNeigh.playerName}</span> played <span style={{ color: '#ffe066' }}>{recentNeigh.cardName}</span>{recentNeigh.targetCardName ? ` on ${recentNeigh.targetCardName}` : ''}!</span>
+        </div>
+      )}
       {showLeave && <LeaveConfirm onConfirm={onLeave} onCancel={()=>setShowLeave(false)} />}
       {zoomedCard && <CardZoom card={zoomedCard} artMap={artMap} onClose={()=>setZoomedCard(null)} />}
       {showDiscardPile && (
@@ -1741,10 +1987,11 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           {localMode && <span style={{ fontSize:10, background:'rgba(79,255,160,0.15)', color:'var(--c-green)', borderRadius:4, padding:'2px 6px', fontWeight:700 }}>🖥️ LOCAL</span>}
           {debugMode && <button className="btn btn-secondary" style={{ fontSize:10, padding:'3px 8px', color:'var(--c-orange)' }} onClick={()=>setShowDebug(v=>!v)}>🐛 DEBUG</button>}
           <CardSizeControl cardScale={cardScale} setCardScale={setCardScale} compact />
+          <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 9px' }} onClick={()=>setShowAnimSettings(true)} title="Animation & FX Settings">✨ FX</button>
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap', rowGap:6 }}>
           <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',rowGap:6}}>
-            <span style={{ fontSize:11, color:'var(--c-muted)' }}>📦{state.deckCount} <span style={{cursor:'pointer',textDecoration:'underline dotted'}} onClick={()=>setShowDiscardPile(true)} title="Browse discard pile">🗑{state.discardCount}</span>{state.removedFromGameCount>0?` 🚫${state.removedFromGameCount}`:''}</span>
+            <span data-deck-badge="true" style={{ fontSize:11, color:'var(--c-muted)' }}>📦{state.deckCount} <span style={{cursor:'pointer',textDecoration:'underline dotted'}} onClick={()=>setShowDiscardPile(true)} title="Browse discard pile">🗑{state.discardCount}</span>{state.removedFromGameCount>0?` 🚫${state.removedFromGameCount}`:''}</span>
             {state.discardTop && (
               <div style={{display:'flex',alignItems:'center',gap:5,cursor:'pointer'}}
                 onMouseEnter={()=>setHoverCard(state.discardTop)}
@@ -2986,7 +3233,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                 const isTurn = state.currentPlayer === pid;
                 const usedNeigh = state.superNeighPlayerId === pid ? (state.superNeighCard?.name || 'Neigh') : (recentNeigh?.playerId === pid ? recentNeigh.cardName : null);
                 const statusBadge = usedNeigh
-                  ? { text: `⚡ Moderate use ${usedNeigh}`, bg: 'rgba(255,79,163,0.22)', color: '#ff4fa3', border: 'rgba(255,79,163,0.55)' }
+                  ? { text: `🙅 Used ${usedNeigh}!`, bg: 'rgba(255,79,163,0.24)', color: '#ff4fa3', border: 'rgba(255,79,163,0.65)' }
                   : state.pendingEffect?.playerId === pid
                   ? { text: '⚙️ Processing…', bg: 'rgba(79,200,255,0.18)', color: '#4fc8ff', border: 'rgba(79,200,255,0.45)' }
                   : isTurn
@@ -3026,7 +3273,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                 isCurrentTurn={state.currentPlayer === effectivePid}
                 statusBadge={
                   (state.superNeighPlayerId === effectivePid || recentNeigh?.playerId === effectivePid)
-                    ? { text: `⚡ Moderate use ${state.superNeighPlayerId === effectivePid ? (state.superNeighCard?.name || 'Neigh') : recentNeigh.cardName}`, bg: 'rgba(255,79,163,0.22)', color: '#ff4fa3', border: 'rgba(255,79,163,0.55)' }
+                    ? { text: `🙅 Used ${state.superNeighPlayerId === effectivePid ? (state.superNeighCard?.name || 'Neigh') : recentNeigh.cardName}!`, bg: 'rgba(255,79,163,0.24)', color: '#ff4fa3', border: 'rgba(255,79,163,0.65)' }
                     : state.pendingEffect?.playerId === effectivePid
                     ? { text: '⚙️ Processing…', bg: 'rgba(79,200,255,0.18)', color: '#4fc8ff', border: 'rgba(79,200,255,0.45)' }
                     : state.currentPlayer === effectivePid
@@ -3367,7 +3614,7 @@ export default function App() {
     if (isSpectating) return; // spectator screen doesn't change based on phase
     const p = msg.state.phase;
     if      (p === 'waiting')   setScreen('lobby');
-    else if (p === 'game_over') setScreen('gameover');
+    else if (p === 'game_over' || msg.state.winner) setScreen('gameover');
     else                        setScreen('game');
   });
 
