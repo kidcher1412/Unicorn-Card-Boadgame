@@ -1393,6 +1393,17 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const currentPlayer = state.players[state.currentPlayer];
   const { phase, pendingEffect, winCondition, neighWindow, neighBlocked, superNeighWindow } = state;
   const isMyEffect    = pendingEffect?.playerId === effectivePid; // true even on opponent's turn (e.g. AFU force-discard)
+  const [recentNeigh, setRecentNeigh] = useState(null);
+  useEffect(() => {
+    if (state?.superNeighPlayerId) {
+      setRecentNeigh({ playerId: state.superNeighPlayerId, cardName: state.superNeighCard?.name || 'Neigh' });
+    }
+  }, [state?.superNeighPlayerId, state?.superNeighCard?.name]);
+  useEffect(() => {
+    if (!recentNeigh) return;
+    const t = setTimeout(() => setRecentNeigh(null), 3500);
+    return () => clearTimeout(t);
+  }, [recentNeigh]);
   const selCard       = me?.hand?.find(c => c.id === selCardId);
   // Tooltip for whatever card the mouse is over. A hand card that has since left the hand (just played) is ignored.
   const hoverShown = !!hoverCard && (!(me?.hand||[]).some(c => c.id === hoverCard.id) ? !hoverCard._fromHand : true);
@@ -2973,10 +2984,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
             <div className="game-board-opponents" style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))', gap:8 }}>
               {state.playerOrder.filter(pid=>pid!==effectivePid).map(pid => {
                 const isTurn = state.currentPlayer === pid;
-                const statusBadge = state.superNeighPlayerId === pid
-                  ? { text: `⚡ Moderate use ${state.superNeighCard?.name || 'Neigh'}`, bg: 'rgba(255,79,163,0.22)', color: '#ff4fa3', border: 'rgba(255,79,163,0.55)' }
-                  : state.pendingCardPlayerId === pid
-                  ? { text: '⏳ Wait Neigh…', bg: 'rgba(255,224,102,0.18)', color: '#ffe066', border: 'rgba(255,224,102,0.45)' }
+                const usedNeigh = state.superNeighPlayerId === pid ? (state.superNeighCard?.name || 'Neigh') : (recentNeigh?.playerId === pid ? recentNeigh.cardName : null);
+                const statusBadge = usedNeigh
+                  ? { text: `⚡ Moderate use ${usedNeigh}`, bg: 'rgba(255,79,163,0.22)', color: '#ff4fa3', border: 'rgba(255,79,163,0.55)' }
                   : state.pendingEffect?.playerId === pid
                   ? { text: '⚙️ Processing…', bg: 'rgba(79,200,255,0.18)', color: '#4fc8ff', border: 'rgba(79,200,255,0.45)' }
                   : isTurn
@@ -3015,10 +3025,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
               <Stable player={me} isMe={true}
                 isCurrentTurn={state.currentPlayer === effectivePid}
                 statusBadge={
-                  state.superNeighPlayerId === effectivePid
-                    ? { text: `⚡ Moderate use ${state.superNeighCard?.name || 'Neigh'}`, bg: 'rgba(255,79,163,0.22)', color: '#ff4fa3', border: 'rgba(255,79,163,0.55)' }
-                    : state.pendingCardPlayerId === effectivePid
-                    ? { text: '⏳ Wait Neigh…', bg: 'rgba(255,224,102,0.18)', color: '#ffe066', border: 'rgba(255,224,102,0.45)' }
+                  (state.superNeighPlayerId === effectivePid || recentNeigh?.playerId === effectivePid)
+                    ? { text: `⚡ Moderate use ${state.superNeighPlayerId === effectivePid ? (state.superNeighCard?.name || 'Neigh') : recentNeigh.cardName}`, bg: 'rgba(255,79,163,0.22)', color: '#ff4fa3', border: 'rgba(255,79,163,0.55)' }
                     : state.pendingEffect?.playerId === effectivePid
                     ? { text: '⚙️ Processing…', bg: 'rgba(79,200,255,0.18)', color: '#4fc8ff', border: 'rgba(79,200,255,0.45)' }
                     : state.currentPlayer === effectivePid
