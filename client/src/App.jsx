@@ -968,8 +968,9 @@ function DiscardPileBrowser({ pile, artMap, onZoom, onClose }) {
             </div>
           )}
           {filtered.map((card,i) => (
-            <div key={card.id+'-'+i} style={{ cursor:'pointer' }} onClick={()=>onZoom(card)} title={card.name}>
+            <div key={card.id+'-'+i} style={{ position:'relative', display:'inline-block', cursor:'pointer' }} onClick={()=>onZoom(card)} title={card.name}>
               <GameCard card={card} small artMap={artMap} />
+              <ZoomButton card={card} onZoom={onZoom} small />
             </div>
           ))}
         </div>
@@ -2555,9 +2556,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   <div style={{fontSize:11,color:'var(--c-muted)',marginBottom:6}}>{multi ? `Choose exactly ${need} (${multiSelIds.length}/${need} selected):` : `${pendingEffect.options.length} card${pendingEffect.options.length!==1?'s':''} found — click one to take it:`}</div>
                   <div className="card-row" style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8,maxHeight:200,overflowY:'auto'}}>
                     {pendingEffect.options.map(c=>(
-                      <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)} style={{cursor:'pointer'}}
+                      <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
+                        onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
+                        style={{position:'relative',display:'inline-block',cursor:'pointer'}}
                         onClick={()=>multi ? setMultiSelIds(prev=>prev.includes(c.id)?prev.filter(x=>x!==c.id):(prev.length<need?[...prev,c.id]:prev)) : send({type:'resolve_effect',selectedCardIds:[c.id]})}>
                         <GameCard card={c} small artMap={artMap} selectable selected={multi && multiSelIds.includes(c.id)} />
+                        <ZoomButton card={c} onZoom={setZoomedCard} small />
                       </div>
                     ))}
                   </div>
@@ -2575,9 +2579,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   <div style={{fontSize:11,color:'var(--c-muted)',marginBottom:6}}>{multi ? `Choose exactly ${need} (${multiSelIds.length}/${need} selected):` : `${pendingEffect.options.length} card${pendingEffect.options.length!==1?'s':''} in discard — click one:`}</div>
                   <div className="card-row" style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8,maxHeight:200,overflowY:'auto'}}>
                     {pendingEffect.options.map(c=>(
-                      <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)} style={{cursor:'pointer'}}
+                      <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
+                        onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
+                        style={{position:'relative',display:'inline-block',cursor:'pointer'}}
                         onClick={()=>multi ? setMultiSelIds(prev=>prev.includes(c.id)?prev.filter(x=>x!==c.id):(prev.length<need?[...prev,c.id]:prev)) : send({type:'resolve_effect',selectedCardIds:[c.id]})}>
                         <GameCard card={c} small artMap={artMap} selectable selected={multi && multiSelIds.includes(c.id)} />
+                        <ZoomButton card={c} onZoom={setZoomedCard} small />
                       </div>
                     ))}
                   </div>
@@ -2632,9 +2639,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                 <div>
                   <div className="card-row" style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8}}>
                     {pendingEffect.options.map(c=>(
-                      <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)} style={{cursor:'pointer'}}
+                      <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
+                        onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
+                        style={{position:'relative',display:'inline-block',cursor:'pointer'}}
                         onClick={()=>send({type:'resolve_effect',selectedCardIds:[c.id]})}>
                         <GameCard card={c} small artMap={artMap} selectable />
+                        <ZoomButton card={c} onZoom={setZoomedCard} small />
                       </div>
                     ))}
                   </div>
@@ -2648,7 +2658,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   <div className="card-row" style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8}}>
                     {pendingEffect.options.map((c,i)=>(
                       <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
-                        style={{cursor:'pointer',position:'relative'}}
+                        onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
+                        style={{cursor:'pointer',position:'relative',display:'inline-block'}}
                         onClick={()=>{
                           if(pendingEffect.type!=='look_deck_return_same'){
                             const cur=selCardId?selCardId.split(',').filter(Boolean):[];
@@ -2656,6 +2667,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                           }
                         }}>
                         <GameCard card={c} small artMap={artMap} selectable={pendingEffect.type!=='look_deck_return_same'} selected={selCardId?.includes(c.id)} />
+                        <ZoomButton card={c} onZoom={setZoomedCard} small />
                         {selCardId?.includes(c.id) && (
                           <div style={{position:'absolute',top:2,left:2,background:'var(--c-purple)',color:'white',borderRadius:'50%',width:14,height:14,fontSize:8,display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800}}>
                             {selCardId.split(',').indexOf(c.id)+1}
@@ -2683,9 +2695,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                 <div>
                   <div className="card-row" style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8}}>
                     {pendingEffect.revealedHand.map(c=>(
-                      <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)} style={{cursor:'pointer'}}
+                      <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
+                        onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
+                        style={{position:'relative',display:'inline-block',cursor:'pointer'}}
                         onClick={()=>send({type:'resolve_effect',selectedCardIds:[c.id]})}>
                         <GameCard card={c} small artMap={artMap} selectable />
+                        <ZoomButton card={c} onZoom={setZoomedCard} small />
                       </div>
                     ))}
                   </div>
@@ -2698,9 +2713,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                 <div>
                   <div className="card-row" style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8}}>
                     {pendingEffect.options.map(c=>(
-                      <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)} style={{cursor:'pointer'}}
+                      <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
+                        onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
+                        style={{position:'relative',display:'inline-block',cursor:'pointer'}}
                         onClick={()=>send({type:'resolve_effect',selectedCardIds:[c.id]})}>
                         <GameCard card={c} small artMap={artMap} selectable />
+                        <ZoomButton card={c} onZoom={setZoomedCard} small />
                       </div>
                     ))}
                   </div>
@@ -3046,7 +3064,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
               {/* ── Americorn: pick opponent to pull a random card from ──────── */}
               {pendingEffect?.type==='give_card_to_player' && isMyEffect && (
                 <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center',marginTop:6}}>
-                  {pendingEffect.card && <GameCard card={pendingEffect.card} artMap={artMap} small />}
+                  {pendingEffect.card && (
+                    <div style={{position:'relative',display:'inline-block'}} onContextMenu={e=>{ e.preventDefault(); setZoomedCard(pendingEffect.card); }}>
+                      <GameCard card={pendingEffect.card} artMap={artMap} small />
+                      <ZoomButton card={pendingEffect.card} onZoom={setZoomedCard} small />
+                    </div>
+                  )}
                   {opponents.map(p=>(
                     <button key={p} className="btn btn-primary" style={{fontSize:11}}
                       onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{targetPlayerId:p}})}>

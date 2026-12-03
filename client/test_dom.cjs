@@ -290,6 +290,19 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     ok(!('options' in sForP1.activeEffect), 'activeEffect does not leak secret options');
   }
 
+  console.log('\n── Zoom button on pile/deck/discard pickers ──');
+  {
+    const sent = [];
+    const sample = JSON.parse(JSON.stringify(state.players.p1.hand[0] || state.players.p2.stable[0]));
+    await prompt({ type: 'from_discard_pick', playerId: 'p1', options: [{ ...sample, id: 'z1', name: 'Zoomed Discard Card', description: 'Zoom detail text here' }], count: 1 }, sent);
+    const cardEl = document.querySelector('[data-card-id="z1"]');
+    const zoomBtn = cardEl && cardEl.parentElement && cardEl.parentElement.querySelector('.zoom-btn');
+    ok(!!zoomBtn, 'discard picker card has a .zoom-btn magnifying glass');
+    await act(async () => { zoomBtn.click(); });
+    ok(sent.length === 0, 'clicking .zoom-btn does not select/send the card');
+    ok(text().includes('Zoom detail text here'), 'clicking .zoom-btn opens CardZoom modal with description');
+  }
+
   console.log(`\n── Results: ${passes} passed, ${fails} failed ──`);
   process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
