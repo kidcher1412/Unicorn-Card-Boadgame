@@ -1831,7 +1831,14 @@ class Game {
       for (const ch of (eff.choices||[])) {
         if (sel.includes(ch.cardId)) {
           const sc = player.stable.find(c=>c.id===ch.cardId);
-          if (sc && this._queueBeginningEffect(sc, pid) === 'END_TURN') endTurn = true;
+          if (sc) {
+            const qLenBefore = this.pendingEffectQueue.length;
+            const seqBefore = this._effectSeq;
+            if (this._queueBeginningEffect(sc, pid) === 'END_TURN') endTurn = true;
+            else if (this.pendingEffectQueue.length === qLenBefore && this._effectSeq === seqBefore) {
+              this._emitEffectEvent({ kind:'activate', actorId:pid, sourceCard:this._compactCard(sc), sourcePlayerId:pid });
+            }
+          }
         }
       }
       if (endTurn) {
@@ -4200,7 +4207,7 @@ class Game {
         type:this.pendingEffect.type,
         playerId:this.pendingEffect.playerId,
         targetPlayerId:this.pendingEffect.targetPlayerId || null,
-        sourceCardId:this.pendingEffect.sourceCardId || this.pendingEffect.choices?.[0]?.cardId || null,
+        sourceCardId:this.pendingEffect.sourceCardId || null,
         sourceCard:this.pendingEffect.sourceCard || null,
         source:this.pendingEffect.source || null,
         fromBeginning:!!this.pendingEffect.fromBeginning,

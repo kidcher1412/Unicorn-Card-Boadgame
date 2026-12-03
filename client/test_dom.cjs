@@ -319,6 +319,46 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     ok(g3.currentPlayer !== firstTurn && g3._pendingTurnAdvance === false, 'flushPendingTurnAdvance advances to the next player');
   }
 
+  console.log('\n── Beginning optional choices: subset checkmark toggle & server stateFor ──');
+  {
+    const g4 = new Game('ROOM4');
+    g4.addPlayer('p1', 'Alice', { isHost: true });
+    g4.addPlayer('p2', 'Bob', { isHost: false });
+    g4.startGame();
+    g4._queueEffect({
+      type: 'beginning_optional_choices',
+      playerId: 'p1',
+      choices: [
+        { cardId: 'c1', cardName: 'Glitter Bomb', description: 'Sacrifice a card, destroy a card' },
+        { cardId: 'c2', cardName: 'Claw Machine', description: 'Discard a card, draw a card' },
+        { cardId: 'c3', cardName: 'Stable Artillery', description: 'Discard 2 cards, destroy a Unicorn' },
+      ],
+    });
+    const s4 = g4.stateFor('p1');
+    ok(s4.activeEffect?.sourceCardId === null, 'beginning_optional_choices does not prematurely set activeEffect.sourceCardId');
+
+    const sent4 = [];
+    await prompt(s4.pendingEffect, sent4);
+    const toggleBtn = (name) => [...document.querySelectorAll('button')].find(b => b.textContent.includes(name));
+    ok(!!toggleBtn('Activate Selected (0)') && toggleBtn('Activate Selected (0)').disabled, 'Activate Selected (0) is disabled initially');
+    await act(async () => { toggleBtn('Glitter Bomb').click(); });
+    await act(async () => { toggleBtn('Stable Artillery').click(); });
+    ok(sent4.length === 0, 'toggling choices does not send immediately');
+    ok(!!toggleBtn('Activate Selected (2)') && !toggleBtn('Activate Selected (2)').disabled, 'Activate Selected (2) enables after toggling 2 cards');
+    await act(async () => { toggleBtn('Activate Selected (2)').click(); });
+    ok(sent4.length === 1 && JSON.stringify(sent4[0].selectedCardIds) === '["c1","c3"]', 'Activate Selected sends exactly the 2 toggled cardIds', JSON.stringify(sent4[0]));
+
+    const sent4All = [];
+    await prompt(s4.pendingEffect, sent4All);
+    await act(async () => { toggleBtn('Activate All').click(); });
+    ok(sent4All.length === 1 && JSON.stringify(sent4All[0].selectedCardIds) === '["c1","c2","c3"]', 'Activate All sends all 3 cardIds');
+
+    const sent4Skip = [];
+    await prompt(s4.pendingEffect, sent4Skip);
+    await act(async () => { toggleBtn('Skip All').click(); });
+    ok(sent4Skip.length === 1 && JSON.stringify(sent4Skip[0].selectedCardIds) === '[]', 'Skip All sends empty selection');
+  }
+
   console.log(`\n── Results: ${passes} passed, ${fails} failed ──`);
   process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

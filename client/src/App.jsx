@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import { AnimSettingsStore, AnimSettingsModal, useAnimSettings, isAnimEnabled } from './animations/AnimSettings';
@@ -334,7 +334,7 @@ function GameCard({ card, selected, selectable, onClick, small, artMap }) {
   const art = artMap?.[card.name] || null;
   const bg  = TYPE_BG[card.type]  || '#1e1035';
   const clr = TYPE_CLR[card.type] || '#fff';
-  const motionOn = isAnimEnabled(AnimSettingsStore.load(), 'cardMotion');
+  const motionOn = isAnimEnabled(AnimSettingsStore.load(), 'cardMotion') && (typeof navigator === 'undefined' || !/jsdom/i.test(navigator.userAgent || ''));
 
   const CardTag = motionOn ? motion.div : 'div';
   const motionProps = motionOn
@@ -742,26 +742,29 @@ function ArtManager({ onClose }) {
 }
 
 // ─── Stable component ─────────────────────────────────────────────────────────
-function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, selectedCardId, selectedCardIds, highlight, winCondition, artMap, onHover, onZoom, allowOwnClick }) {
+function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, selectedCardId, selectedCardIds, highlight, winCondition, artMap, onHover, onZoom, allowOwnClick, castingCard, heldCardIds }) {
   const count = player.unicornCount || 0;
   const close = count >= (winCondition || 7) - 1;
 
   const unicorns   = player.stable.filter(c => ['baby_unicorn','basic_unicorn','magical_unicorn'].includes(c.type));
   const modifiers  = player.stable.filter(c => c.type === 'upgrade' || c.type === 'downgrade');
 
-  const renderCard = (card) => (
-    <div key={card.id} style={{ position:'relative', display:'inline-block' }}
-      onMouseEnter={()=>onHover&&onHover(card)}
-      onMouseLeave={()=>onHover&&onHover(null)}
-      onContextMenu={e=>{ e.preventDefault(); onZoom&&onZoom(card); }}>
-      <GameCard card={card} small artMap={artMap}
-        selectable={(highlight && !isMe) || (allowOwnClick && isMe)}
-        selected={selectedCardId === card.id || !!selectedCardIds?.includes(card.id)}
-        onClick={() => onCardSelect?.(player.id, card.id)}
-      />
-      <ZoomButton card={card} onZoom={onZoom} small />
-    </div>
-  );
+  const renderCard = (card) => {
+    const isHeld = !!heldCardIds?.has(card.id);
+    return (
+      <div key={card.id} style={{ position:'relative', display:'inline-block', opacity: isHeld ? 0.96 : 1 }}
+        onMouseEnter={()=>onHover&&onHover(card)}
+        onMouseLeave={()=>onHover&&onHover(null)}
+        onContextMenu={e=>{ e.preventDefault(); onZoom&&onZoom(card); }}>
+        <GameCard card={card} small artMap={artMap}
+          selectable={!isHeld && ((highlight && !isMe) || (allowOwnClick && isMe))}
+          selected={selectedCardId === card.id || !!selectedCardIds?.includes(card.id)}
+          onClick={isHeld ? undefined : (() => onCardSelect?.(player.id, card.id))}
+        />
+        <ZoomButton card={card} onZoom={onZoom} small />
+      </div>
+    );
+  };
 
   return (
     <div data-stable-pid={player.id} className={highlight ? 'stable-panel stable-target-highlight' : 'stable-panel'} style={{
@@ -796,6 +799,27 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
         {!player.connected && <span style={{ fontSize:10, color:'var(--c-red)' }}>● offline</span>}
         {(player.handLimit || 7) < 7 && <span style={{ fontSize:10, color:'var(--c-red)', background:'rgba(255,85,85,0.15)', borderRadius:4, padding:'1px 5px' }}>hand≤{player.handLimit}</span>}
       </div>
+
+      {/* Activating / casting card displayed directly in this player's area */}
+      {castingCard && (
+        <div
+          data-cast-for={player.id}
+          onMouseEnter={()=>onHover&&onHover(castingCard)}
+          onMouseLeave={()=>onHover&&onHover(null)}
+          onContextMenu={e=>{ e.preventDefault(); onZoom&&onZoom(castingCard); }}
+          style={{
+            display:'inline-flex', alignItems:'center', gap:8, padding:'4px 10px', marginBottom:6,
+            borderRadius:10, background:'rgba(255,224,102,0.14)', border:'1.5px solid rgba(255,224,102,0.78)',
+            boxShadow:'0 0 18px rgba(255,224,102,0.35)',
+          }}
+        >
+          <GameCard card={castingCard} small artMap={artMap} />
+          <div style={{ fontSize:10, lineHeight:1.35 }}>
+            <div style={{ fontWeight:900, color:'#ffe066', textTransform:'uppercase', letterSpacing:0.5 }}>✨ Activating</div>
+            <div style={{ fontWeight:800, color:'#fff' }}>{castingCard.emoji} {castingCard.name}</div>
+          </div>
+        </div>
+      )}
 
       {/* Unicorn row */}
       <div className="card-row" style={{ display:'flex', flexWrap:'wrap', gap:4, minHeight:36 }}>
@@ -885,7 +909,7 @@ function CardZoom({ card, artMap, onClose }) {
   const art = artMap?.[card.name] || null;
   const bg  = TYPE_BG[card.type]  || '#1e1035';
   const clr = TYPE_CLR[card.type] || '#fff';
-  const motionOn = isAnimEnabled(AnimSettingsStore.load(), 'cardMotion');
+  const motionOn = isAnimEnabled(AnimSettingsStore.load(), 'cardMotion') && (typeof navigator === 'undefined' || !/jsdom/i.test(navigator.userAgent || ''));
   return (
     <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.82)', zIndex:950,
       display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer', perspective: 1000 }}>
@@ -1587,7 +1611,20 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const lastSpotlightIdRef = useRef(null);
   const lastFieldSpinKeyRef = useRef(null);
   const lastEffectSeqRef = useRef(0);
+  const lastLayoutSeqRef = useRef(0);
+  const prevLayoutStateRef = useRef(null);
+  const holdTokenRef = useRef(1);
+  const batchTokensBySeqRef = useRef(new Map());
+  const magicBatchTokensRef = useRef(new Map());
   const animTimersRef = useRef([]);
+  const [visualHold, setVisualHold] = useState({
+    heldInStable: {},
+    hiddenInStable: {},
+    castCardByPid: {},
+    discardOverride: null,
+  });
+  const visualHoldRef = useRef(visualHold);
+  visualHoldRef.current = visualHold;
   useEffect(() => () => {
     animTimersRef.current.forEach((t) => clearTimeout(t));
     animTimersRef.current = [];
@@ -1973,6 +2010,119 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     });
   };
 
+  // Pre-paint visual hold: keeps targeted cards in their original stable & holds "Last Played"
+  // until the activating-card -> arrow -> impact animation sequence completes, preventing
+  // premature disappearance, position jumps, or premature top-right discard placement.
+  useLayoutEffect(() => {
+    const prev = prevLayoutStateRef.current;
+    prevLayoutStateRef.current = state;
+    if (!prev) {
+      if (state.effectEvents?.length) {
+        lastLayoutSeqRef.current = state.effectEvents[state.effectEvents.length - 1].seq || 0;
+      }
+      return;
+    }
+
+    const isNeigh = (c) => c?.effect?.type === 'neigh' || c?.effect?.type === 'neigh_remove_from_game';
+    const incomingEvents = (state.effectEvents || []).filter((ev) => ev.seq > lastLayoutSeqRef.current);
+    const magicPlayed = !!(
+      state.lastPlayed?.card &&
+      state.lastPlayed.card.type === 'magic' &&
+      !isNeigh(state.lastPlayed.card) &&
+      state.lastPlayed.ts !== prev.lastPlayed?.ts
+    );
+
+    if (incomingEvents.length === 0 && !magicPlayed) return;
+    if (!animSettings?.master) {
+      if (incomingEvents.length > 0) {
+        lastLayoutSeqRef.current = incomingEvents[incomingEvents.length - 1].seq;
+      }
+      return;
+    }
+
+    const prevStableMap = {};
+    const curStableMap = {};
+    Object.entries(prev.players || {}).forEach(([pid, p]) => {
+      (p.stable || []).forEach((c) => { prevStableMap[c.id] = { pid, card: c }; });
+    });
+    Object.entries(state.players || {}).forEach(([pid, p]) => {
+      (p.stable || []).forEach((c) => { curStableMap[c.id] = { pid, card: c }; });
+    });
+
+    const addHeld = {};
+    const addHidden = {};
+    const addCast = {};
+    const batchEndToken = holdTokenRef.current++;
+
+    if (incomingEvents.length > 0) {
+      lastLayoutSeqRef.current = incomingEvents[incomingEvents.length - 1].seq;
+      incomingEvents.forEach((ev) => {
+        const evToken = holdTokenRef.current++;
+        batchTokensBySeqRef.current.set(ev.seq, { evToken, batchEndToken });
+
+        const tgtCid = ev.targetCardId;
+        const srcPid = ev.sourcePlayerId || ev.actorId;
+        const srcCard = ev.sourceCard || null;
+
+        if (tgtCid && ['destroy', 'remove_from_game', 'sacrifice', 'steal', 'return', 'move'].includes(ev.kind)) {
+          const was = prevStableMap[tgtCid];
+          const cur = curStableMap[tgtCid];
+          if (was && (!cur || cur.pid !== was.pid)) {
+            if (!addHeld[was.pid]) addHeld[was.pid] = [];
+            addHeld[was.pid].push({ card: was.card, token: evToken });
+          }
+          if ((ev.kind === 'steal' || ev.kind === 'move') && cur && (!was || was.pid !== cur.pid)) {
+            if (!addHidden[cur.pid]) addHidden[cur.pid] = [];
+            addHidden[cur.pid].push({ cardId: tgtCid, token: evToken });
+          }
+        }
+
+        if (srcCard && srcPid && ev.kind !== 'activate') {
+          const inCurStable = (state.players?.[srcPid]?.stable || []).some((c) => c.id === srcCard.id);
+          const inHeld = (addHeld[srcPid] || []).some((x) => x.card.id === srcCard.id) ||
+            (visualHoldRef.current.heldInStable[srcPid] || []).some((x) => x.card.id === srcCard.id);
+          if (!inCurStable && !inHeld && !isNeigh(srcCard)) {
+            addCast[srcPid] = { card: srcCard, token: batchEndToken };
+          }
+        }
+      });
+    } else if (magicPlayed) {
+      const lp = state.lastPlayed;
+      const inCurStable = (state.players?.[lp.playerId]?.stable || []).some((c) => c.id === lp.card.id);
+      if (!inCurStable) {
+        addCast[lp.playerId] = { card: lp.card, token: batchEndToken };
+      }
+      magicBatchTokensRef.current.set(lp.ts, batchEndToken);
+    }
+
+    const discardChanged = state.discardTop?.id !== prev.discardTop?.id || state.discardCount !== prev.discardCount;
+    const prevTopShown = visualHoldRef.current.discardOverride ? visualHoldRef.current.discardOverride.top : prev.discardTop;
+    const prevCountShown = visualHoldRef.current.discardOverride ? visualHoldRef.current.discardOverride.count : prev.discardCount;
+
+    if (Object.keys(addHeld).length || Object.keys(addHidden).length || Object.keys(addCast).length || discardChanged) {
+      setVisualHold((vh) => {
+        const nextHeld = { ...vh.heldInStable };
+        Object.entries(addHeld).forEach(([pid, list]) => {
+          nextHeld[pid] = [...(nextHeld[pid] || []), ...list];
+        });
+        const nextHidden = { ...vh.hiddenInStable };
+        Object.entries(addHidden).forEach(([pid, list]) => {
+          nextHidden[pid] = [...(nextHidden[pid] || []), ...list];
+        });
+        const nextCast = { ...vh.castCardByPid, ...addCast };
+        const nextDiscard = discardChanged
+          ? { top: prevTopShown, count: prevCountShown, token: batchEndToken }
+          : vh.discardOverride;
+        return {
+          heldInStable: nextHeld,
+          hiddenInStable: nextHidden,
+          castCardByPid: nextCast,
+          discardOverride: nextDiscard,
+        };
+      });
+    }
+  }, [state, effectivePid, animSettings?.master]);
+
   // Automatic state-diff animation engine (draw, enter/leave stable, shatter, return-to-hand, spells, neigh, win)
   useEffect(() => {
     const ov = animOverlayRef.current;
@@ -1989,9 +2139,16 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     const getStableCenter = (pid) => getCenter(getStableEl(pid));
     const getDeckCenter = () => getCenter(document.querySelector('[data-deck-badge="true"]'));
     const getHandCenter = () => getCenter(sidebarRef.current);
-    const getLiveCardRect = (cid) => {
+    const getLiveCardRect = (cid, pid = null) => {
       if (!cid) return null;
-      const el = document.querySelector(`[data-card-id="${cid}"]`);
+      const scope = pid ? getStableEl(pid) : document.querySelector('.game-board-main');
+      const el = scope?.querySelector(`[data-card-id="${cid}"]`) || document.querySelector(`.game-board-main [data-card-id="${cid}"]`);
+      const r = el?.getBoundingClientRect();
+      return isValidRect(r) ? r : null;
+    };
+    const getCastRect = (pid) => {
+      if (!pid) return null;
+      const el = document.querySelector(`[data-cast-for="${pid}"]`);
       const r = el?.getBoundingClientRect();
       return isValidRect(r) ? r : null;
     };
@@ -2001,14 +2158,28 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     };
     const getSourceRect = (card, pid) => {
       if (card?.id) {
-        const live = getLiveCardRect(card.id);
-        if (live) return live;
+        const liveInStable = getLiveCardRect(card.id, pid);
+        if (liveInStable) return liveInStable;
+      }
+      const castR = getCastRect(pid);
+      if (castR) return castR;
+      if (card?.id) {
+        const liveBoard = getLiveCardRect(card.id);
+        if (liveBoard) return liveBoard;
         const cached = cardRectsRef.current[card.id];
         if (isValidRect(cached)) return cached;
       }
       return stableFallbackRect(pid);
     };
     const isNeighCard = (c) => c?.effect?.type === 'neigh' || c?.effect?.type === 'neigh_remove_from_game';
+    const NON_ACTIVATED_EFFECT_TYPES = new Set([
+      'beginning_optional_choices',
+      'flare_gun_offer',
+      'shield_offer',
+      'wall_of_horns_offer',
+      'intercept_offer',
+      'critical_hit_optional',
+    ]);
     const scheduleAnim = (fn, delay) => {
       if (delay <= 0) { fn(); return; }
       const t = setTimeout(() => {
@@ -2016,6 +2187,32 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         fn();
       }, delay);
       animTimersRef.current.push(t);
+    };
+    const releaseHoldToken = (token) => {
+      if (!token) return;
+      setVisualHold((vh) => {
+        const nextHeld = {};
+        Object.entries(vh.heldInStable).forEach(([pid, list]) => {
+          const filtered = list.filter((x) => x.token !== token);
+          if (filtered.length) nextHeld[pid] = filtered;
+        });
+        const nextHidden = {};
+        Object.entries(vh.hiddenInStable).forEach(([pid, list]) => {
+          const filtered = list.filter((x) => x.token !== token);
+          if (filtered.length) nextHidden[pid] = filtered;
+        });
+        const nextCast = {};
+        Object.entries(vh.castCardByPid).forEach(([pid, entry]) => {
+          if (entry && entry.token !== token) nextCast[pid] = entry;
+        });
+        const nextDiscard = vh.discardOverride && vh.discardOverride.token === token ? null : vh.discardOverride;
+        return {
+          heldInStable: nextHeld,
+          hiddenInStable: nextHidden,
+          castCardByPid: nextCast,
+          discardOverride: nextDiscard,
+        };
+      });
     };
 
     if (!prev && state.effectEvents?.length) {
@@ -2027,8 +2224,17 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       const newLogs = (state.log || []).slice(prevLogLen).map((l) => (typeof l === 'string' ? l : l?.msg || l?.text || '')).join(' ').toLowerCase();
       let justSpotlightedId = null;
 
-      // 0a. Played card spotlight (skip Neigh cards — no big center popup for Neigh)
-      if (state.lastPlayed?.card && !isNeighCard(state.lastPlayed.card) && state.lastPlayed.ts !== prev.lastPlayed?.ts && state.lastPlayed.card.id !== lastSpotlightIdRef.current) {
+      const incomingEvents = (state.effectEvents || []).filter((ev) => ev.seq > lastEffectSeqRef.current);
+      const magicPlayed = !!(
+        state.lastPlayed?.card &&
+        state.lastPlayed.card.type === 'magic' &&
+        !isNeighCard(state.lastPlayed.card) &&
+        state.lastPlayed.ts !== prev.lastPlayed?.ts
+      );
+
+      // 0a. Played card spotlight (skip Neigh cards & skip when a Magic spell is already animating in caster's box)
+      const skipSpotlightForCasterBox = magicPlayed && (incomingEvents.length > 0 || state.lastPlayed.playerId !== effectivePid);
+      if (!skipSpotlightForCasterBox && state.lastPlayed?.card && !isNeighCard(state.lastPlayed.card) && state.lastPlayed.ts !== prev.lastPlayed?.ts && state.lastPlayed.card.id !== lastSpotlightIdRef.current) {
         lastSpotlightIdRef.current = state.lastPlayed.card.id;
         justSpotlightedId = state.lastPlayed.card.id;
         ov.launchCardSpotlight(state.lastPlayed.card, state.players?.[state.lastPlayed.playerId]?.name || '');
@@ -2039,6 +2245,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         ov.launchCardSpotlight(state.pendingCard, state.players?.[state.pendingCardPlayerId]?.name || '');
         SoundEngine.playSfx('activate');
       } else if (
+        !magicPlayed &&
+        incomingEvents.length === 0 &&
         state.discardTop &&
         !isNeighCard(state.discardTop) &&
         state.discardTop.id !== prev.discardTop?.id &&
@@ -2076,13 +2284,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         (p.stable || []).forEach((c) => { curStableMap[c.id] = { pid, card: c }; });
       });
 
-      // 0b. Sequential Effect Events:
-      // Phase 1: Blink, rotate, highlight the activating card briefly
-      // Phase 2 (after highlight): Draw curved arrow to target card / target player
-      // Phase 3 (on arrow arrival): Shatter / steal / return / impact burst & shake
+      // 0b. Sequential Effect Events (live DOM measurement at each step — zero premature vanish/jump)
       const handledCardIds = new Set();
       const spunSourceKeys = new Set();
-      const incomingEvents = (state.effectEvents || []).filter((ev) => ev.seq > lastEffectSeqRef.current);
       if (incomingEvents.length > 0) {
         lastEffectSeqRef.current = incomingEvents[incomingEvents.length - 1].seq;
         const sourceOrder = new Map();
@@ -2094,10 +2298,19 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           return:           { color: '#4fb8ff', label: '↩️ RETURN',    particle: 'magic' },
           place_modifier:   { color: '#ff5555', label: '😈 DOWNGRADE', particle: 'magic' },
           move:             { color: '#ffe066', label: '🔀 MOVE',      particle: 'magic' },
+          activate:         { color: '#ffe066', label: '✨ ACTIVATE',  particle: 'magic' },
           spell:            { color: '#ffe066', label: '✨ EFFECT',    particle: 'magic' },
         };
 
+        let maxFinishDelay = 0;
+        let lastBatchEndToken = null;
+
         incomingEvents.forEach((ev) => {
+          const tokens = batchTokensBySeqRef.current.get(ev.seq);
+          batchTokensBySeqRef.current.delete(ev.seq);
+          const evToken = tokens?.evToken || null;
+          if (tokens?.batchEndToken) lastBatchEndToken = tokens.batchEndToken;
+
           const st = EVENT_STYLE[ev.kind] || EVENT_STYLE.spell;
           const label = ev.label || st.label;
           const color = st.color;
@@ -2112,91 +2325,96 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           if (!sourceOrder.has(srcKey)) sourceOrder.set(srcKey, { idx: sourceOrder.size, count: 0 });
           const group = sourceOrder.get(srcKey);
           const itemIdx = group.count++;
-          const baseDelay = group.idx * 420;
+          const baseDelay = group.idx * 1350;
 
-          const srcRect = getSourceRect(srcCard, srcPid);
-          const srcCenter = getRectCenter(srcRect) || getStableCenter(srcPid);
-
-          let tgtRect = null;
-          if (tgtCid) {
-            if (ev.kind === 'place_modifier') {
-              tgtRect = getLiveCardRect(tgtCid) || getStableEl(tgtPid)?.getBoundingClientRect();
-            } else {
-              const cachedTgt = cardRectsRef.current[tgtCid];
-              tgtRect = isValidRect(cachedTgt)
-                ? cachedTgt
-                : (curStableMap[tgtCid]?.pid === tgtPid ? getLiveCardRect(tgtCid) : null) || getStableEl(tgtPid)?.getBoundingClientRect();
-            }
-          } else if (tgtPid) {
-            tgtRect = getStableEl(tgtPid)?.getBoundingClientRect();
-          }
-
-          let tgtCenter = null;
-          if (tgtCid) {
-            if (ev.kind === 'place_modifier') {
-              tgtCenter = getRectCenter(getLiveCardRect(tgtCid)) || getStableCenter(tgtPid);
-            } else {
-              tgtCenter = getRectCenter(cardRectsRef.current[tgtCid]) || getStableCenter(tgtPid);
-            }
-          } else if (tgtPid) {
-            tgtCenter = getStableCenter(tgtPid);
-          }
-
-          const destCenter = ev.kind === 'steal'
-            ? getStableCenter(ev.actorId)
-            : ev.kind === 'return'
-              ? (tgtPid === effectivePid ? getHandCenter() : getStableCenter(tgtPid))
-              : null;
-
-          const canActivate = isAnimEnabled(animSettings, 'cardActivateSpotlight') && !!srcCard && !!srcRect;
+          const canActivate = isAnimEnabled(animSettings, 'cardActivateSpotlight') && !!srcCard;
           const isSelfSacrifice = ev.kind === 'sacrifice' && srcCard?.id && tgtCid && srcCard.id === tgtCid;
-          const hasArrow = !isSelfSacrifice && !!srcCenter && !!tgtCenter && (Math.hypot(tgtCenter.x - srcCenter.x, tgtCenter.y - srcCenter.y) > 12 || tgtPid !== srcPid);
+          const hasTarget = ev.kind !== 'activate' && !isSelfSacrifice && (!!tgtCid || (!!tgtPid && tgtPid !== srcPid));
 
           const activateDelay = baseDelay;
-          const arrowDelay = baseDelay + (canActivate ? 720 : 0) + itemIdx * 180;
-          const impactDelay = arrowDelay + (hasArrow && isAnimEnabled(animSettings, 'targetingArrow') ? 480 : 0);
+          const arrowDelay = baseDelay + (canActivate ? 740 : 0) + itemIdx * 340;
+          const impactDelay = arrowDelay + (hasTarget && isAnimEnabled(animSettings, 'targetingArrow') ? 480 : 0);
+          maxFinishDelay = Math.max(maxFinishDelay, impactDelay + 340);
 
           if (canActivate && !spunSourceKeys.has(srcKey)) {
             spunSourceKeys.add(srcKey);
             if (srcCard.id) lastFieldSpinKeyRef.current = `${srcCard.id}:${ev.kind}:${ev.seq}`;
             scheduleAnim(() => {
-              ov.launchFieldSpin(srcRect, srcCard, { color, badge: label, particleTheme });
-              SoundEngine.playSfx('activate');
+              const liveSrcRect = getSourceRect(srcCard, srcPid);
+              if (liveSrcRect) {
+                ov.launchFieldSpin(liveSrcRect, srcCard, { color, badge: label, particleTheme });
+                SoundEngine.playSfx('activate');
+              }
             }, activateDelay);
           }
 
-          if (hasArrow) {
+          if (hasTarget) {
             scheduleAnim(() => {
-              ov.launchArrow(srcCenter, tgtCenter, color, label);
+              const srcCenter = getRectCenter(getSourceRect(srcCard, srcPid)) || getStableCenter(srcPid);
+              const tgtCenter = (tgtCid ? getRectCenter(getLiveCardRect(tgtCid, tgtPid)) : null) || getStableCenter(tgtPid);
+              if (srcCenter && tgtCenter && (Math.hypot(tgtCenter.x - srcCenter.x, tgtCenter.y - srcCenter.y) > 12 || tgtPid !== srcPid)) {
+                ov.launchArrow(srcCenter, tgtCenter, color, label);
+              }
             }, arrowDelay);
           }
 
           scheduleAnim(() => {
+            const liveTgtRect = (tgtCid ? getLiveCardRect(tgtCid, tgtPid) : null) || getStableEl(tgtPid)?.getBoundingClientRect();
+            const liveTgtCenter = getRectCenter(liveTgtRect) || getStableCenter(tgtPid);
+            const liveDestCenter = ev.kind === 'steal'
+              ? getStableCenter(ev.actorId)
+              : ev.kind === 'return'
+                ? (tgtPid === effectivePid ? getHandCenter() : getStableCenter(tgtPid))
+                : null;
+
+            // Release the held/hidden card right at impact time so it vanishes/moves into shatter or flight
+            if (evToken) releaseHoldToken(evToken);
+
             if (ev.kind === 'destroy' || ev.kind === 'remove_from_game' || ev.kind === 'sacrifice') {
-              if (tgtRect) {
-                const windupMs = hasArrow ? 220 : 420;
-                ov.launchShatter(tgtRect, ev.targetCard || { name: 'Card', emoji: '🦄' }, ev.kind === 'sacrifice' ? 'sacrifice' : 'destroy', { windupMs });
+              if (liveTgtRect) {
+                const windupMs = hasTarget ? 220 : 380;
+                ov.launchShatter(liveTgtRect, ev.targetCard || { name: 'Card', emoji: '🦄' }, ev.kind === 'sacrifice' ? 'sacrifice' : 'destroy', { windupMs });
                 scheduleAnim(() => {
                   ov.triggerShake(0.95);
                   SoundEngine.playSfx('destroy');
                 }, windupMs);
               }
             } else if (ev.kind === 'steal') {
-              if (tgtCenter && destCenter) ov.launchFlight(tgtCenter, destCenter, ev.targetCard, 'enter');
-              if (tgtCenter) ov.burstParticles(tgtCenter.x, tgtCenter.y, 'steal', 18);
-              if (destCenter) ov.burstParticles(destCenter.x, destCenter.y, 'steal', 16);
+              if (liveTgtCenter && liveDestCenter) ov.launchFlight(liveTgtCenter, liveDestCenter, ev.targetCard, 'enter');
+              if (liveTgtCenter) ov.burstParticles(liveTgtCenter.x, liveTgtCenter.y, 'steal', 18);
+              if (liveDestCenter) ov.burstParticles(liveDestCenter.x, liveDestCenter.y, 'steal', 16);
               SoundEngine.playSfx('steal');
             } else if (ev.kind === 'return') {
-              if (tgtCenter && destCenter) ov.launchFlight(tgtCenter, destCenter, ev.targetCard, 'return');
-              if (tgtCenter) ov.burstParticles(tgtCenter.x, tgtCenter.y, 'magic', 16);
+              if (liveTgtCenter && liveDestCenter) ov.launchFlight(liveTgtCenter, liveDestCenter, ev.targetCard, 'return');
+              if (liveTgtCenter) ov.burstParticles(liveTgtCenter.x, liveTgtCenter.y, 'magic', 16);
               SoundEngine.playSfx('return');
-            } else {
-              if (tgtCenter) ov.burstParticles(tgtCenter.x, tgtCenter.y, particleTheme, 20);
+            } else if (ev.kind !== 'activate') {
+              if (liveTgtCenter) ov.burstParticles(liveTgtCenter.x, liveTgtCenter.y, particleTheme, 20);
               ov.triggerShake(0.75);
               SoundEngine.playSfx('magic');
             }
           }, impactDelay);
         });
+
+        if (lastBatchEndToken) {
+          scheduleAnim(() => releaseHoldToken(lastBatchEndToken), maxFinishDelay);
+        }
+      } else if (magicPlayed) {
+        const lp = state.lastPlayed;
+        const magicToken = magicBatchTokensRef.current.get(lp.ts);
+        magicBatchTokensRef.current.delete(lp.ts);
+        const eff = state.activeEffect || state.pendingEffect;
+        const hasPendingArrow = !!(eff?.targetPlayerId && eff.targetPlayerId !== (eff.playerId || lp.playerId));
+        if (lp.card && isAnimEnabled(animSettings, 'cardActivateSpotlight')) {
+          const r = getSourceRect(lp.card, lp.playerId);
+          if (r) {
+            ov.launchFieldSpin(r, lp.card, { color: '#ffe066', badge: '✨ ACTIVATE' });
+            SoundEngine.playSfx('activate');
+          }
+        }
+        if (magicToken) {
+          scheduleAnim(() => releaseHoldToken(magicToken), hasPendingArrow ? 1450 : 950);
+        }
       }
 
       // Moved / Stolen between stables (fallback for un-evented moves like temp-steal return)
@@ -2276,10 +2494,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         }
       }
 
-      // 4. Spell / Effect targeting another player + Field card activation spin (sequential: spin first, arrow after)
+      // 4. Spell / Effect targeting another player + Field card activation spin (skip un-activated offer/choice menus)
       const eff = state.activeEffect || state.pendingEffect;
       const prevEff = prev.activeEffect || prev.pendingEffect;
-      if (eff && (
+      if (eff && !NON_ACTIVATED_EFFECT_TYPES.has(eff.type) && (
         !prevEff ||
         eff.type !== prevEff.type ||
         eff.playerId !== prevEff.playerId ||
@@ -2287,7 +2505,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         eff.source !== prevEff.source
       )) {
         const effPid = eff.playerId || state.currentPlayer;
-        const srcCid = eff.sourceCardId || eff.choices?.[0]?.cardId || null;
+        const srcCid = eff.sourceCardId || null;
         let spinEntry = srcCid ? (curStableMap[srcCid] || prevStableMap[srcCid]) : null;
         if (!spinEntry && eff.sourceCard) {
           spinEntry = { pid: effPid, card: eff.sourceCard };
@@ -2301,6 +2519,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         const shouldSpin = !!(
           spinEntry?.card &&
           spinEntry.card.id !== justSpotlightedId &&
+          !magicPlayed &&
           !spunSourceKeys.has(`${spinEntry.card.id || spinEntry.card.name}:${effPid}`) &&
           (prevStableMap[spinEntry.card.id] || eff.fromBeginning || state.phase === 'beginning' || eff.sourceCard) &&
           spinKey &&
@@ -2318,10 +2537,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         const tgt = eff.targetPlayerId;
         const src = eff.playerId || state.currentPlayer;
         if (tgt && src && tgt !== src && incomingEvents.length === 0) {
-          const from = getRectCenter(spinRect) || getStableCenter(src);
+          const from = getRectCenter(spinRect || getSourceRect(spinEntry?.card, src)) || getStableCenter(src);
           const to = getStableCenter(tgt);
           if (from && to) {
-            const arrowDelay = shouldSpin && isAnimEnabled(animSettings, 'cardActivateSpotlight') ? 720 : 0;
+            const arrowDelay = (shouldSpin || magicPlayed) && isAnimEnabled(animSettings, 'cardActivateSpotlight') ? 740 : 0;
             scheduleAnim(() => {
               ov.launchArrow(from, to, '#ffe066', '✨');
             }, arrowDelay);
@@ -2334,11 +2553,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         }
       }
 
-      // 4b. Auto-resolved beginning-of-turn stable card activations (logged without pendingEffect)
-      if ((state.phase === 'beginning' || prev.phase === 'beginning') && newLogs) {
+      // 4b. Auto-resolved MANDATORY beginning-of-turn stable card activations (never optional cards!)
+      if ((state.phase === 'beginning' || prev.phase === 'beginning') && newLogs && !state.activeEffect && !state.pendingEffect) {
         const curP = state.players?.[state.currentPlayer];
         const autoTrig = (curP?.stable || []).find(c =>
           c.effect?.trigger === 'beginning' &&
+          !c.effect?.optional &&
           prevStableMap[c.id] &&
           newLogs.includes((c.name || '').toLowerCase())
         );
@@ -2378,7 +2598,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       rafId = requestAnimationFrame(() => {
         try {
           const nextRects = {};
-          document.querySelectorAll('[data-card-id]').forEach((el) => {
+          document.querySelectorAll('.game-board-main [data-card-id], .hand-grid [data-card-id]').forEach((el) => {
             const id = el.getAttribute('data-card-id');
             if (id) nextRects[id] = el.getBoundingClientRect();
           });
@@ -2388,6 +2608,30 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     }
     return () => { if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId); };
   }, [state, effectivePid]);
+
+  const isNeighCardDisplay = (c) => c?.effect?.type === 'neigh' || c?.effect?.type === 'neigh_remove_from_game';
+  const displayDiscardTop = visualHold.discardOverride ? visualHold.discardOverride.top : state.discardTop;
+  const displayDiscardCount = visualHold.discardOverride ? visualHold.discardOverride.count : state.discardCount;
+  const getDisplayPlayer = (pid) => {
+    const p = state.players[pid];
+    if (!p) return p;
+    const hiddenSet = new Set((visualHold.hiddenInStable[pid] || []).map((x) => x.cardId));
+    const heldList = (visualHold.heldInStable[pid] || []).map((x) => x.card);
+    const baseStable = (p.stable || []).filter((c) => !hiddenSet.has(c.id));
+    const existingIds = new Set(baseStable.map((c) => c.id));
+    return { ...p, stable: [...baseStable, ...heldList.filter((c) => !existingIds.has(c.id))] };
+  };
+  const getHeldCardIdsFor = (pid) => {
+    const list = visualHold.heldInStable[pid] || [];
+    return list.length ? new Set(list.map((x) => x.card.id)) : null;
+  };
+  const getCastingCardFor = (pid) => {
+    if (visualHold.castCardByPid[pid]?.card) return visualHold.castCardByPid[pid].card;
+    if (state.neighWindow && state.pendingCardPlayerId === pid && state.pendingCard && !isNeighCardDisplay(state.pendingCard)) {
+      return state.pendingCard;
+    }
+    return null;
+  };
 
   const runTestEffects = () => {
     const ov = animOverlayRef.current;
@@ -2446,14 +2690,14 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap', rowGap:6 }}>
           <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',rowGap:6}}>
-            <span data-deck-badge="true" style={{ fontSize:11, color:'var(--c-muted)' }}>📦{state.deckCount} <span style={{cursor:'pointer',textDecoration:'underline dotted'}} onClick={()=>setShowDiscardPile(true)} title="Browse discard pile">🗑{state.discardCount}</span>{state.removedFromGameCount>0?` 🚫${state.removedFromGameCount}`:''}</span>
-            {state.discardTop && (
+            <span data-deck-badge="true" style={{ fontSize:11, color:'var(--c-muted)' }}>📦{state.deckCount} <span style={{cursor:'pointer',textDecoration:'underline dotted'}} onClick={()=>setShowDiscardPile(true)} title="Browse discard pile">🗑{displayDiscardCount}</span>{state.removedFromGameCount>0?` 🚫${state.removedFromGameCount}`:''}</span>
+            {displayDiscardTop && (
               <div style={{display:'flex',alignItems:'center',gap:5,cursor:'pointer'}}
-                onMouseEnter={()=>setHoverCard(state.discardTop)}
-                onMouseLeave={()=>setHoverCard(h=>h?.id===state.discardTop?.id?null:h)}
-                onClick={()=>setZoomedCard(state.discardTop)}>
+                onMouseEnter={()=>setHoverCard(displayDiscardTop)}
+                onMouseLeave={()=>setHoverCard(h=>h?.id===displayDiscardTop?.id?null:h)}
+                onClick={()=>setZoomedCard(displayDiscardTop)}>
                 <span className="game-header-topLabel" style={{fontSize:9,color:'var(--c-muted)'}}>top:</span>
-                <GameCard card={state.discardTop} small artMap={artMap} />
+                <GameCard card={displayDiscardTop} small artMap={artMap} />
               </div>
             )}
           </div>
@@ -2791,39 +3035,91 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
               );})()}
 
               {/* Beginning optional choices */}
-              {pendingEffect.type==='beginning_optional_choices' && pendingEffect.choices && (
-                <div>
-                  <div style={{display:'flex',flexDirection:'column',gap:5,marginBottom:8}}>
-                    {pendingEffect.choices.map(ch=>{
-                      const stableCard = me?.stable?.find(c=>c.id===ch.cardId);
-                      return (
-                        <div key={ch.cardId}
-                          onMouseEnter={()=>stableCard&&setHoverCard(stableCard)}
-                          onMouseLeave={()=>setHoverCard(null)}
-                          style={{fontSize:12,padding:'6px 8px',borderRadius:8,background:'rgba(255,255,255,0.04)',border:'1px solid rgba(255,255,255,0.08)',cursor:'default'}}>
-                          <strong>{ch.cardName}</strong>: {ch.description?.slice(0,80)}
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
-                    {pendingEffect.choices.length > 1 && (
-                      <button className="btn btn-primary" style={{fontSize:11}}
-                        onClick={()=>send({type:'resolve_effect',selectedCardIds:pendingEffect.choices.map(c=>c.cardId)})}>
-                        ✓ Activate All
+              {pendingEffect.type==='beginning_optional_choices' && pendingEffect.choices && (() => {
+                const choices = pendingEffect.choices;
+                const isMulti = choices.length > 1;
+                return (
+                  <div>
+                    <div style={{fontSize:11,color:'var(--c-muted)',marginBottom:6}}>
+                      {isMulti ? 'Click cards to toggle activation (✓), then confirm:' : 'Choose whether to activate this beginning-of-turn effect:'}
+                    </div>
+                    <div style={{display:'flex',flexWrap:'wrap',gap:8,marginBottom:10}}>
+                      {choices.map(ch => {
+                        const stableCard = me?.stable?.find(c => c.id === ch.cardId);
+                        const checked = multiSelIds.includes(ch.cardId);
+                        return (
+                          <button
+                            key={ch.cardId}
+                            type="button"
+                            onClick={() => toggleMultiSel(ch.cardId)}
+                            onMouseEnter={() => stableCard && setHoverCard(stableCard)}
+                            onMouseLeave={() => setHoverCard(null)}
+                            style={{
+                              position:'relative', textAlign:'left', flex:'1 1 200px', maxWidth:280,
+                              padding:'9px 34px 9px 10px', borderRadius:10, cursor:'pointer', color:'var(--c-text)',
+                              background: checked ? 'rgba(79,255,160,0.14)' : 'rgba(255,255,255,0.04)',
+                              border: checked ? '2px solid var(--c-green)' : '1.5px solid rgba(255,255,255,0.14)',
+                              boxShadow: checked ? '0 0 14px rgba(79,255,160,0.22)' : 'none',
+                              transition:'all 0.15s ease',
+                            }}
+                          >
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                position:'absolute', top:6, right:6, width:20, height:20, borderRadius:'50%',
+                                display:'flex', alignItems:'center', justifyContent:'center',
+                                fontSize:12, fontWeight:900,
+                                background: checked ? 'var(--c-green)' : 'rgba(255,255,255,0.08)',
+                                color: checked ? '#0d0618' : 'rgba(255,255,255,0.35)',
+                                border: checked ? '1.5px solid var(--c-green)' : '1.5px solid rgba(255,255,255,0.25)',
+                              }}
+                            >
+                              ✓
+                            </span>
+                            <div style={{fontWeight:800,fontSize:12,color: checked ? 'var(--c-green)' : '#fff',marginBottom:2}}>
+                              {stableCard?.emoji || '✨'} {ch.cardName}
+                            </div>
+                            <div style={{fontSize:11,color:'var(--c-muted)',lineHeight:1.4}}>
+                              {ch.description?.slice(0,95)}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+                      {isMulti ? (
+                        <>
+                          <button
+                            className="btn btn-primary"
+                            style={{fontSize:11}}
+                            disabled={multiSelIds.length === 0}
+                            onClick={() => {
+                              const ids = [...multiSelIds];
+                              setMultiSelIds([]);
+                              send({type:'resolve_effect',selectedCardIds:ids});
+                            }}
+                          >
+                            ✓ Activate Selected ({multiSelIds.length})
+                          </button>
+                          <button className="btn btn-success" style={{fontSize:11}}
+                            onClick={() => { setMultiSelIds([]); send({type:'resolve_effect',selectedCardIds:choices.map(c=>c.cardId)}); }}>
+                            ✓ Activate All
+                          </button>
+                        </>
+                      ) : (
+                        <button className="btn btn-primary" style={{fontSize:11}}
+                          onClick={() => { setMultiSelIds([]); send({type:'resolve_effect',selectedCardIds:[choices[0].cardId]}); }}>
+                          ✓ Activate {choices[0].cardName}
+                        </button>
+                      )}
+                      <button className="btn btn-secondary" style={{fontSize:11}}
+                        onClick={() => { setMultiSelIds([]); send({type:'resolve_effect',selectedCardIds:[]}); }}>
+                        {isMulti ? 'Skip All' : 'Skip'}
                       </button>
-                    )}
-                    {pendingEffect.choices.map(ch=>(
-                      <button key={ch.cardId} className="btn btn-primary" style={{fontSize:11}}
-                        onClick={()=>send({type:'resolve_effect',selectedCardIds:[ch.cardId]})}>
-                        Activate {ch.cardName}
-                      </button>
-                    ))}
-                    <button className="btn btn-secondary" style={{fontSize:11}}
-                      onClick={()=>send({type:'resolve_effect',selectedCardIds:[]})}>Skip All</button>
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* Rhinocorn: beginning destroy end turn */}
               {pendingEffect.type==='beginning_destroy_end_turn' && (
@@ -3717,7 +4013,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   ? { text: '▶ Currently in turn', bg: 'rgba(255,224,102,0.15)', color: '#ffe066', border: 'rgba(255,224,102,0.4)' }
                   : null;
                 return (
-                <Stable key={pid} player={state.players[pid]} isMe={false} isCurrentTurn={isTurn} statusBadge={statusBadge} artMap={artMap}
+                <Stable key={pid} player={getDisplayPlayer(pid)} isMe={false} isCurrentTurn={isTurn} statusBadge={statusBadge} artMap={artMap}
+                  castingCard={getCastingCardFor(pid)}
+                  heldCardIds={getHeldCardIdsFor(pid)}
                   highlight={targetMode==='stable' || (needsStableClick && pendingEffect?.type!=='move_unicorn_to_deck_draw') || needsDestroyStep ||
                     ['steal_downgrade','steal_baby','beginning_destroy_end_turn','may_destroy_optional',
                      'all_may_destroy_unicorn','choose_destroy','choose_steal',
@@ -3746,7 +4044,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
               <div style={{ fontSize:10, color:'var(--c-muted)', textTransform:'uppercase', letterSpacing:1, marginBottom:6 }}>
                 {me.name}'s Stable {localMode && effectivePid!==playerId ? '(viewing)' : '(you)'}
               </div>
-              <Stable player={me} isMe={true}
+              <Stable player={getDisplayPlayer(effectivePid)} isMe={true}
+                castingCard={getCastingCardFor(effectivePid)}
+                heldCardIds={getHeldCardIdsFor(effectivePid)}
                 isCurrentTurn={state.currentPlayer === effectivePid}
                 statusBadge={
                   (state.superNeighPlayerId === effectivePid || recentNeigh?.playerId === effectivePid)
@@ -3878,17 +4178,17 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
               </div>
             )}
             {/* Last played card — distinct from the full discard pile below */}
-            {state.discardTop && (
+            {displayDiscardTop && (
               <div style={{marginTop:12,marginBottom:6,padding:'8px 10px',background:'rgba(255,255,255,0.04)',borderRadius:10,border:'1px solid var(--c-border)'}}>
                 <div style={{fontSize:9,color:'var(--c-muted)',textTransform:'uppercase',letterSpacing:1,marginBottom:5}}>Last Played</div>
                 <div style={{display:'flex',gap:10,alignItems:'flex-start'}}>
-                  <GameCard card={state.discardTop} artMap={artMap} />
+                  <GameCard card={displayDiscardTop} artMap={artMap} />
                   <div style={{flex:1,minWidth:0}}>
-                    <div style={{fontWeight:800,fontSize:12,marginBottom:2}}>{state.discardTop.emoji} {state.discardTop.name}</div>
+                    <div style={{fontWeight:800,fontSize:12,marginBottom:2}}>{displayDiscardTop.emoji} {displayDiscardTop.name}</div>
                     <div style={{fontSize:9,color:'var(--c-muted)',textTransform:'uppercase',letterSpacing:0.5,marginBottom:4}}>
-                      {TYPE_LABEL[state.discardTop.type]}{state.discardTop.expansion ? ` · ${EXP_META[state.discardTop.expansion]?.name||state.discardTop.expansion}` : ''}
+                      {TYPE_LABEL[displayDiscardTop.type]}{displayDiscardTop.expansion ? ` · ${EXP_META[displayDiscardTop.expansion]?.name||displayDiscardTop.expansion}` : ''}
                     </div>
-                    <div style={{fontSize:10,color:'var(--c-muted)',lineHeight:1.5}}>{state.discardTop.description}</div>
+                    <div style={{fontSize:10,color:'var(--c-muted)',lineHeight:1.5}}>{displayDiscardTop.description}</div>
                   </div>
                 </div>
               </div>
@@ -3897,7 +4197,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
             {/* Full discard pile browser — always available, not tied to any card effect */}
             <button className="btn btn-secondary" style={{ width:'100%', justifyContent:'center', fontSize:11, marginBottom:10 }}
               onClick={()=>setShowDiscardPile(true)}>
-              🗑️ Browse Discard Pile ({state.discardCount||0})
+              🗑️ Browse Discard Pile ({displayDiscardCount||0})
             </button>
 
 

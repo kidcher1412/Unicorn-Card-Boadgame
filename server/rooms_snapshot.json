@@ -49061,7 +49061,7 @@
           }
         ],
         "isHost": true,
-        "connected": true,
+        "connected": false,
         "isBot": false
       },
       "bot_8rt2wwpa": {
@@ -51083,7 +51083,7 @@
           }
         ],
         "isHost": true,
-        "connected": true,
+        "connected": false,
         "isBot": false
       },
       "bot_ss6qccds": {
@@ -51167,7 +51167,7 @@
           }
         ],
         "isHost": false,
-        "connected": true,
+        "connected": false,
         "isBot": true,
         "botDifficulty": "medium"
       },
@@ -51238,7 +51238,7 @@
           }
         ],
         "isHost": false,
-        "connected": true,
+        "connected": false,
         "isBot": true,
         "botDifficulty": "medium"
       },
@@ -51316,7 +51316,7 @@
           }
         ],
         "isHost": false,
-        "connected": true,
+        "connected": false,
         "isBot": true,
         "botDifficulty": "medium"
       },
@@ -51389,7 +51389,7 @@
           }
         ],
         "isHost": false,
-        "connected": true,
+        "connected": false,
         "isBot": true,
         "botDifficulty": "medium"
       },
@@ -51478,7 +51478,7 @@
           }
         ],
         "isHost": false,
-        "connected": true,
+        "connected": false,
         "isBot": true,
         "botDifficulty": "medium"
       },
@@ -51566,7 +51566,7 @@
           }
         ],
         "isHost": false,
-        "connected": true,
+        "connected": false,
         "isBot": true,
         "botDifficulty": "medium"
       },
@@ -51673,7 +51673,7 @@
           }
         ],
         "isHost": false,
-        "connected": true,
+        "connected": false,
         "isBot": true,
         "botDifficulty": "medium"
       }
@@ -52792,6 +52792,7 @@
       "bot_o1b0xhij",
       "bot_3gxoecov"
     ],
+    "winCondition": 7,
     "pendingEffect": null,
     "pendingEffectQueue": [],
     "pendingCard": null,
@@ -53025,7 +53026,7 @@
           }
         ],
         "isHost": false,
-        "connected": true,
+        "connected": false,
         "isBot": true,
         "botDifficulty": "medium"
       },
@@ -54687,6 +54688,4827 @@
       "bot_omn59ri3",
       "0aaac743-9632-4170-bcbd-59f4f8119688",
       "c824132d-38cc-4f82-939f-a64078c49e2e"
+    ],
+    "winCondition": 7,
+    "pendingEffect": null,
+    "pendingEffectQueue": [],
+    "pendingCard": null,
+    "neighWindow": false,
+    "neighWindowOpenedAt": null,
+    "neighPassed": [],
+    "superNeighWindow": false,
+    "superNeighPendingCard": null,
+    "neighChain": [],
+    "skippedActionPlayers": [],
+    "extraActionsThisTurn": 0,
+    "actionsUsedThisTurn": 0
+  },
+  "3MV8GI": {
+    "phase": "end",
+    "settings": {
+      "expansions": [],
+      "winCondition": 7,
+      "localMode": false,
+      "debugMode": false
+    },
+    "players": {
+      "fd0f5bae-cd6d-4e3e-9348-344e97322210": {
+        "id": "fd0f5bae-cd6d-4e3e-9348-344e97322210",
+        "name": "SD",
+        "hand": [
+          {
+            "id": "c354",
+            "type": "upgrade",
+            "name": "Stable Artillery",
+            "effect": {
+              "trigger": "beginning",
+              "type": "discard_two_destroy_unicorn",
+              "discard": 2,
+              "optional": true
+            },
+            "description": "At the beginning of your turn, you may DISCARD 2 cards, then DESTROY a Unicorn card.",
+            "emoji": "💣",
+            "expansion": null
+          },
+          {
+            "id": "c287",
+            "type": "basic_unicorn",
+            "name": "Basic Unicorn (Purple)",
+            "effect": null,
+            "description": "",
+            "emoji": "🦄",
+            "expansion": null
+          },
+          {
+            "id": "c345",
+            "type": "upgrade",
+            "name": "Caffeine Overload",
+            "effect": {
+              "trigger": "beginning",
+              "type": "sacrifice_then_draw",
+              "sacrifice": 1,
+              "draw": 2,
+              "optional": true
+            },
+            "description": "At the beginning of your turn, you may SACRIFICE a card, then DRAW 2 cards.",
+            "emoji": "☕",
+            "expansion": null
+          },
+          {
+            "id": "c283",
+            "type": "basic_unicorn",
+            "name": "Basic Unicorn (Indigo)",
+            "effect": null,
+            "description": "",
+            "emoji": "🦄",
+            "expansion": null
+          },
+          {
+            "id": "c314",
+            "type": "magical_unicorn",
+            "name": "Stabby the Unicorn",
+            "effect": {
+              "trigger": "on_leave",
+              "type": "destroy",
+              "targetType": "unicorn",
+              "optional": true
+            },
+            "description": "If this card is sacrificed or destroyed, you may DESTROY a Unicorn card.",
+            "emoji": "🗡️",
+            "expansion": null
+          }
+        ],
+        "stable": [
+          {
+            "id": "c304",
+            "type": "magical_unicorn",
+            "name": "Mother Goose Unicorn",
+            "effect": {
+              "trigger": "enter",
+              "type": "nursery",
+              "optional": true
+            },
+            "description": "When this enters your Stable, you may bring a Baby Unicorn from the Nursery into your Stable.",
+            "emoji": "🦢",
+            "expansion": null
+          },
+          {
+            "id": "c393",
+            "type": "baby_unicorn",
+            "name": "Baby Unicorn (Death)",
+            "effect": null,
+            "description": "",
+            "emoji": "🐴",
+            "expansion": null
+          },
+          {
+            "id": "c358",
+            "type": "upgrade",
+            "name": "Yay",
+            "effect": {
+              "trigger": "passive",
+              "type": "cards_cannot_be_neighed"
+            },
+            "description": "Cards you play cannot be Neigh'd.",
+            "emoji": "🎉",
+            "expansion": null,
+            "isUpgrade": true
+          },
+          {
+            "id": "c292",
+            "type": "magical_unicorn",
+            "name": "Annoying Flying Unicorn",
+            "effect": {
+              "trigger": "enter",
+              "type": "force_discard",
+              "amount": 1,
+              "optional": true,
+              "onLeave": {
+                "type": "return_to_hand_self"
+              }
+            },
+            "description": "When this card enters your Stable, you may force another player to DISCARD a card. If sacrificed or destroyed, return to hand.",
+            "emoji": "😤",
+            "expansion": null
+          }
+        ],
+        "isHost": true,
+        "connected": true,
+        "isBot": false
+      },
+      "bot_8h6qvwcz": {
+        "id": "bot_8h6qvwcz",
+        "name": "Rainbow Rex",
+        "hand": [
+          {
+            "id": "c344",
+            "type": "magic",
+            "name": "Unicorn Swap",
+            "effect": {
+              "type": "move_own_unicorn_steal_unicorn"
+            },
+            "description": "Move a Unicorn in your Stable to another player's Stable, then STEAL a Unicorn from that player's Stable.",
+            "emoji": "🔁",
+            "expansion": null
+          },
+          {
+            "id": "c325",
+            "type": "magic",
+            "name": "Change of Luck",
+            "effect": {
+              "type": "draw_discard_extra_turn",
+              "draw": 2,
+              "discard": 3
+            },
+            "description": "DRAW 2 cards and DISCARD 3 cards, then take another turn.",
+            "emoji": "🍀",
+            "expansion": null
+          },
+          {
+            "id": "c321",
+            "type": "magic",
+            "name": "Back Kick",
+            "effect": {
+              "type": "return_to_hand",
+              "targetType": "any",
+              "targetOwner": "opponent",
+              "thenDiscard": {
+                "owner": "target",
+                "amount": 1
+              }
+            },
+            "description": "Return a card in another player's Stable to their hand. That player must DISCARD a card.",
+            "emoji": "🦵",
+            "expansion": null
+          },
+          {
+            "id": "c272",
+            "type": "basic_unicorn",
+            "name": "Basic Unicorn (Orange)",
+            "effect": null,
+            "description": "",
+            "emoji": "🦄",
+            "expansion": null
+          }
+        ],
+        "stable": [
+          {
+            "id": "c279",
+            "type": "basic_unicorn",
+            "name": "Basic Unicorn (Green)",
+            "effect": null,
+            "description": "",
+            "emoji": "🦄",
+            "expansion": null
+          }
+        ],
+        "isHost": false,
+        "connected": true,
+        "isBot": true,
+        "botDifficulty": "medium"
+      },
+      "bot_7ti5musl": {
+        "id": "bot_7ti5musl",
+        "name": "Sparkle Sam",
+        "hand": [
+          {
+            "id": "c351",
+            "type": "upgrade",
+            "name": "Glitter Bomb",
+            "effect": {
+              "trigger": "beginning",
+              "type": "sacrifice_then_destroy",
+              "sacrifice": 1,
+              "destroy": 1,
+              "optional": true
+            },
+            "description": "At the beginning of your turn, you may SACRIFICE a card, then DESTROY a card.",
+            "emoji": "✨",
+            "expansion": null
+          },
+          {
+            "id": "c315",
+            "type": "magical_unicorn",
+            "name": "Swift Flying Unicorn",
+            "effect": {
+              "trigger": "enter",
+              "type": "from_discard",
+              "targetType": "neigh",
+              "addToHand": true,
+              "optional": true,
+              "onLeave": {
+                "type": "return_to_hand_self"
+              }
+            },
+            "description": "When this enters your Stable, you may add a Neigh card from discard to hand. If sacrificed/destroyed, return to hand.",
+            "emoji": "💨",
+            "expansion": null
+          },
+          {
+            "id": "c381",
+            "type": "instant",
+            "name": "Super Neigh",
+            "effect": {
+              "type": "neigh",
+              "super": true
+            },
+            "description": "Stop a card from being played. This card cannot be Neigh'd.",
+            "emoji": "🛑",
+            "expansion": null
+          },
+          {
+            "id": "c350",
+            "type": "upgrade",
+            "name": "Glitter Bomb",
+            "effect": {
+              "trigger": "beginning",
+              "type": "sacrifice_then_destroy",
+              "sacrifice": 1,
+              "destroy": 1,
+              "optional": true
+            },
+            "description": "At the beginning of your turn, you may SACRIFICE a card, then DESTROY a card.",
+            "emoji": "✨",
+            "expansion": null
+          },
+          {
+            "id": "c269",
+            "type": "basic_unicorn",
+            "name": "Basic Unicorn (Red)",
+            "effect": null,
+            "description": "",
+            "emoji": "🦄",
+            "expansion": null
+          },
+          {
+            "id": "c276",
+            "type": "basic_unicorn",
+            "name": "Basic Unicorn (Yellow)",
+            "effect": null,
+            "description": "",
+            "emoji": "🦄",
+            "expansion": null
+          }
+        ],
+        "stable": [
+          {
+            "id": "c311",
+            "type": "magical_unicorn",
+            "name": "Seductive Unicorn",
+            "effect": {
+              "trigger": "enter",
+              "type": "discard_then_steal",
+              "targetType": "unicorn",
+              "optional": true
+            },
+            "description": "When this enters your Stable, you may DISCARD a card, then STEAL a Unicorn card.",
+            "emoji": "💋",
+            "expansion": null
+          },
+          {
+            "id": "c317",
+            "type": "magical_unicorn",
+            "name": "Unicorn on the Cob",
+            "effect": {
+              "trigger": "enter",
+              "type": "draw_discard",
+              "draw": 2,
+              "discard": 1
+            },
+            "description": "When this enters your Stable, DRAW 2 cards and DISCARD a card.",
+            "emoji": "🌽",
+            "expansion": null
+          }
+        ],
+        "isHost": false,
+        "connected": true,
+        "isBot": true,
+        "botDifficulty": "medium"
+      },
+      "bot_ybn9dmzx": {
+        "id": "bot_ybn9dmzx",
+        "name": "Glitter Gus",
+        "hand": [
+          {
+            "id": "c328",
+            "type": "magic",
+            "name": "Good Deal",
+            "effect": {
+              "type": "draw_discard",
+              "draw": 3,
+              "discard": 1
+            },
+            "description": "DRAW 3 cards and DISCARD a card.",
+            "emoji": "🤝",
+            "expansion": null
+          },
+          {
+            "id": "c270",
+            "type": "basic_unicorn",
+            "name": "Basic Unicorn (Red)",
+            "effect": null,
+            "description": "",
+            "emoji": "🦄",
+            "expansion": null
+          },
+          {
+            "id": "c359",
+            "type": "downgrade",
+            "name": "Barbed Wire",
+            "effect": {
+              "trigger": "on_unicorn_enter_or_leave",
+              "type": "discard",
+              "amount": 1
+            },
+            "description": "Each time a Unicorn card enters or leaves your Stable, DISCARD a card.",
+            "emoji": "🪡",
+            "expansion": null
+          },
+          {
+            "id": "c342",
+            "type": "magic",
+            "name": "Unicorn Poison",
+            "effect": {
+              "type": "destroy",
+              "targetType": "unicorn"
+            },
+            "description": "DESTROY a Unicorn card.",
+            "emoji": "🧪",
+            "expansion": null
+          },
+          {
+            "id": "c331",
+            "type": "magic",
+            "name": "Re-Target",
+            "effect": {
+              "type": "move_upgrade_or_downgrade_between_stables"
+            },
+            "description": "Move an Upgrade or Downgrade card from any player's Stable to any other player's Stable.",
+            "emoji": "🎯",
+            "expansion": null
+          },
+          {
+            "id": "c348",
+            "type": "upgrade",
+            "name": "Claw Machine",
+            "effect": {
+              "trigger": "beginning",
+              "type": "discard_then_draw",
+              "discard": 1,
+              "draw": 1,
+              "optional": true
+            },
+            "description": "At the beginning of your turn, you may DISCARD a card, then DRAW a card.",
+            "emoji": "🕹️",
+            "expansion": null
+          },
+          {
+            "id": "c284",
+            "type": "basic_unicorn",
+            "name": "Basic Unicorn (Indigo)",
+            "effect": null,
+            "description": "",
+            "emoji": "🦄",
+            "expansion": null
+          }
+        ],
+        "stable": [
+          {
+            "id": "c301",
+            "type": "magical_unicorn",
+            "name": "Magical Flying Unicorn",
+            "effect": {
+              "trigger": "enter",
+              "type": "from_discard",
+              "targetType": "magic",
+              "addToHand": true,
+              "optional": true
+            },
+            "description": "When this enters your Stable, you may add a Magic card from the discard pile to your hand.",
+            "emoji": "✨",
+            "expansion": null
+          },
+          {
+            "id": "c306",
+            "type": "magical_unicorn",
+            "name": "Narwhal Torpedo",
+            "effect": {
+              "trigger": "enter",
+              "type": "sacrifice_all_own",
+              "targetType": "downgrade"
+            },
+            "description": "When this enters your Stable, SACRIFICE all Downgrade cards in your Stable.",
+            "emoji": "🐟",
+            "expansion": null
+          }
+        ],
+        "isHost": false,
+        "connected": true,
+        "isBot": true,
+        "botDifficulty": "medium"
+      },
+      "bot_yv7lf2eu": {
+        "id": "bot_yv7lf2eu",
+        "name": "Chaos Cassie",
+        "hand": [
+          {
+            "id": "c333",
+            "type": "magic",
+            "name": "Reset Button",
+            "effect": {
+              "type": "all_sacrifice_upgrades_downgrades_shuffle"
+            },
+            "description": "Each player must SACRIFICE all Upgrade and Downgrade cards in their Stable. Shuffle discard into deck.",
+            "emoji": "🔄",
+            "expansion": null
+          },
+          {
+            "id": "c341",
+            "type": "magic",
+            "name": "Unicorn Poison",
+            "effect": {
+              "type": "destroy",
+              "targetType": "unicorn"
+            },
+            "description": "DESTROY a Unicorn card.",
+            "emoji": "🧪",
+            "expansion": null
+          },
+          {
+            "id": "c290",
+            "type": "magical_unicorn",
+            "name": "Alluring Narwhal",
+            "effect": {
+              "trigger": "enter",
+              "type": "steal",
+              "targetType": "upgrade",
+              "optional": true
+            },
+            "description": "When this card enters your Stable, you may STEAL an Upgrade card.",
+            "emoji": "🌊",
+            "expansion": null
+          }
+        ],
+        "stable": [
+          {
+            "id": "c357",
+            "type": "upgrade",
+            "name": "Yay",
+            "effect": {
+              "trigger": "passive",
+              "type": "cards_cannot_be_neighed"
+            },
+            "description": "Cards you play cannot be Neigh'd.",
+            "emoji": "🎉",
+            "expansion": null,
+            "isUpgrade": true
+          },
+          {
+            "id": "c319",
+            "type": "magical_unicorn",
+            "name": "Unicorn Phoenix",
+            "effect": {
+              "trigger": "on_would_sac_destroy",
+              "type": "discard_instead",
+              "optional": true
+            },
+            "description": "If this card would be sacrificed or destroyed, you may DISCARD a card instead.",
+            "emoji": "🔥",
+            "expansion": null
+          },
+          {
+            "id": "c302",
+            "type": "magical_unicorn",
+            "name": "Magical Kittencorn",
+            "effect": {
+              "trigger": "passive",
+              "type": "protection",
+              "protectsFrom": "magic_destroy"
+            },
+            "description": "This card cannot be destroyed by Magic cards.",
+            "emoji": "🐱",
+            "expansion": null
+          }
+        ],
+        "isHost": false,
+        "connected": true,
+        "isBot": true,
+        "botDifficulty": "medium"
+      },
+      "bot_ujd252cq": {
+        "id": "bot_ujd252cq",
+        "name": "Neigh Nancy",
+        "hand": [
+          {
+            "id": "c320",
+            "type": "magic",
+            "name": "Back Kick",
+            "effect": {
+              "type": "return_to_hand",
+              "targetType": "any",
+              "targetOwner": "opponent",
+              "thenDiscard": {
+                "owner": "target",
+                "amount": 1
+              }
+            },
+            "description": "Return a card in another player's Stable to their hand. That player must DISCARD a card.",
+            "emoji": "🦵",
+            "expansion": null
+          },
+          {
+            "id": "c299",
+            "type": "magical_unicorn",
+            "name": "Greedy Flying Unicorn",
+            "effect": {
+              "trigger": "enter",
+              "type": "draw",
+              "amount": 1,
+              "onLeave": {
+                "type": "return_to_hand_self"
+              }
+            },
+            "description": "When this enters your Stable, DRAW a card. If sacrificed or destroyed, return to hand.",
+            "emoji": "🤑",
+            "expansion": null
+          },
+          {
+            "id": "c365",
+            "type": "downgrade",
+            "name": "Blinding Light",
+            "effect": {
+              "trigger": "passive",
+              "type": "unicorns_are_basic"
+            },
+            "description": "All of your Unicorn cards are considered Basic Unicorns with no effects.",
+            "emoji": "💡",
+            "expansion": null
+          },
+          {
+            "id": "c364",
+            "type": "downgrade",
+            "name": "Broken Stable",
+            "effect": {
+              "trigger": "passive",
+              "type": "cannot_play_upgrades"
+            },
+            "description": "You cannot play Upgrade cards.",
+            "emoji": "🔨",
+            "expansion": null
+          },
+          {
+            "id": "c281",
+            "type": "basic_unicorn",
+            "name": "Basic Unicorn (Blue)",
+            "effect": null,
+            "description": "",
+            "emoji": "🦄",
+            "expansion": null
+          },
+          {
+            "id": "c326",
+            "type": "magic",
+            "name": "Glitter Tornado",
+            "effect": {
+              "type": "return_one_each_stable"
+            },
+            "description": "Return a card in each player's Stable (including yours) to their hand.",
+            "emoji": "🌪️",
+            "expansion": null
+          }
+        ],
+        "stable": [
+          {
+            "id": "c295",
+            "type": "magical_unicorn",
+            "name": "Classy Narwhal",
+            "effect": {
+              "trigger": "enter",
+              "type": "search_deck",
+              "targetType": "upgrade",
+              "addToHand": true,
+              "optional": true
+            },
+            "description": "When this enters your Stable, you may search the deck for an Upgrade card, add it to hand, shuffle.",
+            "emoji": "🧐",
+            "expansion": null
+          },
+          {
+            "id": "c352",
+            "type": "upgrade",
+            "name": "Rainbow Aura",
+            "effect": {
+              "trigger": "passive",
+              "type": "protection",
+              "protectsFrom": "destroy"
+            },
+            "description": "Your Unicorn cards cannot be destroyed.",
+            "emoji": "🌈",
+            "expansion": null,
+            "isUpgrade": true
+          }
+        ],
+        "isHost": false,
+        "connected": true,
+        "isBot": true,
+        "botDifficulty": "medium"
+      }
+    },
+    "deck": [
+      {
+        "id": "c353",
+        "type": "upgrade",
+        "name": "Rainbow Lasso",
+        "effect": {
+          "trigger": "beginning",
+          "type": "discard_three_steal_unicorn",
+          "discard": 3,
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may DISCARD 3 cards, then STEAL a Unicorn card.",
+        "emoji": "🤠",
+        "expansion": null
+      },
+      {
+        "id": "c318",
+        "type": "magical_unicorn",
+        "name": "Unicorn Oracle",
+        "effect": {
+          "trigger": "enter",
+          "type": "look_top_keep_one",
+          "amount": 3
+        },
+        "description": "When this enters your Stable, look at top 3 cards of deck, add one to hand, return other two in any order.",
+        "emoji": "🔮",
+        "expansion": null
+      },
+      {
+        "id": "c282",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Blue)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c366",
+        "type": "downgrade",
+        "name": "Tiny Stable",
+        "effect": {
+          "trigger": "passive",
+          "type": "tiny_stable_limit",
+          "limit": 5
+        },
+        "description": "If at any time you have more than 5 Unicorns in your Stable, SACRIFICE a Unicorn card.",
+        "emoji": "🏚️",
+        "expansion": null
+      },
+      {
+        "id": "c303",
+        "type": "magical_unicorn",
+        "name": "Majestic Flying Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "from_discard",
+          "targetType": "unicorn",
+          "addToHand": true,
+          "optional": true,
+          "onLeave": {
+            "type": "return_to_hand_self"
+          }
+        },
+        "description": "When this enters your Stable, you may add a Unicorn from discard to hand. If sacrificed/destroyed, return to hand.",
+        "emoji": "🦋",
+        "expansion": null
+      },
+      {
+        "id": "c376",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c330",
+        "type": "magic",
+        "name": "Mystical Vortex",
+        "effect": {
+          "type": "all_discard_one_shuffle_discard"
+        },
+        "description": "Each player (including you) must DISCARD a card. Shuffle the discard pile into the deck.",
+        "emoji": "🌀",
+        "expansion": null
+      },
+      {
+        "id": "c298",
+        "type": "magical_unicorn",
+        "name": "Ginormous Unicorn",
+        "effect": {
+          "trigger": "passive",
+          "type": "count_as_two",
+          "restriction": "cannot_play_neigh"
+        },
+        "description": "This card counts for 2 Unicorns. You cannot play any Neigh cards.",
+        "emoji": "🐘",
+        "expansion": null
+      },
+      {
+        "id": "c289",
+        "type": "basic_unicorn",
+        "name": "Narwhal",
+        "effect": null,
+        "description": "",
+        "emoji": "🐟",
+        "expansion": null
+      },
+      {
+        "id": "c294",
+        "type": "magical_unicorn",
+        "name": "Chainsaw Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "destroy_upgrade_or_sacrifice_downgrade",
+          "optional": true
+        },
+        "description": "When this card enters your Stable, you may DESTROY an Upgrade card or SACRIFICE a Downgrade card.",
+        "emoji": "🪚",
+        "expansion": null
+      },
+      {
+        "id": "c356",
+        "type": "upgrade",
+        "name": "Stable Artillery",
+        "effect": {
+          "trigger": "beginning",
+          "type": "discard_two_destroy_unicorn",
+          "discard": 2,
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may DISCARD 2 cards, then DESTROY a Unicorn card.",
+        "emoji": "💣",
+        "expansion": null
+      },
+      {
+        "id": "c335",
+        "type": "magic",
+        "name": "Targeted Destruction",
+        "effect": {
+          "type": "destroy_upgrade_or_sacrifice_downgrade"
+        },
+        "description": "DESTROY an Upgrade card or SACRIFICE a Downgrade card.",
+        "emoji": "💣",
+        "expansion": null
+      },
+      {
+        "id": "c275",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Yellow)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c277",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Green)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c309",
+        "type": "magical_unicorn",
+        "name": "Rainbow Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "play_basic_from_hand",
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may bring a Basic Unicorn card from your hand into your Stable.",
+        "emoji": "🌈",
+        "expansion": null
+      },
+      {
+        "id": "c288",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Purple)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c310",
+        "type": "magical_unicorn",
+        "name": "Rhinocorn",
+        "effect": {
+          "trigger": "beginning",
+          "type": "destroy",
+          "targetType": "unicorn",
+          "optional": true,
+          "cost": {
+            "type": "end_turn"
+          }
+        },
+        "description": "At the beginning of your turn, you may DESTROY a Unicorn card, then immediately end your turn.",
+        "emoji": "🦏",
+        "expansion": null
+      },
+      {
+        "id": "c313",
+        "type": "magical_unicorn",
+        "name": "Shark With a Horn",
+        "effect": {
+          "trigger": "enter",
+          "type": "sacrifice_self_destroy_unicorn",
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may SACRIFICE this card, then DESTROY a Unicorn card.",
+        "emoji": "🦈",
+        "expansion": null
+      },
+      {
+        "id": "c379",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c274",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Yellow)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c312",
+        "type": "magical_unicorn",
+        "name": "Shabby the Narwhal",
+        "effect": {
+          "trigger": "enter",
+          "type": "search_deck",
+          "targetType": "downgrade",
+          "addToHand": true,
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may search the deck for a Downgrade card, add to hand, shuffle.",
+        "emoji": "🐟",
+        "expansion": null
+      },
+      {
+        "id": "c273",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Orange)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c349",
+        "type": "upgrade",
+        "name": "Double Dutch",
+        "effect": {
+          "trigger": "beginning",
+          "type": "play_two_cards",
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may play 2 cards during your Action phase.",
+        "emoji": "🎪",
+        "expansion": null
+      },
+      {
+        "id": "c340",
+        "type": "magic",
+        "name": "Unicorn Poison",
+        "effect": {
+          "type": "destroy",
+          "targetType": "unicorn"
+        },
+        "description": "DESTROY a Unicorn card.",
+        "emoji": "🧪",
+        "expansion": null
+      },
+      {
+        "id": "c332",
+        "type": "magic",
+        "name": "Re-Target",
+        "effect": {
+          "type": "move_upgrade_or_downgrade_between_stables"
+        },
+        "description": "Move an Upgrade or Downgrade card from any player's Stable to any other player's Stable.",
+        "emoji": "🎯",
+        "expansion": null
+      },
+      {
+        "id": "c377",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c322",
+        "type": "magic",
+        "name": "Back Kick",
+        "effect": {
+          "type": "return_to_hand",
+          "targetType": "any",
+          "targetOwner": "opponent",
+          "thenDiscard": {
+            "owner": "target",
+            "amount": 1
+          }
+        },
+        "description": "Return a card in another player's Stable to their hand. That player must DISCARD a card.",
+        "emoji": "🦵",
+        "expansion": null
+      },
+      {
+        "id": "c323",
+        "type": "magic",
+        "name": "Blatant Thievery",
+        "effect": {
+          "type": "look_hand_take_one"
+        },
+        "description": "Look at another player's hand. Choose a card and add it to your hand.",
+        "emoji": "🕵️",
+        "expansion": null
+      },
+      {
+        "id": "c355",
+        "type": "upgrade",
+        "name": "Stable Artillery",
+        "effect": {
+          "trigger": "beginning",
+          "type": "discard_two_destroy_unicorn",
+          "discard": 2,
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may DISCARD 2 cards, then DESTROY a Unicorn card.",
+        "emoji": "💣",
+        "expansion": null
+      },
+      {
+        "id": "c380",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c336",
+        "type": "magic",
+        "name": "Two-For-One",
+        "effect": {
+          "type": "sacrifice_then_destroy_two"
+        },
+        "description": "SACRIFICE a card, then DESTROY 2 cards.",
+        "emoji": "✌️",
+        "expansion": null
+      },
+      {
+        "id": "c278",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Green)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c363",
+        "type": "downgrade",
+        "name": "Nanny Cam",
+        "effect": {
+          "trigger": "passive",
+          "type": "hand_visible"
+        },
+        "description": "Your hand must be visible to all players.",
+        "emoji": "📷",
+        "expansion": null
+      },
+      {
+        "id": "c370",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c286",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Purple)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c324",
+        "type": "magic",
+        "name": "Change of Luck",
+        "effect": {
+          "type": "draw_discard_extra_turn",
+          "draw": 2,
+          "discard": 3
+        },
+        "description": "DRAW 2 cards and DISCARD 3 cards, then take another turn.",
+        "emoji": "🍀",
+        "expansion": null
+      },
+      {
+        "id": "c291",
+        "type": "magical_unicorn",
+        "name": "Americorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "pull_random_hand",
+          "optional": true
+        },
+        "description": "When this card enters your Stable, you may pull a card at random from another player's hand.",
+        "emoji": "🇺🇸",
+        "expansion": null
+      },
+      {
+        "id": "c285",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Indigo)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c373",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c329",
+        "type": "magic",
+        "name": "Kiss of Life",
+        "effect": {
+          "type": "from_discard",
+          "targetType": "unicorn",
+          "intoStable": true
+        },
+        "description": "Bring a Unicorn card from the discard pile into your Stable.",
+        "emoji": "💋",
+        "expansion": null
+      },
+      {
+        "id": "c347",
+        "type": "upgrade",
+        "name": "Claw Machine",
+        "effect": {
+          "trigger": "beginning",
+          "type": "discard_then_draw",
+          "discard": 1,
+          "draw": 1,
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may DISCARD a card, then DRAW a card.",
+        "emoji": "🕹️",
+        "expansion": null
+      },
+      {
+        "id": "c334",
+        "type": "magic",
+        "name": "Shake Up",
+        "effect": {
+          "type": "shuffle_hand_discard_draw5"
+        },
+        "description": "Shuffle this card, your hand, and the discard pile into the deck. DRAW 5 cards.",
+        "emoji": "🎲",
+        "expansion": null
+      },
+      {
+        "id": "c339",
+        "type": "magic",
+        "name": "Unfair Bargain",
+        "effect": {
+          "type": "trade_hands"
+        },
+        "description": "Trade hands with any other player.",
+        "emoji": "🤦",
+        "expansion": null
+      },
+      {
+        "id": "c316",
+        "type": "magical_unicorn",
+        "name": "The Great Narwhal",
+        "effect": {
+          "trigger": "enter",
+          "type": "search_deck_by_name",
+          "nameContains": "Narwhal",
+          "addToHand": true,
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may search the deck for a card with \"Narwhal\" in its name, add to hand, shuffle.",
+        "emoji": "🐳",
+        "expansion": null
+      },
+      {
+        "id": "c338",
+        "type": "magic",
+        "name": "Unfair Bargain",
+        "effect": {
+          "type": "trade_hands"
+        },
+        "description": "Trade hands with any other player.",
+        "emoji": "🤦",
+        "expansion": null
+      },
+      {
+        "id": "c296",
+        "type": "magical_unicorn",
+        "name": "Dark Angel Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "sacrifice_then_revive",
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may SACRIFICE a Unicorn, then bring a Unicorn from discard into Stable.",
+        "emoji": "😇",
+        "expansion": null
+      },
+      {
+        "id": "c362",
+        "type": "downgrade",
+        "name": "Slowdown",
+        "effect": {
+          "trigger": "passive",
+          "type": "cannot_play_neigh"
+        },
+        "description": "You cannot play Neigh cards.",
+        "emoji": "🐌",
+        "expansion": null
+      },
+      {
+        "id": "c293",
+        "type": "magical_unicorn",
+        "name": "Black Knight Unicorn",
+        "effect": {
+          "trigger": "passive",
+          "type": "shield_from_destroy",
+          "cost": {
+            "type": "sacrifice_self"
+          }
+        },
+        "description": "If a Unicorn in your Stable would be destroyed, you may SACRIFICE this card instead.",
+        "emoji": "⚔️",
+        "expansion": null
+      },
+      {
+        "id": "c368",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c378",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c346",
+        "type": "upgrade",
+        "name": "Claw Machine",
+        "effect": {
+          "trigger": "beginning",
+          "type": "discard_then_draw",
+          "discard": 1,
+          "draw": 1,
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may DISCARD a card, then DRAW a card.",
+        "emoji": "🕹️",
+        "expansion": null
+      },
+      {
+        "id": "c360",
+        "type": "downgrade",
+        "name": "Pandamonium",
+        "effect": {
+          "trigger": "passive",
+          "type": "unicorns_are_pandas"
+        },
+        "description": "All of your Unicorns are considered Pandas. Cards that affect Unicorn cards do not affect your Pandas.",
+        "emoji": "🐼",
+        "expansion": null
+      },
+      {
+        "id": "c307",
+        "type": "magical_unicorn",
+        "name": "Necromancer Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "discard_two_unicorns_revive",
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may DISCARD 2 Unicorn cards, then bring a Unicorn from discard into Stable.",
+        "emoji": "💀",
+        "expansion": null
+      },
+      {
+        "id": "c308",
+        "type": "magical_unicorn",
+        "name": "Queen Bee Unicorn",
+        "effect": {
+          "trigger": "passive",
+          "type": "block_basic_to_others"
+        },
+        "description": "Basic Unicorn cards cannot enter any player's Stable except yours.",
+        "emoji": "👑",
+        "expansion": null
+      },
+      {
+        "id": "c300",
+        "type": "magical_unicorn",
+        "name": "Llamacorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "all_discard",
+          "amount": 1
+        },
+        "description": "When this enters your Stable, each player (including you) must DISCARD a card.",
+        "emoji": "🦙",
+        "expansion": null
+      }
+    ],
+    "discard": [
+      {
+        "id": "c374",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c372",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c382",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Red)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c394",
+        "type": "baby_unicorn",
+        "name": "Baby Narwhal",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c389",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Black)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c385",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Yellow)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c390",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (White)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c386",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Green)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c367",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c271",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Orange)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c369",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c305",
+        "type": "magical_unicorn",
+        "name": "Mermaid Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "return_to_hand",
+          "targetType": "any",
+          "targetOwner": "opponent"
+        },
+        "description": "When this enters your Stable, return a card in another player's Stable to their hand.",
+        "emoji": "🧜",
+        "expansion": null
+      },
+      {
+        "id": "c375",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c280",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Blue)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c337",
+        "type": "magic",
+        "name": "Two-For-One",
+        "effect": {
+          "type": "sacrifice_then_destroy_two"
+        },
+        "description": "SACRIFICE a card, then DESTROY 2 cards.",
+        "emoji": "✌️",
+        "expansion": null
+      },
+      {
+        "id": "c327",
+        "type": "magic",
+        "name": "Glitter Tornado",
+        "effect": {
+          "type": "return_one_each_stable"
+        },
+        "description": "Return a card in each player's Stable (including yours) to their hand.",
+        "emoji": "🌪️",
+        "expansion": null
+      },
+      {
+        "id": "c297",
+        "type": "magical_unicorn",
+        "name": "Extremely Destructive Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "all_sacrifice",
+          "targetType": "unicorn"
+        },
+        "description": "When this enters your Stable, each player (including you) must SACRIFICE a Unicorn card.",
+        "emoji": "💥",
+        "expansion": null
+      },
+      {
+        "id": "c361",
+        "type": "downgrade",
+        "name": "Sadistic Ritual",
+        "effect": {
+          "trigger": "beginning",
+          "type": "sacrifice_unicorn_draw",
+          "sacrifice": 1,
+          "draw": 1
+        },
+        "description": "At the beginning of your turn, SACRIFICE a Unicorn card, then DRAW a card.",
+        "emoji": "🩸",
+        "expansion": null,
+        "isDowngrade": true
+      },
+      {
+        "id": "c371",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c268",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Red)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c343",
+        "type": "magic",
+        "name": "Unicorn Swap",
+        "effect": {
+          "type": "move_own_unicorn_steal_unicorn"
+        },
+        "description": "Move a Unicorn in your Stable to another player's Stable, then STEAL a Unicorn from that player's Stable.",
+        "emoji": "🔁",
+        "expansion": null
+      }
+    ],
+    "nursery": [
+      {
+        "id": "c383",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Pink)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c387",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Blue)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c384",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Orange)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c388",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Purple)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c391",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Brown)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c392",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Rainbow)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      }
+    ],
+    "removedFromGame": [],
+    "log": [
+      {
+        "msg": "Glitter Gus adds 💥 Extremely Destructive Unicorn to stable",
+        "ts": 1796316556767
+      },
+      {
+        "msg": "SD sacrifices their 🐴 Baby Unicorn (Red)",
+        "ts": 1796316560074
+      },
+      {
+        "msg": "Neigh Nancy sacrifices their 🐴 Baby Narwhal",
+        "ts": 1796316560075
+      },
+      {
+        "msg": "Glitter Gus sacrifices their 🐴 Baby Unicorn (Black)",
+        "ts": 1796316561078
+      },
+      {
+        "msg": "Rainbow Rex sacrifices their 🐴 Baby Unicorn (Yellow)",
+        "ts": 1796316562081
+      },
+      {
+        "msg": "Chaos Cassie sacrifices their 🐴 Baby Unicorn (White)",
+        "ts": 1796316563094
+      },
+      {
+        "msg": "Sparkle Sam sacrifices their 🐴 Baby Unicorn (Green)",
+        "ts": 1796316564096
+      },
+      {
+        "msg": "─── Rainbow Rex's turn ───",
+        "ts": 1796316564601
+      },
+      {
+        "msg": "Rainbow Rex's turn — Draw Phase",
+        "ts": 1796316564601
+      },
+      {
+        "msg": "Rainbow Rex drew 1",
+        "ts": 1796316565097
+      },
+      {
+        "msg": "Rainbow Rex plays 🦄 Basic Unicorn (Orange)…",
+        "ts": 1796316567356
+      },
+      {
+        "msg": "Chaos Cassie Neigh! — Basic Unicorn (Orange)…",
+        "ts": 1796316569773
+      },
+      {
+        "msg": "Basic Unicorn (Orange) — Neigh stands, blocked!",
+        "ts": 1796316570979
+      },
+      {
+        "msg": "─── Chaos Cassie's turn ───",
+        "ts": 1796316571482
+      },
+      {
+        "msg": "Chaos Cassie's turn — Draw Phase",
+        "ts": 1796316571482
+      },
+      {
+        "msg": "Chaos Cassie drew 1",
+        "ts": 1796316572183
+      },
+      {
+        "msg": "Chaos Cassie plays 🎉 Yay…",
+        "ts": 1796316574356
+      },
+      {
+        "msg": "Chaos Cassie plays 🎉 Yay → Chaos Cassie's stable",
+        "ts": 1796316576274
+      },
+      {
+        "msg": "─── Sparkle Sam's turn ───",
+        "ts": 1796316576788
+      },
+      {
+        "msg": "Sparkle Sam's turn — Draw Phase",
+        "ts": 1796316576788
+      },
+      {
+        "msg": "Sparkle Sam drew 1",
+        "ts": 1796316577477
+      },
+      {
+        "msg": "Sparkle Sam plays 💋 Seductive Unicorn…",
+        "ts": 1796316579388
+      },
+      {
+        "msg": "Sparkle Sam adds 💋 Seductive Unicorn to stable",
+        "ts": 1796316579388
+      },
+      {
+        "msg": "─── SD's turn ───",
+        "ts": 1796316581807
+      },
+      {
+        "msg": "SD's turn — Draw Phase",
+        "ts": 1796316581807
+      },
+      {
+        "msg": "SD drew 1",
+        "ts": 1796316583658
+      },
+      {
+        "msg": "SD plays 🐱 Magical Kittencorn…",
+        "ts": 1796316587698
+      },
+      {
+        "msg": "SD adds 🐱 Magical Kittencorn to stable",
+        "ts": 1796316587699
+      },
+      {
+        "msg": "─── Neigh Nancy's turn ───",
+        "ts": 1796316588204
+      },
+      {
+        "msg": "Neigh Nancy's turn — Draw Phase",
+        "ts": 1796316588204
+      },
+      {
+        "msg": "Neigh Nancy drew 1",
+        "ts": 1796316588900
+      },
+      {
+        "msg": "Neigh Nancy plays 🌈 Rainbow Aura…",
+        "ts": 1796316590997
+      },
+      {
+        "msg": "Neigh Nancy plays 🌈 Rainbow Aura → Neigh Nancy's stable",
+        "ts": 1796316593371
+      },
+      {
+        "msg": "─── Glitter Gus's turn ───",
+        "ts": 1796316593878
+      },
+      {
+        "msg": "Glitter Gus's turn — Draw Phase",
+        "ts": 1796316593878
+      },
+      {
+        "msg": "Glitter Gus drew 1",
+        "ts": 1796316594584
+      },
+      {
+        "msg": "Glitter Gus plays 🧜 Mermaid Unicorn…",
+        "ts": 1796316596562
+      },
+      {
+        "msg": "Neigh Nancy Neigh! — Mermaid Unicorn…",
+        "ts": 1796316598886
+      },
+      {
+        "msg": "Mermaid Unicorn — Neigh stands, blocked!",
+        "ts": 1796316600096
+      },
+      {
+        "msg": "─── Rainbow Rex's turn ───",
+        "ts": 1796316600597
+      },
+      {
+        "msg": "Rainbow Rex's turn — Draw Phase",
+        "ts": 1796316600597
+      },
+      {
+        "msg": "Rainbow Rex drew 1",
+        "ts": 1796316601309
+      },
+      {
+        "msg": "Rainbow Rex plays 🎉 Yay…",
+        "ts": 1796316603737
+      },
+      {
+        "msg": "Rainbow Rex plays 🎉 Yay → Rainbow Rex's stable",
+        "ts": 1796316606169
+      },
+      {
+        "msg": "─── Chaos Cassie's turn ───",
+        "ts": 1796316606678
+      },
+      {
+        "msg": "Chaos Cassie's turn — Draw Phase",
+        "ts": 1796316606678
+      },
+      {
+        "msg": "Chaos Cassie drew 1",
+        "ts": 1796316607372
+      },
+      {
+        "msg": "Chaos Cassie plays 😤 Annoying Flying Unicorn…",
+        "ts": 1796316609733
+      },
+      {
+        "msg": "Chaos Cassie adds 😤 Annoying Flying Unicorn to stable",
+        "ts": 1796316609733
+      },
+      {
+        "msg": "─── Sparkle Sam's turn ───",
+        "ts": 1796316612211
+      },
+      {
+        "msg": "Sparkle Sam's turn — Draw Phase",
+        "ts": 1796316612211
+      },
+      {
+        "msg": "Sparkle Sam drew 1",
+        "ts": 1796316612703
+      },
+      {
+        "msg": "Sparkle Sam drew instead of playing",
+        "ts": 1796316614814
+      },
+      {
+        "msg": "─── SD's turn ───",
+        "ts": 1796316615327
+      },
+      {
+        "msg": "SD's turn — Draw Phase",
+        "ts": 1796316615327
+      },
+      {
+        "msg": "SD drew 1",
+        "ts": 1796316620419
+      },
+      {
+        "msg": "SD plays 🎯 Re-Target…",
+        "ts": 1796316621994
+      },
+      {
+        "msg": "SD plays 🎯 Re-Target",
+        "ts": 1796316623204
+      },
+      {
+        "msg": "SD adds 🎉 Yay to stable",
+        "ts": 1796316632627
+      },
+      {
+        "msg": "SD moves 🎉 Yay from Rainbow Rex's Stable to SD's",
+        "ts": 1796316632627
+      },
+      {
+        "msg": "─── Neigh Nancy's turn ───",
+        "ts": 1796316633130
+      },
+      {
+        "msg": "Neigh Nancy's turn — Draw Phase",
+        "ts": 1796316633130
+      },
+      {
+        "msg": "Neigh Nancy drew 1",
+        "ts": 1796316633131
+      },
+      {
+        "msg": "Neigh Nancy plays 🦄 Basic Unicorn (Blue)…",
+        "ts": 1796316635505
+      },
+      {
+        "msg": "Rainbow Rex Neigh! — Basic Unicorn (Blue)…",
+        "ts": 1796316638858
+      },
+      {
+        "msg": "Basic Unicorn (Blue) — Neigh stands, blocked!",
+        "ts": 1796316640073
+      },
+      {
+        "msg": "─── Glitter Gus's turn ───",
+        "ts": 1796316640582
+      },
+      {
+        "msg": "Glitter Gus's turn — Draw Phase",
+        "ts": 1796316640582
+      },
+      {
+        "msg": "Glitter Gus drew 1",
+        "ts": 1796316641277
+      },
+      {
+        "msg": "Glitter Gus plays ✨ Magical Flying Unicorn…",
+        "ts": 1796316643279
+      },
+      {
+        "msg": "Glitter Gus adds ✨ Magical Flying Unicorn to stable",
+        "ts": 1796316645370
+      },
+      {
+        "msg": "Glitter Gus takes Re-Target from discard",
+        "ts": 1796316646579
+      },
+      {
+        "msg": "─── Rainbow Rex's turn ───",
+        "ts": 1796316647082
+      },
+      {
+        "msg": "Rainbow Rex's turn — Draw Phase",
+        "ts": 1796316647082
+      },
+      {
+        "msg": "Rainbow Rex drew 1",
+        "ts": 1796316647581
+      },
+      {
+        "msg": "Rainbow Rex plays 🦄 Basic Unicorn (Green)…",
+        "ts": 1796316649991
+      },
+      {
+        "msg": "Rainbow Rex adds 🦄 Basic Unicorn (Green) to stable",
+        "ts": 1796316651809
+      },
+      {
+        "msg": "─── Chaos Cassie's turn ───",
+        "ts": 1796316652313
+      },
+      {
+        "msg": "Chaos Cassie's turn — Draw Phase",
+        "ts": 1796316652313
+      },
+      {
+        "msg": "Chaos Cassie drew 1",
+        "ts": 1796316653014
+      },
+      {
+        "msg": "Chaos Cassie plays 🔥 Unicorn Phoenix…",
+        "ts": 1796316655148
+      },
+      {
+        "msg": "Chaos Cassie adds 🔥 Unicorn Phoenix to stable",
+        "ts": 1796316655148
+      },
+      {
+        "msg": "─── Sparkle Sam's turn ───",
+        "ts": 1796316655657
+      },
+      {
+        "msg": "Sparkle Sam's turn — Draw Phase",
+        "ts": 1796316655657
+      },
+      {
+        "msg": "Sparkle Sam drew 1",
+        "ts": 1796316657034
+      },
+      {
+        "msg": "Sparkle Sam plays 🌽 Unicorn on the Cob…",
+        "ts": 1796316658873
+      },
+      {
+        "msg": "Sparkle Sam adds 🌽 Unicorn on the Cob to stable",
+        "ts": 1796316658873
+      },
+      {
+        "msg": "Sparkle Sam discards 1",
+        "ts": 1796316661325
+      },
+      {
+        "msg": "Sparkle Sam must discard 1 card(s) (hand limit: 7)",
+        "ts": 1796316661325
+      },
+      {
+        "msg": "Sparkle Sam discards to hand limit",
+        "ts": 1796316662329
+      },
+      {
+        "msg": "─── SD's turn ───",
+        "ts": 1796316662844
+      },
+      {
+        "msg": "SD's turn — Draw Phase",
+        "ts": 1796316662844
+      },
+      {
+        "msg": "SD drew 1",
+        "ts": 1796316664083
+      },
+      {
+        "msg": "SD plays 🩸 Sadistic Ritual → Glitter Gus…",
+        "ts": 1796316674346
+      },
+      {
+        "msg": "SD plays 🩸 Sadistic Ritual → Glitter Gus's stable",
+        "ts": 1796316674346
+      },
+      {
+        "msg": "─── Neigh Nancy's turn ───",
+        "ts": 1796316674847
+      },
+      {
+        "msg": "Neigh Nancy's turn — Draw Phase",
+        "ts": 1796316674847
+      },
+      {
+        "msg": "Neigh Nancy drew 1",
+        "ts": 1796316674848
+      },
+      {
+        "msg": "Neigh Nancy drew instead of playing",
+        "ts": 1796316676829
+      },
+      {
+        "msg": "─── Glitter Gus's turn ───",
+        "ts": 1796316677342
+      },
+      {
+        "msg": "Glitter Gus's Beginning phase",
+        "ts": 1796316677343
+      },
+      {
+        "msg": "Glitter Gus sacrifices their 💥 Extremely Destructive Unicorn",
+        "ts": 1796316679078
+      },
+      {
+        "msg": "Glitter Gus sacrifices unicorn, draws 1",
+        "ts": 1796316679078
+      },
+      {
+        "msg": "Glitter Gus's turn — Draw Phase",
+        "ts": 1796316679078
+      },
+      {
+        "msg": "Glitter Gus drew 1",
+        "ts": 1796316680079
+      },
+      {
+        "msg": "Glitter Gus plays 🐟 Narwhal Torpedo…",
+        "ts": 1796316682086
+      },
+      {
+        "msg": "Glitter Gus adds 🐟 Narwhal Torpedo to stable",
+        "ts": 1796316684340
+      },
+      {
+        "msg": "─── Rainbow Rex's turn ───",
+        "ts": 1796316684848
+      },
+      {
+        "msg": "Rainbow Rex's turn — Draw Phase",
+        "ts": 1796316684848
+      },
+      {
+        "msg": "Rainbow Rex drew 1",
+        "ts": 1796316685539
+      },
+      {
+        "msg": "Rainbow Rex plays 🦄 Basic Unicorn (Red)…",
+        "ts": 1796316687526
+      },
+      {
+        "msg": "Sparkle Sam Neigh! — Basic Unicorn (Red)…",
+        "ts": 1796316689998
+      },
+      {
+        "msg": "Basic Unicorn (Red) — Neigh stands, blocked!",
+        "ts": 1796316689998
+      },
+      {
+        "msg": "─── Chaos Cassie's turn ───",
+        "ts": 1796316690516
+      },
+      {
+        "msg": "Chaos Cassie's turn — Draw Phase",
+        "ts": 1796316690516
+      },
+      {
+        "msg": "Chaos Cassie drew 1",
+        "ts": 1796316691206
+      },
+      {
+        "msg": "Chaos Cassie plays 🔁 Unicorn Swap → SD's Magical Kittencorn…",
+        "ts": 1796316693353
+      },
+      {
+        "msg": "Chaos Cassie plays 🔁 Unicorn Swap → SD's Magical Kittencorn",
+        "ts": 1796316693353
+      },
+      {
+        "msg": "SD adds 😤 Annoying Flying Unicorn to stable",
+        "ts": 1796316695213
+      },
+      {
+        "msg": "Chaos Cassie steals 🐱 Magical Kittencorn from SD",
+        "ts": 1796316695213
+      }
+    ],
+    "currentPlayerIndex": 4,
+    "playerOrder": [
+      "fd0f5bae-cd6d-4e3e-9348-344e97322210",
+      "bot_ujd252cq",
+      "bot_ybn9dmzx",
+      "bot_8h6qvwcz",
+      "bot_yv7lf2eu",
+      "bot_7ti5musl"
+    ],
+    "pendingEffect": {
+      "type": "choose_opponent_discard",
+      "playerId": "fd0f5bae-cd6d-4e3e-9348-344e97322210",
+      "amount": 1,
+      "source": "Annoying Flying Unicorn",
+      "sourceName": "Annoying Flying Unicorn",
+      "sourceType": "magical_unicorn",
+      "sourceCard": {
+        "id": "c292",
+        "name": "Annoying Flying Unicorn",
+        "emoji": "😤",
+        "type": "magical_unicorn"
+      },
+      "sourceCardId": "c292"
+    },
+    "pendingEffectQueue": [],
+    "pendingCard": null,
+    "neighWindow": false,
+    "neighWindowOpenedAt": null,
+    "neighPassed": [],
+    "superNeighWindow": false,
+    "superNeighPendingCard": null,
+    "neighChain": [],
+    "skippedActionPlayers": [],
+    "extraActionsThisTurn": 0,
+    "actionsUsedThisTurn": 1
+  },
+  "PODYH4": {
+    "phase": "draw",
+    "settings": {
+      "expansions": [
+        "nsfw"
+      ],
+      "winCondition": 7,
+      "localMode": false,
+      "debugMode": false
+    },
+    "players": {
+      "3c2ee9c8-32a9-4d56-ab99-c75623d442a5": {
+        "id": "3c2ee9c8-32a9-4d56-ab99-c75623d442a5",
+        "name": "SD",
+        "hand": [
+          {
+            "id": "c802",
+            "type": "magical_unicorn",
+            "name": "Chainsaw Unicorn",
+            "effect": {
+              "trigger": "enter",
+              "type": "destroy_upgrade_or_sacrifice_downgrade",
+              "optional": true
+            },
+            "description": "When this card enters your Stable, you may DESTROY an Upgrade card or SACRIFICE a Downgrade card.",
+            "emoji": "🪚",
+            "expansion": null
+          },
+          {
+            "id": "c859",
+            "type": "upgrade",
+            "name": "Glitter Bomb",
+            "effect": {
+              "trigger": "beginning",
+              "type": "sacrifice_then_destroy",
+              "sacrifice": 1,
+              "destroy": 1,
+              "optional": true
+            },
+            "description": "At the beginning of your turn, you may SACRIFICE a card, then DESTROY a card.",
+            "emoji": "✨",
+            "expansion": null
+          },
+          {
+            "id": "c780",
+            "type": "basic_unicorn",
+            "name": "Basic Unicorn (Orange)",
+            "effect": null,
+            "description": "",
+            "emoji": "🦄",
+            "expansion": null
+          }
+        ],
+        "stable": [
+          {
+            "id": "e11472",
+            "type": "upgrade",
+            "name": "Pony Play",
+            "effect": {
+              "trigger": "beginning",
+              "type": "pull_random_skip_draw",
+              "optional": true
+            },
+            "description": "At the beginning of your turn, you may pull a card at random from another player's hand. If you do, skip your Draw phase.",
+            "emoji": "🐴",
+            "expansion": "nsfw",
+            "isUpgrade": true
+          },
+          {
+            "id": "c864",
+            "type": "upgrade",
+            "name": "Stable Artillery",
+            "effect": {
+              "trigger": "beginning",
+              "type": "discard_two_destroy_unicorn",
+              "discard": 2,
+              "optional": true
+            },
+            "description": "At the beginning of your turn, you may DISCARD 2 cards, then DESTROY a Unicorn card.",
+            "emoji": "💣",
+            "expansion": null,
+            "isUpgrade": true
+          },
+          {
+            "id": "c820",
+            "type": "magical_unicorn",
+            "name": "Shabby the Narwhal",
+            "effect": {
+              "trigger": "enter",
+              "type": "search_deck",
+              "targetType": "downgrade",
+              "addToHand": true,
+              "optional": true
+            },
+            "description": "When this enters your Stable, you may search the deck for a Downgrade card, add to hand, shuffle.",
+            "emoji": "🐟",
+            "expansion": null
+          },
+          {
+            "id": "e11474",
+            "type": "upgrade",
+            "name": "Dominatrix Whip",
+            "effect": {
+              "trigger": "beginning",
+              "type": "move_unicorn_any_stable_not_own",
+              "optional": true
+            },
+            "description": "At the beginning of your turn, you may move a Unicorn card from any player's Stable to any other player's Stable. You cannot move that card to your own Stable.",
+            "emoji": "⛓️",
+            "expansion": "nsfw",
+            "isUpgrade": true
+          },
+          {
+            "id": "c797",
+            "type": "basic_unicorn",
+            "name": "Narwhal",
+            "effect": null,
+            "description": "",
+            "emoji": "🐟",
+            "expansion": null
+          },
+          {
+            "id": "c777",
+            "type": "basic_unicorn",
+            "name": "Basic Unicorn (Red)",
+            "effect": null,
+            "description": "",
+            "emoji": "🦄",
+            "expansion": null
+          }
+        ],
+        "isHost": true,
+        "connected": true,
+        "isBot": false
+      },
+      "bot_8mv9q3t3": {
+        "id": "bot_8mv9q3t3",
+        "name": "Bot",
+        "hand": [
+          {
+            "id": "e11452",
+            "type": "magical_unicorn",
+            "name": "The Bitchiest Unicorn",
+            "effect": {
+              "trigger": "beginning",
+              "type": "force_opponent_discard",
+              "amount": 1,
+              "optional": true,
+              "passive": {
+                "type": "requires_basic_in_stable"
+              }
+            },
+            "description": "You can only play this if there is a Basic Unicorn in your Stable. At the beginning of your turn, you may force another player to DISCARD a card.",
+            "emoji": "😤",
+            "expansion": "nsfw"
+          },
+          {
+            "id": "c786",
+            "type": "basic_unicorn",
+            "name": "Basic Unicorn (Green)",
+            "effect": null,
+            "description": "",
+            "emoji": "🦄",
+            "expansion": null
+          },
+          {
+            "id": "c822",
+            "type": "magical_unicorn",
+            "name": "Stabby the Unicorn",
+            "effect": {
+              "trigger": "on_leave",
+              "type": "destroy",
+              "targetType": "unicorn",
+              "optional": true
+            },
+            "description": "If this card is sacrificed or destroyed, you may DESTROY a Unicorn card.",
+            "emoji": "🗡️",
+            "expansion": null
+          }
+        ],
+        "stable": [
+          {
+            "id": "c869",
+            "type": "downgrade",
+            "name": "Sadistic Ritual",
+            "effect": {
+              "trigger": "beginning",
+              "type": "sacrifice_unicorn_draw",
+              "sacrifice": 1,
+              "draw": 1
+            },
+            "description": "At the beginning of your turn, SACRIFICE a Unicorn card, then DRAW a card.",
+            "emoji": "🩸",
+            "expansion": null,
+            "isDowngrade": true
+          },
+          {
+            "id": "e11478",
+            "type": "downgrade",
+            "name": "Unicorn Butt Plug",
+            "effect": {
+              "trigger": "passive",
+              "type": "reduce_hand_limit",
+              "amount": 4
+            },
+            "description": "Your hand limit is reduced by 4 cards.",
+            "emoji": "🔌",
+            "expansion": "nsfw",
+            "isDowngrade": true
+          }
+        ],
+        "isHost": false,
+        "connected": true,
+        "isBot": true,
+        "botDifficulty": "medium"
+      },
+      "3c513ae5-1975-4f98-94a3-bc8e253c58cb": {
+        "id": "3c513ae5-1975-4f98-94a3-bc8e253c58cb",
+        "name": "RTAS",
+        "hand": [
+          {
+            "id": "c841",
+            "type": "magic",
+            "name": "Reset Button",
+            "effect": {
+              "type": "all_sacrifice_upgrades_downgrades_shuffle"
+            },
+            "description": "Each player must SACRIFICE all Upgrade and Downgrade cards in their Stable. Shuffle discard into deck.",
+            "emoji": "🔄",
+            "expansion": null
+          },
+          {
+            "id": "c784",
+            "type": "basic_unicorn",
+            "name": "Basic Unicorn (Yellow)",
+            "effect": null,
+            "description": "",
+            "emoji": "🦄",
+            "expansion": null
+          },
+          {
+            "id": "c781",
+            "type": "basic_unicorn",
+            "name": "Basic Unicorn (Orange)",
+            "effect": null,
+            "description": "",
+            "emoji": "🦄",
+            "expansion": null
+          }
+        ],
+        "stable": [
+          {
+            "id": "c856",
+            "type": "upgrade",
+            "name": "Claw Machine",
+            "effect": {
+              "trigger": "beginning",
+              "type": "discard_then_draw",
+              "discard": 1,
+              "draw": 1,
+              "optional": true
+            },
+            "description": "At the beginning of your turn, you may DISCARD a card, then DRAW a card.",
+            "emoji": "🕹️",
+            "expansion": null,
+            "isUpgrade": true
+          },
+          {
+            "id": "e11473",
+            "type": "upgrade",
+            "name": "Dominatrix Whip",
+            "effect": {
+              "trigger": "beginning",
+              "type": "move_unicorn_any_stable_not_own",
+              "optional": true
+            },
+            "description": "At the beginning of your turn, you may move a Unicorn card from any player's Stable to any other player's Stable. You cannot move that card to your own Stable.",
+            "emoji": "⛓️",
+            "expansion": "nsfw",
+            "isUpgrade": true
+          },
+          {
+            "id": "c861",
+            "type": "upgrade",
+            "name": "Rainbow Lasso",
+            "effect": {
+              "trigger": "beginning",
+              "type": "discard_three_steal_unicorn",
+              "discard": 3,
+              "optional": true
+            },
+            "description": "At the beginning of your turn, you may DISCARD 3 cards, then STEAL a Unicorn card.",
+            "emoji": "🤠",
+            "expansion": null,
+            "isUpgrade": true
+          },
+          {
+            "id": "e11479",
+            "type": "downgrade",
+            "name": "Unicorn Butt Plug",
+            "effect": {
+              "trigger": "passive",
+              "type": "reduce_hand_limit",
+              "amount": 4
+            },
+            "description": "Your hand limit is reduced by 4 cards.",
+            "emoji": "🔌",
+            "expansion": "nsfw",
+            "isDowngrade": true
+          },
+          {
+            "id": "c807",
+            "type": "magical_unicorn",
+            "name": "Greedy Flying Unicorn",
+            "effect": {
+              "trigger": "enter",
+              "type": "draw",
+              "amount": 1,
+              "onLeave": {
+                "type": "return_to_hand_self"
+              }
+            },
+            "description": "When this enters your Stable, DRAW a card. If sacrificed or destroyed, return to hand.",
+            "emoji": "🤑",
+            "expansion": null
+          },
+          {
+            "id": "e11441",
+            "type": "basic_unicorn",
+            "name": "Horse With A Dildo",
+            "effect": null,
+            "description": "",
+            "emoji": "🐴",
+            "expansion": "nsfw"
+          },
+          {
+            "id": "c865",
+            "type": "upgrade",
+            "name": "Yay",
+            "effect": {
+              "trigger": "passive",
+              "type": "cards_cannot_be_neighed"
+            },
+            "description": "Cards you play cannot be Neigh'd.",
+            "emoji": "🎉",
+            "expansion": null,
+            "isUpgrade": true
+          }
+        ],
+        "isHost": false,
+        "connected": true,
+        "isBot": false
+      }
+    },
+    "deck": [
+      {
+        "id": "e11471",
+        "type": "upgrade",
+        "name": "Pony Play",
+        "effect": {
+          "trigger": "beginning",
+          "type": "pull_random_skip_draw",
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may pull a card at random from another player's hand. If you do, skip your Draw phase.",
+        "emoji": "🐴",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11461",
+        "type": "magic",
+        "name": "Unicorgy",
+        "effect": {
+          "type": "draw_equal_to_basics_in_stable"
+        },
+        "description": "DRAW a number of cards equal to the number of Basic Unicorn cards in your Stable.",
+        "emoji": "🎉",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c878",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c833",
+        "type": "magic",
+        "name": "Change of Luck",
+        "effect": {
+          "type": "draw_discard_extra_turn",
+          "draw": 2,
+          "discard": 3
+        },
+        "description": "DRAW 2 cards and DISCARD 3 cards, then take another turn.",
+        "emoji": "🍀",
+        "expansion": null
+      },
+      {
+        "id": "c787",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Green)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c809",
+        "type": "magical_unicorn",
+        "name": "Magical Flying Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "from_discard",
+          "targetType": "magic",
+          "addToHand": true,
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may add a Magic card from the discard pile to your hand.",
+        "emoji": "✨",
+        "expansion": null
+      },
+      {
+        "id": "c840",
+        "type": "magic",
+        "name": "Re-Target",
+        "effect": {
+          "type": "move_upgrade_or_downgrade_between_stables"
+        },
+        "description": "Move an Upgrade or Downgrade card from any player's Stable to any other player's Stable.",
+        "emoji": "🎯",
+        "expansion": null
+      },
+      {
+        "id": "c794",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Purple)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c796",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Purple)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c810",
+        "type": "magical_unicorn",
+        "name": "Magical Kittencorn",
+        "effect": {
+          "trigger": "passive",
+          "type": "protection",
+          "protectsFrom": "magic_destroy"
+        },
+        "description": "This card cannot be destroyed by Magic cards.",
+        "emoji": "🐱",
+        "expansion": null
+      },
+      {
+        "id": "c847",
+        "type": "magic",
+        "name": "Unfair Bargain",
+        "effect": {
+          "type": "trade_hands"
+        },
+        "description": "Trade hands with any other player.",
+        "emoji": "🤦",
+        "expansion": null
+      },
+      {
+        "id": "c881",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "e11469",
+        "type": "instant",
+        "name": "Neigh, Motherfucker!",
+        "effect": {
+          "type": "neigh",
+          "super": false,
+          "neighTarget_must_discard": true
+        },
+        "description": "Stop a card from being played. That player must DISCARD a card.",
+        "emoji": "🤬",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11455",
+        "type": "magical_unicorn",
+        "name": "Free Candy Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "steal_baby_temp",
+          "onLeave": {
+            "type": "return_stolen_baby"
+          }
+        },
+        "description": "When this enters your Stable, STEAL a Baby Unicorn card. If this card leaves your Stable, return that Baby Unicorn card.",
+        "emoji": "🍬",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11447",
+        "type": "basic_unicorn",
+        "name": "Single Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "😔",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11444",
+        "type": "basic_unicorn",
+        "name": "Stoner Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "🌿",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c792",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Indigo)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c827",
+        "type": "magical_unicorn",
+        "name": "Unicorn Phoenix",
+        "effect": {
+          "trigger": "on_would_sac_destroy",
+          "type": "discard_instead",
+          "optional": true
+        },
+        "description": "If this card would be sacrificed or destroyed, you may DISCARD a card instead.",
+        "emoji": "🔥",
+        "expansion": null
+      },
+      {
+        "id": "e11438",
+        "type": "basic_unicorn",
+        "name": "Wasted White Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "🥴",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c798",
+        "type": "magical_unicorn",
+        "name": "Alluring Narwhal",
+        "effect": {
+          "trigger": "enter",
+          "type": "steal",
+          "targetType": "upgrade",
+          "optional": true
+        },
+        "description": "When this card enters your Stable, you may STEAL an Upgrade card.",
+        "emoji": "🌊",
+        "expansion": null
+      },
+      {
+        "id": "c804",
+        "type": "magical_unicorn",
+        "name": "Dark Angel Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "sacrifice_then_revive",
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may SACRIFICE a Unicorn, then bring a Unicorn from discard into Stable.",
+        "emoji": "😇",
+        "expansion": null
+      },
+      {
+        "id": "e11456",
+        "type": "magical_unicorn",
+        "name": "Horny Flying Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "from_discard",
+          "targetType": "neigh",
+          "addToHand": true,
+          "optional": true,
+          "onLeave": {
+            "type": "return_to_hand_self"
+          }
+        },
+        "description": "When this enters your Stable, you may add a Neigh card from discard to hand. If sacrificed or destroyed, return to hand.",
+        "emoji": "😈",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c812",
+        "type": "magical_unicorn",
+        "name": "Mother Goose Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "nursery",
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may bring a Baby Unicorn from the Nursery into your Stable.",
+        "emoji": "🦢",
+        "expansion": null
+      },
+      {
+        "id": "c811",
+        "type": "magical_unicorn",
+        "name": "Majestic Flying Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "from_discard",
+          "targetType": "unicorn",
+          "addToHand": true,
+          "optional": true,
+          "onLeave": {
+            "type": "return_to_hand_self"
+          }
+        },
+        "description": "When this enters your Stable, you may add a Unicorn from discard to hand. If sacrificed/destroyed, return to hand.",
+        "emoji": "🦋",
+        "expansion": null
+      },
+      {
+        "id": "c834",
+        "type": "magic",
+        "name": "Glitter Tornado",
+        "effect": {
+          "type": "return_one_each_stable"
+        },
+        "description": "Return a card in each player's Stable (including yours) to their hand.",
+        "emoji": "🌪️",
+        "expansion": null
+      },
+      {
+        "id": "c795",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Purple)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c873",
+        "type": "downgrade",
+        "name": "Blinding Light",
+        "effect": {
+          "trigger": "passive",
+          "type": "unicorns_are_basic"
+        },
+        "description": "All of your Unicorn cards are considered Basic Unicorns with no effects.",
+        "emoji": "💡",
+        "expansion": null
+      },
+      {
+        "id": "e11475",
+        "type": "upgrade",
+        "name": "Blow Up Unicorn",
+        "effect": {
+          "trigger": "on_sac_or_destroy",
+          "type": "sacrifice_self_instead",
+          "optional": true
+        },
+        "description": "If a Unicorn in your Stable would be sacrificed or destroyed, you may SACRIFICE this card instead.",
+        "emoji": "💥",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11453",
+        "type": "magical_unicorn",
+        "name": "Polyamorous Unicorn",
+        "effect": {
+          "trigger": "beginning",
+          "type": "move_self_steal_unicorn",
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may move this card to another player's Stable, then STEAL a Unicorn from that player's Stable.",
+        "emoji": "💕",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c824",
+        "type": "magical_unicorn",
+        "name": "The Great Narwhal",
+        "effect": {
+          "trigger": "enter",
+          "type": "search_deck_by_name",
+          "nameContains": "Narwhal",
+          "addToHand": true,
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may search the deck for a card with \"Narwhal\" in its name, add to hand, shuffle.",
+        "emoji": "🐳",
+        "expansion": null
+      },
+      {
+        "id": "c801",
+        "type": "magical_unicorn",
+        "name": "Black Knight Unicorn",
+        "effect": {
+          "trigger": "passive",
+          "type": "shield_from_destroy",
+          "cost": {
+            "type": "sacrifice_self"
+          }
+        },
+        "description": "If a Unicorn in your Stable would be destroyed, you may SACRIFICE this card instead.",
+        "emoji": "⚔️",
+        "expansion": null
+      },
+      {
+        "id": "c818",
+        "type": "magical_unicorn",
+        "name": "Rhinocorn",
+        "effect": {
+          "trigger": "beginning",
+          "type": "destroy",
+          "targetType": "unicorn",
+          "optional": true,
+          "cost": {
+            "type": "end_turn"
+          }
+        },
+        "description": "At the beginning of your turn, you may DESTROY a Unicorn card, then immediately end your turn.",
+        "emoji": "🦏",
+        "expansion": null
+      },
+      {
+        "id": "c782",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Yellow)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c837",
+        "type": "magic",
+        "name": "Kiss of Life",
+        "effect": {
+          "type": "from_discard",
+          "targetType": "unicorn",
+          "intoStable": true
+        },
+        "description": "Bring a Unicorn card from the discard pile into your Stable.",
+        "emoji": "💋",
+        "expansion": null
+      },
+      {
+        "id": "c863",
+        "type": "upgrade",
+        "name": "Stable Artillery",
+        "effect": {
+          "trigger": "beginning",
+          "type": "discard_two_destroy_unicorn",
+          "discard": 2,
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may DISCARD 2 cards, then DESTROY a Unicorn card.",
+        "emoji": "💣",
+        "expansion": null
+      },
+      {
+        "id": "c868",
+        "type": "downgrade",
+        "name": "Pandamonium",
+        "effect": {
+          "trigger": "passive",
+          "type": "unicorns_are_pandas"
+        },
+        "description": "All of your Unicorns are considered Pandas. Cards that affect Unicorn cards do not affect your Pandas.",
+        "emoji": "🐼",
+        "expansion": null
+      },
+      {
+        "id": "c783",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Yellow)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c850",
+        "type": "magic",
+        "name": "Unicorn Poison",
+        "effect": {
+          "type": "destroy",
+          "targetType": "unicorn"
+        },
+        "description": "DESTROY a Unicorn card.",
+        "emoji": "🧪",
+        "expansion": null
+      },
+      {
+        "id": "c843",
+        "type": "magic",
+        "name": "Targeted Destruction",
+        "effect": {
+          "type": "destroy_upgrade_or_sacrifice_downgrade"
+        },
+        "description": "DESTROY an Upgrade card or SACRIFICE a Downgrade card.",
+        "emoji": "💣",
+        "expansion": null
+      },
+      {
+        "id": "e11439",
+        "type": "basic_unicorn",
+        "name": "Horse With A Dildo",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11450",
+        "type": "magical_unicorn",
+        "name": "Straight But Curious Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "look_top_return_same_order",
+          "amount": 3,
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may look at top 3 cards of deck, then return them in the same order.",
+        "emoji": "🤔",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c789",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Blue)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c886",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "e11436",
+        "type": "basic_unicorn",
+        "name": "Wasted White Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "🥴",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11457",
+        "type": "magic",
+        "name": "Fuck. Marry. Kill",
+        "effect": {
+          "type": "force_discard_give_card_destroy_unicorn"
+        },
+        "description": "Force another player to DISCARD a card, give another player a card from your hand, then DESTROY a Unicorn card.",
+        "emoji": "💍",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c852",
+        "type": "magic",
+        "name": "Unicorn Swap",
+        "effect": {
+          "type": "move_own_unicorn_steal_unicorn"
+        },
+        "description": "Move a Unicorn in your Stable to another player's Stable, then STEAL a Unicorn from that player's Stable.",
+        "emoji": "🔁",
+        "expansion": null
+      },
+      {
+        "id": "e11440",
+        "type": "basic_unicorn",
+        "name": "Horse With A Dildo",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c821",
+        "type": "magical_unicorn",
+        "name": "Shark With a Horn",
+        "effect": {
+          "trigger": "enter",
+          "type": "sacrifice_self_destroy_unicorn",
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may SACRIFICE this card, then DESTROY a Unicorn card.",
+        "emoji": "🦈",
+        "expansion": null
+      },
+      {
+        "id": "c816",
+        "type": "magical_unicorn",
+        "name": "Queen Bee Unicorn",
+        "effect": {
+          "trigger": "passive",
+          "type": "block_basic_to_others"
+        },
+        "description": "Basic Unicorn cards cannot enter any player's Stable except yours.",
+        "emoji": "👑",
+        "expansion": null
+      },
+      {
+        "id": "c823",
+        "type": "magical_unicorn",
+        "name": "Swift Flying Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "from_discard",
+          "targetType": "neigh",
+          "addToHand": true,
+          "optional": true,
+          "onLeave": {
+            "type": "return_to_hand_self"
+          }
+        },
+        "description": "When this enters your Stable, you may add a Neigh card from discard to hand. If sacrificed/destroyed, return to hand.",
+        "emoji": "💨",
+        "expansion": null
+      },
+      {
+        "id": "c839",
+        "type": "magic",
+        "name": "Re-Target",
+        "effect": {
+          "type": "move_upgrade_or_downgrade_between_stables"
+        },
+        "description": "Move an Upgrade or Downgrade card from any player's Stable to any other player's Stable.",
+        "emoji": "🎯",
+        "expansion": null
+      },
+      {
+        "id": "e11466",
+        "type": "instant",
+        "name": "Hell Neigh!",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Stop a card from being played and send it to the discard pile.",
+        "emoji": "😈",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c870",
+        "type": "downgrade",
+        "name": "Slowdown",
+        "effect": {
+          "trigger": "passive",
+          "type": "cannot_play_neigh"
+        },
+        "description": "You cannot play Neigh cards.",
+        "emoji": "🐌",
+        "expansion": null
+      },
+      {
+        "id": "c808",
+        "type": "magical_unicorn",
+        "name": "Llamacorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "all_discard",
+          "amount": 1
+        },
+        "description": "When this enters your Stable, each player (including you) must DISCARD a card.",
+        "emoji": "🦙",
+        "expansion": null
+      },
+      {
+        "id": "c888",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c871",
+        "type": "downgrade",
+        "name": "Nanny Cam",
+        "effect": {
+          "trigger": "passive",
+          "type": "hand_visible"
+        },
+        "description": "Your hand must be visible to all players.",
+        "emoji": "📷",
+        "expansion": null
+      },
+      {
+        "id": "e11468",
+        "type": "instant",
+        "name": "Neigh, Bitch!",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Stop a card from being played and send it to the discard pile.",
+        "emoji": "😤",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c805",
+        "type": "magical_unicorn",
+        "name": "Extremely Destructive Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "all_sacrifice",
+          "targetType": "unicorn"
+        },
+        "description": "When this enters your Stable, each player (including you) must SACRIFICE a Unicorn card.",
+        "emoji": "💥",
+        "expansion": null
+      },
+      {
+        "id": "c793",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Indigo)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c799",
+        "type": "magical_unicorn",
+        "name": "Americorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "pull_random_hand",
+          "optional": true
+        },
+        "description": "When this card enters your Stable, you may pull a card at random from another player's hand.",
+        "emoji": "🇺🇸",
+        "expansion": null
+      },
+      {
+        "id": "c838",
+        "type": "magic",
+        "name": "Mystical Vortex",
+        "effect": {
+          "type": "all_discard_one_shuffle_discard"
+        },
+        "description": "Each player (including you) must DISCARD a card. Shuffle the discard pile into the deck.",
+        "emoji": "🌀",
+        "expansion": null
+      },
+      {
+        "id": "c806",
+        "type": "magical_unicorn",
+        "name": "Ginormous Unicorn",
+        "effect": {
+          "trigger": "passive",
+          "type": "count_as_two",
+          "restriction": "cannot_play_neigh"
+        },
+        "description": "This card counts for 2 Unicorns. You cannot play any Neigh cards.",
+        "emoji": "🐘",
+        "expansion": null
+      },
+      {
+        "id": "c855",
+        "type": "upgrade",
+        "name": "Claw Machine",
+        "effect": {
+          "trigger": "beginning",
+          "type": "discard_then_draw",
+          "discard": 1,
+          "draw": 1,
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may DISCARD a card, then DRAW a card.",
+        "emoji": "🕹️",
+        "expansion": null
+      },
+      {
+        "id": "c830",
+        "type": "magic",
+        "name": "Back Kick",
+        "effect": {
+          "type": "return_to_hand",
+          "targetType": "any",
+          "targetOwner": "opponent",
+          "thenDiscard": {
+            "owner": "target",
+            "amount": 1
+          }
+        },
+        "description": "Return a card in another player's Stable to their hand. That player must DISCARD a card.",
+        "emoji": "🦵",
+        "expansion": null
+      },
+      {
+        "id": "c814",
+        "type": "magical_unicorn",
+        "name": "Narwhal Torpedo",
+        "effect": {
+          "trigger": "enter",
+          "type": "sacrifice_all_own",
+          "targetType": "downgrade"
+        },
+        "description": "When this enters your Stable, SACRIFICE all Downgrade cards in your Stable.",
+        "emoji": "🐟",
+        "expansion": null
+      },
+      {
+        "id": "c866",
+        "type": "upgrade",
+        "name": "Yay",
+        "effect": {
+          "trigger": "passive",
+          "type": "cards_cannot_be_neighed"
+        },
+        "description": "Cards you play cannot be Neigh'd.",
+        "emoji": "🎉",
+        "expansion": null
+      },
+      {
+        "id": "c836",
+        "type": "magic",
+        "name": "Good Deal",
+        "effect": {
+          "type": "draw_discard",
+          "draw": 3,
+          "discard": 1
+        },
+        "description": "DRAW 3 cards and DISCARD a card.",
+        "emoji": "🤝",
+        "expansion": null
+      },
+      {
+        "id": "c872",
+        "type": "downgrade",
+        "name": "Broken Stable",
+        "effect": {
+          "trigger": "passive",
+          "type": "cannot_play_upgrades"
+        },
+        "description": "You cannot play Upgrade cards.",
+        "emoji": "🔨",
+        "expansion": null
+      },
+      {
+        "id": "c889",
+        "type": "instant",
+        "name": "Super Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": true
+        },
+        "description": "Stop a card from being played. This card cannot be Neigh'd.",
+        "emoji": "🛑",
+        "expansion": null
+      },
+      {
+        "id": "e11459",
+        "type": "magic",
+        "name": "Unicorn Hangover",
+        "effect": {
+          "type": "skip_turn",
+          "targetOwner": "opponent"
+        },
+        "description": "Force another player to skip their next turn.",
+        "emoji": "🤢",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11446",
+        "type": "basic_unicorn",
+        "name": "Single Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "😔",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11458",
+        "type": "magic",
+        "name": "Fuck. Marry. Kill",
+        "effect": {
+          "type": "force_discard_give_card_destroy_unicorn"
+        },
+        "description": "Force another player to DISCARD a card, give another player a card from your hand, then DESTROY a Unicorn card.",
+        "emoji": "💍",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11477",
+        "type": "downgrade",
+        "name": "Autoerotic Asphyxiation",
+        "effect": {
+          "trigger": "beginning",
+          "type": "discard",
+          "amount": 1
+        },
+        "description": "At the beginning of your turn, DISCARD a card.",
+        "emoji": "😮‍💨",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11460",
+        "type": "magic",
+        "name": "Unicorn Hangover",
+        "effect": {
+          "type": "skip_turn",
+          "targetOwner": "opponent"
+        },
+        "description": "Force another player to skip their next turn.",
+        "emoji": "🤢",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c835",
+        "type": "magic",
+        "name": "Glitter Tornado",
+        "effect": {
+          "type": "return_one_each_stable"
+        },
+        "description": "Return a card in each player's Stable (including yours) to their hand.",
+        "emoji": "🌪️",
+        "expansion": null
+      },
+      {
+        "id": "c844",
+        "type": "magic",
+        "name": "Two-For-One",
+        "effect": {
+          "type": "sacrifice_then_destroy_two"
+        },
+        "description": "SACRIFICE a card, then DESTROY 2 cards.",
+        "emoji": "✌️",
+        "expansion": null
+      },
+      {
+        "id": "c851",
+        "type": "magic",
+        "name": "Unicorn Swap",
+        "effect": {
+          "type": "move_own_unicorn_steal_unicorn"
+        },
+        "description": "Move a Unicorn in your Stable to another player's Stable, then STEAL a Unicorn from that player's Stable.",
+        "emoji": "🔁",
+        "expansion": null
+      },
+      {
+        "id": "c883",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "e11437",
+        "type": "basic_unicorn",
+        "name": "Wasted White Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "🥴",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c813",
+        "type": "magical_unicorn",
+        "name": "Mermaid Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "return_to_hand",
+          "targetType": "any",
+          "targetOwner": "opponent"
+        },
+        "description": "When this enters your Stable, return a card in another player's Stable to their hand.",
+        "emoji": "🧜",
+        "expansion": null
+      },
+      {
+        "id": "c832",
+        "type": "magic",
+        "name": "Change of Luck",
+        "effect": {
+          "type": "draw_discard_extra_turn",
+          "draw": 2,
+          "discard": 3
+        },
+        "description": "DRAW 2 cards and DISCARD 3 cards, then take another turn.",
+        "emoji": "🍀",
+        "expansion": null
+      },
+      {
+        "id": "e11445",
+        "type": "basic_unicorn",
+        "name": "Single Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "😔",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c860",
+        "type": "upgrade",
+        "name": "Rainbow Aura",
+        "effect": {
+          "trigger": "passive",
+          "type": "protection",
+          "protectsFrom": "destroy"
+        },
+        "description": "Your Unicorn cards cannot be destroyed.",
+        "emoji": "🌈",
+        "expansion": null
+      },
+      {
+        "id": "e11448",
+        "type": "magical_unicorn",
+        "name": "Bear Daddy Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "search_deck",
+          "nameContains": "Twinkicorn",
+          "addToHand": true,
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may search the deck for a Twinkicorn card, add to hand, shuffle.",
+        "emoji": "🐻",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11462",
+        "type": "magic",
+        "name": "Unicorgy",
+        "effect": {
+          "type": "draw_equal_to_basics_in_stable"
+        },
+        "description": "DRAW a number of cards equal to the number of Basic Unicorn cards in your Stable.",
+        "emoji": "🎉",
+        "expansion": "nsfw"
+      }
+    ],
+    "discard": [
+      {
+        "id": "c879",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c854",
+        "type": "upgrade",
+        "name": "Claw Machine",
+        "effect": {
+          "trigger": "beginning",
+          "type": "discard_then_draw",
+          "discard": 1,
+          "draw": 1,
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may DISCARD a card, then DRAW a card.",
+        "emoji": "🕹️",
+        "expansion": null
+      },
+      {
+        "id": "c875",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c803",
+        "type": "magical_unicorn",
+        "name": "Classy Narwhal",
+        "effect": {
+          "trigger": "enter",
+          "type": "search_deck",
+          "targetType": "upgrade",
+          "addToHand": true,
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may search the deck for an Upgrade card, add it to hand, shuffle.",
+        "emoji": "🧐",
+        "expansion": null
+      },
+      {
+        "id": "c788",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Blue)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c848",
+        "type": "magic",
+        "name": "Unicorn Poison",
+        "effect": {
+          "type": "destroy",
+          "targetType": "unicorn"
+        },
+        "description": "DESTROY a Unicorn card.",
+        "emoji": "🧪",
+        "expansion": null
+      },
+      {
+        "id": "e11487",
+        "type": "baby_unicorn",
+        "name": "Cannibal Baby Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "🍽️",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c831",
+        "type": "magic",
+        "name": "Blatant Thievery",
+        "effect": {
+          "type": "look_hand_take_one"
+        },
+        "description": "Look at another player's hand. Choose a card and add it to your hand.",
+        "emoji": "🕵️",
+        "expansion": null
+      },
+      {
+        "id": "c849",
+        "type": "magic",
+        "name": "Unicorn Poison",
+        "effect": {
+          "type": "destroy",
+          "targetType": "unicorn"
+        },
+        "description": "DESTROY a Unicorn card.",
+        "emoji": "🧪",
+        "expansion": null
+      },
+      {
+        "id": "e11454",
+        "type": "magical_unicorn",
+        "name": "Naked Narwhal",
+        "effect": {
+          "trigger": "enter",
+          "type": "steal_basic_temp",
+          "onLeave": {
+            "type": "return_stolen_basic"
+          }
+        },
+        "description": "When this enters your Stable, STEAL a Basic Unicorn card. If this card leaves your Stable, return that Basic Unicorn card.",
+        "emoji": "🐟",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c800",
+        "type": "magical_unicorn",
+        "name": "Annoying Flying Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "force_discard",
+          "amount": 1,
+          "optional": true,
+          "onLeave": {
+            "type": "return_to_hand_self"
+          }
+        },
+        "description": "When this card enters your Stable, you may force another player to DISCARD a card. If sacrificed or destroyed, return to hand.",
+        "emoji": "😤",
+        "expansion": null
+      },
+      {
+        "id": "e11429",
+        "type": "magic",
+        "name": "Dirty Mind",
+        "effect": {
+          "type": "search_deck",
+          "fromExpansion": "nsfw",
+          "addToHand": true
+        },
+        "description": "Search the deck for an NSFW card and add it to your hand. Shuffle the deck.",
+        "emoji": "😈",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c887",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "e11467",
+        "type": "instant",
+        "name": "Neigh, Bitch!",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Stop a card from being played and send it to the discard pile.",
+        "emoji": "😤",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c790",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Blue)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c791",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Indigo)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c876",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "e11449",
+        "type": "magical_unicorn",
+        "name": "Twinkicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "search_deck",
+          "nameContains": "Bear Daddy Unicorn",
+          "addToHand": true,
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may search the deck for a Bear Daddy Unicorn card, add to hand, shuffle.",
+        "emoji": "✨",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11464",
+        "type": "magic",
+        "name": "Safe Sex",
+        "effect": {
+          "type": "all_return_baby_to_nursery"
+        },
+        "description": "Each player (including you) must return a Baby Unicorn card from their Stable to the Nursery.",
+        "emoji": "🔒",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c858",
+        "type": "upgrade",
+        "name": "Glitter Bomb",
+        "effect": {
+          "trigger": "beginning",
+          "type": "sacrifice_then_destroy",
+          "sacrifice": 1,
+          "destroy": 1,
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may SACRIFICE a card, then DESTROY a card.",
+        "emoji": "✨",
+        "expansion": null,
+        "isUpgrade": true
+      },
+      {
+        "id": "c819",
+        "type": "magical_unicorn",
+        "name": "Seductive Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "discard_then_steal",
+          "targetType": "unicorn",
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may DISCARD a card, then STEAL a Unicorn card.",
+        "emoji": "💋",
+        "expansion": null
+      },
+      {
+        "id": "c826",
+        "type": "magical_unicorn",
+        "name": "Unicorn Oracle",
+        "effect": {
+          "trigger": "enter",
+          "type": "look_top_keep_one",
+          "amount": 3
+        },
+        "description": "When this enters your Stable, look at top 3 cards of deck, add one to hand, return other two in any order.",
+        "emoji": "🔮",
+        "expansion": null
+      },
+      {
+        "id": "e11451",
+        "type": "magical_unicorn",
+        "name": "Cult Leader Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "all_sacrifice",
+          "targetType": "unicorn"
+        },
+        "description": "When this enters your Stable, each player (including you) must SACRIFICE a Unicorn card.",
+        "emoji": "🕯️",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c853",
+        "type": "upgrade",
+        "name": "Caffeine Overload",
+        "effect": {
+          "trigger": "beginning",
+          "type": "sacrifice_then_draw",
+          "sacrifice": 1,
+          "draw": 2,
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may SACRIFICE a card, then DRAW 2 cards.",
+        "emoji": "☕",
+        "expansion": null,
+        "isUpgrade": true
+      },
+      {
+        "id": "c867",
+        "type": "downgrade",
+        "name": "Barbed Wire",
+        "effect": {
+          "trigger": "on_unicorn_enter_or_leave",
+          "type": "discard",
+          "amount": 1
+        },
+        "description": "Each time a Unicorn card enters or leaves your Stable, DISCARD a card.",
+        "emoji": "🪡",
+        "expansion": null
+      },
+      {
+        "id": "c842",
+        "type": "magic",
+        "name": "Shake Up",
+        "effect": {
+          "type": "shuffle_hand_discard_draw5"
+        },
+        "description": "Shuffle this card, your hand, and the discard pile into the deck. DRAW 5 cards.",
+        "emoji": "🎲",
+        "expansion": null
+      },
+      {
+        "id": "c829",
+        "type": "magic",
+        "name": "Back Kick",
+        "effect": {
+          "type": "return_to_hand",
+          "targetType": "any",
+          "targetOwner": "opponent",
+          "thenDiscard": {
+            "owner": "target",
+            "amount": 1
+          }
+        },
+        "description": "Return a card in another player's Stable to their hand. That player must DISCARD a card.",
+        "emoji": "🦵",
+        "expansion": null
+      },
+      {
+        "id": "c779",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Orange)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c845",
+        "type": "magic",
+        "name": "Two-For-One",
+        "effect": {
+          "type": "sacrifice_then_destroy_two"
+        },
+        "description": "SACRIFICE a card, then DESTROY 2 cards.",
+        "emoji": "✌️",
+        "expansion": null
+      },
+      {
+        "id": "c882",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "e11470",
+        "type": "instant",
+        "name": "Neigh, Motherfucker!",
+        "effect": {
+          "type": "neigh",
+          "super": false,
+          "neighTarget_must_discard": true
+        },
+        "description": "Stop a card from being played. That player must DISCARD a card.",
+        "emoji": "🤬",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c885",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c828",
+        "type": "magic",
+        "name": "Back Kick",
+        "effect": {
+          "type": "return_to_hand",
+          "targetType": "any",
+          "targetOwner": "opponent",
+          "thenDiscard": {
+            "owner": "target",
+            "amount": 1
+          }
+        },
+        "description": "Return a card in another player's Stable to their hand. That player must DISCARD a card.",
+        "emoji": "🦵",
+        "expansion": null
+      },
+      {
+        "id": "e11463",
+        "type": "magic",
+        "name": "Rainbow Shitstorm",
+        "effect": {
+          "type": "all_sacrifice_discard_shuffle_deal5"
+        },
+        "description": "Each player must SACRIFICE a card and DISCARD their hand. Shuffle discard into deck, then deal 5 cards to each player.",
+        "emoji": "🌈",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11465",
+        "type": "instant",
+        "name": "Hell Neigh!",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Stop a card from being played and send it to the discard pile.",
+        "emoji": "😈",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11442",
+        "type": "basic_unicorn",
+        "name": "Stoner Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "🌿",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c825",
+        "type": "magical_unicorn",
+        "name": "Unicorn on the Cob",
+        "effect": {
+          "trigger": "enter",
+          "type": "draw_discard",
+          "draw": 2,
+          "discard": 1
+        },
+        "description": "When this enters your Stable, DRAW 2 cards and DISCARD a card.",
+        "emoji": "🌽",
+        "expansion": null
+      },
+      {
+        "id": "c874",
+        "type": "downgrade",
+        "name": "Tiny Stable",
+        "effect": {
+          "trigger": "passive",
+          "type": "tiny_stable_limit",
+          "limit": 5
+        },
+        "description": "If at any time you have more than 5 Unicorns in your Stable, SACRIFICE a Unicorn card.",
+        "emoji": "🏚️",
+        "expansion": null
+      },
+      {
+        "id": "c785",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Green)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "e11476",
+        "type": "downgrade",
+        "name": "Autoerotic Asphyxiation",
+        "effect": {
+          "trigger": "beginning",
+          "type": "discard",
+          "amount": 1
+        },
+        "description": "At the beginning of your turn, DISCARD a card.",
+        "emoji": "😮‍💨",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c857",
+        "type": "upgrade",
+        "name": "Double Dutch",
+        "effect": {
+          "trigger": "beginning",
+          "type": "play_two_cards",
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may play 2 cards during your Action phase.",
+        "emoji": "🎪",
+        "expansion": null
+      },
+      {
+        "id": "e11443",
+        "type": "basic_unicorn",
+        "name": "Stoner Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "🌿",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c778",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Red)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c817",
+        "type": "magical_unicorn",
+        "name": "Rainbow Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "play_basic_from_hand",
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may bring a Basic Unicorn card from your hand into your Stable.",
+        "emoji": "🌈",
+        "expansion": null
+      },
+      {
+        "id": "c815",
+        "type": "magical_unicorn",
+        "name": "Necromancer Unicorn",
+        "effect": {
+          "trigger": "enter",
+          "type": "discard_two_unicorns_revive",
+          "optional": true
+        },
+        "description": "When this enters your Stable, you may DISCARD 2 Unicorn cards, then bring a Unicorn from discard into Stable.",
+        "emoji": "💀",
+        "expansion": null
+      },
+      {
+        "id": "c846",
+        "type": "magic",
+        "name": "Unfair Bargain",
+        "effect": {
+          "type": "trade_hands"
+        },
+        "description": "Trade hands with any other player.",
+        "emoji": "🤦",
+        "expansion": null
+      },
+      {
+        "id": "c884",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c862",
+        "type": "upgrade",
+        "name": "Stable Artillery",
+        "effect": {
+          "trigger": "beginning",
+          "type": "discard_two_destroy_unicorn",
+          "discard": 2,
+          "optional": true
+        },
+        "description": "At the beginning of your turn, you may DISCARD 2 cards, then DESTROY a Unicorn card.",
+        "emoji": "💣",
+        "expansion": null
+      },
+      {
+        "id": "e11428",
+        "type": "magic",
+        "name": "Dirty Mind",
+        "effect": {
+          "type": "search_deck",
+          "fromExpansion": "nsfw",
+          "addToHand": true
+        },
+        "description": "Search the deck for an NSFW card and add it to your hand. Shuffle the deck.",
+        "emoji": "😈",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c776",
+        "type": "basic_unicorn",
+        "name": "Basic Unicorn (Red)",
+        "effect": null,
+        "description": "",
+        "emoji": "🦄",
+        "expansion": null
+      },
+      {
+        "id": "c877",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      },
+      {
+        "id": "c880",
+        "type": "instant",
+        "name": "Neigh",
+        "effect": {
+          "type": "neigh",
+          "super": false
+        },
+        "description": "Play when another player tries to play a card. Stop their card from being played.",
+        "emoji": "🙅",
+        "expansion": null
+      }
+    ],
+    "nursery": [
+      {
+        "id": "c899",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Brown)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c897",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Black)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "e11483",
+        "type": "baby_unicorn",
+        "name": "Bye Bye Baby Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "👋",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "e11482",
+        "type": "baby_unicorn",
+        "name": "Shotgun Baby Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "🔫",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c901",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Death)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c895",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Blue)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c898",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (White)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c891",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Pink)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "e11484",
+        "type": "baby_unicorn",
+        "name": "Upside Down Baby Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "🙃",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c902",
+        "type": "baby_unicorn",
+        "name": "Baby Narwhal",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "e11486",
+        "type": "baby_unicorn",
+        "name": "Tasty Baby Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "😋",
+        "expansion": "nsfw"
+      },
+      {
+        "id": "c900",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Rainbow)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c894",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Green)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c893",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Yellow)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c890",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Red)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c896",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Purple)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "c892",
+        "type": "baby_unicorn",
+        "name": "Baby Unicorn (Orange)",
+        "effect": null,
+        "description": "",
+        "emoji": "🐴",
+        "expansion": null
+      },
+      {
+        "id": "e11485",
+        "type": "baby_unicorn",
+        "name": "Dumpster Baby Unicorn",
+        "effect": null,
+        "description": "",
+        "emoji": "🗑️",
+        "expansion": "nsfw"
+      }
+    ],
+    "removedFromGame": [],
+    "log": [
+      {
+        "msg": "SD's Beginning phase",
+        "ts": 1796317362347
+      },
+      {
+        "msg": "SD's turn — Draw Phase",
+        "ts": 1796317368619
+      },
+      {
+        "msg": "SD drew 1",
+        "ts": 1796317371130
+      },
+      {
+        "msg": "SD plays 🌿 Stoner Unicorn…",
+        "ts": 1796317374618
+      },
+      {
+        "msg": "RTAS Neigh! — Stoner Unicorn…",
+        "ts": 1796317379843
+      },
+      {
+        "msg": "Stoner Unicorn — Neigh stands, blocked!",
+        "ts": 1796317379843
+      },
+      {
+        "msg": "─── Bot's turn ───",
+        "ts": 1796317380349
+      },
+      {
+        "msg": "Bot's turn — Draw Phase",
+        "ts": 1796317380349
+      },
+      {
+        "msg": "Bot drew 1",
+        "ts": 1796317380350
+      },
+      {
+        "msg": "Bot plays 🌈 Rainbow Unicorn…",
+        "ts": 1796317382304
+      },
+      {
+        "msg": "Bot adds 🌈 Rainbow Unicorn to stable",
+        "ts": 1796317382304
+      },
+      {
+        "msg": "─── RTAS's turn ───",
+        "ts": 1796317384663
+      },
+      {
+        "msg": "RTAS's Beginning phase",
+        "ts": 1796317384663
+      },
+      {
+        "msg": "RTAS's turn — Draw Phase",
+        "ts": 1796317387178
+      },
+      {
+        "msg": "RTAS drew 1",
+        "ts": 1796317390866
+      },
+      {
+        "msg": "RTAS plays 🤠 Rainbow Lasso…",
+        "ts": 1796317392475
+      },
+      {
+        "msg": "RTAS plays 🤠 Rainbow Lasso → RTAS's stable",
+        "ts": 1796317392475
+      },
+      {
+        "msg": "─── SD's turn ───",
+        "ts": 1796317392980
+      },
+      {
+        "msg": "SD's Beginning phase",
+        "ts": 1796317392980
+      },
+      {
+        "msg": "SD's turn — Draw Phase",
+        "ts": 1796317395691
+      },
+      {
+        "msg": "SD drew 1",
+        "ts": 1796317397442
+      },
+      {
+        "msg": "SD plays 🩸 Sadistic Ritual → Bot…",
+        "ts": 1796317408714
+      },
+      {
+        "msg": "SD plays 🩸 Sadistic Ritual → Bot's stable",
+        "ts": 1796317408714
+      },
+      {
+        "msg": "─── Bot's turn ───",
+        "ts": 1796317409215
+      },
+      {
+        "msg": "Bot's Beginning phase",
+        "ts": 1796317409215
+      },
+      {
+        "msg": "Bot sacrifices their 🌽 Unicorn on the Cob",
+        "ts": 1796317409217
+      },
+      {
+        "msg": "Bot sacrifices unicorn, draws 1",
+        "ts": 1796317409217
+      },
+      {
+        "msg": "Bot's turn — Draw Phase",
+        "ts": 1796317409217
+      },
+      {
+        "msg": "Bot drew 1",
+        "ts": 1796317410221
+      },
+      {
+        "msg": "Bot drew instead of playing",
+        "ts": 1796317412571
+      },
+      {
+        "msg": "Bot must discard 1 card(s) (hand limit: 7)",
+        "ts": 1796317412571
+      },
+      {
+        "msg": "Bot discards to hand limit",
+        "ts": 1796317414720
+      },
+      {
+        "msg": "─── RTAS's turn ───",
+        "ts": 1796317415227
+      },
+      {
+        "msg": "RTAS's Beginning phase",
+        "ts": 1796317415227
+      },
+      {
+        "msg": "RTAS: Claw Machine — discard 1, draw 1",
+        "ts": 1796317427330
+      },
+      {
+        "msg": "RTAS: not enough cards to discard — skipped",
+        "ts": 1796317434051
+      },
+      {
+        "msg": "RTAS's turn — Draw Phase",
+        "ts": 1796317434051
+      },
+      {
+        "msg": "RTAS drew 1",
+        "ts": 1796317441034
+      },
+      {
+        "msg": "RTAS plays 🔌 Unicorn Butt Plug → Bot…",
+        "ts": 1796317453827
+      },
+      {
+        "msg": "RTAS plays 🔌 Unicorn Butt Plug → Bot's stable",
+        "ts": 1796317453827
+      },
+      {
+        "msg": "Bot must discard 4 card(s) (hand limit: 3)",
+        "ts": 1796317453827
+      },
+      {
+        "msg": "Bot discards to hand limit",
+        "ts": 1796317453828
+      },
+      {
+        "msg": "─── SD's turn ───",
+        "ts": 1796317454334
+      },
+      {
+        "msg": "SD's Beginning phase",
+        "ts": 1796317454334
+      },
+      {
+        "msg": "SD: Pony Play — pulls from Bot",
+        "ts": 1796317467795
+      },
+      {
+        "msg": "SD's turn — Draw Phase",
+        "ts": 1796317467795
+      },
+      {
+        "msg": "SD plays 🔌 Unicorn Butt Plug → RTAS…",
+        "ts": 1796317483394
+      },
+      {
+        "msg": "SD plays 🔌 Unicorn Butt Plug → RTAS's stable",
+        "ts": 1796317483394
+      },
+      {
+        "msg": "─── Bot's turn ───",
+        "ts": 1796317483898
+      },
+      {
+        "msg": "Bot's Beginning phase",
+        "ts": 1796317483898
+      },
+      {
+        "msg": "Bot sacrifices their 🌈 Rainbow Unicorn",
+        "ts": 1796317483899
+      },
+      {
+        "msg": "Bot sacrifices unicorn, draws 1",
+        "ts": 1796317483899
+      },
+      {
+        "msg": "Bot's turn — Draw Phase",
+        "ts": 1796317483899
+      },
+      {
+        "msg": "Bot drew 1",
+        "ts": 1796317484909
+      },
+      {
+        "msg": "Bot plays 💀 Necromancer Unicorn…",
+        "ts": 1796317487414
+      },
+      {
+        "msg": "Bot adds 💀 Necromancer Unicorn to stable",
+        "ts": 1796317487414
+      },
+      {
+        "msg": "Bot: Necromancer Unicorn — can't activate (need 2 unicorns in hand + 1 in discard)",
+        "ts": 1796317487414
+      },
+      {
+        "msg": "─── RTAS's turn ───",
+        "ts": 1796317487927
+      },
+      {
+        "msg": "RTAS's Beginning phase",
+        "ts": 1796317487927
+      },
+      {
+        "msg": "RTAS's turn — Draw Phase",
+        "ts": 1796317505547
+      },
+      {
+        "msg": "RTAS drew 1",
+        "ts": 1796317506907
+      },
+      {
+        "msg": "RTAS plays 🤑 Greedy Flying Unicorn…",
+        "ts": 1796317512866
+      },
+      {
+        "msg": "RTAS adds 🤑 Greedy Flying Unicorn to stable",
+        "ts": 1796317512866
+      },
+      {
+        "msg": "RTAS draws 1 (Greedy Flying Unicorn)",
+        "ts": 1796317512867
+      },
+      {
+        "msg": "─── SD's turn ───",
+        "ts": 1796317513372
+      },
+      {
+        "msg": "SD's Beginning phase",
+        "ts": 1796317513372
+      },
+      {
+        "msg": "SD's turn — Draw Phase",
+        "ts": 1796317516411
+      },
+      {
+        "msg": "SD drew 1",
+        "ts": 1796317522731
+      },
+      {
+        "msg": "SD plays ⛓️ Dominatrix Whip…",
+        "ts": 1796317525075
+      },
+      {
+        "msg": "SD plays ⛓️ Dominatrix Whip → SD's stable",
+        "ts": 1796317525075
+      },
+      {
+        "msg": "─── Bot's turn ───",
+        "ts": 1796317525585
+      },
+      {
+        "msg": "Bot's Beginning phase",
+        "ts": 1796317525585
+      },
+      {
+        "msg": "Bot sacrifices their 💀 Necromancer Unicorn",
+        "ts": 1796317525587
+      },
+      {
+        "msg": "Bot sacrifices unicorn, draws 1",
+        "ts": 1796317525587
+      },
+      {
+        "msg": "Bot's turn — Draw Phase",
+        "ts": 1796317525587
+      },
+      {
+        "msg": "Bot drew 1",
+        "ts": 1796317526601
+      },
+      {
+        "msg": "Bot drew instead of playing",
+        "ts": 1796317528779
+      },
+      {
+        "msg": "Bot must discard 3 card(s) (hand limit: 3)",
+        "ts": 1796317528779
+      },
+      {
+        "msg": "Bot discards to hand limit",
+        "ts": 1796317530872
+      },
+      {
+        "msg": "─── RTAS's turn ───",
+        "ts": 1796317531376
+      },
+      {
+        "msg": "RTAS's Beginning phase",
+        "ts": 1796317531376
+      },
+      {
+        "msg": "RTAS's turn — Draw Phase",
+        "ts": 1796317535715
+      },
+      {
+        "msg": "RTAS drew 1",
+        "ts": 1796317536683
+      },
+      {
+        "msg": "RTAS plays 🐴 Horse With A Dildo…",
+        "ts": 1796317538563
+      },
+      {
+        "msg": "RTAS adds 🐴 Horse With A Dildo to stable",
+        "ts": 1796317538563
+      },
+      {
+        "msg": "─── SD's turn ───",
+        "ts": 1796317539074
+      },
+      {
+        "msg": "SD's Beginning phase",
+        "ts": 1796317539074
+      },
+      {
+        "msg": "SD's turn — Draw Phase",
+        "ts": 1796317551867
+      },
+      {
+        "msg": "SD drew 1",
+        "ts": 1796317553539
+      },
+      {
+        "msg": "SD plays 🐟 Narwhal…",
+        "ts": 1796317555155
+      },
+      {
+        "msg": "SD adds 🐟 Narwhal to stable",
+        "ts": 1796317555155
+      },
+      {
+        "msg": "─── Bot's turn ───",
+        "ts": 1796317555656
+      },
+      {
+        "msg": "Bot's Beginning phase",
+        "ts": 1796317555656
+      },
+      {
+        "msg": "Bot's turn — Draw Phase",
+        "ts": 1796317555657
+      },
+      {
+        "msg": "Bot drew 1",
+        "ts": 1796317556673
+      },
+      {
+        "msg": "Bot drew instead of playing",
+        "ts": 1796317559079
+      },
+      {
+        "msg": "Bot must discard 2 card(s) (hand limit: 3)",
+        "ts": 1796317559079
+      },
+      {
+        "msg": "Bot discards to hand limit",
+        "ts": 1796317561394
+      },
+      {
+        "msg": "─── RTAS's turn ───",
+        "ts": 1796317561903
+      },
+      {
+        "msg": "RTAS's Beginning phase",
+        "ts": 1796317561904
+      },
+      {
+        "msg": "RTAS's turn — Draw Phase",
+        "ts": 1796317564011
+      },
+      {
+        "msg": "RTAS drew 1",
+        "ts": 1796317566914
+      },
+      {
+        "msg": "RTAS plays 🎉 Yay…",
+        "ts": 1796317568282
+      },
+      {
+        "msg": "RTAS plays 🎉 Yay → RTAS's stable",
+        "ts": 1796317568282
+      },
+      {
+        "msg": "─── SD's turn ───",
+        "ts": 1796317568790
+      },
+      {
+        "msg": "SD's Beginning phase",
+        "ts": 1796317568790
+      },
+      {
+        "msg": "SD's turn — Draw Phase",
+        "ts": 1796317574826
+      },
+      {
+        "msg": "SD drew 1",
+        "ts": 1796317576267
+      },
+      {
+        "msg": "SD plays 🦄 Basic Unicorn (Red)…",
+        "ts": 1796317579059
+      },
+      {
+        "msg": "SD adds 🦄 Basic Unicorn (Red) to stable",
+        "ts": 1796317579059
+      },
+      {
+        "msg": "─── Bot's turn ───",
+        "ts": 1796317579572
+      },
+      {
+        "msg": "Bot's Beginning phase",
+        "ts": 1796317579572
+      },
+      {
+        "msg": "Bot's turn — Draw Phase",
+        "ts": 1796317579573
+      },
+      {
+        "msg": "Bot drew 1",
+        "ts": 1796317580577
+      },
+      {
+        "msg": "Bot drew instead of playing",
+        "ts": 1796317582419
+      },
+      {
+        "msg": "Bot must discard 2 card(s) (hand limit: 3)",
+        "ts": 1796317582419
+      },
+      {
+        "msg": "Bot discards to hand limit",
+        "ts": 1796317584763
+      },
+      {
+        "msg": "─── RTAS's turn ───",
+        "ts": 1796317585266
+      },
+      {
+        "msg": "RTAS's Beginning phase",
+        "ts": 1796317585266
+      },
+      {
+        "msg": "RTAS's turn — Draw Phase",
+        "ts": 1796317594370
+      }
+    ],
+    "currentPlayerIndex": 0,
+    "playerOrder": [
+      "3c513ae5-1975-4f98-94a3-bc8e253c58cb",
+      "3c2ee9c8-32a9-4d56-ab99-c75623d442a5",
+      "bot_8mv9q3t3"
     ],
     "pendingEffect": null,
     "pendingEffectQueue": [],
