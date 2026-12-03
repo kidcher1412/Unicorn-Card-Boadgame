@@ -54,6 +54,9 @@ class Game {
     this.nursery = [];
     this.winner = null;
     this.lastNeigh = null;
+    this._effectSeq = 0;
+    this.effectEvents = [];
+    this._srcCard = null;
     this.log = [];
     this.pendingEffect = null;
     this.pendingEffectQueue = [];
@@ -367,9 +370,21 @@ class Game {
       this.players[p].stable.some(c => this._isTargetableUnicorn(p, c)));
   }
 
+  _compactCard(card) {
+    return card ? { id: card.id, name: card.name, emoji: card.emoji, type: card.type } : null;
+  }
+
+  _emitEffectEvent(ev) {
+    const seq = ++this._effectSeq;
+    this.effectEvents.push({ seq, ts: Date.now(), ...ev });
+    if (this.effectEvents.length > 25) this.effectEvents.shift();
+  }
+
   _queueEffect(eff) {
     if (eff && eff.sourceName == null && this._srcName) eff.sourceName = this._srcName;   // which card's effect this is (Dragon Slayer)
     if (eff && eff.sourceType == null && this._srcType) eff.sourceType = this._srcType;   // ...and its card type (The Tiniest Unicorn)
+    if (eff && eff.sourceCard == null && this._srcCard) eff.sourceCard = this._compactCard(this._srcCard);
+    if (eff && eff.sourceCardId == null && this._srcCard?.id) eff.sourceCardId = this._srcCard.id;
     if (!this.pendingEffect) this.pendingEffect = eff;
     else this.pendingEffectQueue.push(eff);
   }
@@ -426,7 +441,7 @@ class Game {
     const advance = opts.advance || 'done';
     this._queueEffect({ type:'intercept_offer', playerId:holder.pid, kind,
       interceptCardId:holder.card.id,
-      action:{ ...opts, resumeType, byPid, tPid, tCid, byMagic, kittenProtects:this._kittenProtects, advance } });
+      action:{ ...opts, resumeType, byPid, tPid, tCid, byMagic, kittenProtects:this._kittenProtects, advance, sourceCard:this._compactCard(this._srcCard) } });
     this.addLog(`${this.players[holder.pid].name} may play ${holder.card.emoji} ${holder.card.name} to intercept!`);
     return true;
   }
@@ -614,8 +629,9 @@ class Game {
   }
 
   _queueBeginningEffect(card, pid) {
-    const _prev = this._srcName, _pt = this._srcType; this._srcName = card.name; this._srcType = card.type;
-    try { return this._queueBeginningEffectImpl(card, pid); } finally { this._srcName = _prev; this._srcType = _pt; }
+    const _prev = this._srcName, _pt = this._srcType, _pc = this._srcCard;
+    this._srcName = card.name; this._srcType = card.type; this._srcCard = card;
+    try { return this._queueBeginningEffectImpl(card, pid); } finally { this._srcName = _prev; this._srcType = _pt; this._srcCard = _pc; }
   }
 
   _queueBeginningEffectImpl(card, pid) {
@@ -907,10 +923,11 @@ class Game {
       player.hand.splice(idx, 1);
       this.discard.push(card);
       const neighedCard = this.superNeighPendingCard?.card;
+      const neighedPlayerId = this.superNeighPendingCard?.playerId || this.pendingCard?.playerId || null;
       this.addLog(`${player.name} Super Neigh! — ${neighedCard?.name || 'the Neigh'} is countered!`);
       this.neighChain.push({ card, playerId: pid });
       this.superNeighPendingCard = { card, playerId: pid };
-      this.lastNeigh = { playerId: pid, playerName: player.name, cardName: card.name, targetPlayerId: this.pendingCard?.playerId || null, targetCardName: this.pendingCard?.card?.name || null, ts: Date.now() };
+      this.lastNeigh = { playerId: pid, playerName: player.name, cardName: card.name, card: this._compactCard(card), targetPlayerId: neighedPlayerId, targetCardName: neighedCard?.name || this.pendingCard?.card?.name || null, ts: Date.now() };
       this.neighWindowOpenedAt = Date.now();
       this.neighPassed = new Set();
       return { ok:true, superNeighWindow:true };
@@ -927,7 +944,7 @@ class Game {
     this.superNeighWindow = true;
     this.neighChain = [{ card, playerId: pid }];
     this.superNeighPendingCard = { card, playerId: pid };
-    this.lastNeigh = { playerId: pid, playerName: player.name, cardName: card.name, targetPlayerId: this.pendingCard?.playerId || null, targetCardName: this.pendingCard?.card?.name || null, ts: Date.now() };
+    this.lastNeigh = { playerId: pid, playerName: player.name, cardName: card.name, card: this._compactCard(card), targetPlayerId: this.pendingCard?.playerId || null, targetCardName: this.pendingCard?.card?.name || null, ts: Date.now() };
     this.neighWindowOpenedAt = Date.now();
     this.neighPassed = new Set();
     return { ok:true, superNeighWindow:true };
@@ -1224,6 +1241,9 @@ class Game {
         const target = tPlayer||player;
         target.stable.push({...card,isUpgrade:true});
         this.addLog(`${player.name} plays ${card.emoji} ${card.name} → ${target.name}'s stable`);
+        if (target.id !== pid) {
+          this._emitEffectEvent({ kind:'place_modifier', actorId:pid, sourceCard:this._compactCard(card), sourcePlayerId:pid, targetPlayerId:target.id, targetCardId:card.id, targetCard:this._compactCard(card) });
+        }
         if (this._hasPassive(target.id,'on_upgrade_enter') && target.id===pid) this._drawCards(pid,1);
         if (card.effect?.type==='play_two_cards') this.extraActionsThisTurn=1;
         const r = this._enterTrigger(card,target.id,tPid,tCid);
@@ -1242,6 +1262,9 @@ class Game {
         }
         tPlayer.stable.push({...card,isDowngrade:true});
         this.addLog(`${player.name} plays ${card.emoji} ${card.name} → ${tPlayer.name}'s stable`);
+        if (tPlayer.id !== pid) {
+          this._emitEffectEvent({ kind:'place_modifier', actorId:pid, sourceCard:this._compactCard(card), sourcePlayerId:pid, targetPlayerId:tPlayer.id, targetCardId:card.id, targetCard:this._compactCard(card) });
+        }
         // (Barbed Wire is NOT triggered here: it only reacts to UNICORN cards entering or
         // leaving a Stable, and this is a Downgrade.)
         // Hand-limit changes are not applied here: _handLimit() derives them from whatever is in
@@ -1347,8 +1370,9 @@ class Game {
   }
 
   _enterTrigger(card, pid, tPid, tCid) {
-    const _prev = this._srcName, _pt = this._srcType; this._srcName = card.name; this._srcType = card.type;
-    try { return this._enterTriggerImpl(card, pid, tPid, tCid); } finally { this._srcName = _prev; this._srcType = _pt; }
+    const _prev = this._srcName, _pt = this._srcType, _pc = this._srcCard;
+    this._srcName = card.name; this._srcType = card.type; this._srcCard = card;
+    try { return this._enterTriggerImpl(card, pid, tPid, tCid); } finally { this._srcName = _prev; this._srcType = _pt; this._srcCard = _pc; }
   }
 
   _enterTriggerImpl(card, pid, tPid, tCid) {
@@ -1546,8 +1570,9 @@ class Game {
   }
 
   _executeMagic(pid, card, tPid, tCid) {
-    const _prev = this._srcName, _pt = this._srcType; this._srcName = card.name; this._srcType = card.type;
-    try { return this._executeMagicImpl(pid, card, tPid, tCid); } finally { this._srcName = _prev; this._srcType = _pt; }
+    const _prev = this._srcName, _pt = this._srcType, _pc = this._srcCard;
+    this._srcName = card.name; this._srcType = card.type; this._srcCard = card;
+    try { return this._executeMagicImpl(pid, card, tPid, tCid); } finally { this._srcName = _prev; this._srcType = _pt; this._srcCard = _pc; }
   }
 
   _executeMagicImpl(pid, card, tPid, tCid) {
@@ -1569,15 +1594,15 @@ class Game {
         } else return {error:'Select target'};
         break;
       case EFFECTS.RETURN_TO_DECK:
-        if(tPid&&tCid){const idx=this.players[tPid].stable.findIndex(c=>c.id===tCid);if(idx!==-1){const c=this.players[tPid].stable.splice(idx,1)[0];this.deck.push(c);this.deck=shuffle(this.deck);this.addLog(`${player.name} returns ${c.name} to deck`);}}
+        if(tPid&&tCid){const idx=this.players[tPid].stable.findIndex(c=>c.id===tCid);if(idx!==-1){const c=this.players[tPid].stable.splice(idx,1)[0];this.deck.push(c);this.deck=shuffle(this.deck);this.addLog(`${player.name} returns ${c.name} to deck`);this._emitEffectEvent({ kind:'return', actorId:pid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:pid, targetPlayerId:tPid, targetCardId:c.id, targetCard:this._compactCard(c) });}}
         else return {error:'Select target'};
         break;
       case EFFECTS.TRADE_HANDS: case 'trade_hands':
-        if(tPlayer){[player.hand,tPlayer.hand]=[tPlayer.hand,player.hand];this.addLog(`${player.name} trades hands with ${tPlayer.name}`);}
+        if(tPlayer){[player.hand,tPlayer.hand]=[tPlayer.hand,player.hand];this.addLog(`${player.name} trades hands with ${tPlayer.name}`);this._emitEffectEvent({ kind:'spell', label:'🔄 SWAP', actorId:pid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:pid, targetPlayerId:tPid });}
         else return {error:'Select target player'};
         break;
       case EFFECTS.SKIP_TURN: case 'skip_turn':
-        if(tPid){this.skippedPlayers.add(tPid);this.addLog(`${tPlayer.name} skips next turn`);}
+        if(tPid){this.skippedPlayers.add(tPid);this.addLog(`${tPlayer.name} skips next turn`);this._emitEffectEvent({ kind:'spell', label:'⏭️ SKIP', actorId:pid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:pid, targetPlayerId:tPid });}
         else return {error:'Select target player'};
         break;
       case EFFECTS.FROM_DISCARD: case 'from_discard': case 'revive_unicorn':
@@ -1734,7 +1759,29 @@ class Game {
   }
 
   resolvePendingEffect(...a) {
-    const _prev = this._srcName, _pt = this._srcType; this._srcName = (this.pendingEffect && this.pendingEffect.sourceName) || null; this._srcType = (this.pendingEffect && this.pendingEffect.sourceType) || null;
+    const _prev = this._srcName, _pt = this._srcType, _pc = this._srcCard;
+    this._srcName = (this.pendingEffect && this.pendingEffect.sourceName) || null;
+    this._srcType = (this.pendingEffect && this.pendingEffect.sourceType) || null;
+    let sc = (this.pendingEffect && this.pendingEffect.sourceCard) || null;
+    if (!sc && this.pendingEffect?.sourceCardId) {
+      const cid = this.pendingEffect.sourceCardId;
+      for (const p of this.playerOrder) {
+        const found = this.players[p]?.stable.find(c => c.id === cid);
+        if (found) { sc = this._compactCard(found); break; }
+      }
+      if (!sc) {
+        const foundD = this.discard.find(c => c.id === cid);
+        if (foundD) sc = this._compactCard(foundD);
+      }
+    }
+    if (!sc && (this.pendingEffect?.sourceName || this.pendingEffect?.source)) {
+      const nm = this.pendingEffect.sourceName || this.pendingEffect.source;
+      const pid0 = this.pendingEffect.playerId;
+      const found = (pid0 && this.players[pid0]?.stable.find(c => c.name === nm)) || this.discard.find(c => c.name === nm);
+      if (found) sc = this._compactCard(found);
+      else sc = { id: this.pendingEffect.sourceCardId || null, name: nm, emoji: '✨', type: this.pendingEffect.sourceType || 'magic' };
+    }
+    this._srcCard = sc;
     try {
       const r = this.resolvePendingEffectImpl(...a);
       this._reconcileLinkedSteals();
@@ -1749,7 +1796,7 @@ class Game {
         }
       }
       return r;
-    } finally { this._srcName = _prev; this._srcType = _pt; }
+    } finally { this._srcName = _prev; this._srcType = _pt; this._srcCard = _pc; }
   }
 
   resolvePendingEffectImpl(pid, selectedCardIds, extra) {
@@ -1825,11 +1872,13 @@ class Game {
           if (kind==='steal') {
             player.stable.push(grabbed);
             this.addLog(`${player.name} plays ${interceptCard.emoji} ${interceptCard.name} — intercepts and steals ${grabbed.emoji} ${grabbed.name} instead!`);
+            this._emitEffectEvent({ kind:'steal', actorId:pid, sourceCard:this._compactCard(interceptCard), sourcePlayerId:pid, targetPlayerId:action.tPid, targetCardId:grabbed.id, targetCard:this._compactCard(grabbed) });
             this._onUnicornEntered(pid, grabbed);   // the interceptor's Stable gained a Unicorn
             this._enterTrigger(grabbed, pid, null, null);
           } else {
             player.hand.push(grabbed);
             this.addLog(`${player.name} plays ${interceptCard.emoji} ${interceptCard.name} — adds ${grabbed.emoji} ${grabbed.name} to hand instead!`);
+            this._emitEffectEvent({ kind:'return', actorId:pid, sourceCard:this._compactCard(interceptCard), sourcePlayerId:pid, targetPlayerId:action.tPid, targetCardId:grabbed.id, targetCard:this._compactCard(grabbed) });
           }
         } else {
           this.addLog(`${interceptCard.name}: nothing to intercept — card already gone`);
@@ -1839,6 +1888,7 @@ class Game {
         return finishIntercept();
       } else {
         // Declined — the original steal/destroy/sacrifice proceeds unchanged.
+        this._srcCard = action.sourceCard || null;
         if (action.resumeType==='steal') this._stealCard(action.byPid, action.tPid, action.tCid);
         else if (action.resumeType==='sacrifice') this._sacrificeCard(action.tPid, action.tCid);
         else { this._kittenProtects = action.kittenProtects; this._destroyCard(action.tPid, action.tCid, action.byPid, action.byMagic, action.toRemovedFromGame); }
@@ -1980,6 +2030,7 @@ class Game {
       }
       // Declined: the original sacrifice/destroy goes ahead (a DIFFERENT shield may still be offered).
       this._kittenProtects = eff.kittenProtects;
+      this._srcCard = eff.origSourceCard || null;
       if (eff.how === 'sacrifice') this._sacrificeCard(pid, eff.protectedCardId, { declined:eff.declined });
       else this._destroyCard(pid, eff.protectedCardId, eff.byPid, eff.byMagic, eff.toRemovedFromGame, { declined:eff.declined });
       return finish();
@@ -2396,7 +2447,7 @@ class Game {
     }
 
     if (eff.type==='look_and_take'&&eff.playerId===pid) {
-      if(sel.length>0&&eff.targetPlayerId){const tp=this.players[eff.targetPlayerId];const hi=tp.hand.findIndex(c=>c.id===sel[0]);if(hi!==-1){player.hand.push(tp.hand.splice(hi,1)[0]);this.addLog(`${player.name} takes card from ${tp.name}`);}}
+      if(sel.length>0&&eff.targetPlayerId){const tp=this.players[eff.targetPlayerId];const hi=tp.hand.findIndex(c=>c.id===sel[0]);if(hi!==-1){player.hand.push(tp.hand.splice(hi,1)[0]);this.addLog(`${player.name} takes card from ${tp.name}`);this._emitEffectEvent({ kind:'spell', label:'👁️ TAKE', actorId:pid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:pid, targetPlayerId:eff.targetPlayerId });}}
       return done();
     }
 
@@ -2744,6 +2795,7 @@ class Game {
         const ri = Math.floor(Math.random()*tp.hand.length);
         player.hand.push(tp.hand.splice(ri,1)[0]);
         this.addLog(`${player.name} pulls a random card from ${tp.name}`);
+        this._emitEffectEvent({ kind:'spell', label:'🃏 PULL', actorId:pid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:pid, targetPlayerId:extra.targetPlayerId });
       }
       return done();
     }
@@ -2988,6 +3040,7 @@ class Game {
       const si=player.stable.findIndex(c=>c.id===extra.targetCardId&&this._isTargetableUnicorn(pid,c));
       if (si===-1) return {error:'Select a Unicorn in your own Stable'};
       const c=player.stable.splice(si,1)[0];this.deck.push(c);/* BOTTOM of the deck (cards are drawn from the front) */this._drawCards(pid,1);this.addLog(`${player.name}: Dragon Skies — ${c.name} to the bottom of the deck, draws 1`);
+      this._emitEffectEvent({ kind:'return', actorId:pid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:pid, targetPlayerId:pid, targetCardId:c.id, targetCard:this._compactCard(c) });
       this._onUnicornLeft(pid, c); this._fireLeavesStableTrigger(pid, c);
       return doneB();
     }
@@ -3057,6 +3110,7 @@ class Game {
         // Linked to the card that stole it: it goes back ONLY when that card leaves this Stable (see _reconcileLinkedSteals).
         this.tempSteals.push({pid,cardId:stolen.id,returnTo:extra.targetPlayerId,sourceCardId:eff.sourceCardId});
         this.addLog(`${player.name}: Naked Narwhal steals ${stolen.name} (returns if Naked Narwhal leaves their Stable)`);
+        this._emitEffectEvent({ kind:'steal', actorId:pid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:pid, targetPlayerId:extra.targetPlayerId, targetCardId:stolen.id, targetCard:this._compactCard(stolen) });
         this._onUnicornLeft(extra.targetPlayerId, stolen);
         this._onUnicornEntered(pid, stolen);
         this._enterTrigger(stolen, pid, null, null);
@@ -3078,6 +3132,7 @@ class Game {
         // Linked to the card that stole it: it goes back ONLY when that card leaves this Stable (see _reconcileLinkedSteals).
         this.tempSteals.push({pid,cardId:stolen.id,returnTo:extra.targetPlayerId,sourceCardId:eff.sourceCardId});
         this.addLog(`${player.name}: Free Candy Unicorn steals ${stolen.name} (returns if Free Candy Unicorn leaves their Stable)`);
+        this._emitEffectEvent({ kind:'steal', actorId:pid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:pid, targetPlayerId:extra.targetPlayerId, targetCardId:stolen.id, targetCard:this._compactCard(stolen) });
         this._onUnicornLeft(extra.targetPlayerId, stolen);
         this._onUnicornEntered(pid, stolen);
         this._enterTrigger(stolen, pid, null, null);
@@ -3684,6 +3739,7 @@ class Game {
       shieldCardId:found.shield.id, shieldName:found.shield.name, cost:found.cost,
       byPid:ctx.byPid, byMagic:!!ctx.byMagic, toRemovedFromGame:!!ctx.toRemovedFromGame,
       kittenProtects:this._kittenProtects, declined:[...(ctx.declined||[]), found.shield.id],
+      origSourceCard: this._compactCard(this._srcCard),
       reactive:true, fromBeginning: this.phase === PHASES.BEGINNING,
     });
     return true;
@@ -3757,6 +3813,7 @@ class Game {
     player.stable.splice(idx, 1);
     this.discard.push(card);
     this.addLog(`${player.name} sacrifices their ${card.emoji} ${card.name}`);
+    this._emitEffectEvent({ kind:'sacrifice', actorId:pid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:pid, targetPlayerId:pid, targetCardId:card.id, targetCard:this._compactCard(card) });
     this._onCardRemoved(pid, card, 'sacrifice', pid);
 
     // on_leave triggers on the sacrificed card
@@ -3844,7 +3901,11 @@ class Game {
   _snowmancorn(byPid, victimCardId) {
     if (!byPid || !this.players[byPid]) return;
     const sn = this._getPassiveCard(byPid, 'sacrifice_self_on_steal_or_destroy');
-    if (sn && sn.id !== victimCardId && this.players[byPid].stable.some(c => c.id === sn.id)) { this.addLog(`${this.players[byPid].name} stole/destroyed a card — Friendly Snowmancorn is sacrificed`); this._sacrificeCard(byPid, sn.id); }
+    if (sn && sn.id !== victimCardId && this.players[byPid].stable.some(c => c.id === sn.id)) {
+      this.addLog(`${this.players[byPid].name} stole/destroyed a card — Friendly Snowmancorn is sacrificed`);
+      const _pc = this._srcCard; this._srcCard = sn;
+      try { this._sacrificeCard(byPid, sn.id); } finally { this._srcCard = _pc; }
+    }
   }
 
   _destroyCardImpl(tPid, tCid, byPid, byMagic=false, toRemovedFromGame=false, opts={}) {
@@ -3925,9 +3986,11 @@ class Game {
     if (toRemovedFromGame) {
       this.removedFromGame.push(card);
       this.addLog(`${this.players[byPid]?.name||'?'} removes ${tp.name}'s ${card.emoji} ${card.name} from the game`);
+      this._emitEffectEvent({ kind:'remove_from_game', actorId:byPid||tPid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:byPid||tPid, targetPlayerId:tPid, targetCardId:card.id, targetCard:this._compactCard(card) });
     } else {
       this.discard.push(card);
       this.addLog(`${this.players[byPid]?.name||'?'} destroys ${tp.name}'s ${card.emoji} ${card.name}`);
+      this._emitEffectEvent({ kind:'destroy', actorId:byPid||tPid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:byPid||tPid, targetPlayerId:tPid, targetCardId:card.id, targetCard:this._compactCard(card) });
     }
     // Barbed Wire / Unicorn Overboard (victim) and Naughty List (the destroyer)
     this._onCardRemoved(tPid, card, 'destroy', byPid);
@@ -3977,6 +4040,7 @@ class Game {
     const stolen=from.stable.splice(idx,1)[0];
     to.stable.push(stolen);
     this.addLog(`${to.name} steals ${stolen.emoji} ${stolen.name} from ${from.name}`);
+    this._emitEffectEvent({ kind:'steal', actorId:byPid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:byPid, targetPlayerId:fromPid, targetCardId:stolen.id, targetCard:this._compactCard(stolen) });
     this._onUnicornLeft(fromPid, stolen);   // Barbed Wire on the victim (Unicorn cards only)
     this._fireLeavesStableTrigger(fromPid, stolen);
     this._onStealOrDestroy(byPid);          // Naughty List on the thief
@@ -3998,6 +4062,7 @@ class Game {
     }
     from.hand.push(card);
     this.addLog(`${this.players[byPid]?.name} returns ${card.name} to ${from.name}'s hand`);
+    this._emitEffectEvent({ kind:'return', actorId:byPid||fromPid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:byPid||fromPid, targetPlayerId:fromPid, targetCardId:card.id, targetCard:this._compactCard(card) });
     this._onUnicornLeft(fromPid, card);
     this._fireLeavesStableTrigger(fromPid, card);
   }
@@ -4130,11 +4195,13 @@ class Game {
       superNeighPlayerId:this.superNeighWindow?this.superNeighPendingCard?.playerId:null,
       lastNeigh:this.lastNeigh,
       lastPlayed:this.lastPlayed || null,
+      effectEvents:this.effectEvents.slice(-15),
       activeEffect:this.pendingEffect ? {
         type:this.pendingEffect.type,
         playerId:this.pendingEffect.playerId,
         targetPlayerId:this.pendingEffect.targetPlayerId || null,
         sourceCardId:this.pendingEffect.sourceCardId || this.pendingEffect.choices?.[0]?.cardId || null,
+        sourceCard:this.pendingEffect.sourceCard || null,
         source:this.pendingEffect.source || null,
         fromBeginning:!!this.pendingEffect.fromBeginning,
       } : null,

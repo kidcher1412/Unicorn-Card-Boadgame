@@ -6,7 +6,7 @@ import { AnimationOverlay } from './animations/AnimationOverlay';
 import { AudioSettingsStore, SoundEngine } from './audio/SoundEngine';
 
 const API_BASE = (import.meta.env?.VITE_SERVER_URL || 'http://localhost:3001').replace(/\/$/, '');
-const APP_VERSION = import.meta.env?.VITE_APP_VERSION || import.meta.env?.VITE_VERSION || 'GUI:1.0.1+API:1.0.1alpha';
+const APP_VERSION = import.meta.env?.VITE_APP_VERSION || import.meta.env?.VITE_VERSION || 'GUI:2.2.1+API:2.3.1alpha';
 
 // ─── Card art store (localStorage, persists across sessions) ─────────────────
 const ArtStore = {
@@ -1586,6 +1586,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const cardRectsRef   = useRef({});
   const lastSpotlightIdRef = useRef(null);
   const lastFieldSpinKeyRef = useRef(null);
+  const lastEffectSeqRef = useRef(0);
+  const animTimersRef = useRef([]);
+  useEffect(() => () => {
+    animTimersRef.current.forEach((t) => clearTimeout(t));
+    animTimersRef.current = [];
+  }, []);
   // Local mode: which player's perspective we're viewing
   const [localViewPid, setLocalViewPid] = useState(playerId);
   const chatRef = useRef(null);
@@ -1977,34 +1983,64 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       if (!r || (r.width === 0 && r.height === 0)) return null;
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     };
-    const getRectCenter = (r) => (r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null);
+    const isValidRect = (r) => !!(r && (r.width > 0 || r.height > 0));
+    const getRectCenter = (r) => (isValidRect(r) ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null);
     const getStableEl = (pid) => (pid ? document.querySelector(`[data-stable-pid="${pid}"]`) : null);
     const getStableCenter = (pid) => getCenter(getStableEl(pid));
     const getDeckCenter = () => getCenter(document.querySelector('[data-deck-badge="true"]'));
     const getHandCenter = () => getCenter(sidebarRef.current);
+    const getLiveCardRect = (cid) => {
+      if (!cid) return null;
+      const el = document.querySelector(`[data-card-id="${cid}"]`);
+      const r = el?.getBoundingClientRect();
+      return isValidRect(r) ? r : null;
+    };
+    const stableFallbackRect = (pid) => {
+      const c = getStableCenter(pid);
+      return c ? { left: c.x - 32, top: c.y - 45, width: 64, height: 90 } : null;
+    };
+    const getSourceRect = (card, pid) => {
+      if (card?.id) {
+        const live = getLiveCardRect(card.id);
+        if (live) return live;
+        const cached = cardRectsRef.current[card.id];
+        if (isValidRect(cached)) return cached;
+      }
+      return stableFallbackRect(pid);
+    };
+    const isNeighCard = (c) => c?.effect?.type === 'neigh' || c?.effect?.type === 'neigh_remove_from_game';
+    const scheduleAnim = (fn, delay) => {
+      if (delay <= 0) { fn(); return; }
+      const t = setTimeout(() => {
+        animTimersRef.current = animTimersRef.current.filter((x) => x !== t);
+        fn();
+      }, delay);
+      animTimersRef.current.push(t);
+    };
+
+    if (!prev && state.effectEvents?.length) {
+      lastEffectSeqRef.current = state.effectEvents[state.effectEvents.length - 1].seq || 0;
+    }
 
     if (prev && ov) {
       const prevLogLen = prev.log?.length || 0;
       const newLogs = (state.log || []).slice(prevLogLen).map((l) => (typeof l === 'string' ? l : l?.msg || l?.text || '')).join(' ').toLowerCase();
       let justSpotlightedId = null;
 
-      // 0a. Played card spotlight (card + description on top of UI + sound)
-      if (state.lastPlayed?.card && state.lastPlayed.ts !== prev.lastPlayed?.ts && state.lastPlayed.card.id !== lastSpotlightIdRef.current) {
+      // 0a. Played card spotlight (skip Neigh cards — no big center popup for Neigh)
+      if (state.lastPlayed?.card && !isNeighCard(state.lastPlayed.card) && state.lastPlayed.ts !== prev.lastPlayed?.ts && state.lastPlayed.card.id !== lastSpotlightIdRef.current) {
         lastSpotlightIdRef.current = state.lastPlayed.card.id;
         justSpotlightedId = state.lastPlayed.card.id;
         ov.launchCardSpotlight(state.lastPlayed.card, state.players?.[state.lastPlayed.playerId]?.name || '');
         SoundEngine.playSfx('activate');
-      } else if (state.pendingCard && state.pendingCard.id !== prev.pendingCard?.id && state.pendingCard.id !== lastSpotlightIdRef.current) {
+      } else if (state.pendingCard && !isNeighCard(state.pendingCard) && state.pendingCard.id !== prev.pendingCard?.id && state.pendingCard.id !== lastSpotlightIdRef.current) {
         lastSpotlightIdRef.current = state.pendingCard.id;
         justSpotlightedId = state.pendingCard.id;
         ov.launchCardSpotlight(state.pendingCard, state.players?.[state.pendingCardPlayerId]?.name || '');
         SoundEngine.playSfx('activate');
-      } else if (state.superNeighCard && state.superNeighCard.id !== prev.superNeighCard?.id && state.superNeighCard.id !== lastSpotlightIdRef.current) {
-        lastSpotlightIdRef.current = state.superNeighCard.id;
-        justSpotlightedId = state.superNeighCard.id;
-        ov.launchCardSpotlight(state.superNeighCard, state.players?.[state.superNeighPlayerId]?.name || '');
       } else if (
         state.discardTop &&
+        !isNeighCard(state.discardTop) &&
         state.discardTop.id !== prev.discardTop?.id &&
         (state.discardCount || 0) > (prev.discardCount || 0) &&
         state.discardTop.id !== lastSpotlightIdRef.current &&
@@ -2040,16 +2076,142 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         (p.stable || []).forEach((c) => { curStableMap[c.id] = { pid, card: c }; });
       });
 
-      // Moved / Stolen between stables
+      // 0b. Sequential Effect Events:
+      // Phase 1: Blink, rotate, highlight the activating card briefly
+      // Phase 2 (after highlight): Draw curved arrow to target card / target player
+      // Phase 3 (on arrow arrival): Shatter / steal / return / impact burst & shake
+      const handledCardIds = new Set();
+      const spunSourceKeys = new Set();
+      const incomingEvents = (state.effectEvents || []).filter((ev) => ev.seq > lastEffectSeqRef.current);
+      if (incomingEvents.length > 0) {
+        lastEffectSeqRef.current = incomingEvents[incomingEvents.length - 1].seq;
+        const sourceOrder = new Map();
+        const EVENT_STYLE = {
+          destroy:          { color: '#ff5555', label: '💥 DESTROY',   particle: 'destroy' },
+          remove_from_game: { color: '#ff5555', label: '🚫 REMOVE',    particle: 'destroy' },
+          sacrifice:        { color: '#b44fff', label: '🔥 SACRIFICE', particle: 'sacrifice' },
+          steal:            { color: '#4fffa0', label: '🦄 STEAL',     particle: 'steal' },
+          return:           { color: '#4fb8ff', label: '↩️ RETURN',    particle: 'magic' },
+          place_modifier:   { color: '#ff5555', label: '😈 DOWNGRADE', particle: 'magic' },
+          move:             { color: '#ffe066', label: '🔀 MOVE',      particle: 'magic' },
+          spell:            { color: '#ffe066', label: '✨ EFFECT',    particle: 'magic' },
+        };
+
+        incomingEvents.forEach((ev) => {
+          const st = EVENT_STYLE[ev.kind] || EVENT_STYLE.spell;
+          const label = ev.label || st.label;
+          const color = st.color;
+          const particleTheme = st.particle;
+          const srcCard = ev.sourceCard || null;
+          const srcPid = ev.sourcePlayerId || ev.actorId;
+          const tgtPid = ev.targetPlayerId;
+          const tgtCid = ev.targetCardId;
+          if (tgtCid) handledCardIds.add(tgtCid);
+
+          const srcKey = `${srcCard?.id || srcCard?.name || srcPid || 'src'}:${srcPid}`;
+          if (!sourceOrder.has(srcKey)) sourceOrder.set(srcKey, { idx: sourceOrder.size, count: 0 });
+          const group = sourceOrder.get(srcKey);
+          const itemIdx = group.count++;
+          const baseDelay = group.idx * 420;
+
+          const srcRect = getSourceRect(srcCard, srcPid);
+          const srcCenter = getRectCenter(srcRect) || getStableCenter(srcPid);
+
+          let tgtRect = null;
+          if (tgtCid) {
+            if (ev.kind === 'place_modifier') {
+              tgtRect = getLiveCardRect(tgtCid) || getStableEl(tgtPid)?.getBoundingClientRect();
+            } else {
+              const cachedTgt = cardRectsRef.current[tgtCid];
+              tgtRect = isValidRect(cachedTgt)
+                ? cachedTgt
+                : (curStableMap[tgtCid]?.pid === tgtPid ? getLiveCardRect(tgtCid) : null) || getStableEl(tgtPid)?.getBoundingClientRect();
+            }
+          } else if (tgtPid) {
+            tgtRect = getStableEl(tgtPid)?.getBoundingClientRect();
+          }
+
+          let tgtCenter = null;
+          if (tgtCid) {
+            if (ev.kind === 'place_modifier') {
+              tgtCenter = getRectCenter(getLiveCardRect(tgtCid)) || getStableCenter(tgtPid);
+            } else {
+              tgtCenter = getRectCenter(cardRectsRef.current[tgtCid]) || getStableCenter(tgtPid);
+            }
+          } else if (tgtPid) {
+            tgtCenter = getStableCenter(tgtPid);
+          }
+
+          const destCenter = ev.kind === 'steal'
+            ? getStableCenter(ev.actorId)
+            : ev.kind === 'return'
+              ? (tgtPid === effectivePid ? getHandCenter() : getStableCenter(tgtPid))
+              : null;
+
+          const canActivate = isAnimEnabled(animSettings, 'cardActivateSpotlight') && !!srcCard && !!srcRect;
+          const isSelfSacrifice = ev.kind === 'sacrifice' && srcCard?.id && tgtCid && srcCard.id === tgtCid;
+          const hasArrow = !isSelfSacrifice && !!srcCenter && !!tgtCenter && (Math.hypot(tgtCenter.x - srcCenter.x, tgtCenter.y - srcCenter.y) > 12 || tgtPid !== srcPid);
+
+          const activateDelay = baseDelay;
+          const arrowDelay = baseDelay + (canActivate ? 720 : 0) + itemIdx * 180;
+          const impactDelay = arrowDelay + (hasArrow && isAnimEnabled(animSettings, 'targetingArrow') ? 480 : 0);
+
+          if (canActivate && !spunSourceKeys.has(srcKey)) {
+            spunSourceKeys.add(srcKey);
+            if (srcCard.id) lastFieldSpinKeyRef.current = `${srcCard.id}:${ev.kind}:${ev.seq}`;
+            scheduleAnim(() => {
+              ov.launchFieldSpin(srcRect, srcCard, { color, badge: label, particleTheme });
+              SoundEngine.playSfx('activate');
+            }, activateDelay);
+          }
+
+          if (hasArrow) {
+            scheduleAnim(() => {
+              ov.launchArrow(srcCenter, tgtCenter, color, label);
+            }, arrowDelay);
+          }
+
+          scheduleAnim(() => {
+            if (ev.kind === 'destroy' || ev.kind === 'remove_from_game' || ev.kind === 'sacrifice') {
+              if (tgtRect) {
+                const windupMs = hasArrow ? 220 : 420;
+                ov.launchShatter(tgtRect, ev.targetCard || { name: 'Card', emoji: '🦄' }, ev.kind === 'sacrifice' ? 'sacrifice' : 'destroy', { windupMs });
+                scheduleAnim(() => {
+                  ov.triggerShake(0.95);
+                  SoundEngine.playSfx('destroy');
+                }, windupMs);
+              }
+            } else if (ev.kind === 'steal') {
+              if (tgtCenter && destCenter) ov.launchFlight(tgtCenter, destCenter, ev.targetCard, 'enter');
+              if (tgtCenter) ov.burstParticles(tgtCenter.x, tgtCenter.y, 'steal', 18);
+              if (destCenter) ov.burstParticles(destCenter.x, destCenter.y, 'steal', 16);
+              SoundEngine.playSfx('steal');
+            } else if (ev.kind === 'return') {
+              if (tgtCenter && destCenter) ov.launchFlight(tgtCenter, destCenter, ev.targetCard, 'return');
+              if (tgtCenter) ov.burstParticles(tgtCenter.x, tgtCenter.y, 'magic', 16);
+              SoundEngine.playSfx('return');
+            } else {
+              if (tgtCenter) ov.burstParticles(tgtCenter.x, tgtCenter.y, particleTheme, 20);
+              ov.triggerShake(0.75);
+              SoundEngine.playSfx('magic');
+            }
+          }, impactDelay);
+        });
+      }
+
+      // Moved / Stolen between stables (fallback for un-evented moves like temp-steal return)
       Object.entries(curStableMap).forEach(([cid, cur]) => {
+        if (handledCardIds.has(cid)) return;
         const was = prevStableMap[cid];
         if (was && was.pid !== cur.pid) {
           const from = getRectCenter(cardRectsRef.current[cid]) || getStableCenter(was.pid);
           const to = getStableCenter(cur.pid);
           if (from && to) {
             ov.launchArrow(from, to, '#4fffa0', '🦄');
-            ov.burstParticles(to.x, to.y, 'steal', 18);
-            SoundEngine.playSfx('steal');
+            scheduleAnim(() => {
+              ov.burstParticles(to.x, to.y, 'steal', 18);
+              SoundEngine.playSfx('steal');
+            }, 460);
           }
         } else if (!was) {
           const from = getRectCenter(cardRectsRef.current[cid]) || getStableCenter(state.currentPlayer) || getHandCenter();
@@ -2059,7 +2221,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
             ov.burstParticles(to.x, to.y, 'magic', 14);
             SoundEngine.playSfx('place');
           }
-          if (cur.card && cur.card.id !== lastSpotlightIdRef.current && (newLogs.includes('plays ') || newLogs.includes('played') || newLogs.includes('casts'))) {
+          if (cur.card && !isNeighCard(cur.card) && cur.card.id !== lastSpotlightIdRef.current && (newLogs.includes('plays ') || newLogs.includes('played') || newLogs.includes('casts'))) {
             lastSpotlightIdRef.current = cur.card.id;
             justSpotlightedId = cur.card.id;
             ov.launchCardSpotlight(cur.card, state.players?.[cur.pid]?.name || '');
@@ -2068,9 +2230,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         }
       });
 
-      // Left stable (returned to hand vs destroyed/sacrificed)
+      // Left stable (fallback when no effectEvent handled this card)
       Object.entries(prevStableMap).forEach(([cid, was]) => {
-        if (curStableMap[cid]) return;
+        if (curStableMap[cid] || handledCardIds.has(cid)) return;
         const ownerHand = state.players?.[was.pid]?.hand || [];
         const returnedToHand = ownerHand.some((c) => c.id === cid) || newLogs.includes('return') || newLogs.includes('hand');
         if (returnedToHand) {
@@ -2082,30 +2244,39 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           if (rect) {
             const isSac = newLogs.includes('sacrific');
             ov.launchShatter(rect, was.card, isSac ? 'sacrifice' : 'destroy');
-            setTimeout(() => {
+            scheduleAnim(() => {
               ov.triggerShake(0.95);
               SoundEngine.playSfx('destroy');
-            }, 500);
+            }, 480);
           }
         }
       });
 
-      // 3. Neigh / Super Neigh clash
+      // 3. Neigh / Super Neigh clash (flash/rotate Neigh card first, then draw arrow; no big center popup)
       const neighActor = state.superNeighPlayerId || (state.lastNeigh?.ts && state.lastNeigh.ts !== prev.lastNeigh?.ts ? state.lastNeigh.playerId : null);
       if (neighActor && neighActor !== prev.superNeighPlayerId) {
-        const from = getStableCenter(neighActor);
+        const neighCard = state.superNeighCard || state.lastNeigh?.card || (state.lastNeigh?.cardName ? { id: null, name: state.lastNeigh.cardName, emoji: '🙅', type: 'instant' } : null);
+        const neighRect = getSourceRect(neighCard, neighActor);
+        const from = getRectCenter(neighRect) || getStableCenter(neighActor);
         const to = getStableCenter(state.lastNeigh?.targetPlayerId || state.pendingCardPlayerId || state.currentPlayer);
         if (from && to) {
-          ov.launchArrow(from, to, '#ff9a3c', '🙅 NEIGH!');
-          ov.triggerShake(1.15);
-          ov.burstParticles(to.x, to.y, 'neigh', 26);
-          SoundEngine.playSfx('neigh');
+          const showSpin = isAnimEnabled(animSettings, 'cardActivateSpotlight') && !!neighCard && !!neighRect;
+          if (showSpin) {
+            ov.launchFieldSpin(neighRect, neighCard, { color: '#ff9a3c', badge: '🙅 NEIGH!', particleTheme: 'neigh', holdMs: 600 });
+          }
+          const arrowDelay = showSpin ? 580 : 0;
+          scheduleAnim(() => {
+            ov.launchArrow(from, to, '#ff9a3c', '🙅 NEIGH!');
+          }, arrowDelay);
+          scheduleAnim(() => {
+            ov.triggerShake(1.15);
+            ov.burstParticles(to.x, to.y, 'neigh', 26);
+            SoundEngine.playSfx('neigh');
+          }, arrowDelay + 460);
         }
       }
 
-      // 4. Spell / Effect targeting another player + Field card activation spin
-      // Use activeEffect (broadcast to all players) with pendingEffect fallback so
-      // every player sees the animation when another player activates an effect.
+      // 4. Spell / Effect targeting another player + Field card activation spin (sequential: spin first, arrow after)
       const eff = state.activeEffect || state.pendingEffect;
       const prevEff = prev.activeEffect || prev.pendingEffect;
       if (eff && (
@@ -2115,35 +2286,50 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         eff.sourceCardId !== prevEff.sourceCardId ||
         eff.source !== prevEff.source
       )) {
-        const tgt = eff.targetPlayerId;
-        const src = eff.playerId || state.currentPlayer;
-        if (tgt && src && tgt !== src) {
-          const from = getStableCenter(src);
-          const to = getStableCenter(tgt);
-          if (from && to) {
-            ov.launchArrow(from, to, '#ffe066', '✨');
-            ov.triggerShake(0.75);
-            ov.burstParticles(to.x, to.y, 'magic', 20);
-            SoundEngine.playSfx('magic');
-          }
-        }
-
-        // Field / stable card activation: zoom + 360° spin + glow + sound
         const effPid = eff.playerId || state.currentPlayer;
         const srcCid = eff.sourceCardId || eff.choices?.[0]?.cardId || null;
         let spinEntry = srcCid ? (curStableMap[srcCid] || prevStableMap[srcCid]) : null;
+        if (!spinEntry && eff.sourceCard) {
+          spinEntry = { pid: effPid, card: eff.sourceCard };
+        }
         if (!spinEntry && eff.source) {
           const found = (state.players?.[effPid]?.stable || prev.players?.[effPid]?.stable || []).find(c => c.name === eff.source);
           if (found) spinEntry = { pid: effPid, card: found };
         }
-        if (spinEntry?.card && spinEntry.card.id !== justSpotlightedId && (prevStableMap[spinEntry.card.id] || eff.fromBeginning || state.phase === 'beginning')) {
-          const spinKey = `${spinEntry.card.id}:${eff.type}:${state.log?.length || 0}`;
-          if (lastFieldSpinKeyRef.current !== spinKey) {
-            lastFieldSpinKeyRef.current = spinKey;
-            const liveEl = document.querySelector(`[data-card-id="${spinEntry.card.id}"]`);
-            const rect = liveEl?.getBoundingClientRect() || cardRectsRef.current[spinEntry.card.id] || getStableEl(spinEntry.pid)?.getBoundingClientRect();
-            ov.launchFieldSpin(rect, spinEntry.card);
-            SoundEngine.playSfx('activate');
+
+        const spinKey = spinEntry?.card ? `${spinEntry.card.id || spinEntry.card.name}:${eff.type}:${state.log?.length || 0}` : null;
+        const shouldSpin = !!(
+          spinEntry?.card &&
+          spinEntry.card.id !== justSpotlightedId &&
+          !spunSourceKeys.has(`${spinEntry.card.id || spinEntry.card.name}:${effPid}`) &&
+          (prevStableMap[spinEntry.card.id] || eff.fromBeginning || state.phase === 'beginning' || eff.sourceCard) &&
+          spinKey &&
+          lastFieldSpinKeyRef.current !== spinKey
+        );
+
+        let spinRect = null;
+        if (shouldSpin) {
+          lastFieldSpinKeyRef.current = spinKey;
+          spinRect = getSourceRect(spinEntry.card, spinEntry.pid || effPid);
+          ov.launchFieldSpin(spinRect, spinEntry.card, { color: '#ffe066', badge: '✨ ACTIVATE' });
+          SoundEngine.playSfx('activate');
+        }
+
+        const tgt = eff.targetPlayerId;
+        const src = eff.playerId || state.currentPlayer;
+        if (tgt && src && tgt !== src && incomingEvents.length === 0) {
+          const from = getRectCenter(spinRect) || getStableCenter(src);
+          const to = getStableCenter(tgt);
+          if (from && to) {
+            const arrowDelay = shouldSpin && isAnimEnabled(animSettings, 'cardActivateSpotlight') ? 720 : 0;
+            scheduleAnim(() => {
+              ov.launchArrow(from, to, '#ffe066', '✨');
+            }, arrowDelay);
+            scheduleAnim(() => {
+              ov.triggerShake(0.75);
+              ov.burstParticles(to.x, to.y, 'magic', 20);
+              SoundEngine.playSfx('magic');
+            }, arrowDelay + 480);
           }
         }
       }
@@ -2160,9 +2346,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           const spinKey = `${autoTrig.id}:auto:${state.log?.length || 0}`;
           if (lastFieldSpinKeyRef.current !== spinKey) {
             lastFieldSpinKeyRef.current = spinKey;
-            const liveEl = document.querySelector(`[data-card-id="${autoTrig.id}"]`);
-            const rect = liveEl?.getBoundingClientRect() || cardRectsRef.current[autoTrig.id] || getStableEl(state.currentPlayer)?.getBoundingClientRect();
-            ov.launchFieldSpin(rect, autoTrig);
+            const rect = getSourceRect(autoTrig, state.currentPlayer);
+            ov.launchFieldSpin(rect, autoTrig, { color: '#ffe066', badge: '✨ ACTIVATE' });
             SoundEngine.playSfx('activate');
           }
         }

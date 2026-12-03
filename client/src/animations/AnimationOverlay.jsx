@@ -127,11 +127,15 @@ function SpellArrowItem({ item, onDone }) {
   const pathRef = useRef(null);
   const headRef = useRef(null);
   const wrapRef = useRef(null);
+  const reticleRef = useRef(null);
+  const drawMs = item.drawMs || 480;
+  const holdMs = item.holdMs || 1280;
 
   useEffect(() => {
     const pathEl = pathRef.current;
     const headEl = headRef.current;
     const wrapEl = wrapRef.current;
+    const reticleEl = reticleRef.current;
     if (!pathEl || !wrapEl) {
       onDone(item.id);
       return;
@@ -146,35 +150,50 @@ function SpellArrowItem({ item, onDone }) {
 
     const a1 = animate(pathEl, {
       strokeDashoffset: [len, 0],
-      duration: 360,
+      duration: drawMs,
       ease: 'outCubic',
     });
 
     const a2 = headEl
       ? animate(headEl, {
-          opacity: [0, 1, 1],
-          scale: [0.6, 1.25, 1],
-          duration: 360,
+          opacity: [0, 0.4, 1, 1],
+          scale: [0.5, 1.35, 1.05],
+          duration: drawMs,
           ease: 'outBack',
         })
       : null;
 
+    let a3 = null;
+    const reticleTimer = setTimeout(() => {
+      if (reticleEl) {
+        a3 = animate(reticleEl, {
+          r: [8, 28, 20, 26],
+          opacity: [0, 1, 0.45, 0.85, 0],
+          duration: Math.max(550, holdMs - drawMs * 0.7),
+          ease: 'outQuad',
+        });
+      }
+    }, Math.round(drawMs * 0.78));
+
     const timer = setTimeout(() => {
       animate(wrapEl, {
         opacity: [1, 0],
-        duration: 320,
+        duration: 380,
         ease: 'inQuad',
         onComplete: () => onDone(item.id),
       });
-    }, 390);
+    }, holdMs);
 
     return () => {
+      clearTimeout(reticleTimer);
       clearTimeout(timer);
-      try { a1?.pause(); a2?.pause(); } catch {}
+      try { a1?.pause(); a2?.pause(); a3?.pause(); } catch {}
     };
-  }, [item.id, onDone]);
+  }, [item.id, drawMs, holdMs, onDone]);
 
   const { d, angle } = computeCurvePath(item.from, item.to);
+  const labelY = Math.max(24, item.to.y - 26);
+  const labelW = item.label ? Math.max(54, item.label.length * 8.2 + 18) : 0;
 
   return (
     <g ref={wrapRef}>
@@ -182,38 +201,61 @@ function SpellArrowItem({ item, onDone }) {
         d={d}
         fill="none"
         stroke={item.color}
-        strokeWidth={8}
+        strokeWidth={10}
         strokeLinecap="round"
-        opacity={0.22}
+        opacity={0.26}
       />
       <path
         ref={pathRef}
         d={d}
         fill="none"
         stroke={item.color}
-        strokeWidth={3.5}
+        strokeWidth={4}
         strokeLinecap="round"
-        style={{ filter: `drop-shadow(0 0 8px ${item.color})` }}
+        style={{ filter: `drop-shadow(0 0 10px ${item.color})` }}
+      />
+      <circle
+        ref={reticleRef}
+        cx={item.to.x}
+        cy={item.to.y}
+        r={10}
+        fill="none"
+        stroke={item.color}
+        strokeWidth={3}
+        opacity={0}
+        style={{ filter: `drop-shadow(0 0 10px ${item.color})` }}
       />
       <g
         ref={headRef}
         transform={`translate(${item.to.x}, ${item.to.y}) rotate(${angle})`}
         style={{ transformOrigin: '0 0' }}
       >
-        <polygon points="0,0 -16,-7 -12,0 -16,7" fill={item.color} />
+        <polygon points="0,0 -18,-8 -13,0 -18,8" fill={item.color} style={{ filter: `drop-shadow(0 0 8px ${item.color})` }} />
       </g>
       {item.label && (
-        <text
-          x={item.to.x}
-          y={item.to.y - 18}
-          textAnchor="middle"
-          fill="#fff"
-          fontSize="13"
-          fontWeight="800"
-          style={{ textShadow: '0 2px 8px rgba(0,0,0,0.9)' }}
-        >
-          {item.label}
-        </text>
+        <g>
+          <rect
+            x={item.to.x - labelW / 2}
+            y={labelY - 14}
+            width={labelW}
+            height={21}
+            rx={10.5}
+            fill="rgba(16, 8, 32, 0.92)"
+            stroke={item.color}
+            strokeWidth={1.5}
+          />
+          <text
+            x={item.to.x}
+            y={labelY}
+            textAnchor="middle"
+            fill="#fff"
+            fontSize="11.5"
+            fontWeight="800"
+            style={{ textShadow: '0 1px 4px rgba(0,0,0,0.9)' }}
+          >
+            {item.label}
+          </text>
+        </g>
       )}
     </g>
   );
@@ -225,6 +267,8 @@ function ShatterItem({ item, artMap, onDone }) {
   const rightRef = useRef(null);
   const flashRef = useRef(null);
 
+  const windupMs = item.windupMs ?? 480;
+
   useEffect(() => {
     const w = wholeRef.current;
     const l = leftRef.current;
@@ -235,11 +279,11 @@ function ShatterItem({ item, artMap, onDone }) {
       return;
     }
 
-    // Phase 1 (~0.5s): telegraph / wind-up — card pulses & emits light before shattering
+    // Phase 1: telegraph / wind-up — card pulses & emits light before shattering
     if (w) {
       animate(w, {
         scale: [1, 1.24, 1.06, 1.22, 1.05],
-        duration: 480,
+        duration: Math.max(160, windupMs - 20),
         ease: 'inOutQuad',
       });
     }
@@ -247,12 +291,12 @@ function ShatterItem({ item, artMap, onDone }) {
       animate(f, {
         scale: [0.85, 1.28, 1.05, 1.38],
         opacity: [0.35, 0.95, 0.55, 1],
-        duration: 480,
+        duration: Math.max(160, windupMs - 20),
         ease: 'inOutQuad',
       });
     }
 
-    // Phase 2 (after 500ms): tear & shatter
+    // Phase 2 (after windupMs): tear & shatter
     const shatterTimer = setTimeout(() => {
       if (w) w.style.opacity = '0';
       l.style.opacity = '1';
@@ -285,12 +329,12 @@ function ShatterItem({ item, artMap, onDone }) {
         ease: 'outCubic',
         onComplete: () => onDone(item.id),
       });
-    }, 500);
+    }, windupMs);
 
     return () => {
       clearTimeout(shatterTimer);
     };
-  }, [item.id, onDone]);
+  }, [item.id, windupMs, onDone]);
 
   const { rect, card, mode } = item;
   const glowColor = mode === 'sacrifice' ? '#b44fff' : '#ff5555';
@@ -304,7 +348,7 @@ function ShatterItem({ item, artMap, onDone }) {
         width: rect.width,
         height: rect.height,
         pointerEvents: 'none',
-        zIndex: 9950,
+        zIndex: 9992,
       }}
     >
       {/* Wind-up & impact glow ring */}
@@ -394,7 +438,7 @@ function FlyCardItem({ item, artMap, onDone }) {
         width: 64,
         height: 90,
         pointerEvents: 'none',
-        zIndex: 9940,
+        zIndex: 9990,
       }}
     >
       <CardGhostFace card={item.card} artMap={artMap} />
@@ -471,7 +515,7 @@ function SpotlightItem({ item, artMap, onDone }) {
         alignItems: 'center',
         justifyContent: 'center',
         pointerEvents: 'none',
-        zIndex: 9995,
+        zIndex: 9985,
         padding: 16,
       }}
     >
@@ -538,49 +582,75 @@ function SpotlightItem({ item, artMap, onDone }) {
 function FieldSpinItem({ item, artMap, onDone }) {
   const cardRef = useRef(null);
   const haloRef = useRef(null);
+  const ringRef = useRef(null);
+  const flashRef = useRef(null);
+  const color = item.color || '#ffe066';
+  const holdMs = item.holdMs || 740;
 
   useEffect(() => {
     const cardEl = cardRef.current;
     const haloEl = haloRef.current;
+    const ringEl = ringRef.current;
+    const flashEl = flashRef.current;
     if (!cardEl) {
       onDone(item.id);
       return;
     }
 
     const spinAnim = animate(cardEl, {
-      scale: [1, 1.75, 1.55],
+      scale: [1, 1.62, 1.38, 1.56, 1.44],
       rotate: [0, 360],
-      opacity: [0.9, 1, 1],
-      duration: 620,
+      opacity: [0.92, 1, 1],
+      duration: 680,
       ease: 'outCubic',
     });
 
+    const ringAnim = ringEl
+      ? animate(ringEl, {
+          scale: [0.95, 1.38, 1.06, 1.44, 1.15],
+          opacity: [0.3, 1, 0.15, 1, 0.25, 1],
+          duration: 680,
+          ease: 'inOutQuad',
+        })
+      : null;
+
+    const flashAnim = flashEl
+      ? animate(flashEl, {
+          opacity: [0, 0.88, 0.08, 0.8, 0.08, 0.65, 0],
+          duration: 680,
+          ease: 'linear',
+        })
+      : null;
+
     const haloAnim = haloEl
       ? animate(haloEl, {
-          scale: [0.7, 2.5],
-          opacity: [0.95, 0],
-          duration: 720,
+          scale: [0.75, 2.35],
+          opacity: [0.95, 0.45, 0.95, 0],
+          duration: holdMs,
           ease: 'outQuad',
         })
       : null;
 
     const timer = setTimeout(() => {
       animate(cardEl, {
-        scale: [1.55, 0.95],
+        scale: [1.44, 0.95],
         opacity: [1, 0],
         duration: 320,
         ease: 'inQuad',
         onComplete: () => onDone(item.id),
       });
-    }, 680);
+      if (ringEl) {
+        animate(ringEl, { opacity: [1, 0], duration: 240, ease: 'inQuad' });
+      }
+    }, holdMs);
 
     return () => {
       clearTimeout(timer);
-      try { spinAnim?.pause(); haloAnim?.pause(); } catch {}
+      try { spinAnim?.pause(); haloAnim?.pause(); ringAnim?.pause(); flashAnim?.pause(); } catch {}
     };
-  }, [item.id, onDone]);
+  }, [item.id, holdMs, onDone]);
 
-  const { rect, card } = item;
+  const { rect, card, badge } = item;
   const w = Math.max(58, rect.width || 64);
   const h = Math.max(82, rect.height || 90);
   const left = rect.left + (rect.width - w) / 2;
@@ -595,30 +665,73 @@ function FieldSpinItem({ item, artMap, onDone }) {
         width: w,
         height: h,
         pointerEvents: 'none',
-        zIndex: 9992,
+        zIndex: 9996,
       }}
     >
       <div
         ref={haloRef}
         style={{
           position: 'absolute',
-          inset: -10,
+          inset: -12,
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(255,224,102,0.85) 0%, rgba(180,79,255,0.45) 50%, transparent 72%)',
-          boxShadow: '0 0 32px rgba(255,224,102,0.9)',
+          background: `radial-gradient(circle, ${color}d9 0%, rgba(180,79,255,0.45) 52%, transparent 72%)`,
+          boxShadow: `0 0 34px ${color}`,
+        }}
+      />
+      <div
+        ref={ringRef}
+        style={{
+          position: 'absolute',
+          inset: -7,
+          borderRadius: 14,
+          border: `3px solid ${color}`,
+          boxShadow: `0 0 22px ${color}, inset 0 0 14px ${color}88`,
         }}
       />
       <div
         ref={cardRef}
         style={{
+          position: 'relative',
           width: '100%',
           height: '100%',
           borderRadius: 10,
-          boxShadow: '0 0 28px rgba(255,224,102,0.95), 0 0 54px rgba(180,79,255,0.75)',
+          boxShadow: `0 0 28px ${color}, 0 0 54px ${color}aa`,
+          overflow: 'hidden',
         }}
       >
         <CardGhostFace card={card} artMap={artMap} />
+        <div
+          ref={flashRef}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            opacity: 0,
+            background: `radial-gradient(circle, #ffffff 10%, ${color}cc 70%, transparent 100%)`,
+            mixBlendMode: 'screen',
+          }}
+        />
       </div>
+      {badge && (
+        <div
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: -26,
+            transform: 'translateX(-50%)',
+            background: 'rgba(16, 8, 32, 0.94)',
+            border: `1.5px solid ${color}`,
+            color: '#fff',
+            fontSize: 10,
+            fontWeight: 900,
+            padding: '2px 8px',
+            borderRadius: 999,
+            whiteSpace: 'nowrap',
+            boxShadow: `0 4px 14px ${color}66`,
+          }}
+        >
+          {badge}
+        </div>
+      )}
     </div>
   );
 }
@@ -670,7 +783,7 @@ function TurnBannerItem({ item, onDone }) {
         display: 'flex',
         justifyContent: 'center',
         pointerEvents: 'none',
-        zIndex: 9994,
+        zIndex: 9997,
         padding: '0 16px',
       }}
     >
@@ -781,26 +894,27 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
   );
 
   const launchArrow = useCallback(
-    (from, to, color = '#ffe066', label = '') => {
+    (from, to, color = '#ffe066', label = '', opts = {}) => {
       if (!isBrowserEnv || !isAnimEnabled(settings, 'targetingArrow')) return;
       if (!from || !to) return;
       const id = idSeq.current++;
-      setArrows((prev) => [...prev.slice(-8), { id, from, to, color, label }]);
+      setArrows((prev) => [...prev.slice(-8), { id, from, to, color, label, ...opts }]);
     },
     [settings]
   );
 
   const launchShatter = useCallback(
-    (rect, card, mode = 'destroy') => {
+    (rect, card, mode = 'destroy', opts = {}) => {
       if (!isBrowserEnv || !isAnimEnabled(settings, 'destroyShatter')) return;
       if (!rect) return;
+      const windupMs = opts.windupMs ?? 480;
       const id = idSeq.current++;
-      setShatters((prev) => [...prev.slice(-8), { id, rect, card, mode }]);
+      setShatters((prev) => [...prev.slice(-8), { id, rect, card, mode, windupMs }]);
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
       setTimeout(() => {
         burstParticles(cx, cy, mode === 'sacrifice' ? 'sacrifice' : 'destroy', 26);
-      }, 500);
+      }, windupMs);
     },
     [settings, burstParticles]
   );
@@ -826,7 +940,7 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
   );
 
   const launchFieldSpin = useCallback(
-    (rect, card) => {
+    (rect, card, opts = {}) => {
       if (!isBrowserEnv || !isAnimEnabled(settings, 'cardActivateSpotlight')) return;
       if (!card) return;
       const fallbackRect =
@@ -841,10 +955,11 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
           : null);
       if (!fallbackRect) return;
       const id = idSeq.current++;
-      setFieldSpins((prev) => [...prev.slice(-4), { id, rect: fallbackRect, card }]);
+      const color = opts.color || '#ffe066';
+      setFieldSpins((prev) => [...prev.slice(-4), { id, rect: fallbackRect, card, color, badge: opts.badge || '', holdMs: opts.holdMs || 740 }]);
       const cx = fallbackRect.left + (fallbackRect.width || 64) / 2;
       const cy = fallbackRect.top + (fallbackRect.height || 90) / 2;
-      burstParticles(cx, cy, 'magic', 22);
+      burstParticles(cx, cy, opts.particleTheme || 'magic', 22);
     },
     [settings, burstParticles]
   );
@@ -915,7 +1030,7 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
       <svg
         width="100%"
         height="100%"
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 9994 }}
       >
         {liveCurve && (
           <g>
