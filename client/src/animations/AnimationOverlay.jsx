@@ -623,6 +623,85 @@ function FieldSpinItem({ item, artMap, onDone }) {
   );
 }
 
+function TurnBannerItem({ item, onDone }) {
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) {
+      onDone(item.id);
+      return;
+    }
+
+    const enterAnim = animate(el, {
+      opacity: [0, 1],
+      scale: [0.82, 1.05, 1],
+      translateY: [-18, 0],
+      duration: 280,
+      ease: 'outBack',
+    });
+
+    const holdTimer = setTimeout(() => {
+      animate(el, {
+        opacity: [1, 0],
+        scale: [1, 0.96],
+        translateY: [0, -12],
+        duration: 340,
+        ease: 'inQuad',
+        onComplete: () => onDone(item.id),
+      });
+    }, 1050);
+
+    return () => {
+      clearTimeout(holdTimer);
+      try { enterAnim?.pause(); } catch {}
+    };
+  }, [item.id, onDone]);
+
+  const accent = item.isMyTurn ? '#4fffa0' : '#ffe066';
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        top: '14%',
+        left: 0,
+        right: 0,
+        display: 'flex',
+        justifyContent: 'center',
+        pointerEvents: 'none',
+        zIndex: 9994,
+        padding: '0 16px',
+      }}
+    >
+      <div
+        ref={wrapRef}
+        style={{
+          opacity: 0,
+          padding: '10px 24px',
+          borderRadius: 999,
+          background: 'rgba(18, 9, 36, 0.94)',
+          border: `2px solid ${accent}`,
+          boxShadow: `0 12px 36px rgba(0,0,0,0.72), 0 0 28px ${accent}55`,
+          backdropFilter: 'blur(6px)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          color: '#fff',
+          fontWeight: 900,
+          fontSize: 16,
+          letterSpacing: 0.4,
+        }}
+      >
+        <span style={{ fontSize: 20 }}>{item.isMyTurn ? '👑' : '▶'}</span>
+        <span style={{ color: accent }}>
+          {item.isMyTurn ? 'Your Turn!' : `${item.playerName}'s Turn`}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export const AnimationOverlay = forwardRef(function AnimationOverlay(
   { settings, boardRef, artMap, liveTargetArrow },
   ref
@@ -633,6 +712,7 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
   const [flights, setFlights] = useState([]);
   const [spotlights, setSpotlights] = useState([]);
   const [fieldSpins, setFieldSpins] = useState([]);
+  const [turnBanners, setTurnBanners] = useState([]);
   const idSeq = useRef(1);
 
   const removeArrow = useCallback((id) => {
@@ -649,6 +729,9 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
   }, []);
   const removeFieldSpin = useCallback((id) => {
     setFieldSpins((prev) => prev.filter((x) => x.id !== id));
+  }, []);
+  const removeTurnBanner = useCallback((id) => {
+    setTurnBanners((prev) => prev.filter((x) => x.id !== id));
   }, []);
 
   const burstParticles = useCallback(
@@ -766,6 +849,15 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
     [settings, burstParticles]
   );
 
+  const launchTurnBanner = useCallback(
+    (playerName, isMyTurn = false) => {
+      if (!isBrowserEnv || !isAnimEnabled(settings, 'cardActivateSpotlight')) return;
+      const id = idSeq.current++;
+      setTurnBanners((prev) => [...prev.slice(-1), { id, playerName, isMyTurn }]);
+    },
+    [settings]
+  );
+
   useImperativeHandle(
     ref,
     () => ({
@@ -776,8 +868,9 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
       launchFlight,
       launchCardSpotlight,
       launchFieldSpin,
+      launchTurnBanner,
     }),
-    [burstParticles, triggerShake, launchArrow, launchShatter, launchFlight, launchCardSpotlight, launchFieldSpin]
+    [burstParticles, triggerShake, launchArrow, launchShatter, launchFlight, launchCardSpotlight, launchFieldSpin, launchTurnBanner]
   );
 
   const initParticles = useCallback(async (engine) => {
@@ -864,6 +957,11 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
       {/* Played card spotlight (card + description on top of UI) */}
       {spotlights.map((item) => (
         <SpotlightItem key={item.id} item={item} artMap={artMap} onDone={removeSpotlight} />
+      ))}
+
+      {/* Turn notification banner */}
+      {turnBanners.map((item) => (
+        <TurnBannerItem key={item.id} item={item} onDone={removeTurnBanner} />
       ))}
     </div>
   );

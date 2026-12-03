@@ -294,6 +294,9 @@ body::before {
 
 @media (max-height: 560px) {
   .join-screen { margin: 16px auto !important; }
+  .art-manager-header { padding: 8px 12px !important; }
+  .art-manager-subtitle { display: none; }
+  .art-manager-footer { padding: 6px 12px !important; font-size: 10px !important; }
 }
 
 @media (max-width: 380px) {

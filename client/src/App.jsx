@@ -557,14 +557,14 @@ function ArtManager({ onClose }) {
   };
 
   return (
-    <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.85)', zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center', padding:16 }} onClick={onClose}>
-      <div className="panel" style={{ width:'100%', maxWidth:640, maxHeight:'88vh', display:'flex', flexDirection:'column', overflow:'hidden' }} onClick={e=>e.stopPropagation()}>
+    <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.85)', zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center', padding:10 }} onClick={onClose}>
+      <div className="panel art-manager-modal" style={{ width:'100%', maxWidth:640, maxHeight:'92dvh', display:'flex', flexDirection:'column', overflow:'hidden' }} onClick={e=>e.stopPropagation()}>
 
         {/* Header */}
-        <div style={{ padding:'16px 20px', borderBottom:'1px solid var(--c-border)', display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
+        <div className="art-manager-header" style={{ padding:'12px 16px', borderBottom:'1px solid var(--c-border)', display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexShrink:0 }}>
           <div>
             <div style={{ fontWeight:800, fontSize:17 }}>🖼 Card Art Manager</div>
-            <div style={{ fontSize:11, color:'var(--c-muted)', marginTop:3, lineHeight:1.5 }}>
+            <div className="art-manager-subtitle" style={{ fontSize:11, color:'var(--c-muted)', marginTop:3, lineHeight:1.5 }}>
               Upload custom artwork for any card. Art is saved in your browser and persists between sessions.<br/>
               Type the exact card name (e.g. <em>Narwhal Unicorn</em>, <em>Neigh!</em>, <em>Rainbow Mane</em>) then upload an image.
             </div>
@@ -572,8 +572,10 @@ function ArtManager({ onClose }) {
           <button className="btn btn-secondary" style={{ fontSize:12, flexShrink:0, marginLeft:12 }} onClick={onClose}>✕ Close</button>
         </div>
 
+        {/* Scrollable body (upload tools + sticky search/filter chips + art grid) */}
+        <div className="art-manager-scroll" style={{ flex:1, minHeight:0, overflowY:'auto', WebkitOverflowScrolling:'touch' }}>
         {/* Add new art */}
-        <div style={{ padding:'14px 20px', borderBottom:'1px solid var(--c-border)', background:'rgba(180,79,255,0.05)' }}>
+        <div style={{ padding:'12px 16px', borderBottom:'1px solid var(--c-border)', background:'rgba(180,79,255,0.05)' }}>
           <div style={{ background:'rgba(79,255,160,0.07)', border:'1px solid rgba(79,255,160,0.25)', borderRadius:8, padding:'8px 10px', marginBottom:12, fontSize:11, lineHeight:1.55 }}>
             <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
               <strong>📁 Server art folder</strong>
@@ -643,8 +645,8 @@ function ArtManager({ onClose }) {
           )}
         </div>
 
-        {/* Search existing */}
-        <div style={{ padding:'10px 20px', borderBottom:'1px solid var(--c-border)', display:'flex', flexDirection:'column', gap:8 }}>
+        {/* Search & filter chips (sticky inside scroll area so Has art / Missing art are always reachable) */}
+        <div style={{ padding:'10px 16px', borderBottom:'1px solid var(--c-border)', display:'flex', flexDirection:'column', gap:8, position:'sticky', top:0, zIndex:2, background:'var(--c-surface)' }}>
           <input className="input" placeholder="Search cards or file names…" value={filter} onChange={e=>setFilter(e.target.value)} />
           <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
             {[['all','All'], ['have',`✅ Has art (${Object.keys(arts).length})`], ['missing',`🚫 Missing art (${missingAll.length})`]].map(([k, label]) => (
@@ -654,7 +656,7 @@ function ArtManager({ onClose }) {
         </div>
 
         {/* Art grid */}
-        <div style={{ flex:1, overflowY:'auto', padding:20 }}>
+        <div style={{ padding:16 }}>
           {showHave && (
             artNames.length === 0 ? (
               view === 'have' && (
@@ -725,8 +727,9 @@ function ArtManager({ onClose }) {
             )
           )}
         </div>
+        </div>
 
-        <div style={{ padding:'10px 20px', borderTop:'1px solid var(--c-border)', fontSize:11, color:'var(--c-muted)', display:'flex', justifyContent:'space-between' }}>
+        <div className="art-manager-footer" style={{ padding:'8px 16px', borderTop:'1px solid var(--c-border)', fontSize:11, color:'var(--c-muted)', display:'flex', justifyContent:'space-between', flexWrap:'wrap', gap:6, flexShrink:0 }}>
           <span>{Object.keys(arts).length} with art ({Object.keys(localArts).length} yours, {Object.keys(arts).length - Object.keys(localArts).filter(n=>n in arts).length} from the art folder){folderInfo ? ` · ${missingAll.length} missing` : ''}</span>
           <span>Your uploads live in this browser; folder art is shared by everyone</span>
         </div>
@@ -2173,6 +2176,14 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         ov.burstParticles(w * 0.5, h * 0.35, 'victory', 34);
         setTimeout(() => ov.burstParticles(w * 0.28, h * 0.45, 'victory', 28), 260);
         setTimeout(() => ov.burstParticles(w * 0.72, h * 0.45, 'victory', 28), 520);
+      }
+
+      // 6. Turn transition banner + sound
+      if (!state.winner && state.currentPlayer && (state.currentPlayer !== prev.currentPlayer || (prev.phase === 'end' && state.phase !== 'end'))) {
+        const isMine = state.currentPlayer === effectivePid;
+        const turnName = state.players?.[state.currentPlayer]?.name || 'Player';
+        ov.launchTurnBanner(turnName, isMine);
+        if (isMine) SoundEngine.playSfx('turn');
       }
     }
 

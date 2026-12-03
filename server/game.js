@@ -73,6 +73,9 @@ class Game {
     this.minPlayers = 2;
     this.skippedPlayers = new Set();
     this._endTurnAfterEffects = false; // set by _endTurnNow() while reactions are still resolving
+    this.deferAdvanceTurn = false;
+    this._pendingTurnAdvance = false;
+    this._advancingTurnNow = false;
     this.skippedActionPlayers = new Set();
     this.skippedDrawPlayers = new Set();
     this.extraTurns = {};
@@ -4041,7 +4044,24 @@ class Game {
     this._advanceTurn();
   }
 
+  flushPendingTurnAdvance() {
+    if (!this._pendingTurnAdvance || this.winner) return false;
+    this._pendingTurnAdvance = false;
+    this._advancingTurnNow = true;
+    try {
+      this._advanceTurn();
+    } finally {
+      this._advancingTurnNow = false;
+    }
+    return true;
+  }
+
   _advanceTurn() {
+    if (this.deferAdvanceTurn && !this.winner && !this._advancingTurnNow) {
+      this.phase = PHASES.END;
+      this._pendingTurnAdvance = true;
+      return;
+    }
     const currentPid = this.currentPlayer;
     // ── Extra turn: current player gets another go before advancing ───────────
     if ((this.extraTurns[currentPid]||0) > 0) {

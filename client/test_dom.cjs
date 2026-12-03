@@ -303,6 +303,22 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     ok(text().includes('Zoom detail text here'), 'clicking .zoom-btn opens CardZoom modal with description');
   }
 
+  console.log('\n── Deferred end-of-turn advance ──');
+  {
+    const g3 = new Game('ROOM3');
+    g3.addPlayer('p1', 'Alice', { isHost: true });
+    g3.addPlayer('p2', 'Bob', { isHost: false });
+    g3.startGame();
+    g3.deferAdvanceTurn = true;
+    const firstTurn = g3.currentPlayer;
+    g3.drawCard(firstTurn);
+    g3.actionDrawCard(firstTurn);
+    ok(g3.phase === 'end' && g3._pendingTurnAdvance === true, 'turn pauses at end phase when deferAdvanceTurn is true');
+    ok(g3.currentPlayer === firstTurn, 'currentPlayer has not changed before flush');
+    g3.flushPendingTurnAdvance();
+    ok(g3.currentPlayer !== firstTurn && g3._pendingTurnAdvance === false, 'flushPendingTurnAdvance advances to the next player');
+  }
+
   console.log(`\n── Results: ${passes} passed, ${fails} failed ──`);
   process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

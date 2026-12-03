@@ -131,6 +131,7 @@ function loadPersistedRooms() {
     for (const [rid, data] of Object.entries(snap)) {
       if (!data.players || Object.keys(data.players).length === 0) continue;
       const g = new Game(rid);
+      g.deferAdvanceTurn = true;
       // Restore all fields
       g.phase          = data.phase;
       g.settings       = data.settings || {};
@@ -275,6 +276,19 @@ function broadcastState(roomId) {
     }
   }
   scheduleSave();
+  if (room.game._pendingTurnAdvance && !room.game.winner) {
+    if (!room.turnAdvanceTimer) {
+      room.turnAdvanceTimer = setTimeout(() => {
+        room.turnAdvanceTimer = null;
+        const r = rooms[roomId];
+        if (!r || r.game.winner) return;
+        if (r.game.flushPendingTurnAdvance()) {
+          broadcastState(roomId);
+        }
+      }, 500);
+    }
+    return;
+  }
   scheduleBotTick(roomId);
 }
 
@@ -313,7 +327,9 @@ app.post('/api/rooms', (req, res) => {
   if (isRateLimited(req.ip)) return res.status(429).json({ error:'Too many rooms created — try again later' });
   let roomId;
   do { roomId = Math.random().toString(36).substr(2,6).toUpperCase(); } while (rooms[roomId]);
-  rooms[roomId] = { game: new Game(roomId), clients: {} };
+  const g = new Game(roomId);
+  g.deferAdvanceTurn = true;
+  rooms[roomId] = { game: g, clients: {} };
   res.json({ roomId });
 });
 

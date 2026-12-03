@@ -258,6 +258,12 @@ class ChiptuneEngine {
         this._playTone(1046.5, 0.12, { type: 'square', gain: 0.16, delay: 0.1 });
         this._playTone(1318.5, 0.18, { type: 'triangle', gain: 0.2, delay: 0.16 });
         break;
+      case 'turn':
+        this._playTone(523.25, 0.09, { type: 'triangle', gain: 0.22 });
+        this._playTone(659.25, 0.09, { type: 'square', gain: 0.15, delay: 0.07 });
+        this._playTone(783.99, 0.11, { type: 'square', gain: 0.16, delay: 0.14 });
+        this._playTone(1046.5, 0.22, { type: 'triangle', gain: 0.22, delay: 0.22 });
+        break;
       case 'win':
         [
           { f: 523.25, d: 0.12, t: 0 },
