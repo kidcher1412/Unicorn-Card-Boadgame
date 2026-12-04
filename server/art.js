@@ -99,7 +99,7 @@ function buildMissing(cards, haveArt, unmatchedFiles) {
       if (inter >= 1 && score >= 0.4) near.push({ rel: u.rel, score });
     }
     near.sort((a, b) => b.score - a.score);
-    out.push({ name: c.name, expansion: c.expansion || null, expected: expectedFileName(c.name), nearMiss: near.slice(0, 2).map(n => n.rel) });
+    out.push({ name: c.name, expansion: c.expansion || null, baseDeck: c.baseDeck || null, expected: expectedFileName(c.name), nearMiss: near.slice(0, 2).map(n => n.rel) });
   }
   return out;
 }
@@ -117,7 +117,10 @@ function buildManifest(artDir, cardNames, { urlPrefix = '/art' } = {}) {
   }
   const cards = [...byKey.values()];
 
-  const result = { art: {}, matched: 0, totalCards: byKey.size, unmatched: [], duplicates: [], missing: [], folderFound: false };
+  const result = { art: {}, cardDecks: {}, matched: 0, totalCards: byKey.size, unmatched: [], duplicates: [], missing: [], folderFound: false };
+  for (const c of cards) {
+    if (c.baseDeck) result.cardDecks[c.name] = c.baseDeck;
+  }
   try { result.folderFound = fs.statSync(artDir).isDirectory(); } catch { result.missing = buildMissing(cards, new Set(), []); return result; }
   if (!result.folderFound) { result.missing = buildMissing(cards, new Set(), []); return result; }
 

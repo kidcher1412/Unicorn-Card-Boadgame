@@ -9,6 +9,7 @@ const fs = require('fs'), path = require('path');
 const esbuild = require('esbuild');
 const { JSDOM } = require('jsdom');
 const { Game } = require('../server/game');
+const { buildBaseDeckCards, isDefaultBaseSelection, BASE_DECK_META } = require('../server/baseDecks');
 
 let fails = 0, passes = 0;
 const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' — ' + d)); c ? passes++ : fails++; };
@@ -33,11 +34,11 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
 
   // Bundle the real App.jsx, plus the three things this test needs exported.
   const srcDir = path.join(__dirname, 'src');
-  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal };\n';
+  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal };\n';
   const out = await esbuild.build({ stdin: { contents: src, resolveDir: srcDir, sourcefile: 'App.jsx', loader: 'jsx' },
     bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic', external: ['react', 'react-dom', 'react-dom/client'], logLevel: 'error' });
   const m = { exports: {} }; new Function('module', 'exports', 'require', out.outputFiles[0].text)(m, m.exports, require);
-  const { ArtManager, ArtStore, GameBoard, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal } = m.exports;
+  const { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal } = m.exports;
   const React = require('react'); const { createRoot } = require('react-dom/client'); const { act } = React;
   const text = () => document.body.textContent;
   const btn = label => [...document.querySelectorAll('button')].find(b => b.textContent.includes(label));
@@ -357,6 +358,75 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     await prompt(s4.pendingEffect, sent4Skip);
     await act(async () => { toggleBtn('Skip All').click(); });
     ok(sent4Skip.length === 1 && JSON.stringify(sent4Skip[0].selectedCardIds) === '[]', 'Skip All sends empty selection');
+  }
+
+  console.log('\n── Dynamic Base Decks (CSV) & Lobby / ArtManager ──');
+  {
+    ok(BASE_DECK_META.length === 5, '5 Base Decks loaded from CSV metadata: ' + BASE_DECK_META.length);
+    ok(isDefaultBaseSelection(['2nd_edition']) === true && isDefaultBaseSelection([]) === true, 'default selection uses hardcoded base');
+    const defRes = buildBaseDeckCards(['2nd_edition']);
+    ok(defRes.usedHardcoded === true && defRes.deckCards.length > 0, '2nd_edition uses hardcoded createDeck()');
+    const ctrlRes = buildBaseDeckCards(['control']);
+    ok(ctrlRes.usedHardcoded === false && ctrlRes.deckCards.some(c => c.name === 'Academicorn'), 'Control Base Deck loads cards from CSV');
+    const gBase = new Game('BASE1');
+    gBase.addPlayer('p1', 'Alice', { isHost: true });
+    gBase.addPlayer('p2', 'Bob', { isHost: false });
+    gBase.updateSettings({ baseDecks: ['chaos'] });
+    const sr = gBase.startGame();
+    ok(!sr?.error && gBase.deck.length > 100, 'Game starts with Chaos Base Deck from CSV');
+
+    // LobbyScreen Base Deck checkboxes
+    let lastSettings = null;
+    await act(async () => {
+      root.render(React.createElement(LobbyScreen, {
+        players: { p1: { id: 'p1', name: 'Alice', isHost: true, connected: true } },
+        isHost: true,
+        roomId: 'BASE1',
+        settings: { expansions: [], baseDecks: ['2nd_edition'], winCondition: 7 },
+        onStart() {},
+        onSettings(s) { lastSettings = s; },
+        onLeave() {},
+        onAddBot() {},
+        onRemoveBot() {},
+      }));
+    });
+    ok(text().includes('Base Decks') && text().includes('Control Base Deck') && text().includes('Chaos Base Deck'), 'Lobby renders Base Decks selector');
+    const chaosRow = [...document.querySelectorAll('div')].find(d => d.textContent.includes('Chaos Base Deck') && d.textContent.includes('150 cards') && !d.textContent.includes('Control Base Deck'));
+    await act(async () => { chaosRow.click(); });
+    ok(lastSettings && Array.isArray(lastSettings.baseDecks) && lastSettings.baseDecks.includes('chaos') && lastSettings.baseDecks.includes('2nd_edition'), 'checking Chaos Base Deck updates baseDecks setting');
+
+    // ArtManager Base Deck filter
+    ArtStore.folder = { 'Academicorn': '/art/Control/Academicorn.png', 'Alluring Narwhal': '/art/2nd/Alluring.png' };
+    ArtStore.folderInfo = {
+      matched: 2, totalCards: 3, unmatched: [], duplicates: [], folderFound: true,
+      cardDecks: { 'Academicorn': 'control', 'Alluring Narwhal': '2nd_edition' },
+      missing: [{ name: 'Chaos Missing Card', expansion: null, baseDeck: 'chaos', expected: 'Chaos Missing Card.png', nearMiss: [] }],
+    };
+    await act(async () => { root.render(React.createElement(ArtManager, { onClose() {} })); });
+    const controlBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Control Base Deck'));
+    ok(!!controlBtn, 'ArtManager has Base Deck filter button for Control Base Deck');
+    await act(async () => { controlBtn.click(); });
+    ok(!!document.querySelector('img[alt="Academicorn"]') && !document.querySelector('img[alt="Alluring Narwhal"]'), 'ArtManager Base Deck filter shows only Control Base Deck cards');
+  }
+
+  console.log('\n── Debug Mode: 📦 Pile Line & Discard Pile browser ──');
+  {
+    const gDbg = new Game('DBG1');
+    gDbg.addPlayer('p1', 'Alice', { isHost: true });
+    gDbg.addPlayer('p2', 'Bob', { isHost: false });
+    gDbg.updateSettings({ debugMode: true });
+    gDbg.startGame();
+    const sDbg = JSON.parse(JSON.stringify(gDbg.stateFor('p1')));
+    ok(Array.isArray(sDbg.debugInfo?.fullDeck) && sDbg.debugInfo.fullDeck.length === gDbg.deck.length, 'debugInfo.fullDeck includes all deck cards');
+    await act(async () => { root.render(React.createElement(GameBoard, { state: sDbg, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1.3, setCardScale() {} })); });
+    const deckBadge = document.querySelector('[data-deck-badge="true"] span');
+    ok(!!deckBadge && deckBadge.textContent.includes('📦'), '📦 badge is rendered');
+    await act(async () => { deckBadge.click(); });
+    ok(text().includes(`Pile Line (${sDbg.debugInfo.fullDeck.length})`) && text().includes(`Discard Pile (${sDbg.discardPile.length})`), 'clicking 📦 in debug mode opens Pile Line & Discard Pile tabs with counts');
+    const firstDeckCard = sDbg.debugInfo.fullDeck[0];
+    const searchInput = document.querySelector('input[placeholder^="Search by name"]');
+    await act(async () => { Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(searchInput, firstDeckCard.name); searchInput.dispatchEvent(new window.Event('input', { bubbles: true })); });
+    ok(!!document.querySelector(`[data-card-id="${firstDeckCard.id}"]`), 'search filters cards in Pile Line');
   }
 
   console.log(`\n── Results: ${passes} passed, ${fails} failed ──`);

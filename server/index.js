@@ -9,6 +9,7 @@ const { Game, MIN_NEIGH_WAIT_MS } = require('./game');
 const { createDeck } = require('./cards');
 const { buildManifest } = require('./art');
 const { EXPANSIONS } = require('./expansions');
+const { BASE_DECK_META, getAllBaseDeckCardEntries } = require('./baseDecks');
 const { runBotStep } = require('./bot');
 
 // ── Last-resort safety net ───────────────────────────────────────────────────
@@ -348,18 +349,24 @@ app.get('/api/expansions', (req, res) => {
 // Every distinct card in the game (base deck + every expansion, regardless of which are enabled in
 // any particular room) — used by the art importer/folder scanner to match filenames to card names.
 function allCardNames() {
-  const seen = new Map(); // name -> { name, expansion }
+  const seen = new Map(); // name -> { name, expansion, baseDeck }
   for (const card of createDeck()) {
-    if (!seen.has(card.name)) seen.set(card.name, { name: card.name, expansion: null });
+    if (!seen.has(card.name)) seen.set(card.name, { name: card.name, expansion: null, baseDeck: '2nd_edition' });
+  }
+  for (const entry of getAllBaseDeckCardEntries()) {
+    if (!seen.has(entry.name)) {
+      seen.set(entry.name, { name: entry.name, expansion: null, baseDeck: entry.baseDeck });
+    }
   }
   for (const [id, e] of Object.entries(EXPANSIONS)) {
     for (const card of e.cards()) {
-      if (!seen.has(card.name)) seen.set(card.name, { name: card.name, expansion: id });
+      if (!seen.has(card.name)) seen.set(card.name, { name: card.name, expansion: id, baseDeck: null });
     }
   }
   return [...seen.values()];
 }
 
+app.get('/api/base-decks', (req, res) => { res.json(BASE_DECK_META); });
 app.get('/api/card-names', (req, res) => { res.json(allCardNames()); });
 
 // ── Automatic card artwork ─────────────────────────────────────────────────────

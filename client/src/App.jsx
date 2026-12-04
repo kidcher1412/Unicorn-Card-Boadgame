@@ -31,7 +31,7 @@ const ArtStore = {
       if (r.ok) {
         const j = await r.json();
         this.folder = j.art || {};
-        this.folderInfo = { matched:j.matched||0, totalCards:j.totalCards||0, unmatched:j.unmatched||[], duplicates:j.duplicates||[], missing:j.missing||[], folderFound:!!j.folderFound };
+        this.folderInfo = { matched:j.matched||0, totalCards:j.totalCards||0, unmatched:j.unmatched||[], duplicates:j.duplicates||[], missing:j.missing||[], cardDecks:j.cardDecks||{}, folderFound:!!j.folderFound };
       }
     } catch { /* server unreachable / old server without the endpoint: just no folder art */ }
     this._notify();
@@ -279,6 +279,15 @@ function useGameSocket(serverUrl) {
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
+const BASE_DECK_META = [
+  { id: '2nd_edition', csvName: '2nd Edition Base Deck',             name: '🦄 2nd Edition Base Deck',     color: '#b44fff', ageRating: '14+', cardCount: 127, isDefault: true },
+  { id: 'control',     csvName: 'Control Base Deck',                 name: '🛡️ Control Base Deck',         color: '#4fb8ff', ageRating: '14+', cardCount: 150, isDefault: false },
+  { id: 'chaos',       csvName: 'Chaos Base Deck',                   name: '🔥 Chaos Base Deck',           color: '#ff9a3c', ageRating: '14+', cardCount: 150, isDefault: false },
+  { id: 'nsfw_base',   csvName: 'NSFW Base Deck',                    name: '🔞 NSFW Base Deck',            color: '#ff4fa3', ageRating: '18+', cardCount: 130, adult: true, isDefault: false },
+  { id: 'diamond',     csvName: 'Unstable Unicorns Diamond Edition', name: '💎 Diamond Edition Base Deck', color: '#4fffa0', ageRating: '14+', cardCount: 131, isDefault: false },
+];
+const BASE_DECK_BY_ID = Object.fromEntries(BASE_DECK_META.map(b => [b.id, b]));
+
 const EXP_META = {
   dragons:            { name:'🐲 Dragons',            color:'#ff5533', ageRating:'14+', cardCount:29, desc:'Dragoncorns, Dragon\'s Curse, Dragon Protection, Dragon\'s Fortune, and more.' },
   unicorns_of_legend: { name:'⭐ Unicorns of Legend', color:'#4fb8ff', ageRating:'14+', cardCount:35, desc:'RPG hero unicorns — Paladins, Warlocks, Rogues. Chain Lightning, Fireball, Necromancy.' },
@@ -456,15 +465,23 @@ function ArtManager({ onClose }) {
   const folderRef = useRef(null);
 
   const [view, setView] = useState('all');          // 'all' | 'have' | 'missing'
+  const [deckFilter, setDeckFilter] = useState('all'); // 'all' | baseDeck id | 'expansions'
   const [copied, setCopied] = useState(null);       // expected file name just copied
 
   const refresh = () => {};   // the store notifies; useArtMap re-renders on its own
   const q = filter.trim().toLowerCase();
-  const artNames = Object.keys(arts).filter(n => n.toLowerCase().includes(q));
+  const cardDecks = folderInfo?.cardDecks || {};
+  const matchesDeck = (name, explicitBaseDeck, explicitExpansion) => {
+    if (deckFilter === 'all') return true;
+    const bd = explicitBaseDeck !== undefined ? explicitBaseDeck : (cardDecks[name] || null);
+    if (deckFilter === 'expansions') return !!explicitExpansion || (!bd && !(name in cardDecks));
+    return bd === deckFilter;
+  };
+  const artNames = Object.keys(arts).filter(n => n.toLowerCase().includes(q) && matchesDeck(n, cardDecks[n] || null, null));
   // Cards with NO art at all (neither the folder nor your uploads cover them) — shown so you can
   // see what's still needed, and exactly what to name the file.
   const missingAll = (folderInfo?.missing || []).filter(m => !(m.name in arts));
-  const missingCards = missingAll.filter(m => !q || m.name.toLowerCase().includes(q) || m.expected.toLowerCase().includes(q));
+  const missingCards = missingAll.filter(m => (!q || m.name.toLowerCase().includes(q) || m.expected.toLowerCase().includes(q)) && matchesDeck(m.name, m.baseDeck, m.expansion));
   const showHave = view !== 'missing', showMissing = view !== 'have';
   const copyExpected = (text) => {
     const done = () => { setCopied(text); setTimeout(() => setCopied(c => c === text ? null : c), 1500); };
@@ -653,6 +670,12 @@ function ArtManager({ onClose }) {
               <button key={k} className={`btn ${view===k ? 'btn-primary' : 'btn-secondary'}`} style={{ fontSize:11, padding:'4px 10px' }} onClick={()=>setView(k)}>{label}</button>
             ))}
           </div>
+          <div style={{ display:'flex', gap:5, flexWrap:'wrap', alignItems:'center' }}>
+            <span style={{ fontSize:10, color:'var(--c-muted)', fontWeight:700 }}>Base / Deck:</span>
+            {[['all','All Decks'], ...BASE_DECK_META.map(b => [b.id, b.name]), ['expansions','📦 Expansions']].map(([k, label]) => (
+              <button key={k} className={`btn ${deckFilter===k ? 'btn-primary' : 'btn-secondary'}`} style={{ fontSize:10, padding:'3px 8px' }} onClick={()=>setDeckFilter(k)}>{label}</button>
+            ))}
+          </div>
         </div>
 
         {/* Art grid */}
@@ -674,6 +697,11 @@ function ArtManager({ onClose }) {
                     <div key={name} style={{ background:'rgba(255,255,255,0.04)', borderRadius:10, padding:10, border:'1px solid rgba(255,255,255,0.08)' }}>
                       <img src={arts[name]} alt={name} style={{ width:'100%', height:80, objectFit:'cover', borderRadius:6, marginBottom:7, display:'block' }} />
                       <div style={{ fontSize:11, fontWeight:700, marginBottom:3, lineHeight:1.3, wordBreak:'break-word' }}>{name}</div>
+                      {cardDecks[name] && BASE_DECK_BY_ID[cardDecks[name]] && (
+                        <div style={{ fontSize:9, color: BASE_DECK_BY_ID[cardDecks[name]].color, marginBottom:3, fontWeight:700 }}>
+                          {BASE_DECK_BY_ID[cardDecks[name]].csvName}
+                        </div>
+                      )}
                       <div style={{ fontSize:9.5, color: name in localArts ? 'var(--c-purple)' : 'var(--c-green)', marginBottom:5 }}>
                         {name in localArts ? (name in ArtStore.folder ? '🖼 your upload (overrides folder)' : '🖼 your upload') : '📁 from art folder'}
                       </div>
@@ -708,7 +736,11 @@ function ArtManager({ onClose }) {
                     <div key={m.name} style={{ background:'rgba(255,170,60,0.05)', borderRadius:10, padding:10, border:'1px dashed rgba(255,170,60,0.45)' }}>
                       <div style={{ width:'100%', height:80, borderRadius:6, marginBottom:7, display:'flex', alignItems:'center', justifyContent:'center', background:'rgba(0,0,0,0.25)', fontSize:26, opacity:0.7 }} aria-label="no art">🚫</div>
                       <div style={{ fontSize:11, fontWeight:700, marginBottom:2, lineHeight:1.3, wordBreak:'break-word' }}>{m.name}</div>
-                      {m.expansion && <div style={{ fontSize:9, color:'var(--c-muted)', marginBottom:4 }}>{EXP_META[m.expansion]?.name || m.expansion}</div>}
+                      {(m.expansion || (m.baseDeck && BASE_DECK_BY_ID[m.baseDeck])) && (
+                        <div style={{ fontSize:9, color: m.baseDeck ? BASE_DECK_BY_ID[m.baseDeck]?.color : 'var(--c-muted)', marginBottom:4, fontWeight: m.baseDeck ? 700 : 400 }}>
+                          {m.expansion ? (EXP_META[m.expansion]?.name || m.expansion) : BASE_DECK_BY_ID[m.baseDeck]?.csvName}
+                        </div>
+                      )}
                       <div style={{ fontSize:9, color:'var(--c-muted)', textTransform:'uppercase', letterSpacing:0.5 }}>Expected file</div>
                       <button title="Click to copy" onClick={()=>copyExpected(m.expected)}
                         style={{ display:'block', width:'100%', textAlign:'left', fontFamily:'monospace', fontSize:10.5, color:'var(--c-yellow)', background:'rgba(0,0,0,0.3)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:5, padding:'3px 6px', margin:'2px 0 5px', cursor:'pointer', wordBreak:'break-all' }}>
@@ -962,10 +994,12 @@ function CardZoom({ card, artMap, onClose }) {
 }
 
 
-function DiscardPileBrowser({ pile, artMap, onZoom, onClose }) {
+function DiscardPileBrowser({ pile, deckPile = [], debugMode = false, initialTab = 'discard', artMap, onZoom, onClose }) {
   const [query, setQuery] = useState('');
+  const [tab, setTab] = useState(debugMode && initialTab === 'deck' ? 'deck' : 'discard');
+  const activePile = tab === 'deck' ? deckPile : pile;
   const q = query.trim().toLowerCase();
-  const filtered = !q ? pile : pile.filter(c =>
+  const filtered = !q ? activePile : activePile.filter(c =>
     c.name.toLowerCase().includes(q) ||
     (c.description||'').toLowerCase().includes(q) ||
     (TYPE_LABEL[c.type]||'').toLowerCase().includes(q)
@@ -973,13 +1007,33 @@ function DiscardPileBrowser({ pile, artMap, onZoom, onClose }) {
   return (
     <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.82)', zIndex:950,
       display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
-      <div onClick={e=>e.stopPropagation()} style={{ background:'var(--c-panel)', borderRadius:18, padding:18,
+      <div onClick={e=>e.stopPropagation()} style={{ background:'var(--c-surface)', border:'1px solid var(--c-border)', borderRadius:18, padding:18,
         maxWidth:560, width:'92vw', maxHeight:'82vh', display:'flex', flexDirection:'column',
         boxShadow:'0 20px 60px rgba(0,0,0,0.8)', cursor:'default' }} className="animate-bounce-in">
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:10 }}>
-          <div style={{ fontWeight:900, fontSize:16 }}>🗑️ Discard Pile ({pile.length})</div>
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:10, gap:8, flexWrap:'wrap' }}>
+          <div style={{ fontWeight:900, fontSize:16 }}>
+            {tab === 'deck' ? `📦 Pile Line (${deckPile.length})` : `🗑️ Discard Pile (${pile.length})`}
+          </div>
           <button className="btn btn-secondary" style={{ padding:'4px 10px', fontSize:12 }} onClick={onClose}>✕</button>
         </div>
+        {debugMode && (
+          <div style={{ display:'flex', gap:6, marginBottom:10, flexWrap:'wrap' }}>
+            <button
+              className={`btn ${tab==='deck' ? 'btn-primary' : 'btn-secondary'}`}
+              style={{ fontSize:11, padding:'5px 12px' }}
+              onClick={()=>setTab('deck')}
+            >
+              📦 Pile Line ({deckPile.length})
+            </button>
+            <button
+              className={`btn ${tab==='discard' ? 'btn-primary' : 'btn-secondary'}`}
+              style={{ fontSize:11, padding:'5px 12px' }}
+              onClick={()=>setTab('discard')}
+            >
+              🗑️ Discard Pile ({pile.length})
+            </button>
+          </div>
+        )}
         <input
           autoFocus
           value={query}
@@ -991,7 +1045,7 @@ function DiscardPileBrowser({ pile, artMap, onZoom, onClose }) {
         <div style={{ overflowY:'auto', flex:1, display:'flex', flexWrap:'wrap', gap:8, alignContent:'flex-start' }}>
           {filtered.length===0 && (
             <div style={{ color:'var(--c-muted)', fontSize:13, padding:'20px 0', width:'100%', textAlign:'center' }}>
-              {pile.length===0 ? 'Discard pile is empty.' : 'No cards match your search.'}
+              {activePile.length===0 ? (tab === 'deck' ? 'Pile line is empty.' : 'Discard pile is empty.') : 'No cards match your search.'}
             </div>
           )}
           {filtered.map((card,i) => (
@@ -1165,15 +1219,24 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
 // ─── Lobby ────────────────────────────────────────────────────────────────────
 function LobbyScreen({ players, isHost, roomId, onStart, onSettings, settings, onLeave, onAddBot, onRemoveBot }) {
   const [exps, setExps]       = useState(settings?.expansions || []);
+  const [baseDecks, setBaseDecks] = useState(settings?.baseDecks?.length ? settings.baseDecks : ['2nd_edition']);
+  const [baseCatalog, setBaseCatalog] = useState(BASE_DECK_META);
   const [winCond, setWinCond] = useState(settings?.winCondition || 7);
   const [copied, setCopied]   = useState(false);
   const [nsfwPending, setNsfwPending] = useState(false); // NSFW age gate
   const [botDifficulty, setBotDifficulty] = useState('medium');
   const BOT_NAMES = ['Rainbow Rex','Sparkle Sam','Glitter Gus','Chaos Cassie','Neigh Nancy','Prism Pete'];
 
+  useEffect(() => {
+    fetch(`${API_BASE}/api/base-decks`).then(r => r.ok ? r.json() : null).then(d => {
+      if (Array.isArray(d) && d.length > 0) setBaseCatalog(d);
+    }).catch(() => {});
+  }, []);
+
   // Keep in sync when host settings are broadcast to non-host players
   useEffect(() => {
     setExps(settings?.expansions || []);
+    setBaseDecks(settings?.baseDecks?.length ? settings.baseDecks : ['2nd_edition']);
     setWinCond(settings?.winCondition || 7);
   }, [settings]);
 
@@ -1206,22 +1269,35 @@ function LobbyScreen({ players, isHost, roomId, onStart, onSettings, settings, o
     }
     const next = exps.includes(id) ? exps.filter(e=>e!==id) : [...exps, id];
     setExps(next);
-    onSettings({ expansions:next, winCondition:winCond });
+    onSettings({ expansions:next, baseDecks, winCondition:winCond });
+  };
+
+  const toggleBaseDeck = (id) => {
+    if (!isHost) return;
+    const exists = baseDecks.includes(id);
+    if (exists && baseDecks.length <= 1) return; // keep at least 1 base deck checked
+    const next = exists ? baseDecks.filter(b => b !== id) : [...baseDecks, id];
+    setBaseDecks(next);
+    onSettings({ expansions:exps, baseDecks:next, winCondition:winCond });
   };
 
   const confirmNsfw = () => {
     const next = [...exps, 'nsfw'];
     setExps(next);
-    onSettings({ expansions:next, winCondition:winCond });
+    onSettings({ expansions:next, baseDecks, winCondition:winCond });
     setNsfwPending(false);
   };
 
   const changeWin = (n) => {
     setWinCond(n);
-    onSettings({ expansions:exps, winCondition:n });
+    onSettings({ expansions:exps, baseDecks, winCondition:n });
   };
 
-  const totalCards = 105 + exps.reduce((a,id)=>a+(EXP_META[id]?.cardCount||0),0);
+  const baseTotal = baseDecks.reduce((a, id) => {
+    const found = baseCatalog.find(b => b.id === id) || BASE_DECK_BY_ID[id];
+    return a + (found?.cardCount || 0);
+  }, 0);
+  const totalCards = baseTotal + exps.reduce((a,id)=>a+(EXP_META[id]?.cardCount||0),0);
 
   return (
     <div style={{ maxWidth:760, margin:'0 auto', padding:'24px 16px', display:'flex', gap:20, flexWrap:'wrap' }}>
@@ -1343,7 +1419,7 @@ function LobbyScreen({ players, isHost, roomId, onStart, onSettings, settings, o
                 const enabled = settings?.[key] || false;
                 return (
                   <div key={key}
-                    onClick={() => onSettings({ expansions:exps, winCondition:winCond, [key]:!enabled, ...(key==='localMode'?{}:{localMode:settings?.localMode||false}), ...(key==='debugMode'?{}:{debugMode:settings?.debugMode||false}) })}
+                    onClick={() => onSettings({ expansions:exps, baseDecks, winCondition:winCond, [key]:!enabled, ...(key==='localMode'?{}:{localMode:settings?.localMode||false}), ...(key==='debugMode'?{}:{debugMode:settings?.debugMode||false}) })}
                     style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', borderRadius:8, cursor:'pointer',
                       background: enabled?'rgba(79,255,160,0.08)':'rgba(255,255,255,0.03)',
                       border:`1.5px solid ${enabled?'rgba(79,255,160,0.4)':'rgba(255,255,255,0.08)'}`,
@@ -1376,8 +1452,42 @@ function LobbyScreen({ players, isHost, roomId, onStart, onSettings, settings, o
         )}
       </div>
 
-      {/* Right column — expansions */}
+      {/* Right column — base decks & expansions */}
       <div style={{ flex:'1 1 300px' }}>
+        <div style={{ fontSize:11, color:'var(--c-muted)', textTransform:'uppercase', letterSpacing:1, marginBottom:8 }}>
+          {isHost ? '🃏 Base Decks — check 1+ (default: 2nd Edition)' : '🃏 Base Decks (set by host)'}
+        </div>
+        <div style={{ display:'flex', flexDirection:'column', gap:6, marginBottom:16 }}>
+          {baseCatalog.map(b => {
+            const checked = baseDecks.includes(b.id);
+            const hex = (b.color || '#b44fff').replace('#', '');
+            const rgb = [0,2,4].map(i => parseInt(hex.slice(i, i+2), 16) || 180).join(',');
+            return (
+              <div key={b.id}
+                onClick={isHost ? () => toggleBaseDeck(b.id) : undefined}
+                style={{
+                  border: `1.5px solid ${checked ? b.color : 'rgba(255,255,255,0.1)'}`,
+                  borderRadius: 10, padding: '8px 12px',
+                  cursor: isHost ? 'pointer' : 'default',
+                  opacity: isHost ? 1 : 0.7,
+                  background: checked ? `rgba(${rgb},0.10)` : 'rgba(255,255,255,0.02)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
+                }}>
+                <div>
+                  <div style={{ display:'flex', alignItems:'center', gap:6, flexWrap:'wrap' }}>
+                    <span style={{ fontWeight:800, fontSize:13, color: checked ? b.color : 'var(--c-text)' }}>{b.name}</span>
+                    <span style={{ fontSize:9, borderRadius:4, padding:'1px 5px', fontWeight:700, background: b.ageRating==='18+' ? 'rgba(255,85,85,0.2)' : 'rgba(255,255,255,0.1)', color: b.ageRating==='18+' ? 'var(--c-red)' : 'var(--c-muted)' }}>{b.ageRating}</span>
+                    <span style={{ fontSize:10, color:'var(--c-muted)' }}>{b.cardCount} cards</span>
+                  </div>
+                </div>
+                <div style={{ width:20, height:20, borderRadius:5, flexShrink:0, border:`2px solid ${checked ? b.color : 'rgba(255,255,255,0.2)'}`, background: checked ? b.color : 'transparent', display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontSize:12, fontWeight:800 }}>
+                  {checked ? '✓' : ''}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
         <div style={{ fontSize:11, color:'var(--c-muted)', textTransform:'uppercase', letterSpacing:1, marginBottom:10 }}>
           {isHost ? '⚙️ Expansion Packs — toggle on/off' : '📦 Expansion Packs (set by host)'}
         </div>
@@ -2138,6 +2248,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     const getStableEl = (pid) => (pid ? document.querySelector(`[data-stable-pid="${pid}"]`) : null);
     const getStableCenter = (pid) => getCenter(getStableEl(pid));
     const getDeckCenter = () => getCenter(document.querySelector('[data-deck-badge="true"]'));
+    const getDiscardCenter = () => getCenter(document.querySelector('[data-discard-badge="true"]')) || getDeckCenter();
     const getHandCenter = () => getCenter(sidebarRef.current);
     const getLiveCardRect = (cid, pid = null) => {
       if (!cid) return null;
@@ -2260,21 +2371,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         SoundEngine.playSfx('activate');
       }
 
-      // 1. Draw card -> fly from deck to hand
-      const prevHand = prev.players?.[effectivePid]?.hand || [];
-      const curHand = state.players?.[effectivePid]?.hand || [];
-      if (curHand.length > prevHand.length && (state.deckCount ?? 0) < (prev.deckCount ?? 0)) {
-        const added = curHand.find((c) => !prevHand.some((p) => p.id === c.id));
-        const from = getDeckCenter();
-        const to = getHandCenter();
-        if (from && to && added) {
-          ov.launchFlight(from, to, added, 'draw');
-          ov.burstParticles(to.x, to.y, 'magic', 10);
-          SoundEngine.playSfx('draw');
-        }
-      }
-
-      // 2. Stable card diffs
+      // 2. Stable card diffs (built early so hand/discard collection knows what entered a stable)
       const prevStableMap = {};
       const curStableMap = {};
       Object.entries(prev.players || {}).forEach(([pid, p]) => {
@@ -2282,6 +2379,85 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       });
       Object.entries(state.players || {}).forEach(([pid, p]) => {
         (p.stable || []).forEach((c) => { curStableMap[c.id] = { pid, card: c }; });
+      });
+
+      // 1a. Cards collected from Discard Pile into a player's hand
+      const curDiscardIds = new Set((state.discardPile || []).map((c) => c.id));
+      const curDeckIncreased = (state.deckCount ?? 0) > (prev.deckCount ?? 0);
+      const takenFromDiscard = !curDeckIncreased
+        ? (prev.discardPile || []).filter((c) => !curDiscardIds.has(c.id) && !curStableMap[c.id])
+        : [];
+      const takenDiscardIds = new Set(takenFromDiscard.map((c) => c.id));
+      if (takenFromDiscard.length > 0) {
+        const collectorPid =
+          state.playerOrder?.find((pid) => {
+            const pCnt = state.players?.[pid]?.handCount ?? state.players?.[pid]?.hand?.length ?? 0;
+            const prevCnt = prev.players?.[pid]?.handCount ?? prev.players?.[pid]?.hand?.length ?? 0;
+            return pCnt > prevCnt;
+          }) ||
+          (prev.activeEffect || prev.pendingEffect)?.playerId ||
+          (state.activeEffect || state.pendingEffect)?.playerId ||
+          state.currentPlayer;
+        const from = getDiscardCenter();
+        const to = collectorPid === effectivePid ? getHandCenter() : getStableCenter(collectorPid);
+        takenFromDiscard.forEach((takenCard, idx) => {
+          if (from && to) {
+            scheduleAnim(() => {
+              ov.launchFlight(from, to, takenCard, 'draw');
+              ov.burstParticles(to.x, to.y, 'steal', 16);
+              SoundEngine.playSfx('draw');
+            }, idx * 140);
+          }
+          if (idx === 0 && takenCard.id !== lastSpotlightIdRef.current) {
+            lastSpotlightIdRef.current = takenCard.id;
+            justSpotlightedId = takenCard.id;
+            ov.launchCardSpotlight(takenCard, state.players?.[collectorPid]?.name || '');
+          }
+        });
+      }
+
+      // 1b. Draw / collect from Deck or Nursery -> fly from deck to hand (self & opponents)
+      const prevEffForDraw = prev.activeEffect || prev.pendingEffect;
+      const deckOrNurseryShrank =
+        (state.deckCount ?? 0) < (prev.deckCount ?? 0) ||
+        (state.nurseryCount ?? 0) < (prev.nurseryCount ?? 0);
+      const fromDeckPickEffect = (pid) =>
+        prevEffForDraw?.playerId === pid &&
+        ['look_top_keep_one', 'discard_look_top_three_keep_one', 'search_deck_pick', 'take_one_from_list', 'take_from_nursery'].includes(prevEffForDraw?.type);
+
+      const prevHand = prev.players?.[effectivePid]?.hand || [];
+      const curHand = state.players?.[effectivePid]?.hand || [];
+      if (curHand.length > prevHand.length && (deckOrNurseryShrank || fromDeckPickEffect(effectivePid))) {
+        const addedList = curHand.filter(
+          (c) => !prevHand.some((p) => p.id === c.id) && !takenDiscardIds.has(c.id) && prevStableMap[c.id]?.pid !== effectivePid
+        );
+        const from = getDeckCenter();
+        const to = getHandCenter();
+        if (from && to && addedList.length > 0) {
+          addedList.forEach((added, idx) => {
+            scheduleAnim(() => {
+              ov.launchFlight(from, to, added, 'draw');
+              ov.burstParticles(to.x, to.y, 'magic', 10);
+              SoundEngine.playSfx('draw');
+            }, idx * 120);
+          });
+        }
+      }
+      // Opponents drawing / collecting from deck or nursery
+      (state.playerOrder || []).forEach((pid) => {
+        if (pid === effectivePid) return;
+        const prevCnt = prev.players?.[pid]?.handCount ?? prev.players?.[pid]?.hand?.length ?? 0;
+        const curCnt = state.players?.[pid]?.handCount ?? state.players?.[pid]?.hand?.length ?? 0;
+        const returnedOwn = Object.entries(prevStableMap).some(([cid, was]) => was.pid === pid && !curStableMap[cid] && newLogs.includes('return'));
+        if (curCnt > prevCnt && !returnedOwn && (deckOrNurseryShrank || fromDeckPickEffect(pid)) && takenFromDiscard.length === 0) {
+          const from = getDeckCenter();
+          const to = getStableCenter(pid);
+          if (from && to) {
+            ov.launchFlight(from, to, { id: `deck-${pid}`, name: 'Card', emoji: '🃏' }, 'draw');
+            ov.burstParticles(to.x, to.y, 'magic', 10);
+            SoundEngine.playSfx('draw');
+          }
+        }
       });
 
       // 0b. Sequential Effect Events (live DOM measurement at each step — zero premature vanish/jump)
@@ -2432,18 +2608,35 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
             }, 460);
           }
         } else if (!was) {
-          const from = getRectCenter(cardRectsRef.current[cid]) || getStableCenter(state.currentPlayer) || getHandCenter();
+          const cameFromDiscard = (prev.discardPile || []).some((c) => c.id === cid) || (state.discardCount ?? 0) < (prev.discardCount ?? 0);
+          const cameFromDeckOrNursery = (state.deckCount ?? 0) < (prev.deckCount ?? 0) || (state.nurseryCount ?? 0) < (prev.nurseryCount ?? 0);
           const to = getStableCenter(cur.pid);
+          let from = getRectCenter(cardRectsRef.current[cid])
+            || (cameFromDiscard ? getDiscardCenter() : null)
+            || (cameFromDeckOrNursery ? getDeckCenter() : null)
+            || (cur.pid === effectivePid ? getHandCenter() : getDeckCenter());
+          if (from && to && Math.hypot(to.x - from.x, to.y - from.y) < 20) {
+            from = { x: to.x, y: Math.max(40, to.y - 90) };
+          }
           if (from && to) {
             ov.launchFlight(from, to, cur.card, 'enter');
-            ov.burstParticles(to.x, to.y, 'magic', 14);
+            ov.burstParticles(to.x, to.y, 'magic', 16);
             SoundEngine.playSfx('place');
           }
-          if (cur.card && !isNeighCard(cur.card) && cur.card.id !== lastSpotlightIdRef.current && (newLogs.includes('plays ') || newLogs.includes('played') || newLogs.includes('casts'))) {
+          if (cur.card && !isNeighCard(cur.card) && cur.card.id !== lastSpotlightIdRef.current) {
+            const isPlayed = newLogs.includes('plays ') || newLogs.includes('played') || newLogs.includes('casts');
             lastSpotlightIdRef.current = cur.card.id;
             justSpotlightedId = cur.card.id;
             ov.launchCardSpotlight(cur.card, state.players?.[cur.pid]?.name || '');
-            SoundEngine.playSfx('activate');
+            if (isPlayed) {
+              SoundEngine.playSfx('activate');
+            } else {
+              // Card was brought into the stable by an effect (deck/discard/nursery/hand)
+              scheduleAnim(() => {
+                const liveR = getLiveCardRect(cid, cur.pid);
+                if (liveR) ov.launchFieldSpin(liveR, cur.card, { color: '#4fffa0', badge: '✨ ENTER STABLE' });
+              }, 300);
+            }
           }
         }
       });
@@ -2667,6 +2860,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       {showDiscardPile && (
         <DiscardPileBrowser
           pile={state.discardPile||[]}
+          deckPile={state.debugInfo?.fullDeck || state.debugInfo?.deckTop || []}
+          debugMode={!!debugMode}
+          initialTab={showDiscardPile === 'deck' ? 'deck' : 'discard'}
           artMap={artMap}
           onZoom={c=>{ setZoomedCard(c); }}
           onClose={()=>setShowDiscardPile(false)}
@@ -2690,7 +2886,14 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap', rowGap:6 }}>
           <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',rowGap:6}}>
-            <span data-deck-badge="true" style={{ fontSize:11, color:'var(--c-muted)' }}>📦{state.deckCount} <span style={{cursor:'pointer',textDecoration:'underline dotted'}} onClick={()=>setShowDiscardPile(true)} title="Browse discard pile">🗑{displayDiscardCount}</span>{state.removedFromGameCount>0?` 🚫${state.removedFromGameCount}`:''}</span>
+            <span data-deck-badge="true" style={{ fontSize:11, color:'var(--c-muted)' }}>
+              <span
+                style={debugMode ? { cursor:'pointer', textDecoration:'underline dotted' } : undefined}
+                onClick={debugMode ? ()=>setShowDiscardPile('deck') : undefined}
+                title={debugMode ? 'Debug: Browse Pile Line & Discard Pile' : undefined}
+              >📦{state.deckCount}</span>{' '}
+              <span data-discard-badge="true" style={{cursor:'pointer',textDecoration:'underline dotted'}} onClick={()=>setShowDiscardPile('discard')} title="Browse discard pile">🗑{displayDiscardCount}</span>{state.removedFromGameCount>0?` 🚫${state.removedFromGameCount}`:''}
+            </span>
             {displayDiscardTop && (
               <div style={{display:'flex',alignItems:'center',gap:5,cursor:'pointer'}}
                 onMouseEnter={()=>setHoverCard(displayDiscardTop)}

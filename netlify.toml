@@ -3,6 +3,11 @@
   command = "npm run build && cp -r ../art dist/art"
   publish = "dist"
 
+[[headers]]
+  for = "/art/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+      
 [[redirects]]
   from = "/*"
   to = "/index.html"

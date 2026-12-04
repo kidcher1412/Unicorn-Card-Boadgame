@@ -2,6 +2,7 @@
 
 const { createDeck, createBabyUnicornDeck, shuffle, CARD_TYPES, EFFECTS } = require('./cards');
 const { getExpansionCards, EXPANSIONS } = require('./expansions');
+const { BASE_DECK_META, isDefaultBaseSelection, buildBaseDeckCards } = require('./baseDecks');
 
 const PHASES = { WAITING:'waiting', BEGINNING:'beginning', DRAW:'draw', ACTION:'action', END:'end', GAME_OVER:'game_over' };
 const IS_UNICORN = t => [CARD_TYPES.BABY_UNICORN, CARD_TYPES.BASIC_UNICORN, CARD_TYPES.MAGICAL_UNICORN].includes(t);
@@ -85,7 +86,7 @@ class Game {
     this.removedFromGame = [];
     this.extraActionsThisTurn = 0;
     this.actionsUsedThisTurn = 0;
-    this.settings = { expansions:[], winCondition:7, localMode:false, debugMode:false };
+    this.settings = { expansions:[], baseDecks:['2nd_edition'], winCondition:7, localMode:false, debugMode:false };
     // Tracks whether the card-effect chain CURRENTLY resolving originated from a
     // MAGIC card (true) or anything else - a Unicorn, Upgrade or Downgrade (false).
     // Printed text: this card cannot be destroyed by Magic cards. Set at each dispatch entry point (_enterTrigger, _queueBeginningEffect,
@@ -161,6 +162,13 @@ class Game {
         ? s.expansions.filter(id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(EXPANSIONS, id))
         : [];
     }
+    if (s.baseDecks !== undefined) {
+      const validIds = new Set(BASE_DECK_META.map(b => b.id));
+      const next = Array.isArray(s.baseDecks)
+        ? [...new Set(s.baseDecks.filter(id => typeof id === 'string' && validIds.has(id)))]
+        : [];
+      this.settings.baseDecks = next.length > 0 ? next : ['2nd_edition'];
+    }
     if (s.winCondition !== undefined) {
       const n = Number(s.winCondition);
       this.settings.winCondition = Number.isFinite(n) ? Math.min(10, Math.max(4, Math.trunc(n))) : this.settings.winCondition ?? 7;
@@ -172,10 +180,9 @@ class Game {
 
   startGame() {
     if (Object.keys(this.players).length < this.minPlayers) return { error:`Need at least ${this.minPlayers} players` };
-    const baseCards = createDeck().filter(c => c.type !== CARD_TYPES.BABY_UNICORN);
+    const { deckCards: baseCards, babyCards: baseBabies, usedHardcoded } = buildBaseDeckCards(this.settings.baseDecks);
     const expCards  = getExpansionCards(this.settings.expansions).filter(c => c.type !== CARD_TYPES.BABY_UNICORN);
     this.deck = shuffle([...baseCards, ...expCards]);
-    const baseBabies = createBabyUnicornDeck();
     const expBabies  = getExpansionCards(this.settings.expansions).filter(c => c.type === CARD_TYPES.BABY_UNICORN);
     this.nursery = shuffle([...baseBabies, ...expBabies]);
     for (const pid of this.playerOrder) {
@@ -185,7 +192,8 @@ class Game {
     this.playerOrder = shuffle(this.playerOrder);
     this.currentPlayerIndex = 0;
     this.phase = PHASES.BEGINNING;
-    this.addLog(`Game started! ${this.settings.expansions.length ? '+' + this.settings.expansions.join(', ') : '(base)'}`);
+    const baseLabel = usedHardcoded ? 'base' : (this.settings.baseDecks || []).join(', ');
+    this.addLog(`Game started! [${baseLabel}]${this.settings.expansions.length ? ' +' + this.settings.expansions.join(', ') : ''}`);
     if (this.settings.localMode) this.addLog('LOCAL MODE: all hands visible');
     if (this.settings.debugMode) this.addLog('DEBUG MODE: enabled');
     this.addLog('Turn order: ' + this.playerOrder.map(p=>this.players[p]?.name).join(' → '));
@@ -4224,7 +4232,7 @@ class Game {
       neighWaitRemainingMs:((this.neighWindow||this.superNeighWindow) && this.neighPendingResponders().length>0)?this._neighWaitRemaining():0,
       neighBlocked:playerId?this._hasPassive(playerId,'cannot_play_neigh'):false,
       pendingEffect:myEff, settings:this.settings, winCondition:this.settings.winCondition||7,
-      debugInfo:debug?{deckTop:this.deck.slice(0,10),fullDiscard:this.discard,removedFromGame:this.removedFromGame}:null,
+      debugInfo:debug?{deckTop:this.deck.slice(0,10),fullDeck:[...this.deck],fullDiscard:this.discard,removedFromGame:this.removedFromGame}:null,
       isSpectator:spectator,
       players:Object.fromEntries(this.playerOrder.map(pid2=>{
         const p=this.players[pid2];
