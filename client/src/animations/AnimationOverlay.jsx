@@ -1037,14 +1037,14 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
             <path
               d={liveCurve.d}
               fill="none"
-              stroke={liveTargetArrow.color || '#ff4fa3'}
+              stroke={liveTargetArrow.color || '#4fffa0'}
               strokeWidth={3}
               strokeDasharray="8 6"
               strokeLinecap="round"
-              style={{ filter: `drop-shadow(0 0 6px ${liveTargetArrow.color || '#ff4fa3'})` }}
+              style={{ filter: `drop-shadow(0 0 6px ${liveTargetArrow.color || '#4fffa0'})` }}
             />
             <g transform={`translate(${liveTargetArrow.to.x}, ${liveTargetArrow.to.y}) rotate(${liveCurve.angle})`}>
-              <polygon points="0,0 -14,-6 -10,0 -14,6" fill={liveTargetArrow.color || '#ff4fa3'} />
+              <polygon points="0,0 -14,-6 -10,0 -14,6" fill={liveTargetArrow.color || '#4fffa0'} />
             </g>
           </g>
         )}

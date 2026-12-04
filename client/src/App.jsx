@@ -102,6 +102,15 @@ function isFullscreenActive() {
   );
 }
 
+// iPhone Safari (and some iPad setups) has no element Fullscreen API at all. Detect that up
+// front so the gate shows its "continue without fullscreen" path immediately, instead of
+// making the user press a fullscreen button that can never react on those devices.
+function isFullscreenCapable() {
+  if (typeof document === 'undefined') return false;
+  const el = document.documentElement;
+  return !!(el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen);
+}
+
 async function requestAppFullscreen() {
   if (typeof document === 'undefined') return false;
   const el = document.documentElement;
@@ -129,6 +138,10 @@ function MobileFullscreenGate() {
   const [fsUnsupported, setFsUnsupported] = useState(false);
   const [dismissedNoFs, setDismissedNoFs] = useState(false);
   const wasFsRef = useRef(isFs);
+  // iPhone Safari exposes no Fullscreen API at all — detect it up front so the "continue
+  // without fullscreen" button is available immediately, not only after a dead-end click.
+  const fsCapable = isFullscreenCapable();
+  const showFallback = fsUnsupported || !fsCapable;
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -154,7 +167,9 @@ function MobileFullscreenGate() {
     };
   }, []);
 
-  if (!isPhone || isFs || (dismissedNoFs && !isPortrait)) return null;
+  // On devices with no Fullscreen API (iOS), dismissing should stick even in portrait —
+  // there is no path to fullscreen, so the user must be able to just continue playing.
+  if (!isPhone || isFs || (dismissedNoFs && (!isPortrait || !fsCapable))) return null;
 
   const handleEnterFs = async () => {
     const ok = await requestAppFullscreen();
@@ -195,29 +210,31 @@ function MobileFullscreenGate() {
             ? 'Hãy xoay ngang điện thoại và bấm nút bên dưới để vào chế độ toàn màn hình khi chơi, giúp hiển thị đầy đủ bàn chơi không bị che khuất.'
             : 'Bấm nút bên dưới để vào chế độ toàn màn hình khi chơi. Nếu bạn thoát toàn màn hình, thông báo này sẽ hiện lại.'}
         </div>
-        <button
-          className="btn btn-primary"
-          data-testid="enter-fullscreen-btn"
-          style={{ width: '100%', justifyContent: 'center', fontSize: 14, padding: '11px 16px' }}
-          onClick={handleEnterFs}
-        >
-          ⛶ Toàn màn hình để chơi
-        </button>
-        {fsUnsupported && (
-          <div style={{ marginTop: 12 }}>
+        {fsCapable && (
+          <button
+            className="btn btn-primary"
+            data-testid="enter-fullscreen-btn"
+            style={{ width: '100%', justifyContent: 'center', fontSize: 14, padding: '11px 16px' }}
+            onClick={handleEnterFs}
+          >
+            ⛶ Toàn màn hình để chơi
+          </button>
+        )}
+        {showFallback && (
+          <div style={{ marginTop: fsCapable ? 12 : 0 }}>
             <div style={{ fontSize: 11, color: 'var(--c-orange)', lineHeight: 1.45, marginBottom: 8 }}>
-              Trình duyệt trên thiết bị này không hỗ trợ toàn màn hình tự động (ví dụ iOS Safari). Hãy xoay ngang màn hình hoặc thêm trang vào Màn hình chính.
+              {fsCapable
+                ? 'Trình duyệt không cho vào toàn màn hình. Hãy xoay ngang màn hình hoặc thêm trang vào Màn hình chính.'
+                : 'Trình duyệt trên thiết bị này không hỗ trợ toàn màn hình tự động (ví dụ iOS Safari). Hãy xoay ngang màn hình hoặc thêm trang vào Màn hình chính để chơi ở chế độ toàn màn hình.'}
             </div>
-            {!isPortrait && (
-              <button
-                className="btn btn-secondary"
-                data-testid="dismiss-no-fs-btn"
-                style={{ width: '100%', justifyContent: 'center', fontSize: 12 }}
-                onClick={() => setDismissedNoFs(true)}
-              >
-                Tiếp tục chơi (đã xoay ngang)
-              </button>
-            )}
+            <button
+              className={`btn ${fsCapable ? 'btn-secondary' : 'btn-primary'}`}
+              data-testid="dismiss-no-fs-btn"
+              style={{ width: '100%', justifyContent: 'center', fontSize: fsCapable ? 12 : 14, padding: fsCapable ? undefined : '11px 16px' }}
+              onClick={() => setDismissedNoFs(true)}
+            >
+              {isPortrait ? 'Tiếp tục chơi (không toàn màn hình)' : 'Tiếp tục chơi (đã xoay ngang)'}
+            </button>
           </div>
         )}
       </div>
@@ -357,6 +374,12 @@ const HAND_PRESET_W = { min: 208, normal: 268, max: 480 };
 const HAND_W_MIN = 180, HAND_W_MAX = 760;
 const clampHandW = w => Math.max(HAND_W_MIN, Math.min(HAND_W_MAX, Math.round(w),
   Math.floor((typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : 1280) * 0.6)));
+// Own-stable panel height (pinned bottom panel): null = auto (fits content), otherwise a
+// user-set pixel height with the panel scrolling. Drag the grip at the panel's top edge.
+const STABLE_H_MIN = 120, STABLE_H_MAX = 700;
+const clampStableH = h => Math.max(STABLE_H_MIN, Math.min(STABLE_H_MAX, Math.round(h),
+  Math.floor((typeof window !== 'undefined' && window.innerHeight ? window.innerHeight : 800) * 0.85)));
+const ZOOM_MIN = 0.5, ZOOM_MAX = 2.5;
 
 function ZoomButton({ card, onZoom, small }) {
   const size = small ? 22 : 26;
@@ -440,14 +463,14 @@ function GameCard({ card, selected, selectable, onClick, small, artMap }) {
         width: sc(small ? 58 : 88), height: sc(small ? 82 : 124),
         borderRadius: 10,
         background: bg,
-        border: `2px solid ${selected ? '#ff4fa3' : selectable ? 'rgba(180,79,255,0.7)' : 'rgba(255,255,255,0.08)'}`,
+        border: `2px solid ${selected ? '#ff4fa3' : selectable ? 'rgba(79,255,160,0.7)' : 'rgba(255,255,255,0.08)'}`,
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between',
         padding: small ? sc(3) : `${sc(5)} ${sc(4)}`,
         cursor: selectable ? 'pointer' : 'default',
         touchAction: 'manipulation',
         transition: 'width 0.15s, height 0.15s, transform 0.15s, box-shadow 0.15s', flexShrink: 0, position: 'relative', overflow: 'hidden', userSelect: 'none',
         ...(motionOn ? {} : { transform: selected ? 'translateY(-10px) scale(1.06)' : 'none' }),
-        boxShadow: selected ? '0 8px 24px rgba(255,79,163,0.5)' : selectable ? '0 0 10px rgba(180,79,255,0.25)' : 'none',
+        boxShadow: selected ? '0 8px 24px rgba(255,79,163,0.5)' : selectable ? '0 0 10px rgba(79,255,160,0.25)' : 'none',
       }}
     >
       {/* Custom artwork */}
@@ -850,7 +873,7 @@ function ArtManager({ onClose }) {
 }
 
 // ─── Stable component ─────────────────────────────────────────────────────────
-function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, selectedCardId, selectedCardIds, highlight, winCondition, artMap, onHover, onZoom, allowOwnClick, castingCard, heldCardIds, dragKind, dragValidIds, dragDim, dragArmedCid, onZoomBoard, multiDrag, onCardDrag }) {
+function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, selectedCardId, selectedCardIds, highlight, winCondition, artMap, onHover, onZoom, allowOwnClick, castingCard, heldCardIds, dragKind, dragValidIds, dragDim, dragArmedCid, dragArmedPanel, onZoomBoard, multiDrag, onCardDrag }) {
   const count = player.unicornCount || 0;
   const close = count >= (winCondition || 7) - 1;
 
@@ -880,11 +903,11 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
   };
 
   return (
-    <div data-stable-pid={player.id} className={`stable-panel${highlight ? ' stable-target-highlight' : ''}${dragKind === 'panel' ? ' drag-target-panel' : ''}`} style={{
-      border:`2px solid ${highlight ? 'rgba(255,79,163,0.8)' : isCurrentTurn ? '#ffe066' : isMe ? 'rgba(180,79,255,0.7)' : 'rgba(255,255,255,0.07)'}`,
+    <div data-stable-pid={player.id} className={`stable-panel${highlight ? ' stable-target-highlight' : ''}${dragKind === 'panel' ? ' drag-target-panel' : ''}${dragKind === 'panel' && dragArmedPanel ? ' drop-armed' : ''}`} style={{
+      border:`2px solid ${highlight ? 'rgba(79,255,160,0.8)' : isCurrentTurn ? '#ffe066' : isMe ? 'rgba(180,79,255,0.7)' : 'rgba(255,255,255,0.07)'}`,
       borderRadius:12, padding:'8px 10px',
       background: isMe ? 'rgba(180,79,255,0.05)' : isCurrentTurn ? 'rgba(255,224,102,0.04)' : 'rgba(255,255,255,0.015)',
-      boxShadow: highlight ? '0 0 20px rgba(255,79,163,0.2)' : isCurrentTurn ? '0 0 18px rgba(255,224,102,0.35)' : 'none', transition:'all 0.2s',
+      boxShadow: highlight ? '0 0 20px rgba(79,255,160,0.25)' : isCurrentTurn ? '0 0 18px rgba(255,224,102,0.35)' : 'none', transition:'all 0.2s',
     }}>
       <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6, flexWrap:'wrap' }}>
         <span style={{ fontWeight:800, fontSize:13, color: isCurrentTurn ? 'var(--c-yellow)' : isMe ? 'var(--c-purple)' : 'var(--c-text)' }}>
@@ -1150,6 +1173,67 @@ function DiscardPileBrowser({ pile, deckPile = [], debugMode = false, initialTab
 }
 
 
+// ─── Debug deck picker — one button instead of a wall of top-10 chips ────────
+function DeckPickerModal({ deck, artMap, onZoom, onTake, onClose }) {
+  const [query, setQuery] = useState('');
+  const [takenIds, setTakenIds] = useState(() => new Set());
+  const q = query.trim().toLowerCase();
+  const filtered = !q ? deck : deck.filter(c =>
+    c.name.toLowerCase().includes(q) ||
+    (c.description||'').toLowerCase().includes(q) ||
+    (TYPE_LABEL[c.type]||'').toLowerCase().includes(q)
+  );
+  return (
+    <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.82)', zIndex:940,
+      display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
+      <div onClick={e=>e.stopPropagation()} data-deck-picker-modal="true" style={{ background:'var(--c-surface)', border:'1px solid rgba(255,154,60,0.4)', borderRadius:18, padding:18,
+        maxWidth:640, width:'94vw', maxHeight:'84vh', display:'flex', flexDirection:'column',
+        boxShadow:'0 20px 60px rgba(0,0,0,0.8)', cursor:'default' }} className="animate-bounce-in">
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:10, gap:8, flexWrap:'wrap' }}>
+          <div style={{ fontWeight:900, fontSize:16, color:'var(--c-orange)' }}>🃏 Deck ({deck.length}) <span style={{ fontSize:11, fontWeight:600, color:'var(--c-muted)' }}>· top of deck first</span></div>
+          <button className="btn btn-secondary" style={{ padding:'4px 10px', fontSize:12 }} onClick={onClose}>✕</button>
+        </div>
+        <input
+          autoFocus
+          value={query}
+          onChange={e=>setQuery(e.target.value)}
+          placeholder="Search by name, type, or text…"
+          style={{ width:'100%', padding:'8px 12px', borderRadius:10, border:'1px solid var(--c-border)',
+            background:'rgba(0,0,0,0.3)', color:'var(--c-text)', fontSize:13, marginBottom:12, boxSizing:'border-box' }}
+        />
+        <div style={{ overflowY:'auto', flex:1 }}>
+          {filtered.length===0 && (
+            <div style={{ color:'var(--c-muted)', fontSize:13, padding:'20px 0', textAlign:'center' }}>
+              {deck.length===0 ? 'Deck is empty.' : 'No cards match your search.'}
+            </div>
+          )}
+          {filtered.map((card,i) => {
+            const taken = takenIds.has(card.id) || !deck.some(c=>c.id===card.id);
+            return (
+            <div key={card.id+'-'+i} data-deck-row={card.name} style={{ display:'flex', alignItems:'center', gap:10, padding:'6px 8px',
+              borderRadius:10, borderBottom:'1px solid rgba(255,255,255,0.05)', opacity: taken ? 0.45 : 1 }}>
+              <div style={{ fontSize:10, color:'var(--c-muted)', width:26, flexShrink:0, textAlign:'right' }}>#{i+1}</div>
+              <div style={{ position:'relative', display:'inline-block', cursor:'pointer', flexShrink:0 }} onClick={()=>onZoom(card)} title={card.name}>
+                <GameCard card={card} small artMap={artMap} />
+                <ZoomButton card={card} onZoom={onZoom} small />
+              </div>
+              <div style={{ flex:1, minWidth:0 }}>
+                <div style={{ fontWeight:700, fontSize:12 }}>{card.emoji} {card.name}</div>
+                <div style={{ fontSize:10, color:'var(--c-muted)' }}>{TYPE_LABEL[card.type]||card.type}{card.expansion?` · ${card.expansion}`:''}</div>
+              </div>
+              <button className="btn btn-primary" data-take-card={card.id} style={{ fontSize:11, padding:'5px 10px', flexShrink:0 }} disabled={taken}
+                onClick={()=>{ onTake(card.id); setTakenIds(s=>new Set(s).add(card.id)); }}>
+                {taken ? '✓ Taken' : '✋ To Hand'}
+              </button>
+            </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function LeaveConfirm({ onConfirm, onCancel }) {
   return (
     <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.75)', zIndex:900, display:'flex', alignItems:'center', justifyContent:'center' }}>
@@ -1357,6 +1441,7 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
   const [botDifficulty, setBotDifficulty] = useState('medium');
   const [error, setError]     = useState('');
   const [showDevLogin, setShowDevLogin] = useState(false);
+  const [showTut, setShowTut] = useState(false);
 
   const doCreate = async () => {
     if (!name.trim()) { setError('Enter your name first'); return; }
@@ -1453,8 +1538,11 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
         {error && <div style={{ color:'var(--c-red)', fontSize:12, marginTop:10, fontWeight:600 }}>⚠ {error}</div>}
       </div>
 
-      {/* Art Manager entry */}
-      <div style={{ marginTop:16, textAlign:'center', display:'flex', gap:8, justifyContent:'center' }}>
+      {/* Tutorial + Art Manager entries */}
+      <div style={{ marginTop:16, textAlign:'center', display:'flex', gap:8, justifyContent:'center', flexWrap:'wrap' }}>
+        <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={() => setShowTut(true)}>
+          📖 How to Play (Tutorial)
+        </button>
         <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={onOpenArtManager}>
           🖼 Manage Card Artwork
         </button>
@@ -1469,6 +1557,7 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
       </div>
       {showDevLogin && <DevLoginModal onClose={()=>setShowDevLogin(false)}
         onSubmit={(u,p)=>{ setShowDevLogin(false); onDevAuth(u,p); }} />}
+      {showTut && <Tutorial onClose={()=>setShowTut(false)} />}
 
       {/* Card size preference — applies everywhere (hand, stable, in-game header) */}
       <div style={{ marginTop:12, display:'flex', alignItems:'center', justifyContent:'center', gap:10 }}>
@@ -1482,6 +1571,401 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
       <div style={{ textAlign:'center', marginTop:12, fontSize:11, color:'var(--c-muted)', lineHeight:2 }}>
         2–8 players · Base game + 7 expansion packs · Self-hostable
       </div>
+    </div>
+  );
+}
+
+// ─── Tutorial ──────────────────────────────────────────────────────────────
+// Interactive onboarding guide launched from the main menu: a chapter menu over a
+// dark backdrop. Static chapters explain rules / card types / effects / tips; the
+// practice chapters ("Cách chơi bài", "Neigh") embed a SIMULATED mini board built
+// from the real Stable + GameCard components, and the learner must perform the
+// current step themselves — switching between CLICK mode and DRAG mode. Each
+// chapter/step spotlights its subject (green ring, everything else dimmed).
+const TUT_CARDS = {
+  ub1:    { id:'tu-ub1',    name:'Basic Unicorn',   type:'basic_unicorn',   emoji:'🦄',  description:'Kỳ đà cơ bản — nằm im trong stable và đếm cho đủ bài thắng.' },
+  ubaby:  { id:'tu-baby',   name:'Baby Unicorn',    type:'baby_unicorn',    emoji:'🍼',  description:'Kỳ đà con — mục tiêu ưa thích của mấy lá ăn cắp.' },
+  umag:   { id:'tu-umag',   name:'Magical Unicorn', type:'magical_unicorn', emoji:'🔮',  description:'Kỳ đà phép thuật — có kỹ năng riêng ghi trên lá.' },
+  upg:    { id:'tu-upg',    name:'Rainbow Aura',    type:'upgrade',         emoji:'🌈',  description:'Gắn lên kỳ đà CỦA BẠN để buff nó (nền xanh lá).' },
+  dgr:    { id:'tu-dgr',    name:'Swimming Pool',   type:'downgrade',       emoji:'🏊',  description:'Gắn lên kỳ đà ĐỐI THỦ để debuff nó (nền đỏ).' },
+  blast:  { id:'tu-blast',  name:'Blast Off!',      type:'magic',           emoji:'💥',  description:'Phá hủy 1 lá trên stable đối thủ.' },
+  neigh:  { id:'tu-neigh',  name:'Neigh!',          type:'instant',         emoji:'🙅',  description:'Chặn 1 lá bài đối thủ vừa chơi — chơi được NGOÀI lượt.' },
+  sneigh: { id:'tu-sneigh', name:'Super Neigh',     type:'instant',         emoji:'🙅⚡', description:'Chặn lại một lá Neigh. Chuỗi ai lá cao hơn thắng.' },
+};
+const TUT_BY_ID = Object.values(TUT_CARDS).reduce((a, c) => (a[c.id] = c, a), {});
+const TUT_OPP1 = { id:'tu-opp1', name:'Party Unicorn', type:'basic_unicorn', emoji:'🎉', description:'' };
+const TUT_OPP2 = { id:'tu-opp2', name:'Snail Unicorn', type:'basic_unicorn', emoji:'🐌', description:'' };
+const TUT_HAND = {
+  play:  [TUT_CARDS.ub1, TUT_CARDS.upg, TUT_CARDS.blast],
+  neigh: [TUT_CARDS.neigh, TUT_CARDS.sneigh, TUT_CARDS.ubaby],
+};
+const TUT_PLAY_STEPS = [
+  { say:'Đây là bàn tập giả lập của riêng bạn: trên là stable của Bob (đối thủ), dưới là stable và tay bài của bạn. Bạn đang ở LƯỢT MÌNH — mỗi lượt được chơi tối đa 1 lá.' },
+  { say:'Mở màn bằng cách đưa một chú kỳ đà vào stable.', drill:{ card:TUT_CARDS.ub1, zone:'own' }, apply:{ addMe:['tu-ub1'] } },
+  { say:'Có kỳ đà rồi — buff nó bằng Rainbow Aura (Upgrade). Phải thả ĐÚNG lên lá kỳ đà.', drill:{ card:TUT_CARDS.upg, zone:'own', onCard:'tu-ub1' }, apply:{ addMe:['tu-upg'] } },
+  { say:'Đến lượt Bob: anh ta vừa gắn 🏊 Swimming Pool xuống kỳ đà của bạn — từ giờ nó bị debuff. Bỏ qua cũng được, tới lượt bạn trả đũa!' },
+  { say:'Dùng 💥 Blast Off! phá một kỳ đà của Bob — nhắm ĐÚNG lá trong stable đối thủ.', drill:{ card:TUT_CARDS.blast, zone:'opp', onCard:'tu-opp1' }, apply:{ removeOpp:'tu-opp1' } },
+  { say:'🎉 Quá đỉnh! Bạn vừa chơi đủ cả 3 kiểu: kỳ đà → stable của mình, Upgrade → lên kỳ đà của mình, tấn công → stable đối thủ. Ghi nhớ: mọi chỗ HỢP LỆ đều nhấp nháy XANH LÁ — sai chỗ là không thả được.' },
+];
+const TUT_NEIGH_STEPS = [
+  { say:'Tình huống kinh điển: Bob đang chơi 🌈 Rainbow Aura để buff kỳ đà của anh ta. Nhìn bảng VÀNG phía trên — đó là lời mời chặn.' },
+  { say:'Chặn lại bằng 🙅 Neigh! của bạn (Neigh chơi được NGOÀI lượt).', drill:{ card:TUT_CARDS.neigh, zone:'banner' }, apply:{ banner:'neigh' } },
+  { say:'Bạn Neigh thành công! Nhưng Bob vừa ném ⚡ SUPER NEIGH! phản đòn — nếu không ai chặn lại lá của Bob sẽ thắng thế… mà bạn vẫn còn Super Neigh trên tay.' },
+  { say:'Phản siêu chặn bằng Super Neigh!', drill:{ card:TUT_CARDS.sneigh, zone:'banner' }, apply:{ banner:'super' } },
+  { say:'🎉 Chuỗi Neigh kết thúc với phần thắng thuộc về bạn — lá Rainbow Aura bị chặn vĩnh viễn. Mẹo: chỉ Super Neigh mới thắng Neigh thường, nên đừng vội tiêu Super Neigh vào mấy lá lặt vặt.' },
+];
+const TUT_UI_STEPS = [
+  { spot:'banner', say:'Bảng hướng dẫn (banner) — hiện trên cùng mỗi khi một hiệu ứng tới lượt bạn chọn mục tiêu; nó ghi rõ bạn được chọn gì ("Click an Upgrade card to STEAL it"…), và đếm ngược với những lá bắt buộc.' },
+  { spot:'hand', say:'Tay bài — chơi bài từ đây bằng click hoặc kéo-thả. Giữ 2s trên lá = xem chi tiết. Nút −/▣/⤢ chỉnh độ rộng vùng này; A− đổi khổ bài.' },
+  { spot:'own', say:'Stable của bạn — luôn ghim đáy màn hình. ▼/▲ thu gọn/mở, 📌 ghim mở vĩnh viễn, và Kéo mép trên của bảng này để chỉnh chiều cao (lưu cho lần sau).' },
+  { spot:'opp', say:'Stables đối thủ — tên + huy hiệu trạng thái (đang tới ⏳, vừa Neigh 🙅…), số kỳ đà /7, số bài trên tay họ 🃏. Một số lá cho phép nhìn thấu tay bài đối thủ.' },
+  { spot:'deck', say:'Deck & discard — số bài còn lại trong chồng, và nút mở discard pile xem bài đã bị bỏ.' },
+  { spot:'log', say:'Nhật ký trận — bấm 📜 trên thanh công cụ để mở to, mọi diễn biến (ai chơi gì, ai bị phá…) đều ghi ở đây.' },
+  { spot:'zoom', say:'Zoom — 🔍 trên từng lá để xem full chi tiết; 🔍⤢ phóng cả bàn của một người thành màn hình to (rất hữu ích trên điện thoại), tỉ lệ zoom được nhớ lại.' },
+  { spot:'grips', say:'Thanh phân vùng — vạch dọc giữa bàn chơi và tay bài: chuột kéo ngay, cảm ứng nhấn giữ 2s rồi kéo. Chiều cao stable cũng kéo được. Tất cả đều lưu qua reload.' },
+];
+const TUT_EVENTS = [
+  { key:'cast', emoji:'✨', name:'“Activating” — lá đang được chơi', text:'Khi ai đó chơi bài, badge VÀNG "✨ Activating" xuất hiện ngay trong bảng của họ kèm mặt lá — bạn biết họ đang đánh gì mà không cần đọc log.' },
+  { key:'suggest', emoji:'🎯', name:'Gợi ý mục tiêu nhấp nháy xanh', text:'Tới lượt bạn chọn mục tiêu: mọi chỗ hợp lệ — panel stable, viền từng lá, banner — đều nhấp nháy XANH LÁ. Rê chuột/lê bài vào nó sẽ sáng đặc hơn. Sai loại bài sẽ KHÔNG sáng (ví dụ "STEAL an Upgrade" chỉ làm sáng lá Upgrade).' },
+  { key:'danger', emoji:'🚨', name:'Cảnh báo nguy hiểm', text:'Khi một hiệu ứng bất lợi giáng xuống bạn (bài bị phá/bị ăn), màn hình nháy viền đỏ lốm đốm + rung nhẹ — nhìn phát biết ngay, khỏi đọc log.' },
+  { key:'neigh', emoji:'🙅', name:'Chiến tranh Neigh', text:'Khi có người Neigh, banner vàng hiện cho mọi người: ai có Super Neigh còn cơ hội phản đòn, kèm đồng hồ đếm ngược. Hết giờ = chuỗi chốt.' },
+  { key:'fly', emoji:'💨', name:'Bài bay / sự kiện', text:'Bài bị ăn cắp hoặc phá sẽ chạy/ biến mất kèm hiệu ứng trên chính ô của nó, khu vực bị tác động nháy — bạn luôn thấy chuyện gì xảy ra ở stable nào.' },
+];
+const TUT_CHAPTERS = [
+  { id:'flow',   emoji:'🎯', name:'Luật chơi nhanh',        desc:'Mục tiêu, một lượt gồm những gì, giới hạn tay bài.' },
+  { id:'cards',  emoji:'🃏', name:'Các loại lá bài',         desc:'Unicorn / Upgrade / Downgrade / Magic / Neigh — và cách dùng từng loại.' },
+  { id:'ui',     emoji:'🖥️', name:'Thành phần giao diện',     desc:'Đèn spotlight rọi từng vùng trên màn hình chơi.' },
+  { id:'play',   emoji:'🎮', name:'Cách chơi bài (thực hành)', desc:'Bàn giả lập — tự tay chơi bằng click hoặc kéo-thả.' },
+  { id:'neigh',  emoji:'🙅', name:'Lá bài Neigh (thực hành)', desc:'Chặn đối thủ bằng Neigh rồi Super Neigh — ngay trên bàn tập.' },
+  { id:'events', emoji:'✨', name:'Hiệu ứng & sự kiện',       desc:'Chạy thử từng hiệu ứng trên màn hình và đọc giải thích.' },
+  { id:'tips',   emoji:'💡', name:'Mẹo & tiện ích',           desc:'Zoom, resize, nhật ký, bot, art tùy chỉnh.' },
+];
+const TUT_FLOW = [
+  ['🎯','Mục tiêu','Người đầu tiên có đủ 7 kỳ đà 🦄 trong stable của mình (host đổi được mức thắng) sẽ thắng ván.'],
+  ['🔄','Diễn biến một lượt','Đầu lượt: Vẽ 1 lá → Trong lượt: chơi tối đa 1 lá bài → Cuối lượt: bài excess bị discard. Một số lá có hiệu ứng riêng vào đầu/cuối lượt.'],
+  ['✋','Giới hạn tay bài','Cuối lượt, tay bài nhiều hơn 7 lá → discard xuống đúng 7.'],
+  ['🙅','Neigh & Super Neigh','Bất kỳ ai cũng có thể chặn lá bài vừa được chơi bằng Neigh — NGOÀI lượt của họ. Super Neigh chặn lại Neigh. Ai có lá cao hơn sau chuỗi sẽ thắng thế.'],
+  ['🧠','4 nhóm bài','Unicorns (xây đội hình) · Upgrades (buff mình) · Downgrades (debuff đối thủ) · Magic/Instant (hiệu ứng tức thời — Neigh thuộc nhóm này).'],
+];
+const TUT_TIPS = [
+  ['📱','Điện thoại','Xoay ngang + bấm toàn màn hình để thấy đủ bàn; nhấn giữ 2s lá bài = xem chi tiết; nhấn giữ 2s thanh phân vùng = được phép kéo chỉnh.'],
+  ['🖱','Click hay kéo-thả đều được','Sau khi chọn bài (hoặc khi đang lê bài), mọi vùng hợp lệ đều nhấp nháy xanh — cứ thả vào vùng sáng. Cả banner cũng là chỗ thả.'],
+  ['📏','Chỉnh kích thước giao diện','Panel tay bài: nút −/▣/⤢ hoặc kéo vạch phân vùng. Stable của bạn: kéo mép trên bảng. Tỉ lệ zoom bàn & khổ bài đều lưu sau reload.'],
+  ['🔍','Phóng to bàn','🔍⤢ mở cả bàn của một người ở chế độ to — dễ bấm mục tiêu chính xác trên điện thoại.'],
+  ['📜','Đọc lại diễn biến','Nút 📜 mở nhật ký: ai chơi lá nào, ai bị phá gì, chuỗi Neigh ra sao.'],
+  ['🤖','Luyện với Bot','Ở menu chính: Play vs Bot (easy/medium/hard) — bot chơi đúng luật, cực hợp để test mấy lá phức tạp.'],
+  ['🖼','Art tùy chỉnh','"Manage Card Artwork" cho phép upload ảnh riêng cho từng lá — ảnh hiển thị khắp nơi trong game và lưu ngay trong máy bạn.'],
+];
+const TUT_CHAP_STEPS = { play: TUT_PLAY_STEPS, neigh: TUT_NEIGH_STEPS, ui: TUT_UI_STEPS };
+
+function Tutorial({ onClose }) {
+  const artMap = useArtMap();
+  const [chap, setChap]   = useState(null);           // null = chapter menu
+  const [step, setStep]   = useState(0);
+  const [mode, setModeState] = useState(() => { try { return localStorage.getItem('uu_tut_mode') === 'drag' ? 'drag' : 'click'; } catch { return 'click'; } });
+  const setMode = m => { setModeState(m); try { localStorage.setItem('uu_tut_mode', m); } catch {} };
+  const [sel, setSel]     = useState(null);           // picked-up card id (click mode)
+  const [play, setPlay]   = useState(null);           // simulated board { me:[cards], opp:[cards], banner }
+  const [bad, setBad]     = useState(null);           // { msg, n } wrong-action hint
+  const [toast, setToast] = useState(null);           // { n } success flash
+  const [demo, setDemo]   = useState(null);           // events chapter live demo { key, n }
+  const [tghost, setTghost] = useState(null);         // drag ghost { cardId, x, y }
+  const tdragRef = useRef(null);
+
+  const openChap = id => {
+    setChap(id); setStep(0); setSel(null); setBad(null); setToast(null); setDemo(null);
+    if (id === 'play')  setPlay({ me:[], opp:[TUT_OPP1, TUT_OPP2], banner:null });
+    if (id === 'neigh') setPlay({ me:[], opp:[TUT_OPP1], banner:'play' });
+  };
+  const steps = TUT_CHAP_STEPS[chap] || [];
+  const cur = steps[step];
+
+  // auto-clear transient feedback
+  useEffect(() => { if (!bad) return; const t = setTimeout(() => setBad(null), 2600); return () => clearTimeout(t); }, [bad]);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 900); return () => clearTimeout(t); }, [toast]);
+  useEffect(() => { if (!demo) return; const t = setTimeout(() => setDemo(null), 3400); return () => clearTimeout(t); }, [demo]);
+
+  const tryDrop = (cardId, zone, onCard) => {
+    const d = cur?.drill;
+    if (!d || !cardId) return;
+    let why = null;
+    if (cardId !== d.card.id) why = 'Lá này chưa dùng được ở bước này — hãy tìm lá đang nhấp nháy.';
+    else if (zone !== d.zone) why = d.zone === 'banner' ? 'Phải thả lên BẢNG VÀNG thông báo ở trên cơ!'
+      : d.zone === 'own' ? 'Đặt vào stable của BẠN (vùng nhấp nháy), không phải chỗ khác.'
+      : 'Nhắm stable của BOB — đối thủ cơ!';
+    else if (d.onCard && onCard !== d.onCard) why = 'Thả ĐÚNG lên lá kỳ đà đang sáng, không phải khoảng trống.';
+    if (why) { setBad({ msg: why, n: Date.now() }); return; }
+    setSel(null); setToast({ n: Date.now() });
+    if (d && cur.apply) setPlay(p => {
+      const n = { ...p, me:[...(p?.me||[])], opp:[...(p?.opp||[])] };
+      if (cur.apply.addMe) n.me.push(...cur.apply.addMe.map(id => TUT_BY_ID[id]).filter(Boolean));
+      if (cur.apply.removeOpp) n.opp = n.opp.filter(c => c.id !== cur.apply.removeOpp);
+      if (cur.apply.banner) n.banner = cur.apply.banner;
+      return n;
+    });
+    setTimeout(() => setStep(s => s + 1), 700);
+  };
+
+  // drag-mode engine: window listeners re-registered per render so tryDrop closes over the current step
+  useEffect(() => {
+    const mv = e => { if (tdragRef.current) setTghost(g => (g ? { ...g, x: e.clientX, y: e.clientY } : g)); };
+    const up = e => {
+      const d = tdragRef.current; if (!d) return;
+      tdragRef.current = null; setTghost(null);
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const zoneEl = el?.closest?.('[data-tzone]');
+      if (!zoneEl) return;                       // dropped on nothing — no penalty
+      tryDrop(d.cardId, zoneEl.dataset.tzone, el?.closest?.('[data-card-id]')?.dataset?.cardId);
+    };
+    window.addEventListener('pointermove', mv);
+    window.addEventListener('pointerup', up);
+    return () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+  });
+  const startTDrag = (e, card) => {
+    if (e.button != null && e.button !== 0) return;
+    try { e.preventDefault(); } catch {}
+    tdragRef.current = { cardId: card.id };
+    setTghost({ cardId: card.id, x: e.clientX, y: e.clientY });
+  };
+  const tapZone = zone => e => {
+    if (mode !== 'click') return;
+    tryDrop(sel, zone, e.target?.closest?.('[data-card-id]')?.dataset?.cardId);
+  };
+  const handCards = (chap === 'play' || chap === 'neigh') ? TUT_HAND[chap] : [];
+  const zoneHL = k => (cur?.drill?.zone === k) && !cur?.drill?.onCard && (mode === 'drag' || sel === cur?.drill?.card?.id);
+  const tutPlayers = (key) => ({
+    bob: { id:'bob', name:'Bob', stable: play?.opp || [], handCount:4, connected:true, isBot: key==='play',
+           unicornCount: (play?.opp||[]).filter(c => ['baby_unicorn','basic_unicorn','magical_unicorn'].includes(c.type)).length },
+    me:  { id:'me', name:'Bạn', stable: play?.me || [], handCount: handCards.length, connected:true,
+           unicornCount: (play?.me||[]).filter(c => ['baby_unicorn','basic_unicorn','magical_unicorn'].includes(c.type)).length },
+  });
+  const goPrev = () => { setStep(s => Math.max(0, s - 1)); setSel(null); setBad(null); };
+  const goNext = () => { setStep(s => s + 1); setSel(null); setBad(null); };
+
+  const curChap = TUT_CHAPTERS.find(c => c.id === chap);
+  const isPractice = chap === 'play' || chap === 'neigh';
+
+  return (
+    <div className="tut-overlay" data-tut-overlay="true">
+      <div className="tut-wrap">
+        <div className="tut-head">
+          {chap && <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={() => openChap(null)}>🏠</button>}
+          <b style={{ fontSize:15 }}>{curChap ? `${curChap.emoji} ${curChap.name}` : '📖 Hướng dẫn chơi — Unstable Unicorns'}</b>
+          {isPractice && (
+            <div data-tut-mode style={{ marginLeft:'auto', display:'flex', gap:4 }}>
+              <button className={`btn ${mode==='click' ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={mode==='click'} onClick={() => setMode('click')}>🖱 Click</button>
+              <button className={`btn ${mode==='drag' ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={mode==='drag'} onClick={() => setMode('drag')}>✋ Kéo-thả</button>
+            </div>
+          )}
+          <button className="btn btn-secondary" style={{ fontSize:12, marginLeft: isPractice ? 6 : 'auto' }} onClick={onClose}>✕ Đóng</button>
+        </div>
+
+        {!chap && (
+          <div className="tut-menu" data-tut-menu="true">
+            <div style={{ color:'var(--c-muted)', fontSize:13, marginBottom:10, lineHeight:1.6 }}>
+              Chưa biết bắt đầu từ đâu? Chọn một chủ đề dưới đây — các phần <b>thực hành</b> có bàn chơi giả lập để bạn tự tay thao tác, không sợ làm hỏng ván thật. 🦄
+            </div>
+            <div className="tut-menu-grid">
+              {TUT_CHAPTERS.map(c => (
+                <button key={c.id} className="tut-menu-card" onClick={() => openChap(c.id)}>
+                  <div style={{ fontSize:26, marginBottom:6 }}>{c.emoji}</div>
+                  <div style={{ fontWeight:800, fontSize:14, marginBottom:4 }}>{c.name}</div>
+                  <div style={{ fontSize:12, color:'var(--c-muted)', lineHeight:1.5 }}>{c.desc}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {chap === 'flow' && (
+          <div className="tut-static">
+            {TUT_FLOW.map(([e, t, s]) => (
+              <div key={t} className="tut-block" data-tut-block={t}>
+                <b style={{ fontSize:14 }}>{e} {t}</b>
+                <div style={{ fontSize:13, color:'var(--c-muted)', marginTop:4, lineHeight:1.6 }}>{s}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {chap === 'cards' && (
+          <div className="tut-static">
+            <div style={{ fontSize:12, color:'var(--c-muted)', marginBottom:8, lineHeight:1.6 }}>
+              Mỗi lá có nền màu theo loại. Chọn <b>🎮 Thực hành</b> để tới bàn tập với đúng loại bài này.
+            </div>
+            <div className="tut-cards-grid">
+              {Object.values(TUT_CARDS).map(c => (
+                <div key={c.id} className="tut-carditem" data-tut-card={c.type}>
+                  <GameCard card={c} artMap={artMap} />
+                  <div style={{ flex:1, minWidth:0 }}>
+                    <div style={{ fontWeight:800, fontSize:12 }}>{TYPE_LABEL[c.type]} · {c.name}</div>
+                    <div style={{ fontSize:11, color:'var(--c-muted)', lineHeight:1.5, margin:'3px 0 6px' }}>{c.description}</div>
+                    <button className="btn btn-secondary" style={{ fontSize:10, padding:'3px 8px' }}
+                      onClick={() => openChap(c.id === TUT_CARDS.neigh.id || c.id === TUT_CARDS.sneigh.id ? 'neigh' : 'play')}>🎮 Thực hành</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {chap === 'ui' && cur && (
+          <div className="tut-board" data-tut-act={cur.spot || ''} data-tut-mock="true">
+            <div className={`tut-region tut-banner${cur.spot==='banner' ? ' tut-spot':''}`} data-tut-region="banner">
+              ⚡ <b>Example</b> — choose 1 card(s) to DISCARD: <span style={{ color:'#4fffa0' }}>Click any card…</span> <span style={{ fontSize:10, opacity:.7 }}>⏳ 25s</span>
+            </div>
+            <div className={`tut-region${cur.spot==='opp' ? ' tut-spot':''}`} data-tut-region="opp">
+              <Stable player={{ id:'bob', name:'Bob', stable:[TUT_OPP1, TUT_OPP2], handCount:4, connected:true, unicornCount:2 }} winCondition={7} artMap={artMap}
+                statusBadge={{ text:'▶ Currently in turn', bg:'rgba(255,224,102,0.15)', color:'#ffe066', border:'rgba(255,224,102,0.4)' }} />
+            </div>
+            <div className={`tut-region${cur.spot==='own' ? ' tut-spot':''}`} data-tut-region="own">
+              <Stable player={{ id:'me', name:'Bạn', stable:[TUT_CARDS.ub1, TUT_CARDS.upg], handCount:3, connected:true, unicornCount:1 }} isMe winCondition={7} artMap={artMap} />
+            </div>
+            <div className={`tut-region tut-handrow${cur.spot==='hand' ? ' tut-spot':''}`} data-tut-region="hand">
+              {[TUT_CARDS.blast, TUT_CARDS.dgr, TUT_CARDS.neigh].map(c => <GameCard key={c.id} card={c} small artMap={artMap} />)}
+            </div>
+            <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
+              <div className={`tut-region tut-mini${cur.spot==='deck' ? ' tut-spot':''}`} data-tut-region="deck">🂠 Deck 42 · ♻️ Discard 8</div>
+              <div className={`tut-region tut-mini${cur.spot==='log' ? ' tut-spot':''}`} data-tut-region="log">📜 Bob drew a card. · Bạn chơi Rainbow Aura…</div>
+              <div className={`tut-region tut-mini${cur.spot==='zoom' ? ' tut-spot':''}`} data-tut-region="zoom">🔍 xem lá · 🔍⤢ zoom cả bàn</div>
+              <div className={`tut-region tut-mini${cur.spot==='grips' ? ' tut-spot':''}`} data-tut-region="grips">↔️ kéo vạch phân vùng · ↕️ kéo mép trên stable</div>
+            </div>
+          </div>
+        )}
+
+        {isPractice && (
+          <div className="tut-board" data-tut-board="true">
+            {chap === 'neigh' && play?.banner && (
+              <div data-tzone="banner" onClick={tapZone('banner')}
+                className={`tut-banner${zoneHL('banner') ? ' tut-zone-hl' : ''}${play.banner === 'super' ? ' tut-banner-ok' : ''}`}>
+                {play.banner === 'play' && <>⚡ <b>Bob</b> đang chơi: 🌈 <b>Rainbow Aura</b> — chặn bằng 🙅 <b>Neigh!</b> rồi thả vào đây</>}
+                {play.banner === 'neigh' && <>🙅 Bạn vừa Neigh! — nhưng Bob chơi ⚡ <b>SUPER NEIGH!</b> phản đòn…</>}
+                {play.banner === 'super' && <>✅ Super Neigh thắng chuỗi — lá của Bob bị chặn vĩnh viễn!</>}
+              </div>
+            )}
+            <div data-tzone="opp" onClick={tapZone('opp')} className={`tut-region${zoneHL('opp') ? ' tut-zone-hl' : ''}${bad && cur?.drill?.zone === 'opp' ? ' tut-bad-shake' : ''}`}>
+              <Stable player={tutPlayers(chap).bob} winCondition={7} artMap={artMap} isCurrentTurn={chap === 'neigh' || (chap === 'play' && step === 3)}
+                highlight={!!cur?.drill?.onCard && cur.drill.zone === 'opp'}
+                dragKind={cur?.drill?.onCard && cur.drill.zone === 'opp' ? 'card' : undefined}
+                dragValidIds={cur?.drill?.onCard ? new Set([cur.drill.onCard]) : undefined} />
+            </div>
+            <div data-tzone="own" onClick={tapZone('own')} className={`tut-region${zoneHL('own') ? ' tut-zone-hl' : ''}${bad && cur?.drill?.zone === 'own' && !cur?.drill?.onCard ? ' tut-bad-shake' : ''}`}>
+              <Stable player={tutPlayers(chap).me} isMe isCurrentTurn={chap === 'play' && step !== 3} winCondition={7} artMap={artMap}
+                allowOwnClick={!!cur?.drill?.onCard && cur.drill.zone === 'own'}
+                dragKind={cur?.drill?.onCard && cur.drill.zone === 'own' ? 'card' : undefined}
+                dragValidIds={cur?.drill?.onCard ? new Set([cur.drill.onCard]) : undefined} />
+            </div>
+            <div className="tut-handrow" data-tzone="hand">
+              {handCards.map(card => (
+                <div key={card.id} data-tut-hand={card.id}
+                  className={`tut-handcard${cur?.drill?.card?.id === card.id ? ' tut-card-hl' : ''}`}
+                  style={{ touchAction:'none' }}
+                  onClick={mode === 'click' ? (e) => { e.stopPropagation(); setSel(card.id); } : undefined}
+                  onPointerDown={mode === 'drag' ? (e) => startTDrag(e, card) : undefined}>
+                  <GameCard card={card} small artMap={artMap} selected={sel === card.id} selectable />
+                </div>
+              ))}
+            </div>
+            {bad && <div key={bad.n} className="tut-bad" data-tut-bad="true">⚠ {bad.msg}</div>}
+            {toast && <div key={toast.n} className="tut-toast" data-tut-toast="true">👍 Đúng rồi!</div>}
+          </div>
+        )}
+
+        {chap === 'events' && (
+          <div className="tut-static">
+            <div className="tut-stage" data-tut-demo={demo?.key || ''} style={{ minHeight:150, marginBottom:10 }}>
+              {!demo && <div style={{ color:'var(--c-muted)', fontSize:12, padding:24, textAlign:'center' }}>Bấm ▶ Chạy thử ở danh sách dưới — hiệu ứng sẽ mô phỏng lại tại đây và DỪNG LẠI để bạn đọc giải thích.</div>}
+              {demo?.key === 'cast' && (
+                <Stable player={{ id:'bob', name:'Bob', stable:[TUT_OPP1], handCount:4, connected:true, unicornCount:1 }} winCondition={7} artMap={artMap} castingCard={TUT_CARDS.upg} />
+              )}
+              {demo?.key === 'suggest' && (
+                <>
+                  <div className="tut-banner" style={{ marginBottom:8 }}>⚡ Click a Unicorn card in an opponent&apos;s stable to DESTROY it</div>
+                  <Stable player={{ id:'bob', name:'Bob', stable:[TUT_OPP1, TUT_OPP2], handCount:4, connected:true, unicornCount:2 }} winCondition={7} artMap={artMap}
+                    highlight dragKind="card" dragValidIds={new Set([TUT_OPP1.id])} dragDim />
+                </>
+              )}
+              {demo?.key === 'danger' && (
+                <div key={demo.n} className="tut-stage screen-shake" style={{ border:'1px solid var(--c-border)', borderRadius:12, padding:18, background:'rgba(255,255,255,0.04)', fontSize:14 }}>
+                  💥 Blast Off! — kỳ đà của bạn vừa bị phá!
+                  <div className="tut-danger-demo" />
+                </div>
+              )}
+              {demo?.key === 'neigh' && (
+                <div key={demo.n} className="tut-banner">🙅 <b>Bob</b> vừa <b>Neigh!</b> lá Rainbow Aura của bạn — bạn còn Super Neigh không? <span style={{ fontSize:10, opacity:.75 }}>⏳ 4s</span></div>
+              )}
+              {demo?.key === 'fly' && (
+                <div key={demo.n} style={{ position:'relative', height:120 }}>
+                  <div className="tut-fly-card" style={{ position:'absolute', left:10, top:16 }}>
+                    <GameCard card={TUT_OPP1} small artMap={artMap} />
+                  </div>
+                  <div style={{ position:'absolute', right:10, top:40, fontSize:20 }}>🕵️💨</div>
+                </div>
+              )}
+            </div>
+            {TUT_EVENTS.map(ev => (
+              <div key={ev.key} className="tut-block" style={{ display:'flex', gap:10, alignItems:'flex-start' }} data-tut-event={ev.key}>
+                <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 10px', flexShrink:0 }} onClick={() => setDemo({ key:ev.key, n:Date.now() })}>▶ Chạy thử</button>
+                <div>
+                  <b style={{ fontSize:13 }}>{ev.emoji} {ev.name}</b>
+                  <div style={{ fontSize:12, color:'var(--c-muted)', lineHeight:1.55, marginTop:3 }}>{ev.text}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {chap === 'tips' && (
+          <div className="tut-static">
+            {TUT_TIPS.map(([e, t, s]) => (
+              <div key={t} className="tut-block">
+                <b style={{ fontSize:13 }}>{e} {t}</b>
+                <div style={{ fontSize:12, color:'var(--c-muted)', marginTop:3, lineHeight:1.6 }}>{s}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {(chap === 'flow' || chap === 'cards' || chap === 'tips') && (
+          <div style={{ textAlign:'center' }}>
+            <button className="btn btn-secondary" onClick={() => setChap(null)}>🏠 Về danh mục</button>
+          </div>
+        )}
+
+        {isPractice && cur && (
+          <>
+            <div className="tut-bubble" data-tut-bubble="true">
+              💬 {cur.say}
+              {cur.drill && (mode === 'drag'
+                ? ' ✋ Kéo lá đang nhấp nháy trên tay bài thả vào vùng đang sáng.'
+                : ' 🖱 Nhấp vào lá đang nhấp nháy, rồi nhấp vào vùng đang sáng.')}
+            </div>
+            <div className="tut-nav" data-tut-nav="true">
+              <button className="btn btn-secondary" style={{ fontSize:12 }} disabled={step === 0} onClick={goPrev}>‹ Quay lại</button>
+              <span style={{ fontSize:11, color:'var(--c-muted)', minWidth:44, textAlign:'center' }}>{step + 1} / {steps.length}</span>
+              {cur.drill
+                ? <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={() => { setSel(null); setBad(null); }}>↻ Thử lại</button>
+                : (step < steps.length - 1
+                    ? <button className="btn btn-primary" style={{ fontSize:12 }} onClick={goNext}>Tiếp ›</button>
+                    : <button className="btn btn-primary" style={{ fontSize:12 }} onClick={() => setChap(null)}>🏠 Về danh mục</button>)}
+            </div>
+          </>
+        )}
+
+        {chap === 'ui' && cur && (
+          <div className="tut-nav" data-tut-nav="true">
+            <button className="btn btn-secondary" style={{ fontSize:12 }} disabled={step === 0} onClick={goPrev}>‹ Trước</button>
+            <span style={{ fontSize:11, color:'var(--c-muted)', flex:1, lineHeight:1.5 }}>💬 {cur.say}</span>
+            {step < steps.length - 1
+              ? <button className="btn btn-primary" style={{ fontSize:12 }} onClick={goNext}>Sau ›</button>
+              : <button className="btn btn-primary" style={{ fontSize:12 }} onClick={() => setChap(null)}>🏠</button>}
+          </div>
+        )}
+      </div>
+      {tghost && typeof document !== 'undefined' && createPortal(
+        <div className="tut-ghost" style={{ left:tghost.x, top:tghost.y }}>
+          <GameCard card={TUT_BY_ID[tghost.cardId]} small artMap={artMap} selected />
+        </div>, document.body)}
     </div>
   );
 }
@@ -1973,6 +2457,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const [isPhone]                   = useState(() => isPhoneDevice());
   const [showLeave, setShowLeave]   = useState(false);
   const [showDebug, setShowDebug]   = useState(false);
+  const [showDeckPicker, setShowDeckPicker] = useState(false);
   const [showAnimSettings, setShowAnimSettings] = useState(false);
   const [bgmOn, setBgmOn] = useState(() => AudioSettingsStore.load().bgmEnabled);
   useEffect(() => AudioSettingsStore.subscribe(() => setBgmOn(AudioSettingsStore.load().bgmEnabled)), []);
@@ -1989,7 +2474,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const [dangerKey, setDangerKey] = useState(0);     // bumps to (re)play the red edge-of-screen alert flash
   const [shakeKey, setShakeKey] = useState(0);       // bumps to (re)play the whole-screen damage shake
   const [boardZoomPid, setBoardZoomPid] = useState(null);   // mobile: full-screen zoom of a player's board
-  const [boardZoomScale, setBoardZoomScale] = useState(1);
+  const [boardZoomScale, setBoardZoomScaleState] = useState(() => { try { const n = parseFloat(localStorage.getItem('uu_board_zoom')); return Number.isFinite(n) ? Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, n)) : 1; } catch { return 1; } });
+  const setBoardZoomScale = s => { const c = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, +(+s).toFixed(2))); setBoardZoomScaleState(c); try { localStorage.setItem('uu_board_zoom', String(c)); } catch {} };
   // Own stable panel: auto-collapses outside your turn, re-opens when something hits it; user can pin either way
   const [stableCollapsedUser, setStableCollapsedUser] = useState(null); // null = follow auto rules
   const [stableForcedOpen, setStableForcedOpen] = useState(false);      // temporary open while an effect animates on me
@@ -2040,6 +2526,28 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const currentPlayer = state.players[state.currentPlayer];
   const { phase, pendingEffect, winCondition, neighWindow, neighBlocked, superNeighWindow } = state;
   const isMyEffect    = pendingEffect?.playerId === effectivePid; // true even on opponent's turn (e.g. AFU force-discard)
+  // The card behind the pending effect, resolved to a full card face. Server stamps
+  // sourceCard/sourceName/sourceType onto every queued effect (_queueEffect).
+  let pendingSrcCard = null;
+  if (pendingEffect) {
+    pendingSrcCard = pendingEffect.sourceCard || null;
+    if (!pendingSrcCard && pendingEffect.sourceCardId) {
+      for (const p of Object.values(state.players || {})) {
+        const f = (p.stable || []).find(c => c.id === pendingEffect.sourceCardId);
+        if (f) { pendingSrcCard = f; break; }
+      }
+    }
+    const srcNm = pendingEffect.sourceName || pendingEffect.source;
+    if (!pendingSrcCard && srcNm) pendingSrcCard = { id: pendingEffect.sourceCardId || `src-${srcNm}`, name: srcNm, type: pendingEffect.sourceType || 'magic', emoji: '✨' };
+    // _compactCard carries no description — enrich from any copy of the card we can see
+    if (pendingSrcCard && !pendingSrcCard.description) {
+      const srcPool = [];
+      Object.values(state.players || {}).forEach(p => { srcPool.push(...(p.stable || []), ...(p.hand || [])); });
+      srcPool.push(...(state.discardPile || []));
+      const full = srcPool.find(c => c.name === pendingSrcCard.name || c.id === pendingSrcCard.id);
+      if (full) pendingSrcCard = { ...full, ...pendingSrcCard, description: full.description };
+    }
+  }
   // Own-stable collapse: whenever the turn changes, go back to following the auto rules.
   // (stableForcedOpen is deliberately NOT cleared here — its own timer restores the
   // pre-animation state even if the turn advances while the effect is still playing.)
@@ -2123,6 +2631,13 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const hoverShown = !!hoverCard && (!(me?.hand||[]).some(c => c.id === hoverCard.id) ? !hoverCard._fromHand : true);
   const hoverRight = () => { try { const r = sidebarRef.current && sidebarRef.current.getBoundingClientRect(); return r && r.left > 0 ? Math.round(window.innerWidth - r.left + 10) : 12; } catch { return 12; } };
   const hasNeigh      = !neighBlocked && me?.hand?.some(c => c.effect?.type === 'neigh' || c.effect?.type === 'neigh_remove_from_game');
+  // "I can answer this Neigh window right now": same responder condition as the banner's 🙅
+  // buttons, plus the engine rule that a Super Neigh sitting on top of the chain (game.js
+  // rejects topCard.effect.super) can never be Neigh'd back — then nothing is valid.
+  const neighDropOpen = hasNeigh && (
+    (neighWindow && state.pendingCardPlayerId !== effectivePid) ||
+    (superNeighWindow && state.superNeighPlayerId !== effectivePid && !state.superNeighCard?.effect?.super)
+  );
   // The acting player never presses anything to let their own card play: the server closes
   // the Neigh window by itself once every opponent holding a Neigh has played one or
   // answered "Let it play" — and immediately if nobody holds a Neigh. The countdown below only
@@ -2195,6 +2710,57 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     else if (e.key === 'ArrowRight') { e.preventDefault(); setHandWidth(handPx - step); }
     else if (e.key === 'Home') { e.preventDefault(); setHandWidth(HAND_W_MIN); }
     else if (e.key === 'End')  { e.preventDefault(); setHandWidth(HAND_W_MAX); }
+  };
+  // Own-stable HEIGHT resize: drag the grip along the pinned panel's top edge (up = taller).
+  // Touch mirrors the hand grip — press-hold 2s first so normal swipes still scroll; double-click resets to auto.
+  const [stableH, setStableHState] = useState(() => { try { const n = parseInt(localStorage.getItem('uu_stable_h'), 10); return Number.isFinite(n) ? clampStableH(n) : null; } catch { return null; } });
+  const setStableH = h => { const c = clampStableH(h); setStableHState(c); try { localStorage.setItem('uu_stable_h', String(c)); } catch {} };
+  const resetStableH = () => { setStableHState(null); try { localStorage.removeItem('uu_stable_h'); } catch {} };
+  const [resizingStable, setResizingStable] = useState(false);
+  const [stableArming, setStableArming] = useState(false);
+  const stableWrapRef  = useRef(null);
+  const stableDragRef  = useRef(null);
+  const stableArmTimerRef = useRef(null);
+  const stablePendingRef = useRef(null);
+  const clearStableArm = () => { clearTimeout(stableArmTimerRef.current); stableArmTimerRef.current = null; stablePendingRef.current = null; setStableArming(false); };
+  // jsdom (and pre-layout frames) report clientHeight 0 — fall back to a one-row baseline.
+  const stableCurH = () => stableH ?? Math.max(STABLE_H_MIN, stableWrapRef.current?.clientHeight || 220);
+  const onStableResizeDown = e => {
+    if (e.button != null && e.button !== 0) return;
+    const touch = e.pointerType && e.pointerType !== 'mouse';
+    try { e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+    if (touch) {
+      stablePendingRef.current = { x: e.clientX, y: e.clientY };
+      setStableArming(true);
+      stableArmTimerRef.current = setTimeout(() => {
+        stableArmTimerRef.current = null;
+        if (!stablePendingRef.current) return;
+        stableDragRef.current = { y: stablePendingRef.current.y, h: stableCurH() };
+        setStableArming(false);
+        setResizingStable(true);
+        try { navigator.vibrate?.(30); } catch {}
+      }, 2000);
+      e.preventDefault();
+      return;
+    }
+    stableDragRef.current = { y: e.clientY, h: stableCurH() };
+    setResizingStable(true);
+    e.preventDefault();
+  };
+  const onStableResizeMove = e => {
+    const d = stableDragRef.current;
+    if (d) { setStableH(d.h + (d.y - e.clientY)); return; }
+    const p = stablePendingRef.current;
+    if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 12) clearStableArm();
+  };
+  const onStableResizeUp = () => { clearStableArm(); stableDragRef.current = null; setResizingStable(false); };
+  const onStableResizeKey = e => {
+    const step = e.shiftKey ? 60 : 20;
+    if (e.key === 'ArrowUp')   { e.preventDefault(); setStableH(stableCurH() + step); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); setStableH(stableCurH() - step); }
+    else if (e.key === 'Home') { e.preventDefault(); setStableH(STABLE_H_MIN); }
+    else if (e.key === 'End')  { e.preventDefault(); setStableH(STABLE_H_MAX); }
+    else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); resetStableH(); }
   };
   // A hover tooltip must never be left behind by a card that has since been played/destroyed.
   useEffect(() => { setHoverCard(null); }, [state.phase, state.currentPlayer, state.pendingEffect?.type]);
@@ -2494,6 +3060,104 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   // doesn't light up Upgrades; a Downgrade payment doesn't light up the whole stable;
   // player-only targets pulse the panel, never the cards).
   const isUnicornCard = (c) => ['baby_unicorn','basic_unicorn','magical_unicorn'].includes(c.type);
+  // Client mirror of server _matchesTargetType (game.js): a pendingEffect (or played card)
+  // carrying targetType may only pick cards of that kind — e.g. Alluring Narwhal queues
+  // choose_steal with targetType:'upgrade', so Downgrades and Unicorns are NOT suggestions.
+  const matchTargetType = (c, tt) => {
+    if (!tt || tt === 'any') return true;
+    if (tt === 'unicorn') return isUnicornCard(c);
+    if (tt === 'basic') return c.type === 'basic_unicorn';
+    if (tt === 'stable_card') return isUnicornCard(c) || c.type === 'upgrade' || c.type === 'downgrade';
+    if (tt === 'upgrade_or_downgrade') return c.type === 'upgrade' || c.type === 'downgrade';
+    if (tt === 'neigh') return c.effect?.type === 'neigh';
+    return c.type === tt;
+  };
+  const TT_NOUN = { upgrade:'an Upgrade', downgrade:'a Downgrade', unicorn:'a Unicorn', basic:'a Basic Unicorn',
+    stable_card:'a Unicorn, Upgrade or Downgrade', upgrade_or_downgrade:'an Upgrade or Downgrade',
+    neigh:'a Neigh', magic:'a Magic', instant:'an Instant' };
+  // Panels whose stable holds nothing of the pending effect's targetType (or that aren't the
+  // effect's onlyPlayerId) are never suggested.
+  const panelTypeOk = (pid) => {
+    if (pendingEffect?.onlyPlayerId && pid !== pendingEffect.onlyPlayerId) return false;
+    const tt = pendingEffect?.targetType;
+    if (!tt || tt === 'any') return true;
+    return (((getDisplayPlayer(pid) || {}).stable) || []).some(c => matchTargetType(c, tt));
+  };
+  // Type-aware wording for the choose_* banner headings ("Click an Upgrade card …").
+  const peCardHint = pendingEffect?.targetType
+    ? `${TT_NOUN[pendingEffect.targetType] || pendingEffect.targetType} card`
+    : 'any card';
+  const peStableWho = pendingEffect?.onlyPlayerId
+    ? `${state?.players?.[pendingEffect.onlyPlayerId]?.name || 'that player'}'s stable`
+    : 'any stable';
+  // Pending effects whose next input is picking card(s) from YOUR HAND (Neigh, Motherfucker!
+  // discard, Fairy Godmother…): dragging the banner card onto a hand card = clicking it.
+  const HAND_PICK_EFFECTS = new Set(['discard','end_discard','discard_choice','target_discard','discard_extra_turn_pending',
+    'discard_then_nursery','discard_then_draw_beginning','discard_then_steal','discard_remove_from_game',
+    'discard_look_top_three_keep_one','discard_then_search_upgrade_into_stable','discard_search_magic_play',
+    'discard_unicorn_revive_unicorn_end_turn','discard_pull_random_from_opponent','discard_then_sacrifice_downgrade',
+    'move_hand_to_bottom_deck','play_upgrade_from_hand']);
+  const handPickPrompt = !!pendingEffect && isMyEffect && HAND_PICK_EFFECTS.has(pendingEffect.type)
+    && !pendingEffect.discardDone && !pendingEffect.sacrificeDone && !pendingEffect.step1Done
+    && !neighWindow && !superNeighWindow;
+  // ─── The "pick a PLAYER" step of my pending effect ─────────────────────────────
+  // Mirrors the player buttons the banner renders for each effect below. While this is
+  // set, the next input is a player: their stable panel glows as a suggestion, and
+  // dragging the banner's source card onto that panel does exactly what clicking that
+  // player's banner button does. noCards:true ⇒ card drops are not (yet) a legal input.
+  const pendingPlayerPick = (() => {
+    if (!pendingEffect || !isMyEffect) return null;
+    const t = pendingEffect.type;
+    const opp = state.playerOrder.filter(p => p !== effectivePid);
+    const sendTarget = (p, extra, ids) =>
+      send({ type: 'resolve_effect', selectedCardIds: ids || [], extra: { targetPlayerId: p, ...(extra || {}) } });
+    if (t === 'choose_opponent_pull_random' || t === 'choose_opponent_discard' || t === 'give_card_to_player'
+        || t === 'destroy_three_add_three_babies' || t === 'destroy_all_basics_one_player'
+        || ['force_opponent_discard','pull_random_skip_draw','pull_random_instead_of_draw','skip_draw_pull_random'].includes(t)
+        || (t === 'discard_pull_random_from_opponent' && pendingEffect.discardDone)) {
+      return { pids: new Set(opp), noCards: true, onPick: p => sendTarget(p) };
+    }
+    if (t === 'fuck_marry_kill' && !pendingEffect.discardStepDone) {
+      return { pids: new Set(opp), noCards: true, onPick: p => sendTarget(p) };
+    }
+    if (t === 'fuck_marry_kill' && pendingEffect.discardStepDone && !pendingEffect.step1Done && selCardId) {
+      return { pids: new Set(opp), noCards: true, onPick: p => { sendTarget(p, null, [selCardId]); setSelCardId(null); } };
+    }
+    if (t === 'choice_steal_upgrade_or_move_downgrade' && choiceStep?.choice === 'b' && choiceStep?.cardId) {
+      return { pids: new Set(opp), noCards: true, onPick: p => { sendTarget(p, { choice: 'b' }, [choiceStep.cardId]); setChoiceStep(null); } };
+    }
+    if (t === 'choice_discard_hand_draw3_or_trade_hands' && choiceStep === 'b') {
+      return { pids: new Set(opp), noCards: true, onPick: p => { sendTarget(p, { choice: 'b' }); setChoiceStep(null); } };
+    }
+    if (['move_downgrade_to_opponent','move_own_card_pull_from_that_player','move_own_unicorn_to_opponent'].includes(t)
+        && downgradeMoveState && !downgradeMoveState.targetPlayerId) {
+      return { pids: new Set(opp), noCards: true, onPick: p => { sendTarget(p, null, [downgradeMoveState.cardId]); setDowngradeMoveState(null); } };
+    }
+    if (t === 'move_downgrade_steal_upgrade' && downgradeMoveState && !downgradeMoveState.targetPlayerId) {
+      return { pids: new Set(opp), noCards: true, onPick: p => setDowngradeMoveState(s => ({ ...s, targetPlayerId: p })) };
+    }
+    if (t === 'move_unicorn_any_stable_not_own' && dominatrixState) {
+      return { pids: new Set(opp), noCards: true, onPick: p => {
+        send({ type: 'resolve_effect', selectedCardIds: [dominatrixState.sourceCardId],
+          extra: { sourcePlayerId: dominatrixState.sourcePlayerId, targetPlayerId: p } });
+        setDominatrixState(null);
+      } };
+    }
+    if (t === 'move_upgrade_or_downgrade_between_stables' && moveUpgState) {
+      return { pids: new Set(state.playerOrder.filter(p => p !== moveUpgState.sourcePlayerId)), noCards: true, onPick: p => {
+        sendTarget(p, { sourcePlayerId: moveUpgState.sourcePlayerId, sourceCardId: moveUpgState.sourceCardId });
+        setMoveUpgState(null);
+      } };
+    }
+    if (t === 'move_self_steal_and_draw' && !tgtPid) {
+      return { pids: new Set(opp), noCards: true, onPick: p => setTgtPid(p) };
+    }
+    if (t === 'move_self_steal_unicorn' && !tgtPid) {
+      // Only suggest stables that actually hold a unicorn worth stealing
+      return { pids: new Set(opp.filter(p => ((state.players[p]?.stable) || []).some(c => isUnicornCard(c)))), noCards: false, onPick: p => setTgtPid(p) };
+    }
+    return null;
+  })();
   // From-hand plays whose stable target must be a Unicorn card (server-side rules)
   const PLAY_UNICORN_TARGETS = new Set(['steal','return_to_hand','return_to_deck','sacrifice_self_destroy_unicorn',
     'destroy_then_target_may_destroy','remove_from_game']);
@@ -2502,8 +3166,15 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const SAC_MAGICAL = new Set(['sacrifice_magical_search_basic']);
   const effectCardOk = (d, pid, c) => {
     if (!d.validPids.has(pid)) return false;
+    if (d.pickNoCards) return false; // player-pick step: cards are not a legal drop yet
     const own = pid === effectivePid;
     const t = pendingEffect?.type;
+    // A pending effect that names a targetType (Alluring Narwhal → 'upgrade') only suggests
+    // cards of that kind. Skip during a sacrifice step — there the card is the COST, not the target.
+    const tt = pendingEffect?.targetType;
+    if (!needsSacrifice && tt && tt !== 'any' && !matchTargetType(c, tt)) return false;
+    // "DESTROY in EACH stable" queues one instance per opponent — only that stable is legal (game.js:2724)
+    if (pendingEffect?.onlyPlayerId && pid !== pendingEffect.onlyPlayerId) return false;
     if (needsSacrifice) {
       if (!own) return false;
       if (SAC_ANY.has(t)) return true;
@@ -2512,7 +3183,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       if (t === 'sacrifice_baby_search_unicorn') return c.type === 'baby_unicorn';
       return isUnicornCard(c);
     }
-    if (needsDestroyStep) return isUnicornCard(c);
+    if (needsDestroyStep) return tt ? matchTargetType(c, tt) : isUnicornCard(c);
     switch (t) {
       case 'discard_then_sacrifice_downgrade': return own && c.type === 'downgrade';
       case 'bribe_pay_pick': return own && (c.type === 'upgrade' || c.type === 'downgrade');
@@ -2538,13 +3209,16 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       case 'choice_steal_baby_or_revive_basic': return choiceStep === 'a' && !own && c.type === 'baby_unicorn';
       case 'choice_steal_upgrade_or_move_downgrade':
         return choiceStep === 'a' ? (!own && c.type === 'upgrade') : (choiceStep === 'b_pick_card' && own && c.type === 'downgrade');
-      case 'move_self_steal_and_draw': case 'move_self_steal_unicorn': return !!tgtPid && pid === tgtPid && isUnicornCard(c);
-      case 'choose_steal': case 'steal_unicorn_temp': case 'discard_two_steal_unicorn': case 'discard_n_steal_unicorn':
+      case 'move_self_steal_and_draw': return !!tgtPid && pid === tgtPid && isUnicornCard(c);
+      case 'move_self_steal_unicorn': return tgtPid ? (pid === tgtPid && isUnicornCard(c)) : (!own && isUnicornCard(c));
+      case 'choose_steal': return !own && (tt ? matchTargetType(c, tt) : true);
+      case 'steal_unicorn_temp': case 'discard_two_steal_unicorn': case 'discard_n_steal_unicorn':
       case 'discard_then_steal': case 'sacrifice_self_steal_unicorn': return !own && isUnicornCard(c);
       case 'choose_destroy': case 'choose_return': case 'return_one_each_stable': case 'discard_two_return_all_opponents_one':
       case 'discard_two_steal_any': case 'fuck_marry_kill': case 'return_card_draw_one': return true;
+      case 'beginning_destroy_end_turn': return tt ? matchTargetType(c, tt) : isUnicornCard(c);
       case 'discard_two_destroy_unicorn': case 'may_destroy_optional': case 'all_may_destroy_unicorn':
-      case 'beginning_destroy_end_turn': case 'lady_justice': case 'discard_remove_from_game': case 'discard_three_remove_from_game':
+      case 'lady_justice': case 'discard_remove_from_game': case 'discard_three_remove_from_game':
         return isUnicornCard(c);
       case 'mafia_sac_or_destroy': return choiceStep === 'sacrifice' ? own : (choiceStep === 'destroy' ? !own : false);
       default: return true; // highlighted panel without a known card filter — server still validates the drop
@@ -2552,7 +3226,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   };
   const dragCardOk = (d, pid, c) => {
     if (!d || d.glowMode !== 'card' || !pid || !d.validPids?.has(pid)) return false;
-    if (d.from === 'hand') return PLAY_UNICORN_TARGETS.has(d.card?.effect?.type) ? isUnicornCard(c) : true;
+    if (d.from === 'hand') {
+      // A card whose effect names a targetType (game.js:1089-1093) only accepts those cards as targets.
+      const htt = d.card?.effect?.targetType;
+      if (htt && htt !== 'any' && !matchTargetType(c, htt)) return false;
+      return PLAY_UNICORN_TARGETS.has(d.card?.effect?.type) ? isUnicornCard(c) : true;
+    }
     return effectCardOk(d, pid, c);
   };
 
@@ -2562,20 +3241,21 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   //                 card to resolve it, exactly like clicking that card does.
   // from='pick'   → drag a card from a "take it?" reveal list (opponent hand / discard /
   //                 top of deck) onto YOUR HAND panel — resolves exactly like clicking it.
+  // during a Neigh window, from='hand' with a Neigh card → drag it onto the 🙅 banner
+  //                 to play it, exactly like clicking the banner's "🙅 Neigh!" button.
   const beginCardDrag = (e, card, from) => {
     if (e.button !== undefined && e.button !== 0) return;
     // Multi/single-select effects (discard N, discard 1, sacrifice N…): dragging a hand
     // card onto the pending banner does exactly what clicking it does — toggle in the
     // multi flow, select in the "Discard Selected Card" flow. Stable drags: multi only.
-    const HAND_PICK_EFFECTS = new Set(['discard','end_discard','discard_choice','target_discard','discard_extra_turn_pending',
-      'discard_then_nursery','discard_then_draw_beginning','discard_then_steal','discard_remove_from_game',
-      'discard_look_top_three_keep_one','discard_then_search_upgrade_into_stable','discard_search_magic_play',
-      'discard_unicorn_revive_unicorn_end_turn','discard_pull_random_from_opponent','discard_then_sacrifice_downgrade',
-      'move_hand_to_bottom_deck','play_upgrade_from_hand']);
     const selectMode = !!pendingEffect && isMyEffect && (isMultiSelEffect || HAND_PICK_EFFECTS.has(pendingEffect.type));
+    // …and the reverse: dragging the BANNER card onto one of your hand cards picks it too.
+    const handPickMode = from === 'effect' && handPickPrompt;
     const pickMode = from === 'pick';
     if (pickMode && !(pendingEffect && isMyEffect)) return;
-    if (from === 'hand') {
+    const neighMode = from === 'hand' && neighDropOpen &&
+      (card.effect?.type === 'neigh' || card.effect?.type === 'neigh_remove_from_game');
+    if (from === 'hand' && !neighMode) {
       if (neighWindow || superNeighWindow) return;
       if (pendingEffect && !selectMode) return;
       if (!pendingEffect && (!isMyTurn || (phase !== 'action' && phase !== 'end'))) return;
@@ -2583,8 +3263,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     if (from === 'stable' && !(!!pendingEffect && isMyEffect && isMultiSelEffect)) return;
     if (from === 'effect' && !isMyEffect) return;
     const start = { x: e.clientX, y: e.clientY };
-    const needs = (selectMode || pickMode) ? null : from === 'hand' ? getCardTargetNeeds(card) : 'resolve';
-    const glowMode = pickMode ? 'hand' : selectMode ? 'banner' : from === 'effect' ? 'card' : needs === 'player' ? 'panel' : needs === 'stable' ? 'card' : 'none';
+    const needs = (neighMode || pickMode || selectMode || handPickMode) ? null : from === 'hand' ? getCardTargetNeeds(card) : 'resolve';
+    const glowMode = pickMode ? 'hand' : neighMode ? 'neigh' : handPickMode ? 'handpick' : selectMode ? 'banner' : from === 'effect' ? 'card' : needs === 'player' ? 'panel' : needs === 'stable' ? 'card' : 'none';
     let active = false;
     let validPids = new Set();
     let srcCenter = { x: start.x, y: start.y };
@@ -2605,7 +3285,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
 
     const computeValid = () => {
       validPids = new Set();
-      if (selectMode) return;
+      if (selectMode || neighMode || handPickMode) return;
       document.querySelectorAll('.stable-panel').forEach(el => {
         const pid = el.dataset.stablePid;
         if (!pid) return;
@@ -2617,9 +3297,19 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     const hitTest = (x, y) => {
       const el = (typeof document.elementFromPoint === 'function' ? document.elementFromPoint(x, y) : null);
       const overMine = !!(el?.closest?.('[data-stable-pin]'));
+      if (neighMode) {
+        const onBanner = !!(el?.closest?.('[data-neigh-banner]'));
+        return { pid: null, cid: null, inBoard: onBanner, valid: onBanner, neigh: onBanner, overMine };
+      }
       if (pickMode) {
         const onHand = !!(el?.closest?.('[data-hand-drop]'));
         return { pid: null, cid: null, inBoard: onHand, valid: onHand, hand: onHand, overMine };
+      }
+      if (handPickMode) {
+        // banner card → one of YOUR hand cards = pick it for the effect (same as clicking it)
+        const hel = el?.closest?.('.hand-grid [data-card-id]');
+        const hcid = hel?.dataset?.cardId || null;
+        return { pid: null, cid: null, inBoard: !!hcid, valid: !!hcid, handPick: hcid, overMine };
       }
       if (selectMode) {
         const onBanner = !!(el?.closest?.('[data-pending-banner]'));
@@ -2632,9 +3322,16 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       const inBoard = !!(el?.closest?.('.game-board-main'));
       const dropOnOwnCard = from === 'hand' && cid && cid === card.id;
       const cardObj = (pid && cid) ? (state.players[pid]?.stable || []).find(x => x.id === cid) : null;
-      const d = { card, from, needs, glowMode, validPids };
+      const d = { card, from, needs, glowMode, validPids, pickNoCards: !!(pendingPlayerPick && pendingPlayerPick.noCards) };
       let valid = false;
-      if (from === 'effect') valid = !!cardObj && dragCardOk(d, pid, cardObj);
+      if (from === 'effect') {
+        if (pendingPlayerPick && pendingPlayerPick.pids.has(pid)) {
+          // Player-pick step: anywhere on this player's stable counts as "them" — cards
+          // included, so a slightly-off drop still lands. Polyamorous (noCards:false)
+          // additionally allows a precise Unicorn-card drop = move + steal in one shot.
+          valid = pendingPlayerPick.noCards || !cardObj || dragCardOk(d, pid, cardObj);
+        } else valid = !!cardObj && dragCardOk(d, pid, cardObj);
+      }
       else if (needs === 'stable') valid = !!cardObj && dragCardOk(d, pid, cardObj);
       else if (needs === 'player') valid = !!pid && validPids.has(pid);
       else valid = inBoard && !dropOnOwnCard;
@@ -2644,13 +3341,19 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     const paint = (x, y) => {
       lastPos = { x, y };
       const h = hitTest(x, y);
-      setDrag({ card, from, needs, glowMode, selectMode, pickMode, x, y,
+      // Player-pick step: the PLAYER is the target — a hit that happened to land on one of
+      // their cards still arms the whole panel, not that (unselectable) card.
+      if (h.valid && pendingPlayerPick?.noCards) h.cid = null;
+      setDrag({ card, from, needs, glowMode, selectMode, pickMode, neighMode, x, y,
+        pickNoCards: !!(pendingPlayerPick && pendingPlayerPick.noCards),
         over: h.valid && h.hand ? { hand: true }
+          : h.valid && h.neigh ? { neigh: true }
+          : h.valid && h.handPick ? { pid: null, cid: h.handPick, handPick: h.handPick }
           : h.valid && h.cid ? { pid: h.pid, cid: h.cid }
           : h.valid && h.banner ? { pid: null, cid: null, banner: true }
           : h.valid && h.pid ? { pid: h.pid, cid: null } : null,
         inBoard: h.inBoard, overMine: h.overMine, validPids });
-      setLiveTargetArrow({ from: srcCenter, to: { x, y }, color: h.valid ? '#4fffa0' : '#ff4fa3' });
+      setLiveTargetArrow({ from: srcCenter, to: { x, y }, color: '#4fffa0' });
     };
     const scrollStep = () => {
       if (!scrollSpeed) { scrollRaf = null; return; }
@@ -2703,14 +3406,33 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       detach();
       if (!wasActive) return;
       if (h?.valid) {
-        if (pickMode) {
+        if (neighMode) {
+          // drop a Neigh card on the 🙅 banner = play it, same message as clicking the banner button
+          send({ type: 'play_neigh', cardId: card.id });
+        } else if (handPickMode) {
+          // banner card dropped on a hand card = select/deselect it, exactly like clicking that card
+          if (h.handPick) { dragSuppressClickRef.current = 0; selectCard(h.handPick); }
+        } else if (pickMode) {
           // drop on your hand = take it, same resolve the card's click sends
           send({ type: 'resolve_effect', selectedCardIds: [card.id] });
         } else if (selectMode) {
           if (from === 'stable') toggleMultiSel(card.id);
           else selectCard(card.id);   // routes: multi → toggle, single → selCardId for the confirm button
-        } else if (from === 'effect' && h.cid) {
-          handleStableClick(h.pid, h.cid);
+        } else if (from === 'effect') {
+          const pick = pendingPlayerPick;
+          if (pick && pick.pids.has(h.pid) && (!h.cid || pick.noCards)) {
+            pick.onPick(h.pid);   // exactly what clicking that player's banner button does
+          } else if (h.cid) {
+            if (pendingEffect?.type === 'move_self_steal_unicorn' && !tgtPid) {
+              // Polyamorous step 1 done by drag: pick the player AND the unicorn in one drop
+              send({ type:'resolve_effect', selectedCardIds:[], extra:{ targetPlayerId:h.pid, targetCardId:h.cid } });
+            } else {
+              // An explicit drop is a real resolve — never let the PREVIOUS drag's
+              // synthesized-click suppression window swallow it (rapid back-to-back drags).
+              dragSuppressClickRef.current = 0;
+              handleStableClick(h.pid, h.cid);
+            }
+          }
         } else if (needs === 'stable' && h.cid) {
           send({ type: 'play_card', cardId: card.id, targetPlayerId: h.pid, targetCardId: h.cid });
           setSelCardId(null); setTargetMode(null); setTgtPid(null); setTgtCid(null);
@@ -2763,7 +3485,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     setLiveTargetArrow({
       from: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
       to: { x: e.clientX, y: e.clientY },
-      color: needsDestroyStep ? '#ff5555' : '#ff4fa3',
+      color: '#4fffa0',
     });
   };
 
@@ -3531,14 +4253,15 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   // not the whole panel), and which panels glow instead (player-only targets).
   const dragCardSet = drag ? new Set(state.playerOrder.flatMap(pid =>
     ((getDisplayPlayer(pid) || {}).stable || []).filter(c => dragCardOk(drag, pid, c)).map(c => c.id))) : null;
-  const dragKindFor = (pid) => !drag ? null : drag.glowMode === 'panel' ? (drag.validPids.has(pid) ? 'panel' : null) : drag.glowMode === 'card' ? 'card' : null;
+  const dragKindFor = (pid) => !drag ? null : drag.glowMode === 'panel' ? (drag.validPids.has(pid) ? 'panel' : null)
+    : drag.glowMode === 'card' ? ((drag.over?.pid === pid && !drag.over?.cid) ? 'panel' : 'card') : null;
   const dragDimFor = (pid) => !!drag && (drag.glowMode === 'card' || (drag.glowMode === 'panel' && !drag.validPids.has(pid)));
 
   // Own stable collapse precedence: 📌 pin (never collapses) > transient opens — a target
   // effect currently animating onto it, or a drag hovering the (you) area (these pop open
   // even a manually collapsed stable, then fall back to exactly the state they found) >
   // manual ▲/▼ > auto rules (turn / pending-on-my-stable).
-  const pendingTargetsMyStable = !!pendingEffect && isMyEffect && (needsSacrifice || needsStableClick || needsDestroyStep);
+  const pendingTargetsMyStable = !!pendingEffect && isMyEffect && (needsSacrifice || needsStableClick || needsDestroyStep || (!!pendingPlayerPick && pendingPlayerPick.pids.has(effectivePid)));
   const stableCollapsed = stablePinned
     ? false
     : (stableForcedOpen || (drag && drag.overMine))
@@ -3582,7 +4305,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       )}
       {/* Drag ghost: the card following your finger/cursor while drag-targeting */}
       {drag && typeof document !== 'undefined' && createPortal(
-        <div className="drag-ghost" style={{ left: drag.x, top: drag.y }}>
+        <div className={`drag-ghost${drag.over ? ' is-valid-drop' : ''}`} style={{ left: drag.x, top: drag.y }}>
           <GameCard card={drag.card} small artMap={artMap} selected />
         </div>, document.body)}
       {/* Mobile: full-screen zoomed view of a player's board with +/- controls */}
@@ -3598,10 +4321,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
               </span>
               <div style={{ marginLeft:'auto', display:'flex', gap:4, alignItems:'center' }}>
                 <button className="btn btn-secondary" style={{ padding:'6px 12px', fontSize:14, lineHeight:1 }}
-                  onClick={() => setBoardZoomScale(s => Math.max(0.5, +(s - 0.2).toFixed(2)))}>➖</button>
+                  onClick={() => setBoardZoomScale(boardZoomScale - 0.2)}>➖</button>
                 <span style={{ fontSize:11, color:'var(--c-muted)', minWidth:42, textAlign:'center' }}>{Math.round(boardZoomScale * 100)}%</span>
                 <button className="btn btn-secondary" style={{ padding:'6px 12px', fontSize:14, lineHeight:1 }}
-                  onClick={() => setBoardZoomScale(s => Math.min(2.5, +(s + 0.2).toFixed(2)))}>➕</button>
+                  onClick={() => setBoardZoomScale(boardZoomScale + 0.2)}>➕</button>
                 <button className="btn btn-primary" style={{ padding:'6px 12px', fontSize:12 }} onClick={() => setBoardZoomPid(null)}>✕ Close</button>
               </div>
             </div>
@@ -3699,18 +4422,24 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           </div>
           {state.debugInfo?.deckTop?.length > 0 && (
             <div style={{ marginTop:8 }}>
-              <div style={{ fontSize:10, color:'var(--c-muted)', marginBottom:4 }}>Top 10 deck cards (click to draw to current player):</div>
-              <div style={{ display:'flex', flexWrap:'wrap', gap:4 }}>
-                {state.debugInfo.deckTop.map(c => (
-                  <button key={c.id} onClick={()=>send({type:'debug_action',action:'draw_specific',payload:{cardId:c.id,targetPlayerId:effectivePid}})}
-                    style={{ fontSize:10, padding:'3px 7px', borderRadius:5, border:'1px solid rgba(255,154,60,0.3)', background:'rgba(255,154,60,0.08)', color:'var(--c-text)', cursor:'pointer' }}>
-                    {c.emoji} {c.name}
-                  </button>
-                ))}
-              </div>
+              <button className="btn btn-secondary" data-deck-picker-open="true" style={{ fontSize:10, color:'var(--c-orange)', borderColor:'rgba(255,154,60,0.4)' }}
+                onClick={()=>setShowDeckPicker(true)}>
+                🃏 View full deck & take a card to hand ({(state.debugInfo.fullDeck || state.debugInfo.deckTop).length})
+              </button>
             </div>
           )}
         </div>
+      )}
+
+      {/* Debug deck picker */}
+      {debugMode && showDeckPicker && (
+        <DeckPickerModal
+          deck={state.debugInfo?.fullDeck || state.debugInfo?.deckTop || []}
+          artMap={artMap}
+          onZoom={c=>{ setZoomedCard(c); }}
+          onTake={(cid)=>send({type:'debug_action',action:'draw_specific',payload:{cardId:cid,targetPlayerId:effectivePid}})}
+          onClose={()=>setShowDeckPicker(false)}
+        />
       )}
 
       <div className="game-board-inner" style={{ display:'flex', flex:1, overflow:'hidden' }}>
@@ -3734,7 +4463,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
 
           {/* Neigh window */}
           {neighWindow && (
-            <div className="animate-bounce-in" style={{ background:'linear-gradient(135deg,rgba(255,154,60,0.15),rgba(255,85,85,0.15))', border:'2px solid rgba(255,154,60,0.5)', borderRadius:12, padding:'12px 16px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:12 }}>
+            <div data-neigh-banner="true" className={`animate-bounce-in${drag?.glowMode === 'neigh' ? ' drag-target-panel' : ''}${drag?.over?.neigh ? ' drop-armed' : ''}`} style={{ background:'linear-gradient(135deg,rgba(255,154,60,0.15),rgba(255,85,85,0.15))', border:'2px solid rgba(255,154,60,0.5)', borderRadius:12, padding:'12px 16px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:12 }}>
               <div>
                 <div style={{ fontWeight:800, fontSize:13, marginBottom:4 }}>
                   {state.players[state.pendingCardPlayerId]?.name} is playing…
@@ -3760,6 +4489,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                         ))
                       : <button className="btn btn-neigh" onClick={()=>send({ type:'play_neigh', cardId:myNeigh.id })}>🙅 Neigh!</button>
                     }
+                    <div style={{ fontSize:9, color:'var(--c-green)', textAlign:'center', opacity:0.8 }}>or drag a glowing 🙅 card onto this banner</div>
                     {state.neighIHavePassed
                       ? <div style={{ fontSize:10, color:'var(--c-muted)', textAlign:'center' }}>You passed</div>
                       : <button className="btn btn-secondary" style={{ fontSize:11 }} onClick={()=>send({ type:'pass_neigh' })}>✓ Let it play</button>
@@ -3784,7 +4514,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
 
           {/* Neigh-war window — the Neigh that was just played can itself be Neighed, and so on */}
           {superNeighWindow && (
-            <div className="animate-bounce-in" style={{ background:'linear-gradient(135deg,rgba(180,79,255,0.18),rgba(255,85,85,0.15))', border:'2px solid rgba(180,79,255,0.5)', borderRadius:12, padding:'12px 16px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:12 }}>
+            <div data-neigh-banner="true" className={`animate-bounce-in${drag?.glowMode === 'neigh' ? ' drag-target-panel' : ''}${drag?.over?.neigh ? ' drop-armed' : ''}`} style={{ background:'linear-gradient(135deg,rgba(180,79,255,0.18),rgba(255,85,85,0.15))', border:'2px solid rgba(180,79,255,0.5)', borderRadius:12, padding:'12px 16px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:12 }}>
               <div>
                 <div style={{ fontWeight:800, fontSize:13, marginBottom:4 }}>
                   {state.neighChainLength > 1
@@ -3816,6 +4546,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                         </button>
                       )
                     }
+                    <div style={{ fontSize:9, color:'var(--c-green)', textAlign:'center', opacity:0.8 }}>or drag a glowing 🙅 card onto this banner</div>
                     {state.neighIHavePassed
                       ? <div style={{ fontSize:10, color:'var(--c-muted)', textAlign:'center' }}>You passed</div>
                       : <button className="btn btn-secondary" style={{ fontSize:11 }} onClick={()=>send({ type:'pass_neigh' })}>✓ Let it stand</button>
@@ -3840,30 +4571,13 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
 
           {/* Pending effect banner */}
           {pendingEffect && !neighWindow && !superNeighWindow && (
-            <div data-pending-banner className={`animate-bounce-in${drag?.selectMode && !drag?.pickMode ? ' drag-target-panel' : ''}${drag?.over?.banner ? ' drop-armed' : ''}`} style={{ background: isMyEffect ? 'rgba(255,224,102,0.07)' : 'rgba(180,79,255,0.07)', border:`2px solid ${isMyEffect ? 'rgba(255,224,102,0.35)' : 'rgba(180,79,255,0.35)'}`, borderRadius:12, padding:'12px 16px' }}>
+            <div data-pending-banner className={`animate-bounce-in${drag?.glowMode === 'banner' ? ' drag-target-panel' : ''}${drag?.over?.banner ? ' drop-armed' : ''}`} style={{ background: isMyEffect ? 'rgba(255,224,102,0.07)' : 'rgba(180,79,255,0.07)', border:`2px solid ${isMyEffect ? 'rgba(255,224,102,0.35)' : 'rgba(180,79,255,0.35)'}`, borderRadius:12, padding:'12px 16px' }}>
               <div style={{ display:'flex', alignItems:'flex-start', gap:10, marginBottom:8 }}>
                 {(() => {
-                  // The card behind this pending effect, as a real card face: server stamps
-                  // sourceCard/sourceName/sourceType onto every queued effect (_queueEffect).
-                  let src = pendingEffect.sourceCard || null;
-                  if (!src && pendingEffect.sourceCardId) {
-                    for (const p of Object.values(state.players || {})) {
-                      const f = (p.stable || []).find(c => c.id === pendingEffect.sourceCardId);
-                      if (f) { src = f; break; }
-                    }
-                  }
-                  const nm = pendingEffect.sourceName || pendingEffect.source;
-                  if (!src && nm) src = { id: pendingEffect.sourceCardId || `src-${nm}`, name: nm, type: pendingEffect.sourceType || 'magic', emoji: '✨' };
+                  const src = pendingSrcCard;
                   if (!src) return null;
-                  // _compactCard carries no description — enrich from any copy of the card we can see
-                  if (!src.description) {
-                    const pool = [];
-                    Object.values(state.players || {}).forEach(p => { pool.push(...(p.stable || []), ...(p.hand || [])); });
-                    pool.push(...(state.discardPile || []));
-                    const full = pool.find(c => c.name === src.name || c.id === src.id);
-                    if (full) src = { ...full, ...src, description: full.description };
-                  }
-                  const canDrag = isMyEffect && (needsStableClick || needsDestroyStep || needsSacrifice);
+                  const canDrag = isMyEffect && (needsStableClick || needsDestroyStep || needsSacrifice || !!pendingPlayerPick || handPickPrompt ||
+                    ['move_self_steal_unicorn','move_self_steal_and_draw'].includes(pendingEffect?.type));
                   return (
                     <LongPressShell onLongPress={() => setZoomedCard(src)}
                       data-pending-src="true"
@@ -3882,7 +4596,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   pendingEffect.type==='from_discard_pick'            ? `Choose from discard pile to ${pendingEffect.intoStable?'revive into stable':'add to hand'}:` :
                   pendingEffect.type==='end_discard'                  ? `Discard ${pendingEffect.amount} card(s) to hand limit` :
                   pendingEffect.type==='discard'                      ? `Discard ${pendingEffect.amount} card(s)` :
-                  pendingEffect.type==='discard_choice'                ? `${pendingEffect.source||'Effect'} — choose ${pendingEffect.amount} card(s) to DISCARD:` :
+                  pendingEffect.type==='discard_choice'                ? `${pendingEffect.source||'Effect'} — choose ${pendingEffect.amount} card(s) to DISCARD (drag this card onto it, or drag it onto this banner):` :
                   // ── Batch-5 alt base deck ──
                   pendingEffect.type==='discard_fixed_draw_extra'      ? (pendingEffect.amount==='all'
                       ? `Make It Snow — DISCARD your ENTIRE hand, then draw ${pendingEffect.draw||3} and take another turn:`
@@ -3897,15 +4611,15 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   pendingEffect.type==='betrayal_offer'                ? `🗡 Unicorn of Betrayal — STEAL it into your stable instead of destroying it?` :
                   pendingEffect.type==='pipercorn_offer'               ? `🎵 Pied Pipercorn — DISCARD a card to take ${state.players[pendingEffect.fromPid]?.name||'the other player'}'s Baby Unicorn from the Nursery for yourself?` :
                   pendingEffect.type==='discard_extra_turn_pending'   ? `Discard ${pendingEffect.amount} cards to take an extra turn` :
-                  pendingEffect.type==='choose_destroy'               ? 'Click any card in any stable to DESTROY it' :
-                  pendingEffect.type==='choose_steal'                 ? 'Click any card in any stable to STEAL it' :
-                  pendingEffect.type==='choose_return'                ? 'Click any card in any stable to RETURN to hand' :
+                  pendingEffect.type==='choose_destroy'               ? `Click ${peCardHint} in ${peStableWho} to DESTROY it` :
+                  pendingEffect.type==='choose_steal'                 ? `Click ${peCardHint} in an opponent's stable to STEAL it` :
+                  pendingEffect.type==='choose_return'                ? `Click ${peCardHint} in ${peStableWho} to RETURN to hand` :
                   needsSacrifice                                      ? 'Click a unicorn in YOUR stable to SACRIFICE it' :
-                  needsDestroyStep                                    ? 'Now click any card in any stable to DESTROY' :
+                  needsDestroyStep                                    ? `Now click ${peCardHint} in any stable to DESTROY` :
                   pendingEffect.type==='beginning_optional_choices'   ? 'Beginning phase — choose effects to activate:' :
-                  pendingEffect.type==='beginning_destroy_end_turn'   ? 'DESTROY a unicorn to end your turn early (or skip):' :
+                  pendingEffect.type==='beginning_destroy_end_turn'   ? `DESTROY ${peCardHint} to end your turn early (or skip):` :
                   pendingEffect.type==='look_top_keep_one'            ? (pendingEffect.giveRest ? 'Add one of these cards to your hand (the other goes to another player):' : 'Pick 1 card to keep from top of deck (click, or drag it onto your hand):') :
-                  pendingEffect.type==='give_card_to_player'          ? 'Not-So-Secret Santacorn \u2014 give the other card to another player:' :
+                  pendingEffect.type==='give_card_to_player'          ? 'Not-So-Secret Santacorn \u2014 give the other card to another player (or drag this card onto their stable):' :
                   pendingEffect.type==='look_deck_return_order'       ? 'Click cards in order you want them on top:' :
                   pendingEffect.type==='look_and_take'                ? (pendingEffect.peekOnly
                       ? `👀 ${state.players[pendingEffect.targetPlayerId]?.name}'s hand — just looking:`
@@ -3918,7 +4632,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   pendingEffect.type==='sacrifice_then_revive'        ? (pendingEffect.step==='sacrifice'?'Click a unicorn in YOUR stable to SACRIFICE:':'Pick a unicorn from discard to revive:') :
                   pendingEffect.type==='discard_two_unicorns_revive'  ? '💀 Necromancer Unicorn — select 2 Unicorn cards in your HAND to DISCARD, then Confirm (or Skip):' :
                   pendingEffect.type==='sacrifice_then_destroy_two'   ? 'Click a card in YOUR stable to SACRIFICE (then destroy 2):' :
-                  pendingEffect.type==='sacrifice_then_destroy_one'   ? (pendingEffect.sacrificeDone?'Now click any card in any stable to DESTROY':'Click a card in YOUR stable to SACRIFICE (then destroy 1):') :
+                  pendingEffect.type==='sacrifice_then_destroy_one'   ? (pendingEffect.sacrificeDone?`Now click ${peCardHint} in any stable to DESTROY`:'Click a card in YOUR stable to SACRIFICE (then destroy 1):') :
                   pendingEffect.type==='archangel_blessing'           ? `Archangel's Blessing — click a ${pendingEffect.step} in YOUR stable to SACRIFICE (${pendingEffect.step==='unicorn'?'1':pendingEffect.step==='upgrade'?'2':'3'} of 3):` :
                   pendingEffect.type==='sacrifice_n_cards'            ? `Click ${pendingEffect.amount||3} cards in YOUR stable to SACRIFICE, then Confirm:` :
                   pendingEffect.type==='sd_unicorns'                  ? 'Sex, Drugs, and Unicorns — select 3 cards from your hand to DISCARD, or click a Unicorn in your stable to SACRIFICE, then Confirm:' :
@@ -3968,15 +4682,15 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   pendingEffect.type==='sacrifice_self_take_extra_turn'       ? "Dragon's Fortune — Sacrifice this upgrade for an EXTRA TURN? (or skip):" :
                   pendingEffect.type==='move_unicorn_to_deck_draw'             ? 'Dragon Skies — Click a unicorn in YOUR stable to move to the bottom of the deck (you draw 1):' :
                   pendingEffect.type==='nursery_skip_action'                   ? 'Special Delivery — Take Baby from nursery + skip Action phase? (or skip):' :
-                  pendingEffect.type==='force_opponent_discard'                ? 'Bitchiest Unicorn — Click an opponent player to force discard 1:' :
-                  pendingEffect.type==='move_self_steal_unicorn'               ? 'Polyamorous Unicorn — Click a target player (you must then steal one of their Unicorns):' :
-                  pendingEffect.type==='pull_random_skip_draw'                 ? 'Pony Play — Click a target player to pull random (they skip draw):' :
+                  pendingEffect.type==='force_opponent_discard'                ? 'Bitchiest Unicorn — Click an opponent (or drag this card onto their stable) to force discard 1:' :
+                  pendingEffect.type==='move_self_steal_unicorn'               ? 'Polyamorous Unicorn — drag this card onto a Unicorn in a glowing stable (or click a target player below — you must then steal one of their Unicorns):' :
+                  pendingEffect.type==='pull_random_skip_draw'                 ? 'Pony Play — Click a target player (or drag this card onto their stable) to pull random (they skip draw):' :
                   pendingEffect.type==='steal_basic_temp'                      ? 'Naked Narwhal — Click a Basic Unicorn to steal until your next turn:' :
                   pendingEffect.type==='steal_baby_temp'                       ? 'Free Candy Unicorn — Click a Baby Unicorn to steal until your next turn:' :
                   pendingEffect.type==='sacrifice_unicorn_draw_three'          ? 'Ancient Ritual — Select a Unicorn in YOUR stable to SACRIFICE, then draw 3:' :
                   pendingEffect.type==='sacrifice_self_steal_unicorn'          ? (!pendingEffect.sacrificeDone ? 'Pit Covered in Leaves — sacrificing itself...' : 'Now click a unicorn to STEAL:') :
-                  pendingEffect.type==='pull_random_instead_of_draw'           ? 'Royal Hooves — Click a target player to pull random (skips your draw phase):' :
-                  pendingEffect.type==='discard_pull_random_from_opponent'     ? (!pendingEffect.discardDone ? 'Vagabond Unicorn — Select a card to DISCARD:' : 'Now click a target player to pull random from:') :
+                  pendingEffect.type==='pull_random_instead_of_draw'           ? 'Royal Hooves — Click a target player (or drag this card onto their stable) to pull random (skips your draw phase):' :
+                  pendingEffect.type==='discard_pull_random_from_opponent'     ? (!pendingEffect.discardDone ? 'Vagabond Unicorn — Select a card to DISCARD:' : 'Now click a target player (or drag this card onto their stable) to pull random from:') :
                   pendingEffect.type==='discard_then_sacrifice_downgrade'      ? (!pendingEffect.discardDone ? 'Survivalist Unicorn — Select a card to DISCARD:' : 'Click a Downgrade in any stable to SACRIFICE:') :
                   pendingEffect.type==='choice_steal_baby_or_revive_basic'     ? 'Cutthroat Captain — Choose [a] Steal Baby Unicorn  or  [b] Revive Basic from discard:' :
                   pendingEffect.type==='choice_discard_hand_draw3_or_trade_hands' ? 'Hornswoggler — Choose [a] Discard hand draw 3  or  [b] Trade hands with a player:' :
@@ -3989,12 +4703,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   pendingEffect.type==='choice_revive_unicorn_or_two_unicorns_to_hand' ? 'Unicorn Shovel — Choose [a] Revive unicorn into stable  or  [b] 2 unicorns to hand:' :
                   pendingEffect.type==='choice_sacrifice_downgrade_or_return_hand' ? 'Bungee Jumping — Choose [a] Sacrifice Downgrade  or  [b] Return card to hand:' :
                   pendingEffect.type==='choice_draw_two_or_play_basic'         ? 'First Mer-mate — Choose [a] Draw 2  or  [b] Play Basic Unicorn free:' :
-                  pendingEffect.type==='skip_draw_pull_random'                 ? 'Poltergeist Swipe — Click a target player to pull random (you skip draw phase):' :
+                  pendingEffect.type==='skip_draw_pull_random'                 ? 'Poltergeist Swipe — Click a target player (or drag this card onto their stable) to pull random (you skip draw phase):' :
                   pendingEffect.type==='discard_three_remove_from_game'        ? (!pendingEffect.discardDone ? 'Strange Craft Project — Select 3 cards to DISCARD:' : "Click a card in any player's Stable to remove from the game:") :
                   pendingEffect.type==='sacrifice_unicorn_or_self_return'      ? 'Buried Alive — Choose [a] Sacrifice unicorn  or  [b] Sacrifice Buried Alive + return card from discard:' :
                   pendingEffect.type==='discard_for_extra_turn'                ? 'Select cards to DISCARD for an extra turn:' :
-                  pendingEffect.type==='choose_opponent_discard'               ? `Annoying Flying Unicorn — Click an opponent to force them to DISCARD ${pendingEffect.amount||1} card (or skip):` :
-                  pendingEffect.type==='choose_opponent_pull_random'           ? (pendingEffect.lookAndTake ? 'Choose a player to look at their hand and take a card (or skip):' : 'Americorn — Choose a player to pull a random card from their hand (or skip):') :
+                  pendingEffect.type==='choose_opponent_discard'               ? `Annoying Flying Unicorn — Click an opponent (or drag this card onto their stable) to force them to DISCARD ${pendingEffect.amount||1} card (or skip):` :
+                  pendingEffect.type==='choose_opponent_pull_random'           ? (pendingEffect.lookAndTake ? 'Choose a player to look at their hand and take a card (or drag this card onto their stable, or skip):' : 'Americorn — Choose a player to pull a random card from their hand (or drag this card onto their stable, or skip):') :
                   pendingEffect.type==='take_from_nursery'                     ? 'Mother Goose Unicorn — Bring a Baby Unicorn from the Nursery into your Stable?' :
                   pendingEffect.type==='play_basic_from_hand'                  ? 'Rainbow Unicorn — Choose a Basic Unicorn from your hand to bring into your Stable (or skip):' :
                   pendingEffect.type==='draw_per_basic_in_stable'              ? `Chainsaw Massicorn — Draw ${pendingEffect.amount} card${pendingEffect.amount===1?'':'s'} (1 per Basic Unicorn in your Stable)?` :
@@ -4026,6 +4740,11 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   'Resolve effect'
 
                 }
+                {pendingSrcCard?.description && (
+                  <div data-pending-src-desc="true" style={{ fontSize:10, fontWeight:600, color:'var(--c-muted)', marginTop:4, lineHeight:1.45 }}>
+                    {pendingSrcCard.description}
+                  </div>
+                )}
                 </div>
               </div>
 
@@ -5263,14 +5982,16 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                 <Stable key={pid} player={getDisplayPlayer(pid)} isMe={false} isCurrentTurn={isTurn} statusBadge={statusBadge} artMap={artMap}
                   castingCard={getCastingCardFor(pid)}
                   heldCardIds={getHeldCardIdsFor(pid)}
-                  highlight={targetMode==='stable' || (needsStableClick && pendingEffect?.type!=='move_unicorn_to_deck_draw') || needsDestroyStep ||
-                    ['steal_downgrade','steal_baby','beginning_destroy_end_turn','may_destroy_optional',
+                  highlight={targetMode==='stable' || (needsStableClick && pendingEffect?.type!=='move_unicorn_to_deck_draw' && panelTypeOk(pid)) || (needsDestroyStep && panelTypeOk(pid)) ||
+                    (['steal_downgrade','steal_baby','beginning_destroy_end_turn','may_destroy_optional',
                      'all_may_destroy_unicorn','choose_destroy','choose_steal',
                      'destroy_upgrade_or_sacrifice_downgrade',
-                     'move_self_steal_and_draw'].includes(pendingEffect?.type) ||
+                     'move_self_steal_and_draw'].includes(pendingEffect?.type) && panelTypeOk(pid)) ||
                     (pendingEffect?.type==='move_upgrade_or_downgrade_between_stables' && !moveUpgState) ||
                     (pendingEffect?.type==='move_self_steal_and_draw' && pid===tgtPid) ||
                     (pendingEffect?.type==='move_self_steal_unicorn' && pid===tgtPid) ||
+                    (pendingEffect?.type==='move_self_steal_unicorn' && pendingEffect.playerId===effectivePid && !tgtPid && (getDisplayPlayer(pid).stable||[]).some(c=>isUnicornCard(c))) ||
+                    (!!pendingPlayerPick && pendingPlayerPick.pids.has(pid)) ||
                     (pendingEffect?.type==='move_downgrade_steal_upgrade' && pid===downgradeMoveState?.targetPlayerId) ||
                     (pendingEffect?.type==='move_own_unicorn_steal_unicorn' && !!swapState) ||
                     (pendingEffect?.type==='move_unicorn_any_stable_not_own' && !dominatrixState) ||
@@ -5280,7 +6001,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   dragValidIds={dragCardSet}
                   dragDim={dragDimFor(pid)}
                   dragArmedCid={drag?.over?.pid === pid && dragCardSet?.has(drag.over.cid) ? drag.over.cid : null}
-                  onZoomBoard={()=>{ setBoardZoomPid(pid); setBoardZoomScale(1); }}
+                  dragArmedPanel={!!(drag?.over && drag.over.pid === pid && !drag.over.cid)}
+                  onZoomBoard={()=>{ setBoardZoomPid(pid); }}
                   winCondition={winCondition}
                   onHover={setHoverCard}
                   onZoom={setZoomedCard}
@@ -5293,6 +6015,16 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           {/* My stable */}
           {me && (
             <div className="stable-pin-wrap" data-stable-pin="true">
+              {!stableCollapsed && (
+                <div className={`stable-resize-handle${resizingStable ? ' dragging' : ''}${stableArming ? ' arming' : ''}`}
+                  data-stable-resize="true"
+                  role="separator" aria-orientation="horizontal" aria-label="Resize stable panel height"
+                  aria-valuemin={STABLE_H_MIN} aria-valuemax={STABLE_H_MAX} aria-valuenow={stableH ?? stableCurH()} tabIndex={0}
+                  title="Resize your stable panel — mouse: drag up/down; touch: press-hold 2s then drag (double-click = back to auto height)"
+                  onPointerDown={onStableResizeDown} onPointerMove={onStableResizeMove}
+                  onPointerUp={onStableResizeUp} onPointerCancel={onStableResizeUp} onLostPointerCapture={onStableResizeUp}
+                  onDoubleClick={resetStableH} onKeyDown={onStableResizeKey} />
+              )}
               <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6 }}>
                 <div style={{ fontSize:10, color:'var(--c-muted)', textTransform:'uppercase', letterSpacing:1 }}>
                   🦄 {me.name}'s Stable {localMode && effectivePid!==playerId ? '(viewing)' : '(you)'}
@@ -5310,7 +6042,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   📌
                 </button>
               </div>
-              <div className={`stable-collapse-wrap${stableCollapsed ? ' collapsed' : ''}`}>
+              <div ref={stableWrapRef} className={`stable-collapse-wrap${stableCollapsed ? ' collapsed' : ''}`}
+                style={!stableCollapsed && stableH ? { height: stableH, overflowY: 'auto', transition: resizingStable ? 'none' : undefined } : undefined}>
               <Stable player={getDisplayPlayer(effectivePid)} isMe={true}
                 castingCard={getCastingCardFor(effectivePid)}
                 heldCardIds={getHeldCardIdsFor(effectivePid)}
@@ -5325,14 +6058,15 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                     : null
                 }
                 artMap={artMap} winCondition={winCondition}
-                highlight={needsSacrifice || ((pendingEffect?.type==='destroy_upgrade_or_sacrifice_downgrade' || pendingEffect?.type==='beginning_destroy_end_turn' || pendingEffect?.type==='move_unicorn_to_deck_draw') && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_upgrade_or_downgrade_between_stables' && !moveUpgState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_own_unicorn_steal_unicorn' && !swapState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_unicorn_any_stable_not_own' && !dominatrixState && pendingEffect?.playerId===effectivePid) || (['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player','move_own_unicorn_to_opponent'].includes(pendingEffect?.type) && !downgradeMoveState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_upgrade_steal_upgrade' && !swapState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='mafia_sac_or_destroy' && choiceStep && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='return_one_each_stable' && pendingEffect?.remaining?.includes(effectivePid))}
+                highlight={needsSacrifice || (!!pendingPlayerPick && pendingPlayerPick.pids.has(effectivePid)) || ((pendingEffect?.type==='destroy_upgrade_or_sacrifice_downgrade' || pendingEffect?.type==='move_unicorn_to_deck_draw') && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='beginning_destroy_end_turn' && pendingEffect?.playerId===effectivePid && panelTypeOk(effectivePid)) || (pendingEffect?.type==='move_upgrade_or_downgrade_between_stables' && !moveUpgState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_own_unicorn_steal_unicorn' && !swapState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_unicorn_any_stable_not_own' && !dominatrixState && pendingEffect?.playerId===effectivePid) || (['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player','move_own_unicorn_to_opponent'].includes(pendingEffect?.type) && !downgradeMoveState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_upgrade_steal_upgrade' && !swapState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='mafia_sac_or_destroy' && choiceStep && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='return_one_each_stable' && pendingEffect?.remaining?.includes(effectivePid))}
                 onCardSelect={handleStableClick}
                 selectedCardId={tgtCid}
                 dragKind={dragKindFor(effectivePid)}
                 dragValidIds={dragCardSet}
                 dragDim={dragDimFor(effectivePid)}
                 dragArmedCid={drag?.over?.pid === effectivePid && dragCardSet?.has(drag.over.cid) ? drag.over.cid : null}
-                onZoomBoard={()=>{ setBoardZoomPid(effectivePid); setBoardZoomScale(1); }}
+                dragArmedPanel={!!(drag?.over && drag.over.pid === effectivePid && !drag.over.cid)}
+                onZoomBoard={()=>{ setBoardZoomPid(effectivePid); }}
                 selectedCardIds={needsSacrifice && isMultiSelEffect ? multiSelIds : undefined}
                 onHover={setHoverCard}
                 onZoom={setZoomedCard}
@@ -5380,6 +6114,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
             <div className="hand-grid" style={{ gridTemplateColumns:`repeat(auto-fill, minmax(calc(${handSmall?68:92}px * var(--card-scale, 1)), 1fr))` }}>
               {(me?.hand||[]).map(card => (
                 <LongPressShell key={card.id} onLongPress={() => setZoomedCard(card)}
+                  className={[
+                    neighDropOpen && (card.effect?.type === 'neigh' || card.effect?.type === 'neigh_remove_from_game') ? 'neigh-ready' : '',
+                    handPickPrompt ? 'hand-pick-ready' : '',
+                    drag?.glowMode === 'handpick' ? 'hand-pick-drag' : '',
+                    drag?.glowMode === 'handpick' && drag?.over?.handPick === card.id ? 'drop-armed' : '',
+                  ].filter(Boolean).join(' ') || undefined}
                   style={{ position:'relative', display:'inline-block', touchAction:'none' }}
                   onMouseEnter={()=>setHoverCard({ ...card, _fromHand:true })}
                   onMouseLeave={()=>setHoverCard(h=>h?.id===card.id?null:h)}

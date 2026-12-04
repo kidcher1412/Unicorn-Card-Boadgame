@@ -36,11 +36,11 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
 
   // Bundle the real App.jsx, plus the three things this test needs exported.
   const srcDir = path.join(__dirname, 'src');
-  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen };\n';
+  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen, Tutorial };\n';
   const out = await esbuild.build({ stdin: { contents: src, resolveDir: srcDir, sourcefile: 'App.jsx', loader: 'jsx' },
     bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic', external: ['react', 'react-dom', 'react-dom/client'], logLevel: 'error' });
   const m = { exports: {} }; new Function('module', 'exports', 'require', out.outputFiles[0].text)(m, m.exports, require);
-  const { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen } = m.exports;
+  const { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen, Tutorial } = m.exports;
   const React = require('react'); const { createRoot } = require('react-dom/client'); const { act } = React;
   const text = () => document.body.textContent;
   const btn = label => [...document.querySelectorAll('button')].find(b => b.textContent.includes(label));
@@ -267,6 +267,27 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     window.innerWidth = origW; window.innerHeight = origH;
   }
 
+  console.log('\n── iOS: no Fullscreen API → continue button available immediately ──');
+  {
+    delete document.documentElement.requestFullscreen;
+    const origUA = window.navigator.userAgent;
+    Object.defineProperty(window.navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148', configurable: true });
+    const origW = window.innerWidth, origH = window.innerHeight;
+    window.innerWidth = 390; window.innerHeight = 844;   // portrait
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(MobileFullscreenGate)); });
+    const gate = () => document.querySelector('[data-testid="mobile-fullscreen-gate"]');
+    ok(!!gate(), 'the gate still shows on an iPhone in portrait');
+    ok(!document.querySelector('[data-testid="enter-fullscreen-btn"]'), 'no dead-end fullscreen button when the API does not exist at all');
+    const cont = document.querySelector('[data-testid="dismiss-no-fs-btn"]');
+    ok(!!cont && cont.textContent.includes('Tiếp tục chơi'), 'a "continue without fullscreen" button is offered right away');
+    await act(async () => { cont.click(); });
+    ok(!gate(), 'dismissing lets the iOS user play even while still in portrait');
+    Object.defineProperty(window.navigator, 'userAgent', { value: origUA, configurable: true });
+    window.innerWidth = origW; window.innerHeight = origH;
+  }
+
   console.log('\n── Card play spotlight & field spin setting ──');
   {
     AnimSettingsStore.reset();
@@ -431,6 +452,317 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     ok(!!document.querySelector(`[data-card-id="${firstDeckCard.id}"]`), 'search filters cards in Pile Line');
   }
 
+  console.log('\n── Debug Mode: ONE 🃏 deck-list button → every card with 🔍 + ✋ To Hand ──');
+  {
+    const gD = new Game('DBG3');
+    gD.addPlayer('p1', 'Alice', { isHost: true });
+    gD.addPlayer('p2', 'Bob', { isHost: false });
+    gD.updateSettings({ debugMode: true });
+    gD.startGame();
+    const sD = JSON.parse(JSON.stringify(gD.stateFor('p1')));
+    const sentD = [];
+    await act(async () => { root.render(React.createElement(GameBoard, { state: sD, playerId: 'p1', send: m => sentD.push(m), onLeave() {}, cardScale: 1.3, setCardScale() {} })); });
+    const dbgBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('🐛 DEBUG'));
+    ok(!!dbgBtn, 'DEBUG panel toggle visible when debug mode is on');
+    await act(async () => { dbgBtn.click(); });
+    ok(!text().includes('Top 10 deck cards'), 'the old top-10 chip wall is gone from the debug panel');
+    const openBtn = document.querySelector('[data-deck-picker-open]');
+    ok(!!openBtn && openBtn.textContent.includes(`(${sD.debugInfo.fullDeck.length})`), 'debug panel shows ONE deck-list button with the FULL deck count');
+    await act(async () => { openBtn.click(); });
+    const rows = [...document.querySelectorAll('[data-deck-row]')];
+    ok(rows.length === sD.debugInfo.fullDeck.length, 'picker lists EVERY card in the deck, not just the top 10');
+    ok(rows.every(r => r.querySelector('.zoom-btn') && r.querySelector('[data-take-card]')), 'every row has a 🔍 detail button and an ✋ To Hand button');
+    // Pick a card whose name is not a substring of any OTHER deck card name, so the
+    // search filter has exactly one matchable name regardless of the random shuffle.
+    const deckC = sD.debugInfo.fullDeck;
+    const uniq = deckC.filter(c => deckC.every(d => d === c || !d.name.toLowerCase().includes(c.name.toLowerCase())));
+    const target = uniq[Math.min(30, uniq.length - 1)];
+    const modal = document.querySelector('[data-deck-picker-modal]');
+    const dInput = modal.querySelector('input[placeholder^="Search by name"]');
+    await act(async () => { Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(dInput, target.name); dInput.dispatchEvent(new window.Event('input', { bubbles: true })); });
+    const shown = [...modal.querySelectorAll('[data-deck-row]')];
+    ok(shown.length >= 1 && shown.length < rows.length && shown.every(r => r.getAttribute('data-deck-row') === target.name), 'search narrows the deck list to the matching card');
+    await act(async () => { shown[0].querySelector('.zoom-btn').click(); });
+    ok(text().includes(target.description || 'No description'), '🔍 on a deck row opens the CardZoom detail');
+    const closeZoom = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Close');
+    await act(async () => { closeZoom.click(); });
+    const rowNow = [...document.querySelectorAll('[data-deck-row]')].find(r => r.getAttribute('data-deck-row') === target.name);
+    const takeBtnNow = rowNow.querySelector('[data-take-card]');
+    const takeId = takeBtnNow.getAttribute('data-take-card');
+    await act(async () => { takeBtnNow.click(); });
+    const msg = sentD.find(m => m.action === 'draw_specific');
+    ok(!!msg && msg.type === 'debug_action' && msg.payload.cardId === takeId && msg.payload.targetPlayerId === 'p1', '✋ To Hand sends draw_specific for that exact card into MY hand');
+    const takeBtn = [...document.querySelectorAll('[data-take-card]')].find(b => b.getAttribute('data-take-card') === takeId);
+    ok(!!takeBtn && takeBtn.disabled && takeBtn.textContent.includes('Taken'), 'the taken card locks to ✓ Taken after pressing it');
+  }
+
+  console.log('\n── Polyamorous Unicorn: drag the banner card onto a suggested target ──');
+  {
+    const mkPoly = () => {
+      const st = JSON.parse(JSON.stringify(state));
+      st.phase = 'action'; st.currentPlayer = 'p1';
+      st.players.p2.stable = [
+        { id: 'u2', name: 'Stealable Unitcorn', type: 'basic_unicorn', emoji: '🦄' },
+        { id: 'up2', name: 'Boring Upgradeorn', type: 'upgrade', emoji: '⬆️' },
+      ];
+      st.pendingEffect = { type: 'move_self_steal_unicorn', playerId: 'p1', sourceCardId: 'poly1', sourceName: 'Polyamorous Unicorn', sourceType: 'magic' };
+      return st;
+    };
+    const sentP = [];
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(GameBoard, { state: mkPoly(), playerId: 'p1', send: m => sentP.push(m), onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    const panel = () => document.querySelector('[data-stable-pid="p2"]');
+    ok(panel().className.includes('stable-target-highlight'), 'step 1: Bob\'s stable (has a Unicorn) glows as the suggested target');
+    ok(text().includes('drag this card onto a Unicorn in a glowing stable'), 'the prompt tells me I can drag');
+    const srcEl = document.querySelector('[data-pending-src]');
+    ok(!!srcEl, 'the Polyamorous card face in the banner is the drag handle');
+    const unicornEl = () => document.querySelector('[data-card-id="u2"]');
+    const upgradeEl = () => document.querySelector('[data-card-id="up2"]');
+    const shell = el => el ? el.closest('.stable-card-shell') : null;
+    document.elementFromPoint = () => unicornEl();
+    await act(async () => { srcEl.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 500 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 140, clientY: 120 })); });
+    ok(shell(unicornEl()) && shell(unicornEl()).className.includes('drag-target-card'), 'while dragging: only the stealable Unicorn pulses green');
+    ok(shell(upgradeEl()) && shell(upgradeEl()).className.includes('drag-dim'), 'the Upgrade dims — not a legal steal');
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 120 })); });
+    const msg = sentP.find(m => m.type === 'resolve_effect');
+    ok(!!msg && msg.extra?.targetPlayerId === 'p2' && msg.extra?.targetCardId === 'u2', 'dropping on the Unicorn resolves move + steal in ONE message');
+
+    // panel-only drop (not on a card) = pick the player, step 2 hint follows
+    const sentQ = [];
+    await act(async () => { root.render(React.createElement(GameBoard, { state: mkPoly(), playerId: 'p1', send: m => sentQ.push(m), onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    document.elementFromPoint = () => panel();
+    const src2 = document.querySelector('[data-pending-src]');
+    await act(async () => { src2.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 500 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 140, clientY: 120 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 120 })); });
+    ok(sentQ.length === 0, 'dropping on the panel itself does not resolve yet');
+    ok(text().includes("Click a unicorn in Bob's stable to STEAL it (required)"), 'panel drop picks the player: step 2 hint appears');
+
+    // a stable with nothing to steal is NOT suggested (fresh mount: no leftover picked target)
+    const st3 = mkPoly();
+    st3.players.p2.stable = [{ id: 'up2', name: 'Boring Upgradeorn', type: 'upgrade', emoji: '⬆️' }];
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(GameBoard, { state: st3, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    ok(!document.querySelector('[data-stable-pid="p2"]').className.includes('stable-target-highlight'), 'a stable with no Unicorn to steal is not glowing-suggested');
+  }
+
+  console.log('\n── Every "choose a player" prompt accepts dragging the banner card ──');
+  {
+    const mkPick = (pe, stable2) => {
+      const st = JSON.parse(JSON.stringify(state));
+      st.phase = 'action'; st.currentPlayer = 'p1';
+      st.players.p2.stable = stable2 || [{ id: 'u2', name: 'Some Unitcorn', type: 'basic_unicorn', emoji: '🦄' }];
+      st.pendingEffect = pe;
+      return st;
+    };
+    const dragTo = async (src, el) => {
+      document.elementFromPoint = () => el;
+      await act(async () => { src.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 500 })); });
+      await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 140, clientY: 120 })); });
+      await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 120 })); });
+    };
+    const remount = async (st, sink) => {
+      await act(async () => { root.unmount(); });
+      document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+      await act(async () => { root.render(React.createElement(GameBoard, { state: st, playerId: 'p1', send: m => sink.push(m), onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    };
+
+    // Officer Hornie: pick a player → their panel glows, dragging onto ANY card of theirs picks them
+    const sentO = [];
+    await remount(mkPick({ type: 'choose_opponent_pull_random', playerId: 'p1', lookAndTake: true, sourceCardId: 'off1', sourceName: 'Officer Hornie', sourceType: 'basic_unicorn' }), sentO);
+    ok(document.querySelector('[data-stable-pid="p2"]').className.includes('stable-target-highlight'), 'Officer Hornie: Bob\'s stable is suggested');
+    ok(!document.querySelector('[data-stable-pid="p1"]').className.includes('stable-target-highlight'), 'my own stable is not a legal pick');
+    ok(text().includes('drag this card onto their stable'), 'the prompt mentions dragging');
+    await dragTo(document.querySelector('[data-pending-src]'), document.querySelector('[data-card-id="u2"]'));
+    ok(sentO.length === 1 && sentO[0].type === 'resolve_effect' && sentO[0].extra?.targetPlayerId === 'p2' && !sentO[0].extra?.targetCardId,
+      'dropping on his card picks the PLAYER (one message, no card id) — same as his button');
+
+    // Same for the other player-pick families
+    for (const [label, pe] of [
+      ['Annoying Flying Unicorn', { type: 'choose_opponent_discard', playerId: 'p1', amount: 1, sourceCardId: 'afu1', sourceName: 'Annoying Flying Unicorn', sourceType: 'magic' }],
+      ['Not-So-Secret Santacorn', { type: 'give_card_to_player', playerId: 'p1', sourceCardId: 'san1', sourceName: 'Not-So-Secret Santacorn', sourceType: 'magic', card: { id: 'gc1', name: 'Gift', type: 'upgrade', emoji: '🎁' } }],
+      ['A Cute Attack', { type: 'destroy_three_add_three_babies', playerId: 'p1', sourceCardId: 'cut1', sourceName: 'A Cute Attack', sourceType: 'magic' }],
+    ]) {
+      const sent = [];
+      await remount(mkPick(pe), sent);
+      ok(document.querySelector('[data-stable-pid="p2"]').className.includes('stable-target-highlight'), `${label}: target player\'s stable is suggested`);
+      await dragTo(document.querySelector('[data-pending-src]'), document.querySelector('[data-stable-pid="p2"]'));
+      ok(sent.length === 1 && sent[0].type === 'resolve_effect' && sent[0].extra?.targetPlayerId === 'p2', `${label}: panel drop picks the player`);
+    }
+
+    // Regression: CARD-target effects still never fire on a bare panel drop
+    const sentC = [];
+    await remount(mkPick({ type: 'choose_destroy', playerId: 'p1', sourceCardId: 'cd1', sourceName: 'Some Destroyer', sourceType: 'magic' }), sentC);
+    await dragTo(document.querySelector('[data-pending-src]'), document.querySelector('[data-stable-pid="p2"]'));
+    ok(sentC.length === 0, 'choose_destroy: dropping on the empty panel does nothing — only CARDS are legal there');
+
+    // One visual standard for every drag: valid-but-not-hovered pulses, hovered becomes armed
+    const sentV = [];
+    await remount(mkPick({ type: 'choose_opponent_pull_random', playerId: 'p1', lookAndTake: true, sourceCardId: 'off1', sourceName: 'Officer Hornie', sourceType: 'basic_unicorn' }), sentV);
+    const srcV = document.querySelector('[data-pending-src]');
+    document.elementFromPoint = () => document.querySelector('[data-stable-pid="p2"]');
+    await act(async () => { srcV.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 500 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 140, clientY: 120 })); });
+    {
+      const p2 = document.querySelector('[data-stable-pid="p2"]');
+      ok(p2.className.includes('drag-target-panel') && p2.className.includes('drop-armed'), 'hovered player panel: drag-target-panel + drop-armed (green)');
+      ok(!document.querySelector('[data-card-id="u2"]').closest('.stable-card-shell').className.includes('drag-target-card'), 'no card pulses — the PLAYER is the target here');
+    }
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 120 })); });
+    ok(!document.querySelector('[data-stable-pid="p2"]').className.includes('drag-target-panel'), 'the armed glow clears after release');
+    const sentW = [];
+    await remount(mkPick({ type: 'choose_destroy', playerId: 'p1', sourceCardId: 'cd1', sourceName: 'Some Destroyer', sourceType: 'magic' }), sentW);
+    const srcW = document.querySelector('[data-pending-src]');
+    document.elementFromPoint = () => document.querySelector('[data-card-id="u2"]');
+    await act(async () => { srcW.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 500 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 140, clientY: 120 })); });
+    ok(document.querySelector('[data-card-id="u2"]').closest('.stable-card-shell').className.includes('drop-armed'), 'hovered legal card: drag-target-card + drop-armed (green)');
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 120 })); });
+  }
+
+  console.log('\n── targetType-aware suggestions: STEAL an Upgrade means ONLY Upgrades ──');
+  {
+    const mkTT = (pe, stable3) => {
+      const st = JSON.parse(JSON.stringify(state));
+      st.phase = 'action'; st.currentPlayer = 'p1';
+      st.players.p2.stable = [
+        { id: 'up2', name: 'Useful Upgradeorn', type: 'upgrade', emoji: '⬆️' },
+        { id: 'u2', name: 'Plain Unitcorn', type: 'basic_unicorn', emoji: '🦄' },
+      ];
+      st.players.p3 = JSON.parse(JSON.stringify(st.players.p2));
+      st.players.p3.id = 'p3'; st.players.p3.name = 'Cara'; st.players.p3.stable = stable3;
+      st.playerOrder = [...st.playerOrder, 'p3'];
+      st.pendingEffect = pe;
+      return st;
+    };
+    const dragTT = async (src, sel) => {
+      // re-query at each step: React may rebuild nodes between renders, and a stale
+      // detached element makes closest() return null inside hitTest.
+      document.elementFromPoint = () => document.querySelector(sel);
+      await act(async () => { src.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 500 })); });
+      await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 140, clientY: 120 })); });
+      await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 120 })); });
+    };
+    const remountTT = async (st, sink) => {
+      await act(async () => { root.unmount(); });
+      document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+      await act(async () => { root.render(React.createElement(GameBoard, { state: st, playerId: 'p1', send: m => sink.push(m), onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    };
+    const shellOf = cid => document.querySelector(`[data-card-id="${cid}"]`)?.closest('.stable-card-shell');
+
+    // Alluring Narwhal: choose_steal with targetType 'upgrade'
+    const sentN = [];
+    await remountTT(mkTT({ type: 'choose_steal', playerId: 'p1', targetType: 'upgrade', optional: true, sourceCardId: 'all1', sourceName: 'Alluring Narwhal', sourceType: 'magical_unicorn' },
+      [{ id: 'u3', name: 'Lone Unitcorn', type: 'basic_unicorn', emoji: '🦄' }]), sentN);
+    ok(text().includes("Click an Upgrade card in an opponent's stable to STEAL it"), 'the prompt names the Upgrade restriction instead of "any card"');
+    ok(document.querySelector('[data-stable-pid="p2"]').className.includes('stable-target-highlight'), 'Bob\'s stable (has an Upgrade) is suggested');
+    ok(!document.querySelector('[data-stable-pid="p3"]').className.includes('stable-target-highlight'), 'Cara\'s stable (NO Upgrade) is not suggested at all');
+    const srcN = document.querySelector('[data-pending-src]');
+    document.elementFromPoint = () => document.querySelector('[data-card-id="u2"]');
+    await act(async () => { srcN.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 500 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 140, clientY: 120 })); });
+    ok(shellOf('up2').className.includes('drag-target-card'), 'during drag: the Upgrade pulses as a legal steal');
+    ok(!shellOf('u2').className.includes('drag-target-card') && shellOf('u2').className.includes('drag-dim'), 'during drag: the Unicorn is dimmed — wrong card type');
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 120 })); });
+    ok(sentN.length === 0, 'dropping on the WRONG-type Unicorn sends nothing');
+    await dragTT(document.querySelector('[data-pending-src]'), '[data-card-id="up2"]');
+    ok(sentN.length === 1 && sentN[0].type === 'resolve_effect' && sentN[0].extra?.targetPlayerId === 'p2' && sentN[0].extra?.targetCardId === 'up2',
+      'dropping on the Upgrade resolves the steal');
+
+    // choose_destroy with targetType 'upgrade' (destroy_skip_action, game.js:971)
+    const sentD2 = [];
+    await remountTT(mkTT({ type: 'choose_destroy', playerId: 'p1', targetType: 'upgrade', sourceCardId: 'dsa1', sourceName: 'Destructive Upgrade', sourceType: 'upgrade' },
+      [{ id: 'up3', name: 'Cara Upgradeorn', type: 'upgrade', emoji: '⬆️' }]), sentD2);
+    ok(text().includes('Click an Upgrade card in any stable to DESTROY it'), 'destroy prompt names the Upgrade restriction');
+    const srcD = document.querySelector('[data-pending-src]');
+    document.elementFromPoint = () => document.querySelector('[data-card-id="u2"]');
+    await act(async () => { srcD.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 500 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 140, clientY: 120 })); });
+    ok(!shellOf('u2').className.includes('drag-target-card') && shellOf('up2').className.includes('drag-target-card'), 'destroy: only Upgrade cards glow');
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 120 })); });
+    ok(sentD2.length === 0, 'destroy: dropping on a Unicorn (wrong type) sends nothing');
+
+    // onlyPlayerId (Fire and Brimstone-style per-opponent queues, game.js:2724)
+    await remountTT(mkTT({ type: 'choose_destroy', playerId: 'p1', targetType: 'unicorn', onlyPlayerId: 'p3', sourceCardId: 'fb1', sourceName: 'Fire and Brimstone', sourceType: 'instant' },
+      [{ id: 'u3', name: 'Lone Unitcorn', type: 'basic_unicorn', emoji: '🦄' }]), []);
+    ok(text().includes("in Cara's stable to DESTROY it"), 'per-opponent destroy names that player');
+    ok(document.querySelector('[data-stable-pid="p3"]').className.includes('stable-target-highlight'), 'only the forced opponent glows');
+    ok(!document.querySelector('[data-stable-pid="p2"]').className.includes('stable-target-highlight'), 'the other player\'s stable is not suggested');
+
+    // Regression: choose_destroy WITHOUT targetType still suggests every card
+    const sentAll = [];
+    await remountTT(mkTT({ type: 'choose_destroy', playerId: 'p1', sourceCardId: 'cd1', sourceName: 'Some Destroyer', sourceType: 'magic' },
+      [{ id: 'u3', name: 'Lone Unitcorn', type: 'basic_unicorn', emoji: '🦄' }]), sentAll);
+    const srcAll = document.querySelector('[data-pending-src]');
+    document.elementFromPoint = () => document.querySelector('[data-card-id="u2"]');
+    await act(async () => { srcAll.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 500 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 140, clientY: 120 })); });
+    ok(shellOf('u2').className.includes('drag-target-card') && shellOf('up2').className.includes('drag-target-card'), 'no targetType: every card still glows as before');
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 120 })); });
+    ok(sentAll.length === 1 && sentAll[0].extra?.targetCardId === 'u2', 'and the drop resolves');
+  }
+
+  console.log('\n── Hand-pick prompts (Neigh, Motherfucker! discard): drag the banner card onto a hand card ──');
+  {
+    const mkHand = (pe) => {
+      const st = JSON.parse(JSON.stringify(state));
+      st.phase = 'action'; st.currentPlayer = 'p1';
+      st.players.p1.hand = [
+        { id: 'h1', name: 'Tossable Upgradeorn', type: 'upgrade', emoji: '⬆️', effect: { type: 'draw_two_cards' }, description: 'x' },
+        { id: 'h2', name: 'Another Instant', type: 'instant', emoji: '⚡', effect: { type: 'draw_extra_turn' }, description: 'y' },
+      ];
+      st.pendingEffect = pe;
+      return st;
+    };
+    const remountH = async (st, sink) => {
+      await act(async () => { root.unmount(); });
+      document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+      await act(async () => { root.render(React.createElement(GameBoard, { state: st, playerId: 'p1', send: m => sink.push(m), onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    };
+    const sentH = [];
+    await remountH(mkHand({ type: 'discard_choice', playerId: 'p1', amount: 1, source: 'Neigh, Motherfucker!', sourceCardId: 'nmf1', sourceType: 'instant' }), sentH);
+    ok(!!document.querySelector('[data-pending-src]'), 'the MF! banner card is a drag handle for the discard prompt');
+    ok(document.querySelectorAll('.hand-pick-ready').length === 2, 'both hand cards pulse as legal picks');
+    ok(text().includes('drag this card onto it'), 'the prompt mentions dragging');
+    const srcH = document.querySelector('[data-pending-src]');
+    document.elementFromPoint = () => document.querySelector('[data-card-id="h1"]');
+    await act(async () => { srcH.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 100 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 120, clientY: 500 })); });
+    {
+      const wrap = document.querySelector('[data-card-id="h1"]').closest('.hand-pick-drag');
+      ok(!!wrap && wrap.className.includes('drop-armed'), 'hovering a hand card with the banner card arms it green');
+    }
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 120, clientY: 500 })); });
+    {
+      const unlocked = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Discard Selected Card'));
+      ok(sentH.length === 0 && unlocked && !unlocked.disabled, 'dropping picks the card (like clicking it) — the confirm button unlocks');
+    }
+    const btn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Discard Selected Card'));
+    await act(async () => { btn.click(); });
+    ok(sentH.length === 1 && sentH[0].type === 'resolve_effect' && sentH[0].selectedCardIds.join() === 'h1', 'confirming discards exactly the dropped card');
+
+    // reverse direction still works: drag a hand card onto the banner
+    const sentH2 = [];
+    await remountH(mkHand({ type: 'discard_choice', playerId: 'p1', amount: 1, source: 'Neigh, Motherfucker!', sourceCardId: 'nmf1', sourceType: 'instant' }), sentH2);
+    const cardH2 = document.querySelector('[data-card-id="h2"]');
+    document.elementFromPoint = () => document.querySelector('[data-pending-banner]');
+    await act(async () => { cardH2.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 120, clientY: 500 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 100, clientY: 100 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 100, clientY: 100 })); });
+    {
+      const unlocked = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Discard Selected Card'));
+      ok(sentH2.length === 0 && unlocked && !unlocked.disabled, 'hand-card → banner drop also picks the card');
+    }
+
+    // a HYBRID effect's step 2 (discard already done) must NOT switch back to hand-picking
+    await remountH(mkHand({ type: 'discard_then_steal', playerId: 'p1', discardDone: true, sourceCardId: 'dts1', sourceName: 'Copycat Unicorn', sourceType: 'magical_unicorn' }), []);
+    ok(document.querySelectorAll('.hand-pick-ready').length === 0, 'after discardDone the hand is not suggested anymore');
+    ok(!document.querySelector('[data-pending-banner] .hand-pick-ready'), 'banner drag stays a stable-card drag in that step');
+  }
+
   console.log('\n── Dev Toolkit ──');
   {
     ok(DevStore.unlocked() === false, 'Dev Toolkit starts locked (no sessionStorage flag)');
@@ -574,6 +906,30 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     ok(!!wrap('pv3') && wrap('pv3').className.includes('drag-dim'), 'the Downgrade dims (not a legal sacrifice)');
     await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 320, clientY: 150 })); });
     ok(!document.querySelector('.drag-target-card') && !document.querySelector('.drag-dim'), 'glow and dim clear after release');
+  }
+
+  console.log('\n── Pending banner shows the source card\'s description under the prompt ──');
+  {
+    const st = JSON.parse(JSON.stringify(state));
+    st.phase = 'action'; st.currentPlayer = 'p1';
+    st.pendingEffect = { type: 'from_discard_pick', playerId: 'p1', options: [], sourceCard: { id: 'dd1', name: 'Dumpster Diving Unicorn', type: 'magical_unicorn', emoji: '🪣', description: 'When this card enters your Stable, you may add a card from the discard pile to your hand.' } };
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(GameBoard, { state: st, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    const desc = document.querySelector('[data-pending-src-desc]');
+    ok(!!desc && desc.textContent.includes('you may add a card from the discard pile to your hand'), 'the prompt text is followed by the source card\'s full description');
+    // sourceCardId-only effects: description is enriched from a visible copy of the card
+    const st2 = JSON.parse(JSON.stringify(st));
+    st2.pendingEffect = { type: 'discard_choice', playerId: 'p1', amount: 1, sourceCardId: 'in-stable-1' };
+    st2.players.p2.stable = [{ id: 'in-stable-1', name: 'Annoying Flying Unicorn', type: 'magical_unicorn', emoji: '🪽', description: 'Each time it is NEIGHed, DRAW 2 cards.' }];
+    await act(async () => { root.render(React.createElement(GameBoard, { state: st2, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    const desc2 = document.querySelector('[data-pending-src-desc]');
+    ok(!!desc2 && desc2.textContent.includes('DRAW 2 cards'), 'a sourceCardId-only effect gets its description from a copy of the card on the board');
+    // no source card at all → no description line
+    const st3 = JSON.parse(JSON.stringify(st));
+    st3.pendingEffect = { type: 'end_discard', playerId: 'p1', amount: 2 };
+    await act(async () => { root.render(React.createElement(GameBoard, { state: st3, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    ok(!document.querySelector('[data-pending-src-desc]'), 'hand-limit discard with no source card shows no description line');
   }
 
   console.log('\n── Drag: downgrade payment lights only Upgrades/Downgrades ──');
@@ -875,6 +1231,259 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     await act(async () => { await new Promise(r => setTimeout(r, 2400)); });
     ok(calls === before, 'once loaded, no endless re-fetching');
     global.fetch = window.fetch = async () => ({ ok: true, json: async () => manifest });
+  }
+
+  console.log('\n── Drag a 🙅 Neigh from your hand onto the Neigh banner to play it ──');
+  {
+    const neighHand = () => [
+      { id: 'nv1', name: 'Neigh', type: 'instant', emoji: '🙅', description: 'Neigh that card.', effect: { type: 'neigh' } },
+      { id: 'nv2', name: 'Super Neigh', type: 'instant', emoji: '🙅', description: 'Super neigh.', effect: { type: 'neigh', super: true } },
+      { id: 'pl1', name: 'Magic Horn', type: 'magic', emoji: '✨', description: 'Not a neigh.', effect: { type: 'draw_cards', count: 1 } },
+    ];
+    const mountNeigh = async (mut, sent) => {
+      await act(async () => { root.unmount(); });
+      document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+      const st = JSON.parse(JSON.stringify(state));
+      st.players.p1.hand = neighHand();
+      st.neighWindow = false; st.superNeighWindow = false; st.neighBlocked = false;
+      st.pendingCard = { id: 'pc1', name: 'Rainbow Aura Upgrade', type: 'upgrade', emoji: '🌈', description: '', effect: { type: 'upgrade_a_unicorn' } };
+      st.pendingCardPlayerId = 'p2'; st.currentPlayer = 'p2';
+      Object.assign(st, mut);
+      await act(async () => { root.render(React.createElement(GameBoard, { state: st, playerId: 'p1', send: m => sent.push(m), onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    };
+    const banner = () => document.querySelector('[data-neigh-banner]');
+    const glowIds = () => [...document.querySelectorAll('.neigh-ready .game-card')].map(el => el.getAttribute('data-card-id')).sort();
+    const dragOntoBanner = async (cid) => {
+      const wrap = document.querySelector(`[data-card-id="${cid}"]`).closest('.hand-grid > div');
+      document.elementFromPoint = () => banner();
+      await act(async () => { wrap.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 500 })); });
+      await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 140, clientY: 120 })); });
+      const glowing = !!banner() && banner().className.includes('drag-target-panel');
+      const armed = !!banner() && banner().className.includes('drop-armed');
+      await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 120 })); });
+      delete document.elementFromPoint;
+      return { glowing, armed };
+    };
+
+    const sent = [];
+    await mountNeigh({ neighWindow: true }, sent);
+    ok(!!banner() && text().includes('Bob is playing'), 'the Neigh banner is up while Bob resolves a card');
+    ok(JSON.stringify(glowIds()) === '["nv1","nv2"]', 'both Neigh cards in hand pulse green, the Magic card stays dark');
+    const r1 = await dragOntoBanner('nv1');
+    ok(r1.glowing && r1.armed, 'the Neigh banner pulses green while a Neigh drag is over it');
+    ok(sent.some(m => m.type === 'play_neigh' && m.cardId === 'nv1'), 'dropping the Neigh on the banner plays exactly that card');
+    ok(!banner().className.includes('drop-armed'), 'the banner glow clears after release');
+
+    const sent2 = [];
+    await mountNeigh({ neighWindow: false, superNeighWindow: true, superNeighPlayerId: 'p2',
+      superNeighCard: { id: 'nc1', name: 'Neigh', type: 'instant', emoji: '🙅', description: '', effect: { type: 'neigh' } } }, sent2);
+    ok(!!banner() && text().includes('Neighed'), 'the Neigh-war banner is up');
+    ok(JSON.stringify(glowIds()) === '["nv1","nv2"]', 'Neigh cards glow during the Neigh-war window too');
+    const r2 = await dragOntoBanner('nv2');
+    ok(r2.glowing, 'the Neigh-war banner accepts the drag');
+    ok(sent2.some(m => m.type === 'play_neigh' && m.cardId === 'nv2'), 'dropping Super Neigh on the war banner plays it');
+
+    const sent3 = [];
+    await mountNeigh({ neighWindow: true, neighBlocked: true }, sent3);
+    ok(glowIds().length === 0 && text().includes('Ginormous'), 'Ginormous Unicorn: nothing glows, no drag offer');
+    const r3 = await dragOntoBanner('nv1');
+    ok(!r3.glowing && !sent3.some(m => m.type === 'play_neigh'), 'a blocked Neigh drag lands on a dead banner');
+
+    const sent4 = [];
+    await mountNeigh({ neighWindow: false, superNeighWindow: true, superNeighPlayerId: 'p2',
+      superNeighCard: { id: 'nc2', name: 'Super Neigh', type: 'instant', emoji: '🙅', description: '', effect: { type: 'neigh', super: true } } }, sent4);
+    ok(glowIds().length === 0, 'a Super Neigh on top of the chain cannot be Neighed — no glow');
+    const r4 = await dragOntoBanner('nv1');
+    ok(!r4.glowing && !sent4.some(m => m.type === 'play_neigh'), 'dropping onto that banner does nothing');
+
+    const sent5 = [];
+    await mountNeigh({ neighWindow: true, pendingCardPlayerId: 'p1' }, sent5);
+    ok(glowIds().length === 0, 'my own card: I never get a Neigh drop offer on it');
+
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(GameBoard, { state, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+  }
+
+  console.log('\n── Panel sizes survive a reload (hand width · stable height · board zoom %) ──');
+  {
+    const stR = JSON.parse(JSON.stringify(state)); stR.currentPlayer = 'p1'; stR.pendingEffect = null;
+    const mountR = async (mutLS) => {
+      await act(async () => { root.unmount(); });
+      document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+      if (mutLS) mutLS();
+      await act(async () => { root.render(React.createElement(GameBoard, { state: stR, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    };
+    localStorage.clear();
+    await mountR();
+    // hand width: drag it, then "reload" → the dragged width comes back
+    const hside = () => document.querySelector('.game-board-sidebar');
+    const hhand = () => hside().querySelector('.hand-resize-handle');
+    await act(async () => { hhand().dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, clientX: 500, button: 0 })); });
+    await act(async () => { hhand().dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 420 })); });
+    await act(async () => { hhand().dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true })); });
+    const wDragged = parseInt(hside().style.width, 10);
+    ok(localStorage.getItem('uu_hand_width') === String(wDragged), 'dragging the divider stores the width', localStorage.getItem('uu_hand_width'));
+    await mountR();   // reload
+    ok(hside().style.width === wDragged + 'px', 'the dragged hand-divider width survives the reload', hside().style.width);
+
+    // stable height: set it through localStorage (as the grip would), reload → panel is that tall and scrolls
+    await mountR(() => localStorage.setItem('uu_stable_h', '380'));
+    const swrap = () => document.querySelector('.stable-collapse-wrap');
+    ok(swrap().style.height === '380px' && swrap().style.overflowY === 'auto', 'a saved stable height is re-applied after reload', swrap().style.height);
+
+    // board zoom %: same story via localStorage
+    const zbtn = () => [...document.querySelectorAll('button')].find(b => (b.getAttribute('title') || '').startsWith('Zoom this board'));
+    ok(!!zbtn(), 'a Zoom-this-board button exists');
+    await act(async () => { zbtn().click(); });
+    ok(!!document.querySelector('.board-zoom-overlay') && text().includes('100%'), 'board zoom opens at the stored 100%', localStorage.getItem('uu_board_zoom'));
+    const plus = () => [...document.querySelectorAll('.board-zoom-overlay button')].find(b => b.textContent === '➕');
+    await act(async () => { plus().click(); });
+    ok(text().includes('120%') && localStorage.getItem('uu_board_zoom') === '1.2', '➕ bumps the zoom and stores it', localStorage.getItem('uu_board_zoom'));
+    await mountR();   // reload
+    await act(async () => { zbtn().click(); });
+    ok(text().includes('120%'), 'the board zoom % survives the reload', localStorage.getItem('uu_board_zoom'));
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(GameBoard, { state: stR, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+  }
+
+  console.log('\n── Own-stable height grip: drag to resize, double-click resets to auto ──');
+  {
+    localStorage.clear();
+    const stS = JSON.parse(JSON.stringify(state)); stS.currentPlayer = 'p1'; stS.pendingEffect = null;
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(GameBoard, { state: stS, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    const grip = () => document.querySelector('[data-stable-resize]');
+    const wrap = () => document.querySelector('.stable-collapse-wrap');
+    ok(!!grip() && grip().getAttribute('role') === 'separator' && grip().getAttribute('aria-orientation') === 'horizontal', 'the open stable has a horizontal height-grip');
+    ok(!wrap().style.height, 'no inline height while still auto');
+    // jsdom reports clientHeight 0 → the baseline is the 220px fallback; dragging 100px UP adds 100px
+    await act(async () => { grip().dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, clientY: 400, button: 0 })); });
+    await act(async () => { grip().dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientY: 300 })); });
+    ok(wrap().style.height === '320px' && wrap().style.overflowY === 'auto', 'dragging the grip 100px up makes the panel 100px taller', wrap().style.height);
+    ok(localStorage.getItem('uu_stable_h') === '320', 'the chosen stable height is stored');
+    await act(async () => { grip().dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true })); });
+    const kStable = async k => { await act(async () => { grip().dispatchEvent(new window.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); }); };
+    await kStable('ArrowUp');
+    ok(wrap().style.height === '340px', '↑ adds 20px', wrap().style.height);
+    await kStable('Home');
+    ok(wrap().style.height === '120px', 'Home → minimum height');
+    await kStable('End');
+    ok(parseInt(wrap().style.height, 10) >= 600, 'End → as tall as the window allows');
+    await act(async () => { grip().dispatchEvent(new window.MouseEvent('dblclick', { bubbles: true })); });
+    ok(!wrap().style.height && localStorage.getItem('uu_stable_h') === null, 'double-click resets to auto height and forgets it');
+    // collapsed stable: no grip, and a stored height must not fight the 40px collapse
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    const stC = JSON.parse(JSON.stringify(stS)); stC.currentPlayer = 'p2'; stC.pendingEffect = null;
+    await act(async () => { root.render(React.createElement(GameBoard, { state: stC, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    ok(wrap().className.includes('collapsed') && !grip(), 'a collapsed stable shows no height grip');
+    localStorage.setItem('uu_stable_h', '350');
+    const stC2 = JSON.parse(JSON.stringify(stC)); stC2.currentPlayer = 'p1';
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(GameBoard, { state: stC2, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    ok(document.querySelector('.stable-collapse-wrap').style.height === '350px', 'stored height applies when the panel is open on my turn');
+    const togBtn = () => [...document.querySelectorAll('button')].find(b => /[▲▼]/.test(b.textContent));
+    await act(async () => { togBtn().click(); });   // collapse manually
+    ok(document.querySelector('.stable-collapse-wrap').className.includes('collapsed') && !document.querySelector('.stable-collapse-wrap').style.height, 'collapsing drops the inline height so the 40px strip still works');
+    localStorage.clear();
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(GameBoard, { state, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+  }
+
+  console.log('\n── Tutorial: menu → simulated board → click & drag practice → Neigh war ──');
+  {
+    let closed = 0;
+    const mountTut = async () => {
+      await act(async () => { root.unmount(); });
+      document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+      await act(async () => { root.render(React.createElement(Tutorial, { onClose: () => closed++ })); });
+    };
+    localStorage.clear();
+    await mountTut();
+    const ov = () => document.querySelector('[data-tut-overlay]');
+    ok(!!ov() && !!document.querySelector('[data-tut-menu]'), 'tutorial opens on the chapter menu');
+    ok(text().includes('Luật chơi nhanh') && text().includes('Các loại lá bài') && text().includes('Cách chơi bài') && text().includes('Neigh') && text().includes('Hiệu ứng & sự kiện'), 'menu covers rules, card types, interface, play, neigh, events');
+    const openC = async label => { await act(async () => { [...ov().querySelectorAll('.tut-menu-card')].find(b => b.textContent.includes(label)).click(); }); };
+    const navBtn = l => [...document.querySelectorAll('[data-tut-nav] button')].find(b => b.textContent.includes(l));
+
+    // practice board (click mode): wrong card hints, right card lands the unicorn
+    await openC('Cách chơi bài');
+    ok(!!ov().querySelector('[data-tut-board]') && text().includes('LƯỢT MÌNH'), 'practice chapter renders the simulated board');
+    ok(!!navBtn('Tiếp'), 'intro step is navigated with Tiếp');
+    await act(async () => { navBtn('Tiếp').click(); });
+    ok(!!ov().querySelector('[data-tzone="own"]') && !!ov().querySelector('[data-tzone="opp"]'), 'board exposes own + opponent drop zones');
+    ok(!navBtn('Tiếp'), 'drill steps have no Tiếp — the action itself must be performed');
+    await act(async () => { ov().querySelector('[data-tut-hand="tu-blast"]').click(); });
+    await act(async () => { ov().querySelector('[data-tzone="own"]').click(); });
+    ok(!!ov().querySelector('[data-tut-bad]') && text().includes('chưa dùng được'), 'wrong card on the right zone gets a hint, no advance');
+    await act(async () => { ov().querySelector('[data-tut-hand="tu-ub1"]').click(); });
+    ok(!!ov().querySelector('[data-tzone="own"].tut-zone-hl'), 'with the right card picked, the valid zone pulses');
+    await act(async () => { ov().querySelector('[data-tzone="own"]').click(); });
+    ok(!!ov().querySelector('[data-tut-toast]'), 'correct move gets the 👍 feedback');
+    await act(async () => { await new Promise(r => setTimeout(r, 750)); });
+    ok(!!ov().querySelector('[data-tzone="own"] [data-card-id="tu-ub1"]'), 'the unicorn actually landed in the practice stable');
+    ok(text().includes('Rainbow Aura'), 'step advanced to the Upgrade drill on its own');
+
+    // drag mode on the SAME board: pick up the upgrade, drop it onto the unicorn card
+    await act(async () => { ov().querySelector('[data-tut-mode] button[aria-pressed="false"]').click(); });
+    ok(localStorage.getItem('uu_tut_mode') === 'drag', 'the click/drag toggle is remembered');
+    document.elementFromPoint = () => ov().querySelector('[data-tzone="own"] [data-card-id="tu-ub1"]');
+    await act(async () => { ov().querySelector('[data-tut-hand="tu-upg"]').dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, clientX: 120, clientY: 420, button: 0 })); });
+    ok(!!document.querySelector('.tut-ghost'), 'a ghost card follows the drag');
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { clientX: 150, clientY: 300 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { clientX: 150, clientY: 300 })); });
+    delete document.elementFromPoint;
+    await act(async () => { await new Promise(r => setTimeout(r, 750)); });
+    ok(!document.querySelector('.tut-ghost') && !!ov().querySelector('[data-tzone="own"] [data-card-id="tu-upg"]'), 'drag-drop onto the unicorn attached the Upgrade');
+
+    // Neigh chapter: banner is a drop zone, neigh → super-neigh chain plays out
+    await act(async () => { [...ov().querySelectorAll('button')].find(b => b.textContent.includes('🏠')).click(); });
+    await openC('Lá bài Neigh');
+    ok(!!ov().querySelector('[data-tzone="banner"]') && text().includes('Bob'), 'the simulated Neigh banner shows who is playing what');
+    await act(async () => { ov().querySelector('[data-tut-mode] button[aria-pressed="false"]').click(); });  // back to click
+    await act(async () => { navBtn('Tiếp').click(); });
+    await act(async () => { ov().querySelector('[data-tut-hand="tu-neigh"]').click(); });
+    await act(async () => { ov().querySelector('[data-tzone="banner"]').click(); });
+    await act(async () => { await new Promise(r => setTimeout(r, 750)); });
+    ok(text().includes('SUPER NEIGH'), 'the Neigh blocked Bob and escalated to his Super Neigh');
+    await act(async () => { navBtn('Tiếp').click(); });
+    await act(async () => { ov().querySelector('[data-tut-hand="tu-sneigh"]').click(); });
+    await act(async () => { ov().querySelector('[data-tzone="banner"]').click(); });
+    await act(async () => { await new Promise(r => setTimeout(r, 750)); });
+    ok(text().includes('chặn vĩnh viễn'), 'Super Neigh wins the chain and the chapter concludes');
+
+    // interface chapter: the spotlight walks region by region
+    await act(async () => { [...ov().querySelectorAll('button')].find(b => b.textContent.includes('🏠')).click(); });
+    await openC('Thành phần giao diện');
+    ok(!!ov().querySelector('.tut-region.tut-spot[data-tut-region="banner"]') && ov().querySelectorAll('.tut-spot').length === 1, 'first UI region is spotlighted alone');
+    await act(async () => { navBtn('Sau').click(); });
+    ok(ov().querySelector('[data-tut-mock]').getAttribute('data-tut-act') === 'hand', 'stepping moves the spotlight to the hand');
+
+    // events chapter: ▶ Chạy thử runs the live demo
+    await act(async () => { [...ov().querySelectorAll('button')].find(b => b.textContent.includes('🏠')).click(); });
+    await openC('Hiệu ứng & sự kiện');
+    await act(async () => { ov().querySelector('[data-tut-event="cast"] button').click(); });
+    ok(ov().querySelector('[data-tut-demo]').getAttribute('data-tut-demo') === 'cast' && text().includes('Activating'), 'the Activating demo renders');
+    await act(async () => { ov().querySelector('[data-tut-event="danger"] button').click(); });
+    ok(!!ov().querySelector('.tut-danger-demo'), 'the danger-vignette demo renders');
+
+    // main-menu entry + close
+    await act(async () => { [...ov().querySelectorAll('button')].find(b => b.textContent.includes('Đóng')).click(); });
+    ok(closed === 1, '✕ Đóng calls onClose back to the menu');
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    let joined = 0;
+    await act(async () => { root.render(React.createElement(JoinScreen, { onJoin(){joined++;}, onWatch(){}, onPlayVsBot: async () => {}, initialRoom: '', onOpenArtManager(){}, cardScale: 1, setCardScale(){}, devUnlocked: false, onDevAuth(){}, onDevCreate(){}, onDevLock(){}, devBusy: false })); });
+    const tutBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('How to Play'));
+    ok(!!tutBtn, 'the main menu has a 📖 How to Play (Tutorial) button');
+    await act(async () => { tutBtn.click(); });
+    ok(!!document.querySelector('[data-tut-overlay]'), 'the tutorial launches from the main menu');
+    localStorage.clear();
   }
 
   console.log(`\n── Results: ${passes} passed, ${fails} failed ──`);

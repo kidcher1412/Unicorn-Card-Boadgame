@@ -386,11 +386,11 @@ body::before {
 }
 .game-card-selectable:hover {
   transform: translateY(-5px) scale(1.04) !important;
-  box-shadow: 0 6px 20px rgba(180, 79, 255, 0.42) !important;
+  box-shadow: 0 6px 20px rgba(79, 255, 160, 0.42) !important;
 }
 @keyframes target-ring-pulse {
-  0%, 100% { box-shadow: 0 0 14px rgba(255, 79, 163, 0.35); }
-  50% { box-shadow: 0 0 28px rgba(255, 79, 163, 0.75), 0 0 46px rgba(180, 79, 255, 0.35); }
+  0%, 100% { box-shadow: 0 0 14px rgba(79, 255, 160, 0.35); }
+  50% { box-shadow: 0 0 28px rgba(79, 255, 160, 0.75), 0 0 46px rgba(79, 255, 160, 0.35); }
 }
 .stable-target-highlight {
   animation: target-ring-pulse 1.4s ease-in-out infinite;
@@ -415,7 +415,8 @@ body::before {
   animation: danger-vignette-flash 1s ease-out forwards;
 }
 
-/* ─── Drag & drop: valid drop targets pulse and glow green while dragging ────────── */
+/* ─── Drag & drop: valid drop targets pulse GREEN (2026-12-05 standard); the hovered one
+     arms bright & solid so "goes here" still reads instantly ── */
 @keyframes drop-target-pulse {
   0%, 100% { transform: scale(1); }
   50%      { transform: scale(1.07); }
@@ -427,8 +428,8 @@ body::before {
 .drag-target-card {
   border-radius: 12px;
   animation: drop-target-pulse 0.85s ease-in-out infinite;
-  filter: drop-shadow(0 0 8px rgba(79,255,160,0.75));
-  outline: 2px solid rgba(79,255,160,0.85);
+  filter: drop-shadow(0 0 8px rgba(79,255,160,0.7));
+  outline: 2px solid rgba(79,255,160,0.8);
   outline-offset: 1px;
 }
 .drag-target-card.drop-armed {
@@ -455,6 +456,10 @@ body::before {
   filter: drop-shadow(0 10px 18px rgba(0,0,0,0.65));
   opacity: 0.95;
 }
+/* Same language as the dashed line: the dragged card travels green (the suggestion color),
+   and arms with a stronger glow once its drop lands on a valid target (drop-armed) */
+.drag-ghost .game-card { border-color: rgba(79,255,160,0.55) !important; box-shadow: 0 8px 24px rgba(79,255,160,0.28) !important; }
+.drag-ghost.is-valid-drop .game-card { border-color: rgba(79,255,160,0.95) !important; box-shadow: 0 8px 24px rgba(79,255,160,0.7) !important; }
 
 /* ─── Mobile: zoomed-in view of a player's board ─────────────────────────────────── */
 .board-zoom-overlay {
@@ -490,6 +495,84 @@ body::before {
   padding: 4px 8px 2px;
 }
 
+/* Own-stable HEIGHT grip (mirrors .hand-resize-handle): drag the top edge up/down;
+   touch needs a 2s press-hold first so ordinary swipes still scroll the board. */
+.stable-resize-handle {
+  position: absolute; left: 8px; right: 8px; top: -4px; height: 12px;
+  cursor: row-resize; z-index: 7; touch-action: none; outline: none;
+}
+.stable-resize-handle::after {
+  content: ''; position: absolute; left: 50%; top: 5px; width: 44px; height: 3px; margin-left: -22px;
+  border-radius: 2px; background: rgba(255, 255, 255, 0.18); transition: background 0.15s;
+}
+.stable-resize-handle:hover::after,
+.stable-resize-handle:focus-visible::after,
+.stable-resize-handle.dragging::after { background: var(--c-purple); }
+@media (pointer: coarse) {
+  .stable-resize-handle { height: 20px; top: -8px; }
+  .stable-resize-handle::after { top: 8px; height: 4px; background: rgba(255, 255, 255, 0.3); }
+}
+.stable-resize-handle.arming::after {
+  background: var(--c-green);
+  animation: drop-target-pulse 0.9s ease-in-out infinite;
+}
+
+/* ─── Tutorial (📖 from the main menu): dark backdrop, spotlighted subject, live practice board ── */
+.tut-overlay {
+  position: fixed; inset: 0; z-index: 200; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: rgba(6, 3, 12, 0.97); color: var(--c-text); padding: 12px;
+}
+.tut-wrap { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.tut-head { display: flex; align-items: center; gap: 8; flex-wrap: wrap; position: sticky; top: 0; z-index: 5;
+  background: rgba(6, 3, 12, 0.9); padding: 6px 0; border-bottom: 1px solid var(--c-border); }
+.tut-menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10; }
+.tut-menu-card { text-align: left; background: rgba(180, 79, 255, 0.07); border: 1.5px solid rgba(180, 79, 255, 0.3);
+  border-radius: 14px; padding: 14px; cursor: pointer; color: var(--c-text); transition: all 0.15s; }
+.tut-menu-card:hover { border-color: var(--c-purple); background: rgba(180, 79, 255, 0.16); transform: translateY(-2px); }
+.tut-static { display: flex; flex-direction: column; gap: 8; }
+.tut-block { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--c-border); border-radius: 12px; padding: 10px 12px; }
+.tut-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10; }
+.tut-carditem { display: flex; gap: 10; align-items: flex-start; background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--c-border); border-radius: 12px; padding: 10px; }
+.tut-board { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--c-border); border-radius: 14px;
+  padding: 10px; display: flex; flex-direction: column; gap: 10; }
+.tut-region { position: relative; transition: opacity 0.25s, filter 0.25s; }
+/* Spotlight: dim every region except the current one (no geometry hacks — works on any screen size) */
+[data-tut-act] .tut-region:not(.tut-spot) { opacity: 0.22; filter: grayscale(0.85); }
+.tut-region.tut-spot { outline: 3px solid #4fffa0; outline-offset: 4px; border-radius: 14px; box-shadow: 0 0 26px rgba(79, 255, 160, 0.5); }
+/* Live practice zones (green = valid, same language as the in-game standard) */
+.tut-zone-hl { border-radius: 14px; outline: 3px dashed rgba(79, 255, 160, 0.85); outline-offset: 4px;
+  animation: drop-target-pulse 1.2s ease-in-out infinite; }
+.tut-card-hl { border-radius: 12px; outline: 2px dashed rgba(79, 255, 160, 0.85); outline-offset: 2px;
+  animation: drop-target-pulse 1.2s ease-in-out infinite; }
+.tut-banner { background: rgba(255, 224, 102, 0.12); border: 2px solid rgba(255, 224, 102, 0.7);
+  border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5; cursor: pointer; }
+.tut-banner-ok { border-color: #4fffa0; background: rgba(79, 255, 160, 0.1); }
+.tut-handrow { display: flex; gap: 8; flex-wrap: wrap; padding: 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
+.tut-handcard { cursor: pointer; }
+.tut-mini { flex: 1; min-width: 140px; font-size: 11px; color: var(--c-muted); background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--c-border); border-radius: 10px; padding: 8px 10px; }
+.tut-bubble { background: rgba(79, 200, 255, 0.08); border: 1px solid rgba(79, 200, 255, 0.35); color: var(--c-text);
+  border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.65; }
+.tut-nav { display: flex; align-items: center; gap: 10; }
+.tut-bad { color: #ff6b6b; font-weight: 800; font-size: 13px; }
+.tut-bad-shake { animation: tut-shake 0.4s; }
+@keyframes tut-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.tut-toast { position: absolute; top: 8px; right: 12px; background: rgba(79, 255, 160, 0.18); color: #4fffa0;
+  border: 1px solid rgba(79, 255, 160, 0.6); border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 800; }
+.tut-ghost { position: fixed; z-index: 260; pointer-events: none; transform: translate(-50%, -60%) rotate(4deg);
+  opacity: 0.92; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6)); }
+.tut-stage { position: relative; border-radius: 12px; overflow: hidden; }
+.tut-danger-demo { position: absolute; inset: 0; pointer-events: none; border-radius: 12px;
+  background:
+    radial-gradient(ellipse 130% 110% at 50% 50%, transparent 52%, rgba(255, 45, 45, 0.30) 100%),
+    radial-gradient(ellipse 55% 38% at 12% 8%, rgba(255, 70, 70, 0.22), transparent 62%),
+    radial-gradient(ellipse 50% 42% at 88% 92%, rgba(255, 70, 70, 0.22), transparent 62%);
+  animation: danger-vignette-flash 1.2s ease-out forwards; }
+.tut-fly-card { animation: tut-fly 1.1s ease-in forwards; }
+@keyframes tut-fly { from { transform: translate(0, 0) scale(1); opacity: 1; }
+  to { transform: translate(180px, -46px) rotate(8deg) scale(0.6); opacity: 0; } }
+
 /* Game log overlay (📜 toolbar toggle) — taller than the old inline strip */
 .log-overlay .game-log-box { height: min(46dvh, 400px) !important; }
 
@@ -505,7 +588,7 @@ body::before {
 }
 
 /* Hand panel as a "take it" drop zone: drag a revealed card (opponent hand / discard /
-   top of deck prompt) onto your hand — dashed pulse while dragging, solid when armed. */
+   top of deck prompt) onto your hand — dashed green pulse while dragging, solid when armed. */
 .hand-panel-scroll.drag-target-panel {
   border-radius: 12px;
   outline: 2px dashed rgba(79,255,160,0.7);
@@ -514,5 +597,40 @@ body::before {
 .hand-panel-scroll.drag-target-panel.drop-armed {
   outline: 3px solid #4fffa0;
   box-shadow: inset 0 0 26px rgba(79,255,160,0.22);
+}
+
+/* ─── Neigh window: hand Neigh cards pulse GREEN while you can drag them onto the 🙅
+     banner (armed = solid bright outline on the accepted target) ── */
+/* Animates outline/box-shadow (not transform) so it can't fight the motion library's
+   inline transforms on the card. */
+@keyframes neigh-ready-glow {
+  0%, 100% { outline-color: rgba(79,255,160,0.45); box-shadow: 0 0 10px rgba(79,255,160,0.30); }
+  50%      { outline-color: #4fffa0;              box-shadow: 0 0 22px rgba(79,255,160,0.9), 0 0 44px rgba(79,255,160,0.30); }
+}
+.neigh-ready .game-card {
+  outline: 2px solid rgba(79,255,160,0.8);
+  outline-offset: 2px;
+  animation: neigh-ready-glow 1s ease-in-out infinite;
+}
+
+/* ─── Hand-pick prompts ("choose 1 card to DISCARD", Neigh, Motherfucker!…): every card
+     you may hand over pulses green — drag the banner card onto one (or it onto the
+     banner) instead of hunting for the tiny card ── */
+@keyframes hand-pick-glow {
+  0%, 100% { outline-color: rgba(79,255,160,0.45); box-shadow: 0 0 10px rgba(79,255,160,0.30); }
+  50%      { outline-color: #4fffa0;              box-shadow: 0 0 22px rgba(79,255,160,0.9), 0 0 44px rgba(79,255,160,0.30); }
+}
+.hand-pick-ready .game-card {
+  outline: 2px solid rgba(79,255,160,0.8);
+  outline-offset: 2px;
+  animation: hand-pick-glow 1s ease-in-out infinite;
+}
+.hand-pick-drag .game-card {
+  outline: 2px dashed rgba(79,255,160,0.85);
+  outline-offset: 2px;
+}
+.hand-pick-drag.drop-armed .game-card {
+  outline: 3px solid #4fffa0;
+  box-shadow: 0 0 18px rgba(79,255,160,1);
 }
 
