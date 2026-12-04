@@ -36,11 +36,11 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
 
   // Bundle the real App.jsx, plus the three things this test needs exported.
   const srcDir = path.join(__dirname, 'src');
-  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen, Tutorial };\n';
+  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen, Tutorial, LoadingScreen, StartIntro, preloadAllArt };\n';
   const out = await esbuild.build({ stdin: { contents: src, resolveDir: srcDir, sourcefile: 'App.jsx', loader: 'jsx' },
     bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic', external: ['react', 'react-dom', 'react-dom/client'], logLevel: 'error' });
   const m = { exports: {} }; new Function('module', 'exports', 'require', out.outputFiles[0].text)(m, m.exports, require);
-  const { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen, Tutorial } = m.exports;
+  const { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen, Tutorial, LoadingScreen, StartIntro, preloadAllArt } = m.exports;
   const React = require('react'); const { createRoot } = require('react-dom/client'); const { act } = React;
   const text = () => document.body.textContent;
   const btn = label => [...document.querySelectorAll('button')].find(b => b.textContent.includes(label));
@@ -1483,6 +1483,70 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     ok(!!tutBtn, 'the main menu has a 📖 How to Play (Tutorial) button');
     await act(async () => { tutBtn.click(); });
     ok(!!document.querySelector('[data-tut-overlay]'), 'the tutorial launches from the main menu');
+    localStorage.clear();
+  }
+
+  console.log('── Loading screen + READY…START! intro ──');
+  {
+    localStorage.clear();
+    // ── preloadAllArt: stub Image so every load resolves immediately ──
+    const realImage = window.Image, prevFolder = ArtStore.folder;
+    ArtStore.folder = { 'A': '/art/a.png', 'B': '/art/b.png', 'C': 'data:image/png;base64,AAA' };
+    window.Image = class { constructor() { this._src = ''; } set src(v) { this._src = v; setTimeout(() => this.onload && this.onload(), 0); } get src() { return this._src; } };
+    const seen = [];
+    await act(async () => {
+      await new Promise(res => {
+        preloadAllArt(p => { seen.push(p); if (p >= 100) setTimeout(res, 0); });
+        setTimeout(res, 800); // safety so a broken preload can never hang the suite
+      });
+    });
+    ok(seen.some(p => p > 0 && p < 100), 'preloadAllArt reports intermediate progress', JSON.stringify(seen));
+    ok(seen[seen.length - 1] === 100, 'preloadAllArt finishes at 100%', JSON.stringify(seen));
+    window.Image = realImage; ArtStore.folder = prevFolder;
+
+    // ── LoadingScreen: own live %, bots at 100%, offline marked ──
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>';
+    root = createRoot(document.getElementById('root'));
+    const players = [
+      { id: 'me', name: 'Me', isBot: false, connected: true, pct: 10 },
+      { id: 'b1', name: 'Robby', isBot: true, connected: true, pct: 0 },
+      { id: 'f1', name: 'Farid', isBot: false, connected: false, pct: 60 },
+    ];
+    await act(async () => { root.render(React.createElement(LoadingScreen, { players, selfPid: 'me', ownPct: 60 })); });
+    ok(!!document.querySelector('[data-loading-panel]'), 'the loading panel renders');
+    const rows = [...document.querySelectorAll('[data-load-player]')];
+    ok(rows.length === 3, 'every player in the room gets a row');
+    const rowOf = pid => rows.find(r => r.getAttribute('data-load-player') === pid);
+    ok(rowOf('me').textContent.includes('60%') && rowOf('me').textContent.includes('(you)'), 'my row shows my live % (overriding the older server value)');
+    ok(rowOf('me').querySelector('.loading-bar-fill').style.width === '60%', 'my bar is at 60% width');
+    ok(rowOf('b1').textContent.includes('🤖') && rowOf('b1').textContent.includes('Ready ✓'), 'bots show as 🤖 and default to ready');
+    ok(rowOf('b1').querySelector('.loading-bar-fill').style.width === '100%', 'bot bar renders full');
+    ok(/offline/i.test(rowOf('f1').textContent), 'a disconnected player is marked offline');
+    await act(async () => { root.unmount(); });
+
+    // ── StartIntro: READY? → START! + English win-condition note + voice ──
+    document.body.innerHTML = '<div id="root"></div>';
+    root = createRoot(document.getElementById('root'));
+    const spoken = [];
+    window.speechSynthesis = { cancel() {}, speak(u) { spoken.push(u.text); } };
+    window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+    let introDone = 0;
+    await act(async () => { root.render(React.createElement(StartIntro, { winCondition: 5, onDone: () => { introDone++; } })); });
+    const intro = () => document.querySelector('[data-start-intro]');
+    ok(!!intro() && intro().getAttribute('data-start-intro') === 'ready', 'the intro starts in the READY phase');
+    ok(intro().textContent.includes('READY?'), 'READY? shows first');
+    ok(spoken.includes('Ready...'), 'the voice starts reading "Ready..."');
+    await act(async () => { await new Promise(r => setTimeout(r, 1300)); });
+    ok(intro().getAttribute('data-start-intro') === 'go', 'it flips to the START phase');
+    ok(intro().textContent.includes('START!'), 'START! is displayed');
+    ok(intro().textContent.includes('Collect 5 unicorns'), 'the English note states the win condition');
+    await act(async () => { await new Promise(r => setTimeout(r, 2400)); });
+    ok(spoken.includes('Start!'), 'the voice finishes with "Start!"');
+    ok(introDone === 1, 'onDone fires once the animation is over');
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>';
+    root = createRoot(document.getElementById('root'));
     localStorage.clear();
   }
 

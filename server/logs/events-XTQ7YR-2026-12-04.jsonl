@@ -48,3 +48,5 @@
 {"roomId":"XTQ7YR","seq":48,"t":1796410508925,"kind":"action_error","pid":"996f1127-0b10-49a7-af08-3dbbe7299779","action":"resolve_effect","error":"You can only steal a upgrade card"}
 {"roomId":"XTQ7YR","seq":1,"t":1796411957757,"kind":"player_disconnect","pid":"996f1127-0b10-49a7-af08-3dbbe7299779","name":"sd"}
 {"roomId":"XTQ7YR","seq":2,"t":1796411991772,"kind":"player_disconnect","pid":"996f1127-0b10-49a7-af08-3dbbe7299779","name":"sd"}
+{"roomId":"XTQ7YR","seq":3,"t":1796416021920,"kind":"player_disconnect","pid":"996f1127-0b10-49a7-af08-3dbbe7299779","name":"sd"}
+{"roomId":"XTQ7YR","seq":4,"t":1796416055061,"kind":"player_disconnect","pid":"996f1127-0b10-49a7-af08-3dbbe7299779","name":"sd"}

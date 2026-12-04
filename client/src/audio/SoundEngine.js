@@ -271,6 +271,17 @@ class ChiptuneEngine {
         this._playTone(110, 0.6, { type: 'triangle', gain: 0.12 });
         break;
       }
+      case 'start': {
+        // Game-show kickoff: suspense riser + drum roll into a big fanfare punch (~1.2 s, syncs with READY→START!)
+        this._playTone(146.83, 0.95, { type: 'triangle', gain: 0.16, slideTo: 440 });
+        this._playNoise(0.7, { gain: 0.1, delay: 0.4 });
+        [523.25, 659.25, 783.99].forEach((f, i) =>
+          this._playTone(f, 0.09, { type: 'square', gain: 0.16, delay: 0.95 + i * 0.08 }));
+        this._playTone(1046.5, 0.5, { type: 'square', gain: 0.24, delay: 1.2 });
+        this._playTone(1318.5, 0.45, { type: 'triangle', gain: 0.18, delay: 1.2 });
+        this._playNoise(0.3, { gain: 0.2, delay: 1.2 });
+        break;
+      }
       case 'win':
         [
           { f: 523.25, d: 0.12, t: 0 },

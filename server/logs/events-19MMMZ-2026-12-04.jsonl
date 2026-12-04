@@ -29,3 +29,4 @@
 {"roomId":"19MMMZ","seq":29,"t":1796415110783,"kind":"resolve_effect","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","effect":"discard_then_draw_beginning","effectOwner":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","optional":true,"selected":["c4715"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
 {"roomId":"19MMMZ","seq":30,"t":1796415112332,"kind":"draw_card","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","phase":"action","deckBefore":84,"error":null,"gameOver":false}
 {"roomId":"19MMMZ","seq":31,"t":1796415123236,"kind":"player_disconnect","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","name":"dsaw"}
+{"roomId":"19MMMZ","seq":32,"t":1796416069632,"kind":"player_disconnect","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","name":"dsaw"}

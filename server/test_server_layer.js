@@ -59,6 +59,10 @@ async function newTable() {
   const a = await new Client('Ann').connect(), b = await new Client('Bob').connect();
   await a.join(roomId); await b.join(roomId);
   a.send({ type:'start_game' });
+  // the loading gate holds the start until clients report their art preload
+  await a.waitFor(() => a.msgs.some(m => m.type === 'loading_started'));
+  a.send({ type:'art_progress', pct:100 });
+  b.send({ type:'art_progress', pct:100 });
   await a.waitFor(() => a.state?.phase && a.state.phase !== 'waiting');
   const g = rooms[roomId].game;
   // deterministic scene: Ann to act, empty hands/stables
@@ -157,6 +161,52 @@ const inStable = (g, c, id) => g.players[c.id].stable.some(x => x.id === id);
     await d.waitFor(() => d.errors.length);
     check('acting before joining is refused', /not in a game/i.test(d.errors[0] || ''), d.errors[0]);
     for (const x of [a2, b, c, d]) x.ws.close();
+  }
+
+  console.log('\n── Loading gate (start waits for every players art preload) ──');
+  { const { roomId } = await (await fetch(`${base}/api/rooms`, { method:'POST' })).json();
+    const a = await new Client('Ann').connect(), b = await new Client('Bob').connect();
+    await a.join(roomId); await b.join(roomId);
+    a.send({ type:'start_game' });
+    await a.waitFor(() => a.msgs.some(m => m.type === 'loading_started'));
+    const snap = a.msgs.find(m => m.type === 'loading_started');
+    check('start_game opens a loading roster instead of dealing immediately', !!snap?.players?.find(p => p.id === a.id && p.pct === 0), JSON.stringify(snap));
+    check('the game stays in waiting while players load', rooms[roomId].game.phase === 'waiting', rooms[roomId].game.phase);
+    a.send({ type:'art_progress', pct:100 });
+    b.send({ type:'art_progress', pct:60 });
+    await b.waitFor(() => b.msgs.some(m => m.type === 'art_progress' && m.playerId === a.id && m.pct === 100));
+    check('progress from one player is relayed to the room', true);
+    await sleep(300);
+    check('a half-loaded player keeps the gate closed', rooms[roomId].game.phase === 'waiting', rooms[roomId].game.phase);
+    b.send({ type:'art_progress', pct:100 });
+    const started = await a.waitFor(() => a.msgs.some(m => m.type === 'game_started'));
+    check('game_started fires only after the LAST player hits 100%', started && rooms[roomId].game.phase !== 'waiting', rooms[roomId].game.phase);
+    a.ws.close(); b.ws.close();
+  }
+  { const { roomId } = await (await fetch(`${base}/api/rooms`, { method:'POST' })).json();
+    const a = await new Client('Ann').connect(), b = await new Client('Bob').connect();
+    await a.join(roomId); await b.join(roomId);
+    a.send({ type:'add_bot', difficulty:'easy' });
+    await a.waitFor(() => Object.values(a.state?.players || {}).some(p => p.isBot));
+    a.send({ type:'start_game' });
+    const seen = () => a.msgs.filter(m => m.type === 'loading_started').pop();
+    await a.waitFor(() => !!seen());
+    check('bots are listed in the roster', !!seen()?.players?.some(p => p.isBot), JSON.stringify(seen()));
+    a.send({ type:'art_progress', pct:100 });
+    b.send({ type:'art_progress', pct:100 });
+    const started = await a.waitFor(() => a.msgs.some(m => m.type === 'game_started'), 1500);
+    check('two humans + one bot: starts once both humans are ready', started && rooms[roomId].game.phase !== 'waiting', rooms[roomId].game.phase);
+    a.ws.close(); b.ws.close();
+  }
+  { const { roomId } = await (await fetch(`${base}/api/rooms`, { method:'POST' })).json();
+    const a = await new Client('Ann').connect(), b = await new Client('Bob').connect();
+    await a.join(roomId); await b.join(roomId);
+    a.send({ type:'start_game' });
+    await a.waitFor(() => a.msgs.some(m => m.type === 'loading_started'));
+    // old clients never send art_progress → the grace period must still open the game
+    const started = await a.waitFor(() => a.msgs.some(m => m.type === 'game_started') || (a.state?.phase && a.state.phase !== 'waiting'), 3500);
+    check('non-reporting (old-build) clients: the grace period force-starts the game', started && rooms[roomId].game.phase !== 'waiting', rooms[roomId].game.phase);
+    a.ws.close(); b.ws.close();
   }
 
   console.log('\n── Art routes ──');

@@ -1970,6 +1970,94 @@ function Tutorial({ onClose }) {
   );
 }
 
+// ─── Pre-game loading (card-art preload gate) ────────────────────────────────
+// Downloads every card image (server art/ folder + local uploads, i.e. deck &
+// expansion art) so nobody sees blank cards once the match begins.
+function preloadAllArt(onProgress) {
+  const srcs = Object.values(ArtStore.all()).filter(s => typeof s === 'string' && s);
+  if (typeof window === 'undefined' || typeof window.Image !== 'function' || !srcs.length) {
+    try { onProgress(100); } catch { /* reporting must never break the screen */ }
+    return;
+  }
+  let i = 0, done = 0;
+  const total = srcs.length, CONC = 12;
+  const report = () => { try { onProgress(Math.round(done / total * 100)); } catch {} };
+  const next = () => {
+    if (i >= total) { report(); return; }
+    const img = new window.Image();
+    img.onload = img.onerror = () => { done++; report(); next(); };
+    img.src = srcs[i++];
+  };
+  for (let k = 0; k < CONC; k++) next();
+}
+
+function LoadingScreen({ players, selfPid, ownPct }) {
+  return (
+    <div className="loading-wrap" data-loading-panel="true">
+      <div className="loading-title">🦄 Loading the stables…</div>
+      <div className="loading-sub">Downloading all card art (deck + expansions). The match begins when everyone is ready.</div>
+      <div className="loading-list">
+        {(players || []).map(p => {
+          const pct = p.id === selfPid ? ownPct : p.pct;
+          const ready = p.isBot || pct >= 100;
+          return (
+            <div key={p.id} className={`loading-row${p.id === selfPid ? ' me' : ''}`} data-load-player={p.id}>
+              <div className="loading-row-top">
+                <span className="loading-name">
+                  {p.isBot ? '🤖 ' : ''}{p.name || 'Player'}{p.id === selfPid ? ' (you)' : ''}
+                  {!p.connected && !p.isBot && <span className="loading-off"> · offline</span>}
+                </span>
+                <span className={`loading-pct${ready ? ' ok' : ''}`}>{ready ? 'Ready ✓' : pct + '%'}</span>
+              </div>
+              <div className="loading-bar">
+                <div className={`loading-bar-fill${ready ? ' ok' : ''}`} style={{ width: (ready ? 100 : pct) + '%' }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="loading-hint">💡 Already-loaded cards (cached art) finish almost instantly</div>
+    </div>
+  );
+}
+
+// Game-show style kickoff shown once when the match actually begins.
+function StartIntro({ winCondition, onDone }) {
+  const [phase, setPhase] = useState('ready');
+  useEffect(() => {
+    try { SoundEngine.unlock(); SoundEngine.playSfx('start'); } catch { /* audio is best-effort */ }
+    try {
+      const S = typeof window !== 'undefined' ? window.speechSynthesis : null;
+      if (S && typeof window.SpeechSynthesisUtterance === 'function') {
+        S.cancel();
+        const a = new window.SpeechSynthesisUtterance('Ready...');
+        a.rate = 0.95; a.pitch = 1.15; a.volume = 1;
+        const b = new window.SpeechSynthesisUtterance('Start!');
+        b.rate = 0.9; b.pitch = 1.5; b.volume = 1;
+        S.speak(a);
+        setTimeout(() => { try { S.speak(b); } catch {} }, 1100);
+      }
+    } catch { /* speech is best-effort */ }
+    const t1 = setTimeout(() => setPhase('go'), 1200);
+    const t2 = setTimeout(() => { try { onDone && onDone(); } catch {} }, 3400);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []); // eslint-disable-line
+  const wc = winCondition || 7;
+  return (
+    <div className="start-intro" data-start-intro={phase}>
+      {phase === 'go' && <Confetti active />}
+      {phase === 'ready'
+        ? <div className="start-intro-ready">READY?</div>
+        : (
+          <div className="start-intro-go">
+            <div className="start-intro-go-text">🎉 START!</div>
+            <div className="start-intro-note">Collect {wc} unicorns in your stable to win the game!</div>
+          </div>
+        )}
+    </div>
+  );
+}
+
 // ─── Lobby ────────────────────────────────────────────────────────────────────
 function LobbyScreen({ players, isHost, roomId, onStart, onSettings, settings, onLeave, onAddBot, onRemoveBot }) {
   const [exps, setExps]       = useState(settings?.expansions || []);
@@ -2266,7 +2354,8 @@ function Confetti({ active }) {
     if (!active) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) return; // jsdom / canvas-less environments: skip the particle layer
 
     const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
     resize();
@@ -2433,7 +2522,7 @@ function GameOverScreen({ winner, players, winCondition, playerId, onBackToMenu 
 }
 
 // ─── Game Board ───────────────────────────────────────────────────────────────
-function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) {
+function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, justStarted, onIntroDone }) {
   const [selCardId, setSelCardId]         = useState(null);
   const [multiSelIds, setMultiSelIds]     = useState([]);   // for multi-select effects
   const [chosenPlayerIds, setChosenPlayerIds] = useState([]); // for choose_players_draw_each
@@ -4276,6 +4365,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       onAnimationEnd={(e) => { if (e.target === e.currentTarget) setShakeKey(0); }}
       style={{ display:'flex', height:'100%', overflow:'hidden', flexDirection:'column' }}>
       <AnimationOverlay ref={animOverlayRef} settings={animSettings} boardRef={boardRef} artMap={artMap} liveTargetArrow={liveTargetArrow} />
+      {justStarted && <StartIntro winCondition={state.winCondition} onDone={onIntroDone} />}
       {showAnimSettings && <AnimSettingsModal onClose={()=>setShowAnimSettings(false)} onTestBurst={runTestEffects} />}
       {recentNeigh && !superNeighWindow && (
         <div className="animate-bounce-in" style={{
@@ -6400,6 +6490,10 @@ export default function App() {
   const pendingBotDifficulty = useRef(null); // set by "Play vs Bot" quick-start
   const pendingDevPlan = useRef(null);  // dev quick-table plan, applied after 'joined'
   const devCredsTry    = useRef(null);  // creds awaiting a dev_ready ok from the server
+  const [loadingPlayers, setLoadingPlayers] = useState(null); // roster during the pre-game art-loading gate (null = not loading)
+  const [ownPct, setOwnPct] = useState(0);
+  const [justStarted, setJustStarted] = useState(false);      // play the READY…START! intro once, on a genuine start
+  const sentPctRef = useRef(-1);
   useEffect(() => { screenRef.current   = screen;    }, [screen]);
   useEffect(() => { playerIdRef.current = playerId;  }, [playerId]);
   useEffect(() => { roomIdRef.current   = roomId;    }, [roomId]);
@@ -6461,12 +6555,38 @@ export default function App() {
     setGameState(msg.state);
     if (isSpectating) return; // spectator screen doesn't change based on phase
     const p = msg.state.phase;
-    if      (p === 'waiting')   setScreen('lobby');
+    if      (p === 'waiting')   setScreen(loadingPlayers ? 'loading' : 'lobby'); // a roster refresh must not eject us from the loading gate
     else if (p === 'game_over' || msg.state.winner) setScreen('gameover');
     else                        setScreen('game');
   });
 
-  on('game_started', () => setScreen('game'));
+  on('loading_started', (msg) => {
+    if (isSpectating) return;
+    setLoadingPlayers(msg.players || []);
+    const wasLoading = screenRef.current === 'loading';
+    setScreen('loading');
+    if (!wasLoading) { // roster re-broadcasts (join/bot changes) must not restart the download
+      setOwnPct(0); sentPctRef.current = -1;
+      preloadAllArt(pct => {
+        setOwnPct(pct);
+        if (pct > sentPctRef.current && (pct - sentPctRef.current >= 5 || pct >= 100)) {
+          sentPctRef.current = pct;
+          send({ type:'art_progress', pct });
+        }
+      });
+    }
+  });
+  on('art_progress', (msg) => {
+    setLoadingPlayers(list => (list || []).map(p => p.id === msg.playerId ? { ...p, pct: msg.pct } : p));
+  });
+  on('loading_cancelled', (msg) => {
+    setLoadingPlayers(null);
+    setScreen('lobby');
+    setError(msg.error || 'Could not start the game');
+    setTimeout(() => setError(''), 6000);
+  });
+
+  on('game_started', () => { setLoadingPlayers(null); setJustStarted(true); setScreen('game'); });
   on('game_over',    () => setScreen('gameover'));
   on('error', (msg) => {
     // Detect stale-session errors (room gone after server restart)
@@ -6572,6 +6692,8 @@ export default function App() {
     setPlayerId(null);
     setRoomId(null);
     setIsSpectating(false);
+    setLoadingPlayers(null);
+    setJustStarted(false);
     window.history.replaceState({}, '', window.location.pathname);
   };
 
@@ -6622,6 +6744,10 @@ export default function App() {
         <SpectatorBoard state={gameState} onLeave={handleLeave} cardScale={cardScale} setCardScale={setCardScale} />
       )}
 
+      {screen === 'loading' && (
+        <LoadingScreen players={loadingPlayers || []} selfPid={playerId} ownPct={ownPct} />
+      )}
+
       {screen === 'lobby' && gameState && (
         <LobbyScreen
           players={gameState.players}
@@ -6644,6 +6770,8 @@ export default function App() {
           onLeave={handleLeave}
           cardScale={cardScale}
           setCardScale={setCardScale}
+          justStarted={justStarted}
+          onIntroDone={() => setJustStarted(false)}
         />
       )}
 
