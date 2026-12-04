@@ -221,17 +221,15 @@ function botTickLoop(roomId, iterations) {
       return;
     }
   }
-  // Pacing: longer "thinking" pause for turn actions and before closing a neigh
-  // window (gives human opponents a beat to react), shorter for quick decisions.
-  // 'neigh_wait' is polled at a bounded interval (not the full remaining wait in
-  // one jump) so other bots still get their own regular chance to act — e.g. a
-  // second bot deciding whether to counter-Neigh — instead of being blocked for
-  // up to the full MIN_HUMAN_NEIGH_WAIT_MS by one bot's wait.
-  const delay = kind === 'turn_action' ? 1800 + Math.random() * 700
-    : (kind === 'neigh_resolve' || kind === 'superneigh_resolve') ? 2000
-    : (kind === 'neigh_decision' || kind === 'superneigh_decision') ? 1200
-    : kind === 'neigh_wait' ? Math.min(1000, waitMs || 1000)
-    : 1000;
+  // Pacing: every visible bot action is followed by a randomized 1.5–3s beat
+  // so humans can follow the game flow (turn actions, neigh decisions and
+  // window closes alike). 'neigh_wait' is the exception — it is a silent poll
+  // (nothing changed on board), kept at a bounded short interval so other bots
+  // still get their own regular chance to act and human neigh windows close on
+  // time.
+  const actionDelay = () => 1500 + Math.random() * 1500;
+  const delay = kind === 'neigh_wait' ? Math.min(1000, waitMs || 1000)
+    : actionDelay();
   setTimeout(() => botTickLoop(roomId, iterations + 1), delay);
 }
 

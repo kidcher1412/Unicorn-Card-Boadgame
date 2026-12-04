@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { CARD_TYPES, EFFECTS, createDeck, createBabyUnicornDeck } = require('./cards');
 const { EXPANSIONS } = require('./expansions');
+const { BASE_EFFECT_OVERRIDES } = require('./baseDeckEffects');
 
 const CSV_PATH = path.resolve(__dirname, '..', 'art', 'unstable_unicorns_cards.csv');
 
@@ -205,6 +206,11 @@ function loadCsvBaseData() {
       const k = c.name.toLowerCase();
       if (!knownCards.has(k)) knownCards.set(k, c);
     }
+  }
+  // Hand-authored effects for alternate base-deck cards (Control/Chaos/NSFW base),
+  // preferred over the inferEffectFromDescription heuristic below.
+  for (const [k, ov] of Object.entries(BASE_EFFECT_OVERRIDES)) {
+    if (!knownCards.has(k)) knownCards.set(k, { name:k, id:`ov-${k}`, ...ov });
   }
 
   const byId = new Map();

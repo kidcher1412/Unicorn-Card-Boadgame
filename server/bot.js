@@ -667,6 +667,9 @@ function genericResolve(game, pid, eff, cfg) {
     worstStableCards(game, pid, 1, { targetType: 'unicorn' }),
     worstStableCards(game, pid, 1, { targetType: 'downgrade' }),
     worstStableCards(game, pid, 1),
+    worstStableCards(game, pid, 2, { targetType: 'unicorn' }),
+    worstStableCards(game, pid, 2),
+    worstStableCards(game, pid, 3),
     (eff.options || []).length ? [bestFrom(eff.options).id] : [],
   ];
 

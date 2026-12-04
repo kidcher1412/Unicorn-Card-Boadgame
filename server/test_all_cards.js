@@ -209,14 +209,17 @@ console.log('\n── 1. Base Magical Unicorns ──');
     : fail('Narwhal Torpedo', 'downgrades remain');
 }
 
-// Necromancer Unicorn: skips when not feasible
+// Necromancer Unicorn: may-doctrine — always offers the banner, Skip closes it
 {
   const g = setup();
   injH(g, 'p1', find('Necromancer Unicorn'), 'nec');
   play(g, 'p1', 'nec', null, null);
-  !g.pendingEffect
-    ? pass('Necromancer: skips when not feasible')
-    : fail('Necromancer feasibility', g.pendingEffect?.type);
+  g.pendingEffect?.type === 'discard_two_unicorns_revive' && g.pendingEffect.optional
+    ? (g.resolvePendingEffect('p1', [], { skip: true }),
+       !g.pendingEffect
+         ? pass('Necromancer: banner + clean Skip when not feasible')
+         : fail('Necromancer skip', g.pendingEffect?.type))
+    : fail('Necromancer banner missing', g.pendingEffect?.type);
 }
 
 // Queen Bee: blocks basics from entering other stables — and does so as a rejected

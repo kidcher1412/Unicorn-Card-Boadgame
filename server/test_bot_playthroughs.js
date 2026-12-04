@@ -17,22 +17,26 @@ function setup(n) {
 }
 
 function snapshotIds(g) {
-  const ids = [];
+  return snapshotDetail(g).map(e => e.id);
+}
+function snapshotDetail(g) {
+  const out = [];
+  const push = (c, zone) => out.push({ id: c.id, name: c.name, type: c.type, zone });
   for (const pid of g.playerOrder) {
-    for (const c of g.players[pid].hand) ids.push(c.id);
-    for (const c of g.players[pid].stable) ids.push(c.id);
+    for (const c of g.players[pid].hand) push(c, `hand:${pid}`);
+    for (const c of g.players[pid].stable) push(c, `stable:${pid}`);
   }
-  for (const c of g.deck) ids.push(c.id);
-  for (const c of g.discard) ids.push(c.id);
-  for (const c of g.nursery) ids.push(c.id);
-  for (const c of g.removedFromGame) ids.push(c.id);
-  const collectOptions = eff => { if (eff?.options && eff.type !== 'take_one_from_list') for (const c of eff.options) ids.push(c.id); };
+  for (const c of g.deck) push(c, 'deck');
+  for (const c of g.discard) push(c, 'discard');
+  for (const c of g.nursery) push(c, 'nursery');
+  for (const c of g.removedFromGame) push(c, 'removed');
+  const collectOptions = eff => { if (eff?.options && eff.type !== 'take_one_from_list') for (const c of eff.options) push(c, `options:${eff.type}`); };
   collectOptions(g.pendingEffect);
   // A card can also be legitimately "in flight" as the played card whose Neigh window is open when a game ends. (Options of QUEUED
   // effects are counted by the loop below — do not count them twice.)
-  if (g.pendingCard && !ids.includes(g.pendingCard.card.id)) ids.push(g.pendingCard.card.id);
+  if (g.pendingCard && !out.some(e => e.id === g.pendingCard.card.id)) push(g.pendingCard.card, `pendingCard`);
   if (Array.isArray(g.pendingEffectQueue)) for (const eff of g.pendingEffectQueue) collectOptions(eff);
-  return ids;
+  return out;
 }
 function multisetEqual(a, b) {
   const countOf = arr => { const m = new Map(); for (const id of arr) m.set(id, (m.get(id) || 0) + 1); return m; };
@@ -45,6 +49,7 @@ function multisetEqual(a, b) {
 function runOneGame(n, gameIdx, difficulty) {
   const g = setup(n);
   const before = snapshotIds(g);
+  const beforeDetail = snapshotDetail(g);
   let steps = 0, noProgress = 0;
   const maxSteps = 5000;
   let errorThrown = null;
@@ -73,7 +78,18 @@ function runOneGame(n, gameIdx, difficulty) {
     failures.push(`${n}p game #${gameIdx}: STALLED (no legal bot action) after ${steps} steps, winner=${g.winner || 'none'}`);
   } else if (!conserved) {
     fail++;
-    failures.push(`${n}p game #${gameIdx}: CARD CONSERVATION VIOLATED after ${steps} steps (cards created/destroyed outside intended zones)`);
+    const countOf = arr => { const m = new Map(); for (const e of arr) m.set(e.id, (m.get(e.id) || 0) + 1); return m; };
+    const mb = countOf(beforeDetail), ma = countOf(snapshotDetail(g));
+    const lost = [], gained = [];
+    for (const [id, c] of mb) if (!ma.has(id)) lost.push(beforeDetail.find(e => e.id === id));
+    for (const [id, c] of ma) if (!mb.has(id)) gained.push(snapshotDetail(g).find(e => e.id === id));
+    const dupAfter = [...ma.entries()].filter(([, c]) => c > 1);
+    const lastLogs = (g.log || []).slice(-12).map(l => l.msg).join(' | ');
+    failures.push(`${n}p game #${gameIdx}: CARD CONSERVATION VIOLATED after ${steps} steps\n` +
+      `  lost(never seen in game-over zones): ${lost.map(c => `${c.name}[${c.type}]`).join(', ') || 'none'}\n` +
+      `  gained(new card ids at game-over): ${gained.map(c => `${c.name}[${c.type}] in ${c.zone}`).join(', ') || 'none'}\n` +
+      `  duplicated ids at game-over: ${dupAfter.map(([id, c]) => `${beforeDetail.find(e=>e.id===id)?.name || id} x${c}`).join(', ') || 'none'}\n` +
+      `  last logs: ${lastLogs}`);
   } else {
     pass++;
   }
