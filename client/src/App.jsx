@@ -32,9 +32,22 @@ const ArtStore = {
         const j = await r.json();
         this.folder = j.art || {};
         this.folderInfo = { matched:j.matched||0, totalCards:j.totalCards||0, unmatched:j.unmatched||[], duplicates:j.duplicates||[], missing:j.missing||[], cardDecks:j.cardDecks||{}, folderFound:!!j.folderFound };
-      }
-    } catch { /* server unreachable / old server without the endpoint: just no folder art */ }
+        this._retries = 0;
+      } else this._scheduleRetry();
+    } catch {
+      // Server not up yet (the very first page load often beats it by a second):
+      // retry a few times instead of silently staying at "Checking which cards have art…".
+      this._scheduleRetry();
+    }
     this._notify();
+  },
+  _retries: 0,
+  _retryTimer: null,
+  _scheduleRetry() {
+    if (this._retryTimer || this._retries >= 10) return;
+    this._retries++;
+    clearTimeout(this._retryTimer);
+    this._retryTimer = setTimeout(() => { this._retryTimer = null; this.loadFolder(); }, 2000);
   },
   subscribe(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); },
   _notify() { this.listeners.forEach(f => { try { f(); } catch {} }); },
@@ -45,6 +58,9 @@ function useArtMap() {
   useEffect(() => {
     const update = () => setMap(ArtStore.all());
     update();                       // the folder may have finished loading before this subscribed
+    // The very first page load can race the server starting up: re-fetch when a board or
+    // the Art Manager mounts and the manifest still hasn't landed.
+    if (!ArtStore.folderInfo) ArtStore.loadFolder();
     return ArtStore.subscribe(update);
   }, []);
   return map;
@@ -359,6 +375,41 @@ function ZoomButton({ card, onZoom, small }) {
         boxShadow: '0 1px 4px rgba(0,0,0,0.4)',
       }}
     >🔍</div>
+  );
+}
+
+// Touch long-press → open card detail. Android fires contextmenu on long-press,
+// iOS Safari often doesn't, so we time the press ourselves for touch pointers.
+function LongPressShell({ onLongPress, children, style, ...rest }) {
+  const timerRef = useRef(null);
+  const firedRef = useRef(false);
+  const startRef = useRef(null);
+  const clear = () => { if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; } };
+  useEffect(() => clear, []);
+  return (
+    <div
+      {...rest}
+      style={style}
+      onPointerDown={e => {
+        rest.onPointerDown?.(e);
+        if (e.pointerType !== 'touch') return;
+        firedRef.current = false;
+        startRef.current = { x: e.clientX, y: e.clientY };
+        clear();
+        timerRef.current = setTimeout(() => {
+          timerRef.current = null; firedRef.current = true;
+          try { navigator.vibrate?.(30); } catch {}
+          onLongPress?.();
+        }, 500);
+      }}
+      onPointerMove={e => {
+        const s = startRef.current;
+        if (timerRef.current && s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) clear();
+      }}
+      onPointerUp={clear}
+      onPointerCancel={clear}
+      onClickCapture={e => { if (firedRef.current) { e.stopPropagation(); e.preventDefault(); firedRef.current = false; } }}
+    >{children}</div>
   );
 }
 
@@ -799,7 +850,7 @@ function ArtManager({ onClose }) {
 }
 
 // ─── Stable component ─────────────────────────────────────────────────────────
-function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, selectedCardId, selectedCardIds, highlight, winCondition, artMap, onHover, onZoom, allowOwnClick, castingCard, heldCardIds }) {
+function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, selectedCardId, selectedCardIds, highlight, winCondition, artMap, onHover, onZoom, allowOwnClick, castingCard, heldCardIds, dragKind, dragValidIds, dragDim, dragArmedCid, onZoomBoard, multiDrag, onCardDrag }) {
   const count = player.unicornCount || 0;
   const close = count >= (winCondition || 7) - 1;
 
@@ -808,8 +859,13 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
 
   const renderCard = (card) => {
     const isHeld = !!heldCardIds?.has(card.id);
+    const glow = (dragKind === 'card' || dragKind === 'any') && !!dragValidIds?.has(card.id);
+    const dim = !!dragDim && !glow;
     return (
-      <div key={card.id} style={{ position:'relative', display:'inline-block', opacity: isHeld ? 0.96 : 1 }}
+      <LongPressShell key={card.id} onLongPress={() => onZoom && onZoom(card)}
+        className={`stable-card-shell${glow ? ' drag-target-card' : ''}${glow && dragArmedCid === card.id ? ' drop-armed' : ''}${dim ? ' drag-dim' : ''}`}
+        style={{ position:'relative', display:'inline-block', opacity: isHeld ? 0.96 : 1, touchAction: (glow || multiDrag) ? 'none' : undefined }}
+        onPointerDown={multiDrag ? (ev => onCardDrag?.(ev, card)) : undefined}
         onMouseEnter={()=>onHover&&onHover(card)}
         onMouseLeave={()=>onHover&&onHover(null)}
         onContextMenu={e=>{ e.preventDefault(); onZoom&&onZoom(card); }}>
@@ -819,12 +875,12 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
           onClick={isHeld ? undefined : (() => onCardSelect?.(player.id, card.id))}
         />
         <ZoomButton card={card} onZoom={onZoom} small />
-      </div>
+      </LongPressShell>
     );
   };
 
   return (
-    <div data-stable-pid={player.id} className={highlight ? 'stable-panel stable-target-highlight' : 'stable-panel'} style={{
+    <div data-stable-pid={player.id} className={`stable-panel${highlight ? ' stable-target-highlight' : ''}${dragKind === 'panel' ? ' drag-target-panel' : ''}`} style={{
       border:`2px solid ${highlight ? 'rgba(255,79,163,0.8)' : isCurrentTurn ? '#ffe066' : isMe ? 'rgba(180,79,255,0.7)' : 'rgba(255,255,255,0.07)'}`,
       borderRadius:12, padding:'8px 10px',
       background: isMe ? 'rgba(180,79,255,0.05)' : isCurrentTurn ? 'rgba(255,224,102,0.04)' : 'rgba(255,255,255,0.015)',
@@ -855,6 +911,13 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
         )}
         {!player.connected && <span style={{ fontSize:10, color:'var(--c-red)' }}>● offline</span>}
         {(player.handLimit || 7) < 7 && <span style={{ fontSize:10, color:'var(--c-red)', background:'rgba(255,85,85,0.15)', borderRadius:4, padding:'1px 5px' }}>hand≤{player.handLimit}</span>}
+        {onZoomBoard && (
+          <button title="Zoom this board (big cards, pinch-friendly)" aria-label="Zoom this player's board"
+            onClick={onZoomBoard}
+            style={{ marginLeft:'auto', background:'rgba(255,255,255,0.08)', border:'1px solid var(--c-border)', borderRadius:20, padding:'1px 8px', fontSize:10, cursor:'pointer', color:'var(--c-text)', fontWeight:700 }}>
+            🔍⤢
+          </button>
+        )}
       </div>
 
       {/* Activating / casting card displayed directly in this player's area */}
@@ -902,13 +965,14 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
           </div>
           <div style={{ display:'flex', flexWrap:'wrap', gap:3 }}>
             {player.hand.map(card => (
-              <div key={card.id} style={{ position:'relative', display:'inline-block' }}
+              <LongPressShell key={card.id} onLongPress={() => onZoom && onZoom(card)}
+                style={{ position:'relative', display:'inline-block' }}
                 onMouseEnter={()=>onHover&&onHover(card)}
                 onMouseLeave={()=>onHover&&onHover(null)}
                 onContextMenu={e=>{ e.preventDefault(); onZoom&&onZoom(card); }}>
                 <GameCard card={card} small artMap={artMap} />
                 <ZoomButton card={card} onZoom={onZoom} small />
-              </div>
+              </LongPressShell>
             ))}
           </div>
         </div>
@@ -1919,6 +1983,23 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     SoundEngine.syncVolumes();
   };
   const [liveTargetArrow, setLiveTargetArrow]   = useState(null);
+  // ── Drag & drop targeting (pointer events: works with mouse AND touch) ──
+  const [drag, setDrag] = useState(null);   // { card, from:'hand'|'effect', needs, glowMode, x, y, over:{pid,cid}|null, validPids:Set, inBoard }
+  const dragSuppressClickRef = useRef(0);   // swallows the click that fires right after a drag release
+  const [dangerKey, setDangerKey] = useState(0);     // bumps to (re)play the red edge-of-screen alert flash
+  const [shakeKey, setShakeKey] = useState(0);       // bumps to (re)play the whole-screen damage shake
+  const [boardZoomPid, setBoardZoomPid] = useState(null);   // mobile: full-screen zoom of a player's board
+  const [boardZoomScale, setBoardZoomScale] = useState(1);
+  // Own stable panel: auto-collapses outside your turn, re-opens when something hits it; user can pin either way
+  const [stableCollapsedUser, setStableCollapsedUser] = useState(null); // null = follow auto rules
+  const [stableForcedOpen, setStableForcedOpen] = useState(false);      // temporary open while an effect animates on me
+  const [stablePinned, setStablePinned] = useState(false);              // 📌 blocks every auto/manual collapse
+  const stableForceTimerRef = useRef(null);
+  // Mobile portrait: hide the deck/discard strip in the header while scrolling down
+  const [deckStripHidden, setDeckStripHidden] = useState(false);
+  const mainScrollYRef = useRef(0);
+  // Game log now lives in a toggleable overlay (📜 button in the toolbar) instead of under the stable
+  const [showLog, setShowLog] = useState(false);
   const { settings: animSettings } = useAnimSettings();
   const boardRef       = useRef(null);
   const animOverlayRef = useRef(null);
@@ -1959,6 +2040,56 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const currentPlayer = state.players[state.currentPlayer];
   const { phase, pendingEffect, winCondition, neighWindow, neighBlocked, superNeighWindow } = state;
   const isMyEffect    = pendingEffect?.playerId === effectivePid; // true even on opponent's turn (e.g. AFU force-discard)
+  // Own-stable collapse: whenever the turn changes, go back to following the auto rules.
+  // (stableForcedOpen is deliberately NOT cleared here — its own timer restores the
+  // pre-animation state even if the turn advances while the effect is still playing.)
+  useEffect(() => {
+    setStableCollapsedUser(null);
+  }, [isMyTurn]);
+  // Focus assist: when a NEW player's turn begins, glide the board over to that player's
+  // area so you can watch what they do (own stable+hand when it's you).
+  const prevTurnPidRef = useRef(state?.currentPlayer);
+  useEffect(() => {
+    const pid = state?.currentPlayer;
+    if (!pid || state?.winner || pid === prevTurnPidRef.current) return;
+    prevTurnPidRef.current = pid;
+    const t = setTimeout(() => {
+      const el = pid === effectivePid
+        ? document.querySelector('[data-stable-pin]')
+        : document.querySelector(`[data-stable-pid="${pid}"]`);
+      el?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    }, 650);
+    return () => clearTimeout(t);
+  }, [state?.currentPlayer]);
+  // When a prompt needs MY confirmation, jump back to the top so the banner is on screen —
+  // and glide back to where you were looking once the prompt (and its animation) is done.
+  const promptSig = pendingEffect && isMyEffect
+    ? `${pendingEffect.type}|${pendingEffect.step || ''}|${pendingEffect.sourceCardId || ''}|${pendingEffect.options?.length ?? ''}|${pendingEffect.count ?? ''}|${pendingEffect.revealedHand?.length ?? ''}`
+    : null;
+  const prevPromptSigRef = useRef(null);
+  const promptReturnRef = useRef(null);        // scroll spot to restore when the prompt clears
+  const promptReturnTimerRef = useRef(null);
+  useEffect(() => {
+    const prev = prevPromptSigRef.current;
+    const go = (top, win) => {
+      const sc = document.querySelector('.game-board-main');
+      try { sc?.scrollTo?.({ top, behavior: 'smooth' }); } catch { if (sc) sc.scrollTop = top; }
+      try { window.scrollTo?.({ top: win, behavior: 'smooth' }); } catch {}
+    };
+    if (promptSig && promptSig !== prev) {
+      clearTimeout(promptReturnTimerRef.current);
+      if (!prev) {   // brand-new prompt: remember where the player was looking
+        const sc = document.querySelector('.game-board-main');
+        promptReturnRef.current = { top: sc ? sc.scrollTop : 0, win: window.scrollY || 0 };
+      }
+      go(0, 0);
+    } else if (!promptSig && prev) {
+      const back = promptReturnRef.current;
+      promptReturnRef.current = null;
+      if (back) promptReturnTimerRef.current = setTimeout(() => go(back.top, back.win), 800);
+    }
+    prevPromptSigRef.current = promptSig;
+  }, [promptSig]);
   const [recentNeigh, setRecentNeigh] = useState(null);
   const lastNeighTsRef = useRef(null);
   useEffect(() => {
@@ -2018,15 +2149,46 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   const handPx    = clampHandW(handWidth ?? HAND_PRESET_W[handView]);
   const handIsPreset = handWidth == null && handCards == null;
   // Drag the panel's left edge: width = width at drag start + how far the pointer moved LEFT.
+  // Touch: must press-hold the grip for 2s first (so ordinary swipes over the divider
+  // still scroll the page); mouse keeps the instant drag.
+  const handArmTimerRef = useRef(null);
+  const handPendingRef = useRef(null);
+  const [handArming, setHandArming] = useState(false);
+  const clearHandArm = () => {
+    clearTimeout(handArmTimerRef.current);
+    handArmTimerRef.current = null;
+    handPendingRef.current = null;
+    setHandArming(false);
+  };
   const onHandResizeDown = e => {
     if (e.button != null && e.button !== 0) return;
-    handDragRef.current = { x: e.clientX, w: handPx };
+    const touch = e.pointerType && e.pointerType !== 'mouse';
     try { e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+    if (touch) {
+      handPendingRef.current = { x: e.clientX, y: e.clientY };
+      setHandArming(true);
+      handArmTimerRef.current = setTimeout(() => {
+        handArmTimerRef.current = null;
+        if (!handPendingRef.current) return;
+        handDragRef.current = { x: handPendingRef.current.x, w: handPx };
+        setHandArming(false);
+        setResizingHand(true);
+        try { navigator.vibrate?.(30); } catch {}
+      }, 2000);
+      e.preventDefault();
+      return;
+    }
+    handDragRef.current = { x: e.clientX, w: handPx };
     setResizingHand(true);
     e.preventDefault();
   };
-  const onHandResizeMove = e => { const d = handDragRef.current; if (d) setHandWidth(d.w + (d.x - e.clientX)); };
-  const onHandResizeUp   = () => { handDragRef.current = null; setResizingHand(false); };
+  const onHandResizeMove = e => {
+    const d = handDragRef.current;
+    if (d) { setHandWidth(d.w + (d.x - e.clientX)); return; }
+    const p = handPendingRef.current;
+    if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 12) clearHandArm();
+  };
+  const onHandResizeUp   = () => { clearHandArm(); handDragRef.current = null; setResizingHand(false); };
   const onHandResizeKey  = e => {
     const step = e.shiftKey ? 72 : 24;
     if (e.key === 'ArrowLeft')  { e.preventDefault(); setHandWidth(handPx + step); }
@@ -2140,6 +2302,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   };
 
   const selectCard = (id) => {
+    if (Date.now() - dragSuppressClickRef.current < 300) return;   // the click synthesized at the end of a drag
     if (isMultiSelEffect) { toggleMultiSel(id); return; }
     if (selCardId === id) { setSelCardId(null); setTargetMode(null); return; }
     setSelCardId(id); setTargetMode(null); setTgtPid(null); setTgtCid(null);
@@ -2196,6 +2359,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
   };
 
   const handleStableClick = (pid, cid) => {
+    if (Date.now() - dragSuppressClickRef.current < 300) return;   // the click synthesized at the end of a drag
     if (targetMode === 'stable') { setTgtPid(pid); setTgtCid(cid); return; }
 
     // ── move_downgrade_to_opponent / move_downgrade_steal_upgrade / move_own_card_pull_from_that_player:
@@ -2325,6 +2489,250 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     }
   };
 
+  // ─── Per-CARD drop validity for the current drag ──────────────────────────────────
+  // So the green pulse matches the cards you may actually pick (a unicorn sacrifice
+  // doesn't light up Upgrades; a Downgrade payment doesn't light up the whole stable;
+  // player-only targets pulse the panel, never the cards).
+  const isUnicornCard = (c) => ['baby_unicorn','basic_unicorn','magical_unicorn'].includes(c.type);
+  // From-hand plays whose stable target must be a Unicorn card (server-side rules)
+  const PLAY_UNICORN_TARGETS = new Set(['steal','return_to_hand','return_to_deck','sacrifice_self_destroy_unicorn',
+    'destroy_then_target_may_destroy','remove_from_game']);
+  const SAC_ANY     = new Set(['sacrifice_any','sacrifice_n_cards','sacrifice_two_cards']);
+  const SAC_BASIC   = new Set(['sacrifice_basic_draw_three','sacrifice_basic_pull_all']);
+  const SAC_MAGICAL = new Set(['sacrifice_magical_search_basic']);
+  const effectCardOk = (d, pid, c) => {
+    if (!d.validPids.has(pid)) return false;
+    const own = pid === effectivePid;
+    const t = pendingEffect?.type;
+    if (needsSacrifice) {
+      if (!own) return false;
+      if (SAC_ANY.has(t)) return true;
+      if (SAC_BASIC.has(t)) return c.type === 'basic_unicorn';
+      if (SAC_MAGICAL.has(t)) return c.type === 'magical_unicorn';
+      if (t === 'sacrifice_baby_search_unicorn') return c.type === 'baby_unicorn';
+      return isUnicornCard(c);
+    }
+    if (needsDestroyStep) return isUnicornCard(c);
+    switch (t) {
+      case 'discard_then_sacrifice_downgrade': return own && c.type === 'downgrade';
+      case 'bribe_pay_pick': return own && (c.type === 'upgrade' || c.type === 'downgrade');
+      case 'choice_sacrifice_downgrade_or_return_hand': return own && (choiceStep === 'a' || choiceStep === 'b') && c.type === 'downgrade';
+      case 'destroy_upgrade_or_sacrifice_downgrade': return own ? c.type === 'downgrade' : c.type === 'upgrade';
+      case 'move_upgrade_or_downgrade_between_stables': return own && !moveUpgState && (c.type === 'upgrade' || c.type === 'downgrade');
+      case 'move_upgrade_steal_upgrade': return swapState ? (!own && c.type === 'upgrade') : (own && c.type === 'upgrade');
+      case 'move_own_unicorn_steal_unicorn': return swapState ? (!own && isUnicornCard(c)) : (own && isUnicornCard(c));
+      case 'move_unicorn_any_stable_not_own': return !dominatrixState && !own && isUnicornCard(c);
+      case 'move_unicorn_to_deck_draw': case 'shuffle_unicorn_draw': return own && isUnicornCard(c);
+      case 'move_downgrade_to_opponent': case 'move_downgrade_steal_upgrade': case 'move_own_card_pull_from_that_player': case 'move_own_unicorn_to_opponent': {
+        if (!downgradeMoveState) {
+          if (!own) return false;
+          if (t === 'move_own_card_pull_from_that_player') return true;
+          if (t === 'move_own_unicorn_to_opponent') return isUnicornCard(c);
+          return c.type === 'downgrade';
+        }
+        return t === 'move_downgrade_steal_upgrade' && downgradeMoveState.targetPlayerId === pid && c.type === 'upgrade';
+      }
+      case 'steal_downgrade': return !own && c.type === 'downgrade';
+      case 'steal_baby': case 'steal_baby_temp': return !own && c.type === 'baby_unicorn';
+      case 'steal_basic_temp': return !own && c.type === 'basic_unicorn';
+      case 'choice_steal_baby_or_revive_basic': return choiceStep === 'a' && !own && c.type === 'baby_unicorn';
+      case 'choice_steal_upgrade_or_move_downgrade':
+        return choiceStep === 'a' ? (!own && c.type === 'upgrade') : (choiceStep === 'b_pick_card' && own && c.type === 'downgrade');
+      case 'move_self_steal_and_draw': case 'move_self_steal_unicorn': return !!tgtPid && pid === tgtPid && isUnicornCard(c);
+      case 'choose_steal': case 'steal_unicorn_temp': case 'discard_two_steal_unicorn': case 'discard_n_steal_unicorn':
+      case 'discard_then_steal': case 'sacrifice_self_steal_unicorn': return !own && isUnicornCard(c);
+      case 'choose_destroy': case 'choose_return': case 'return_one_each_stable': case 'discard_two_return_all_opponents_one':
+      case 'discard_two_steal_any': case 'fuck_marry_kill': case 'return_card_draw_one': return true;
+      case 'discard_two_destroy_unicorn': case 'may_destroy_optional': case 'all_may_destroy_unicorn':
+      case 'beginning_destroy_end_turn': case 'lady_justice': case 'discard_remove_from_game': case 'discard_three_remove_from_game':
+        return isUnicornCard(c);
+      case 'mafia_sac_or_destroy': return choiceStep === 'sacrifice' ? own : (choiceStep === 'destroy' ? !own : false);
+      default: return true; // highlighted panel without a known card filter — server still validates the drop
+    }
+  };
+  const dragCardOk = (d, pid, c) => {
+    if (!d || d.glowMode !== 'card' || !pid || !d.validPids?.has(pid)) return false;
+    if (d.from === 'hand') return PLAY_UNICORN_TARGETS.has(d.card?.effect?.type) ? isUnicornCard(c) : true;
+    return effectCardOk(d, pid, c);
+  };
+
+  // ─── Drag & drop: press-hold a card, drag onto a glowing valid target, release ────
+  // from='hand'   → drag a hand card to PLAY it with a target (stable card / player).
+  // from='effect' → drag the pending-effect's source card (in the banner) onto a stable
+  //                 card to resolve it, exactly like clicking that card does.
+  // from='pick'   → drag a card from a "take it?" reveal list (opponent hand / discard /
+  //                 top of deck) onto YOUR HAND panel — resolves exactly like clicking it.
+  const beginCardDrag = (e, card, from) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    // Multi/single-select effects (discard N, discard 1, sacrifice N…): dragging a hand
+    // card onto the pending banner does exactly what clicking it does — toggle in the
+    // multi flow, select in the "Discard Selected Card" flow. Stable drags: multi only.
+    const HAND_PICK_EFFECTS = new Set(['discard','end_discard','discard_choice','target_discard','discard_extra_turn_pending',
+      'discard_then_nursery','discard_then_draw_beginning','discard_then_steal','discard_remove_from_game',
+      'discard_look_top_three_keep_one','discard_then_search_upgrade_into_stable','discard_search_magic_play',
+      'discard_unicorn_revive_unicorn_end_turn','discard_pull_random_from_opponent','discard_then_sacrifice_downgrade',
+      'move_hand_to_bottom_deck','play_upgrade_from_hand']);
+    const selectMode = !!pendingEffect && isMyEffect && (isMultiSelEffect || HAND_PICK_EFFECTS.has(pendingEffect.type));
+    const pickMode = from === 'pick';
+    if (pickMode && !(pendingEffect && isMyEffect)) return;
+    if (from === 'hand') {
+      if (neighWindow || superNeighWindow) return;
+      if (pendingEffect && !selectMode) return;
+      if (!pendingEffect && (!isMyTurn || (phase !== 'action' && phase !== 'end'))) return;
+    }
+    if (from === 'stable' && !(!!pendingEffect && isMyEffect && isMultiSelEffect)) return;
+    if (from === 'effect' && !isMyEffect) return;
+    const start = { x: e.clientX, y: e.clientY };
+    const needs = (selectMode || pickMode) ? null : from === 'hand' ? getCardTargetNeeds(card) : 'resolve';
+    const glowMode = pickMode ? 'hand' : selectMode ? 'banner' : from === 'effect' ? 'card' : needs === 'player' ? 'panel' : needs === 'stable' ? 'card' : 'none';
+    let active = false;
+    let validPids = new Set();
+    let srcCenter = { x: start.x, y: start.y };
+    // Edge auto-scroll: push the view up/down while the pointer sits near a screen edge
+    let scrollSpeed = 0, scrollRaf = null, scroller = null, lastPos = { x: start.x, y: start.y };
+    const canScrollY = (n) => !!n && n.scrollHeight > n.clientHeight + 4;
+    const findScroller = (x, y) => {
+      let node = (typeof document.elementFromPoint === 'function') ? document.elementFromPoint(x, y) : null;
+      while (node && node !== document.body && node !== document.documentElement) {
+        if (canScrollY(node)) return node;
+        node = node.parentElement;
+      }
+      // Pointer sits over fixed chrome (header, screen edges): fall back to the board/hand
+      // scroll regions themselves, then the page — otherwise edge-scroll silently did nothing.
+      const regions = [document.querySelector('.game-board-main'), document.querySelector('.hand-panel-scroll')];
+      return regions.find(canScrollY) || (canScrollY(document.scrollingElement) ? document.scrollingElement : null);
+    };
+
+    const computeValid = () => {
+      validPids = new Set();
+      if (selectMode) return;
+      document.querySelectorAll('.stable-panel').forEach(el => {
+        const pid = el.dataset.stablePid;
+        if (!pid) return;
+        if (from === 'effect') { if (el.classList.contains('stable-target-highlight')) validPids.add(pid); }
+        else if (needs && pid !== effectivePid) validPids.add(pid);
+      });
+    };
+
+    const hitTest = (x, y) => {
+      const el = (typeof document.elementFromPoint === 'function' ? document.elementFromPoint(x, y) : null);
+      const overMine = !!(el?.closest?.('[data-stable-pin]'));
+      if (pickMode) {
+        const onHand = !!(el?.closest?.('[data-hand-drop]'));
+        return { pid: null, cid: null, inBoard: onHand, valid: onHand, hand: onHand, overMine };
+      }
+      if (selectMode) {
+        const onBanner = !!(el?.closest?.('[data-pending-banner]'));
+        return { pid: null, cid: null, inBoard: onBanner, valid: onBanner, banner: onBanner, overMine };
+      }
+      const cardEl = el?.closest?.('[data-card-id]');
+      const stableEl = el?.closest?.('[data-stable-pid]');
+      const pid = stableEl?.dataset?.stablePid || null;
+      const cid = cardEl?.dataset?.cardId || null;
+      const inBoard = !!(el?.closest?.('.game-board-main'));
+      const dropOnOwnCard = from === 'hand' && cid && cid === card.id;
+      const cardObj = (pid && cid) ? (state.players[pid]?.stable || []).find(x => x.id === cid) : null;
+      const d = { card, from, needs, glowMode, validPids };
+      let valid = false;
+      if (from === 'effect') valid = !!cardObj && dragCardOk(d, pid, cardObj);
+      else if (needs === 'stable') valid = !!cardObj && dragCardOk(d, pid, cardObj);
+      else if (needs === 'player') valid = !!pid && validPids.has(pid);
+      else valid = inBoard && !dropOnOwnCard;
+      return { pid, cid, inBoard, valid, overMine };
+    };
+
+    const paint = (x, y) => {
+      lastPos = { x, y };
+      const h = hitTest(x, y);
+      setDrag({ card, from, needs, glowMode, selectMode, pickMode, x, y,
+        over: h.valid && h.hand ? { hand: true }
+          : h.valid && h.cid ? { pid: h.pid, cid: h.cid }
+          : h.valid && h.banner ? { pid: null, cid: null, banner: true }
+          : h.valid && h.pid ? { pid: h.pid, cid: null } : null,
+        inBoard: h.inBoard, overMine: h.overMine, validPids });
+      setLiveTargetArrow({ from: srcCenter, to: { x, y }, color: h.valid ? '#4fffa0' : '#ff4fa3' });
+    };
+    const scrollStep = () => {
+      if (!scrollSpeed) { scrollRaf = null; return; }
+      if (!scroller || !canScrollY(scroller)) scroller = findScroller(lastPos.x, lastPos.y);
+      if (scroller) scroller.scrollTop += scrollSpeed; else window.scrollBy?.(0, scrollSpeed);
+      paint(lastPos.x, lastPos.y);   // targets slide under a still finger — keep glow/arrow in sync
+      scrollRaf = window.requestAnimationFrame(scrollStep);
+    };
+    const onMove = (ev) => {
+      if (!active) {
+        if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 8) return;
+        active = true;
+        const srcEl = document.querySelector(`[data-card-id="${card.id}"]`);
+        const r = srcEl?.getBoundingClientRect();
+        if (r) srcCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        computeValid();
+        document.body.classList.add('dragging-cards');
+      }
+      const vh = window.innerHeight || 800;
+      const EDGE = 72;
+      if (ev.clientY < EDGE) scrollSpeed = -(2 + 13 * (1 - Math.max(0, ev.clientY) / EDGE));
+      else if (ev.clientY > vh - EDGE) scrollSpeed = (2 + 13 * (1 - Math.max(0, vh - ev.clientY) / EDGE));
+      else scrollSpeed = 0;
+      if (scrollSpeed) {
+        if (!scrollRaf) {
+          scroller = findScroller(ev.clientX, ev.clientY);
+          scrollRaf = window.requestAnimationFrame(scrollStep);
+        }
+      } else if (scrollRaf) {
+        window.cancelAnimationFrame?.(scrollRaf);
+        scrollRaf = null;
+      }
+      paint(ev.clientX, ev.clientY);
+    };
+
+    const detach = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      if (scrollRaf) { window.cancelAnimationFrame?.(scrollRaf); scrollRaf = null; }
+      scrollSpeed = 0;
+      document.body.classList.remove('dragging-cards');
+      setDrag(null);
+      setLiveTargetArrow(null);
+    };
+
+    const onUp = (ev) => {
+      const wasActive = active;
+      const h = wasActive ? hitTest(ev.clientX, ev.clientY) : null;
+      detach();
+      if (!wasActive) return;
+      if (h?.valid) {
+        if (pickMode) {
+          // drop on your hand = take it, same resolve the card's click sends
+          send({ type: 'resolve_effect', selectedCardIds: [card.id] });
+        } else if (selectMode) {
+          if (from === 'stable') toggleMultiSel(card.id);
+          else selectCard(card.id);   // routes: multi → toggle, single → selCardId for the confirm button
+        } else if (from === 'effect' && h.cid) {
+          handleStableClick(h.pid, h.cid);
+        } else if (needs === 'stable' && h.cid) {
+          send({ type: 'play_card', cardId: card.id, targetPlayerId: h.pid, targetCardId: h.cid });
+          setSelCardId(null); setTargetMode(null); setTgtPid(null); setTgtCid(null);
+        } else if (needs === 'player' && h.pid) {
+          send({ type: 'play_card', cardId: card.id, targetPlayerId: h.pid });
+          setSelCardId(null); setTargetMode(null); setTgtPid(null); setTgtCid(null);
+        } else if (!needs && h.inBoard) {
+          send({ type: 'play_card', cardId: card.id });
+          setSelCardId(null); setTargetMode(null); setTgtPid(null); setTgtCid(null);
+        }
+      }
+      // Swallow any synthesized click on the source card itself
+      dragSuppressClickRef.current = Date.now();
+    };
+
+    const onCancel = () => detach();
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+  };
+
   const sendChat = () => {
     if (!chat.trim()) return;
     send({ type:'chat', text:chat });
@@ -2359,6 +2767,18 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     });
   };
 
+  // Mobile portrait: the deck/discard strip in the header hides while you scroll the board
+  // down (more room for the opponents) and comes back when you scroll up. Desktop unaffected.
+  const handleMainScroll = (e) => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    if (!window.matchMedia('(max-width: 700px) and (orientation: portrait)').matches) return;
+    const y = e.currentTarget.scrollTop;
+    const dy = y - mainScrollYRef.current;
+    if (Math.abs(dy) < 6) return;
+    mainScrollYRef.current = y;
+    setDeckStripHidden(dy > 0);
+  };
+
   // Pre-paint visual hold: keeps targeted cards in their original stable & holds "Last Played"
   // until the activating-card -> arrow -> impact animation sequence completes, preventing
   // premature disappearance, position jumps, or premature top-right discard placement.
@@ -2380,6 +2800,28 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       !isNeigh(state.lastPlayed.card) &&
       state.lastPlayed.ts !== prev.lastPlayed?.ts
     );
+
+    // Damage alert the moment the state arrives — siren + red vignette + screen shake —
+    // even with animations turned off. Covers destroy/steal/return/move/downgrade and
+    // spell effects pushed onto my cards by someone else's card.
+    if (incomingEvents.length > 0) {
+      const ADVERSE_KINDS = ['destroy','remove_from_game','sacrifice','steal','return','place_modifier','move'];
+      const hitMe = incomingEvents.some(ev => {
+        const caster = ev.sourcePlayerId || ev.actorId;
+        return ev.targetPlayerId === effectivePid && caster !== effectivePid &&
+          (ADVERSE_KINDS.includes(ev.kind) || ev.kind === 'spell');
+      });
+      if (hitMe) {
+        SoundEngine.playSfx('danger');
+        setDangerKey(k => k + 1);
+        setShakeKey(k => k + 1);
+        // Pop the stable open (even a manually collapsed one) BEFORE the arrow animation
+        // measures target rects; when the timer runs out the pre-animation state returns.
+        setStableForcedOpen(true);
+        clearTimeout(stableForceTimerRef.current);
+        stableForceTimerRef.current = setTimeout(() => setStableForcedOpen(false), 6500);
+      }
+    }
 
     if (incomingEvents.length === 0 && !magicPlayed) return;
     if (!animSettings?.master) {
@@ -2586,18 +3028,22 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       );
 
       // 0a. Played card spotlight (skip Neigh cards & skip when a Magic spell is already animating in caster's box)
+      // While a neigh VOTE is open the pending card is already shown in the vote banner —
+      // the top-center announcement would just duplicate it, so it only plays for un-contested plays.
+      const neighVoteOpen = !!(state.neighWindow || state.superNeighWindow);
       const skipSpotlightForCasterBox = magicPlayed && (incomingEvents.length > 0 || state.lastPlayed.playerId !== effectivePid);
-      if (!skipSpotlightForCasterBox && state.lastPlayed?.card && !isNeighCard(state.lastPlayed.card) && state.lastPlayed.ts !== prev.lastPlayed?.ts && state.lastPlayed.card.id !== lastSpotlightIdRef.current) {
+      if (!neighVoteOpen && !skipSpotlightForCasterBox && state.lastPlayed?.card && !isNeighCard(state.lastPlayed.card) && state.lastPlayed.ts !== prev.lastPlayed?.ts && state.lastPlayed.card.id !== lastSpotlightIdRef.current) {
         lastSpotlightIdRef.current = state.lastPlayed.card.id;
         justSpotlightedId = state.lastPlayed.card.id;
         ov.launchCardSpotlight(state.lastPlayed.card, state.players?.[state.lastPlayed.playerId]?.name || '');
         SoundEngine.playSfx('activate');
-      } else if (state.pendingCard && !isNeighCard(state.pendingCard) && state.pendingCard.id !== prev.pendingCard?.id && state.pendingCard.id !== lastSpotlightIdRef.current) {
+      } else if (!neighVoteOpen && state.pendingCard && !isNeighCard(state.pendingCard) && state.pendingCard.id !== prev.pendingCard?.id && state.pendingCard.id !== lastSpotlightIdRef.current) {
         lastSpotlightIdRef.current = state.pendingCard.id;
         justSpotlightedId = state.pendingCard.id;
         ov.launchCardSpotlight(state.pendingCard, state.players?.[state.pendingCardPlayerId]?.name || '');
         SoundEngine.playSfx('activate');
       } else if (
+        !neighVoteOpen &&
         !magicPlayed &&
         incomingEvents.length === 0 &&
         state.discardTop &&
@@ -3081,8 +3527,31 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     }, 320);
   };
 
+  // Which stable CARDS light up green during the current drag (per-card validity,
+  // not the whole panel), and which panels glow instead (player-only targets).
+  const dragCardSet = drag ? new Set(state.playerOrder.flatMap(pid =>
+    ((getDisplayPlayer(pid) || {}).stable || []).filter(c => dragCardOk(drag, pid, c)).map(c => c.id))) : null;
+  const dragKindFor = (pid) => !drag ? null : drag.glowMode === 'panel' ? (drag.validPids.has(pid) ? 'panel' : null) : drag.glowMode === 'card' ? 'card' : null;
+  const dragDimFor = (pid) => !!drag && (drag.glowMode === 'card' || (drag.glowMode === 'panel' && !drag.validPids.has(pid)));
+
+  // Own stable collapse precedence: 📌 pin (never collapses) > transient opens — a target
+  // effect currently animating onto it, or a drag hovering the (you) area (these pop open
+  // even a manually collapsed stable, then fall back to exactly the state they found) >
+  // manual ▲/▼ > auto rules (turn / pending-on-my-stable).
+  const pendingTargetsMyStable = !!pendingEffect && isMyEffect && (needsSacrifice || needsStableClick || needsDestroyStep);
+  const stableCollapsed = stablePinned
+    ? false
+    : (stableForcedOpen || (drag && drag.overMine))
+      ? false
+      : stableCollapsedUser !== null
+        ? stableCollapsedUser
+        : (!isMyTurn && !pendingTargetsMyStable);
+
   return (
-    <div ref={boardRef} onMouseMove={handleBoardMouseMove} style={{ display:'flex', height:'100%', overflow:'hidden', flexDirection:'column' }}>
+    <div ref={boardRef} onMouseMove={handleBoardMouseMove}
+      className={shakeKey > 0 ? 'screen-shake' : ''}
+      onAnimationEnd={(e) => { if (e.target === e.currentTarget) setShakeKey(0); }}
+      style={{ display:'flex', height:'100%', overflow:'hidden', flexDirection:'column' }}>
       <AnimationOverlay ref={animOverlayRef} settings={animSettings} boardRef={boardRef} artMap={artMap} liveTargetArrow={liveTargetArrow} />
       {showAnimSettings && <AnimSettingsModal onClose={()=>setShowAnimSettings(false)} onTestBurst={runTestEffects} />}
       {recentNeigh && !superNeighWindow && (
@@ -3099,6 +3568,54 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       )}
       {showLeave && <LeaveConfirm onConfirm={onLeave} onCancel={()=>setShowLeave(false)} />}
       {zoomedCard && <CardZoom card={zoomedCard} artMap={artMap} onClose={()=>setZoomedCard(null)} />}
+      {/* Danger vignette: red blotchy edge flash when someone pushes an adverse effect onto you */}
+      {dangerKey > 0 && <div key={dangerKey} className="danger-vignette" onAnimationEnd={()=>setDangerKey(0)} />}
+      {/* Game log overlay — toggled with the 📜 button in the toolbar */}
+      {showLog && (
+        <div className="log-overlay panel" style={{ position:'fixed', top:52, right:8, width:'min(430px, 94vw)', zIndex:970, display:'flex', flexDirection:'column', gap:6, padding:10, boxShadow:'0 12px 40px rgba(0,0,0,0.6)' }}>
+          <div style={{ display:'flex', alignItems:'center' }}>
+            <span style={{ fontSize:10, color:'var(--c-muted)', textTransform:'uppercase', letterSpacing:1 }}>Game Log</span>
+            <button className="btn btn-secondary" style={{ marginLeft:'auto', fontSize:10, padding:'2px 9px' }} onClick={()=>setShowLog(false)}>✕ Close</button>
+          </div>
+          <GameLog log={state.log} />
+        </div>
+      )}
+      {/* Drag ghost: the card following your finger/cursor while drag-targeting */}
+      {drag && typeof document !== 'undefined' && createPortal(
+        <div className="drag-ghost" style={{ left: drag.x, top: drag.y }}>
+          <GameCard card={drag.card} small artMap={artMap} selected />
+        </div>, document.body)}
+      {/* Mobile: full-screen zoomed view of a player's board with +/- controls */}
+      {boardZoomPid && state.players[boardZoomPid] && typeof document !== 'undefined' && createPortal(
+        <div className="board-zoom-overlay" onClick={() => setBoardZoomPid(null)}>
+          <div onClick={e => e.stopPropagation()} style={{ display:'flex', flexDirection:'column', width:'100%', maxWidth:980, gap:10 }}>
+            <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
+              <span style={{ fontWeight:900, fontSize:15 }}>
+                {state.players[boardZoomPid].isBot ? '🤖 ' : ''}{state.players[boardZoomPid].name}&apos;s Stable
+                <span style={{ marginLeft:6, fontSize:12, color:'var(--c-muted)' }}>
+                  {state.players[boardZoomPid].unicornCount || 0}/{winCondition || 7} 🦄 · 🃏{state.players[boardZoomPid].handCount ?? state.players[boardZoomPid].hand?.length ?? 0}
+                </span>
+              </span>
+              <div style={{ marginLeft:'auto', display:'flex', gap:4, alignItems:'center' }}>
+                <button className="btn btn-secondary" style={{ padding:'6px 12px', fontSize:14, lineHeight:1 }}
+                  onClick={() => setBoardZoomScale(s => Math.max(0.5, +(s - 0.2).toFixed(2)))}>➖</button>
+                <span style={{ fontSize:11, color:'var(--c-muted)', minWidth:42, textAlign:'center' }}>{Math.round(boardZoomScale * 100)}%</span>
+                <button className="btn btn-secondary" style={{ padding:'6px 12px', fontSize:14, lineHeight:1 }}
+                  onClick={() => setBoardZoomScale(s => Math.min(2.5, +(s + 0.2).toFixed(2)))}>➕</button>
+                <button className="btn btn-primary" style={{ padding:'6px 12px', fontSize:12 }} onClick={() => setBoardZoomPid(null)}>✕ Close</button>
+              </div>
+            </div>
+            <div style={{ '--card-scale': (cardScale * boardZoomScale) }}>
+              <Stable player={getDisplayPlayer(boardZoomPid)} isMe={boardZoomPid === effectivePid}
+                isCurrentTurn={state.currentPlayer === boardZoomPid}
+                statusBadge={null} artMap={artMap} winCondition={winCondition}
+                castingCard={getCastingCardFor(boardZoomPid)} heldCardIds={getHeldCardIdsFor(boardZoomPid)}
+                onHover={setHoverCard} onZoom={setZoomedCard}
+              />
+            </div>
+            <div style={{ fontSize:11, color:'var(--c-muted)', textAlign:'center' }}>Tap 🔍 on any card for its full detail · tap outside to close</div>
+          </div>
+        </div>, document.body)}
       {showDiscardPile && (
         <DiscardPileBrowser
           pile={state.discardPile||[]}
@@ -3122,12 +3639,13 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
           <CardSizeControl cardScale={cardScale} setCardScale={setCardScale} compact />
           <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 9px' }} onClick={()=>setShowAnimSettings(true)} title="Animation & 8-bit Sound Settings">✨ FX</button>
           <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 8px', opacity: bgmOn ? 1 : 0.55 }} onClick={toggleBgmQuick} title={bgmOn ? 'Mute 8-bit music' : 'Play 8-bit music'}>{bgmOn ? '🎵' : '🔇'}</button>
+          <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 8px', opacity: showLog ? 1 : 0.55, border: showLog ? '1.5px solid var(--c-purple)' : undefined }} onClick={()=>setShowLog(v=>!v)} title="Toggle game log">📜</button>
           {isPhone && (
             <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 8px' }} onClick={()=>{ if (isFullscreenActive()) { try { document.exitFullscreen?.(); } catch {} } else { requestAppFullscreen(); } }} title="Toggle fullscreen">⛶</button>
           )}
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap', rowGap:6 }}>
-          <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',rowGap:6}}>
+          <div className={`deck-strip${deckStripHidden ? ' deck-strip-hidden' : ''}`} style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',rowGap:6}}>
             <span data-deck-badge="true" style={{ fontSize:11, color:'var(--c-muted)' }}>
               <span
                 style={debugMode ? { cursor:'pointer', textDecoration:'underline dotted' } : undefined}
@@ -3197,7 +3715,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
 
       <div className="game-board-inner" style={{ display:'flex', flex:1, overflow:'hidden' }}>
         {/* Board area */}
-        <div className="game-board-main" style={{ flex:1, overflowY:'auto', padding:10, display:'flex', flexDirection:'column', gap:8 }}>
+        <div className="game-board-main" onScroll={handleMainScroll} style={{ flex:1, overflowY:'auto', padding:10, display:'flex', flexDirection:'column', gap:8 }}>
 
           {/* Player target picker banner — hidden in 2-player (auto-selects above) */}
           {targetMode === 'player' && opponents.length > 1 && (
@@ -3322,8 +3840,43 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
 
           {/* Pending effect banner */}
           {pendingEffect && !neighWindow && !superNeighWindow && (
-            <div className="animate-bounce-in" style={{ background: isMyEffect ? 'rgba(255,224,102,0.07)' : 'rgba(180,79,255,0.07)', border:`2px solid ${isMyEffect ? 'rgba(255,224,102,0.35)' : 'rgba(180,79,255,0.35)'}`, borderRadius:12, padding:'12px 16px' }}>
-              <div style={{ fontWeight:800, color: isMyEffect ? 'var(--c-yellow)' : 'var(--c-purple)', marginBottom:8, fontSize:13 }}>
+            <div data-pending-banner className={`animate-bounce-in${drag?.selectMode && !drag?.pickMode ? ' drag-target-panel' : ''}${drag?.over?.banner ? ' drop-armed' : ''}`} style={{ background: isMyEffect ? 'rgba(255,224,102,0.07)' : 'rgba(180,79,255,0.07)', border:`2px solid ${isMyEffect ? 'rgba(255,224,102,0.35)' : 'rgba(180,79,255,0.35)'}`, borderRadius:12, padding:'12px 16px' }}>
+              <div style={{ display:'flex', alignItems:'flex-start', gap:10, marginBottom:8 }}>
+                {(() => {
+                  // The card behind this pending effect, as a real card face: server stamps
+                  // sourceCard/sourceName/sourceType onto every queued effect (_queueEffect).
+                  let src = pendingEffect.sourceCard || null;
+                  if (!src && pendingEffect.sourceCardId) {
+                    for (const p of Object.values(state.players || {})) {
+                      const f = (p.stable || []).find(c => c.id === pendingEffect.sourceCardId);
+                      if (f) { src = f; break; }
+                    }
+                  }
+                  const nm = pendingEffect.sourceName || pendingEffect.source;
+                  if (!src && nm) src = { id: pendingEffect.sourceCardId || `src-${nm}`, name: nm, type: pendingEffect.sourceType || 'magic', emoji: '✨' };
+                  if (!src) return null;
+                  // _compactCard carries no description — enrich from any copy of the card we can see
+                  if (!src.description) {
+                    const pool = [];
+                    Object.values(state.players || {}).forEach(p => { pool.push(...(p.stable || []), ...(p.hand || [])); });
+                    pool.push(...(state.discardPile || []));
+                    const full = pool.find(c => c.name === src.name || c.id === src.id);
+                    if (full) src = { ...full, ...src, description: full.description };
+                  }
+                  const canDrag = isMyEffect && (needsStableClick || needsDestroyStep || needsSacrifice);
+                  return (
+                    <LongPressShell onLongPress={() => setZoomedCard(src)}
+                      data-pending-src="true"
+                      title={canDrag ? 'Tip: press-hold this card and drag it onto a glowing target to choose it' : undefined}
+                      style={{ position:'relative', flexShrink:0, cursor: canDrag ? 'grab' : 'default', touchAction: canDrag ? 'none' : undefined }}
+                      onPointerDown={canDrag ? (ev => beginCardDrag(ev, src, 'effect')) : undefined}
+                      onContextMenu={ev => { ev.preventDefault(); setZoomedCard(src); }}>
+                      <GameCard card={src} small artMap={artMap} />
+                      <ZoomButton card={src} onZoom={setZoomedCard} small />
+                    </LongPressShell>
+                  );
+                })()}
+                <div style={{ fontWeight:800, color: isMyEffect ? 'var(--c-yellow)' : 'var(--c-purple)', fontSize:13, flex:1, minWidth:0 }}>
                 {isMyEffect ? '⚡' : `⏳ ${state.players[pendingEffect.playerId]?.name||'?'} must:`} {
                   pendingEffect.type==='search_deck_pick'             ? `Choose a card from the deck to ${pendingEffect.placeInPlayer ? "put into " + (state.players[pendingEffect.placeInPlayer]?.name || 'the other player') + "'s stable" : pendingEffect.intoStable?'add to stable':'add to hand'}:` :
                   pendingEffect.type==='from_discard_pick'            ? `Choose from discard pile to ${pendingEffect.intoStable?'revive into stable':'add to hand'}:` :
@@ -3351,7 +3904,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   needsDestroyStep                                    ? 'Now click any card in any stable to DESTROY' :
                   pendingEffect.type==='beginning_optional_choices'   ? 'Beginning phase — choose effects to activate:' :
                   pendingEffect.type==='beginning_destroy_end_turn'   ? 'DESTROY a unicorn to end your turn early (or skip):' :
-                  pendingEffect.type==='look_top_keep_one'            ? (pendingEffect.giveRest ? 'Add one of these cards to your hand (the other goes to another player):' : 'Pick 1 card to keep from top of deck:') :
+                  pendingEffect.type==='look_top_keep_one'            ? (pendingEffect.giveRest ? 'Add one of these cards to your hand (the other goes to another player):' : 'Pick 1 card to keep from top of deck (click, or drag it onto your hand):') :
                   pendingEffect.type==='give_card_to_player'          ? 'Not-So-Secret Santacorn \u2014 give the other card to another player:' :
                   pendingEffect.type==='look_deck_return_order'       ? 'Click cards in order you want them on top:' :
                   pendingEffect.type==='look_and_take'                ? (pendingEffect.peekOnly
@@ -3359,9 +3912,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                       : pendingEffect.toDiscard
                       ? `Viewing ${state.players[pendingEffect.targetPlayerId]?.name}'s hand — click a Unicorn to move it to the discard pile (or skip):`
                       : pendingEffect.unicornOnly
-                      ? `Viewing ${state.players[pendingEffect.targetPlayerId]?.name}'s hand — click a Unicorn to take it (or skip):`
-                      : `Viewing ${state.players[pendingEffect.targetPlayerId]?.name}'s hand — click to take or skip:`) :
-                  pendingEffect.type==='take_one_from_list'           ? 'Choose one of the discarded cards to keep:' :
+                      ? `Viewing ${state.players[pendingEffect.targetPlayerId]?.name}'s hand — click a Unicorn to take it (or drag it onto your hand) (or skip):`
+                      : `Viewing ${state.players[pendingEffect.targetPlayerId]?.name}'s hand — click to take or skip (or drag a card onto your hand):`) :
+                  pendingEffect.type==='take_one_from_list'           ? 'Choose one of the discarded cards to keep (click, or drag it onto your hand):' :
                   pendingEffect.type==='sacrifice_then_revive'        ? (pendingEffect.step==='sacrifice'?'Click a unicorn in YOUR stable to SACRIFICE:':'Pick a unicorn from discard to revive:') :
                   pendingEffect.type==='discard_two_unicorns_revive'  ? '💀 Necromancer Unicorn — select 2 Unicorn cards in your HAND to DISCARD, then Confirm (or Skip):' :
                   pendingEffect.type==='sacrifice_then_destroy_two'   ? 'Click a card in YOUR stable to SACRIFICE (then destroy 2):' :
@@ -3473,6 +4026,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   'Resolve effect'
 
                 }
+                </div>
               </div>
 
               {/* Search deck pick */}
@@ -3480,12 +4034,13 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                 const need = pendingEffect.count>1 ? Math.min(pendingEffect.count, pendingEffect.options.length) : 1, multi = pendingEffect.count>1;
                 return (
                 <div>
-                  <div style={{fontSize:11,color:'var(--c-muted)',marginBottom:6}}>{multi ? `Choose exactly ${need} (${multiSelIds.length}/${need} selected):` : `${pendingEffect.options.length} card${pendingEffect.options.length!==1?'s':''} found — click one to take it:`}</div>
+                  <div style={{fontSize:11,color:'var(--c-muted)',marginBottom:6}}>{multi ? `Choose exactly ${need} (${multiSelIds.length}/${need} selected):` : `${pendingEffect.options.length} card${pendingEffect.options.length!==1?'s':''} found — click one to take it (or drag it onto your hand):`}</div>
                   <div className="card-row" style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8,maxHeight:200,overflowY:'auto'}}>
                     {pendingEffect.options.map(c=>(
                       <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
                         onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
-                        style={{position:'relative',display:'inline-block',cursor:'pointer'}}
+                        style={{position:'relative',display:'inline-block',cursor:'pointer',touchAction:'pan-y'}}
+                        onPointerDown={!multi ? (ev=>beginCardDrag(ev, c, 'pick')) : undefined}
                         onClick={()=>multi ? setMultiSelIds(prev=>prev.includes(c.id)?prev.filter(x=>x!==c.id):(prev.length<need?[...prev,c.id]:prev)) : send({type:'resolve_effect',selectedCardIds:[c.id]})}>
                         <GameCard card={c} small artMap={artMap} selectable selected={multi && multiSelIds.includes(c.id)} />
                         <ZoomButton card={c} onZoom={setZoomedCard} small />
@@ -3503,12 +4058,13 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                 const need = pendingEffect.count>1 ? Math.min(pendingEffect.count, pendingEffect.options.length) : 1, multi = pendingEffect.count>1;
                 return (
                 <div>
-                  <div style={{fontSize:11,color:'var(--c-muted)',marginBottom:6}}>{multi ? `Choose exactly ${need} (${multiSelIds.length}/${need} selected):` : `${pendingEffect.options.length} card${pendingEffect.options.length!==1?'s':''} in discard — click one:`}</div>
+                  <div style={{fontSize:11,color:'var(--c-muted)',marginBottom:6}}>{multi ? `Choose exactly ${need} (${multiSelIds.length}/${need} selected):` : `${pendingEffect.options.length} card${pendingEffect.options.length!==1?'s':''} in discard — click one (or drag it onto your hand):`}</div>
                   <div className="card-row" style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8,maxHeight:200,overflowY:'auto'}}>
                     {pendingEffect.options.map(c=>(
                       <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
                         onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
-                        style={{position:'relative',display:'inline-block',cursor:'pointer'}}
+                        style={{position:'relative',display:'inline-block',cursor:'pointer',touchAction:'pan-y'}}
+                        onPointerDown={!multi ? (ev=>beginCardDrag(ev, c, 'pick')) : undefined}
                         onClick={()=>multi ? setMultiSelIds(prev=>prev.includes(c.id)?prev.filter(x=>x!==c.id):(prev.length<need?[...prev,c.id]:prev)) : send({type:'resolve_effect',selectedCardIds:[c.id]})}>
                         <GameCard card={c} small artMap={artMap} selectable selected={multi && multiSelIds.includes(c.id)} />
                         <ZoomButton card={c} onZoom={setZoomedCard} small />
@@ -3620,7 +4176,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                     {pendingEffect.options.map(c=>(
                       <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
                         onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
-                        style={{position:'relative',display:'inline-block',cursor:'pointer'}}
+                        style={{position:'relative',display:'inline-block',cursor:'pointer',touchAction:'pan-y'}}
+                        onPointerDown={ev=>beginCardDrag(ev, c, 'pick')}
                         onClick={()=>send({type:'resolve_effect',selectedCardIds:[c.id]})}>
                         <GameCard card={c} small artMap={artMap} selectable />
                         <ZoomButton card={c} onZoom={setZoomedCard} small />
@@ -3726,7 +4283,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                     {pendingEffect.revealedHand.map(c=>(
                       <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
                         onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
-                        style={{position:'relative',display:'inline-block',cursor:'pointer'}}
+                        style={{position:'relative',display:'inline-block',cursor:'pointer',touchAction:'pan-y'}}
+                        onPointerDown={ev=>beginCardDrag(ev, c, 'pick')}
                         onClick={()=>send({type:'resolve_effect',selectedCardIds:[c.id]})}>
                         <GameCard card={c} small artMap={artMap} selectable />
                         <ZoomButton card={c} onZoom={setZoomedCard} small />
@@ -3744,7 +4302,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                     {pendingEffect.options.map(c=>(
                       <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
                         onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
-                        style={{position:'relative',display:'inline-block',cursor:'pointer'}}
+                        style={{position:'relative',display:'inline-block',cursor:'pointer',touchAction:'pan-y'}}
+                        onPointerDown={ev=>beginCardDrag(ev, c, 'pick')}
                         onClick={()=>send({type:'resolve_effect',selectedCardIds:[c.id]})}>
                         <GameCard card={c} small artMap={artMap} selectable />
                         <ZoomButton card={c} onZoom={setZoomedCard} small />
@@ -4717,6 +5276,11 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                     (pendingEffect?.type==='move_unicorn_any_stable_not_own' && !dominatrixState) ||
                     (pendingEffect?.type==='return_one_each_stable' && pendingEffect?.remaining?.includes(pid))}
                   onCardSelect={handleStableClick} selectedCardId={tgtCid}
+                  dragKind={dragKindFor(pid)}
+                  dragValidIds={dragCardSet}
+                  dragDim={dragDimFor(pid)}
+                  dragArmedCid={drag?.over?.pid === pid && dragCardSet?.has(drag.over.cid) ? drag.over.cid : null}
+                  onZoomBoard={()=>{ setBoardZoomPid(pid); setBoardZoomScale(1); }}
                   winCondition={winCondition}
                   onHover={setHoverCard}
                   onZoom={setZoomedCard}
@@ -4728,10 +5292,25 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
 
           {/* My stable */}
           {me && (
-            <div>
-              <div style={{ fontSize:10, color:'var(--c-muted)', textTransform:'uppercase', letterSpacing:1, marginBottom:6 }}>
-                {me.name}'s Stable {localMode && effectivePid!==playerId ? '(viewing)' : '(you)'}
+            <div className="stable-pin-wrap" data-stable-pin="true">
+              <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6 }}>
+                <div style={{ fontSize:10, color:'var(--c-muted)', textTransform:'uppercase', letterSpacing:1 }}>
+                  🦄 {me.name}'s Stable {localMode && effectivePid!==playerId ? '(viewing)' : '(you)'}
+                </div>
+                <button className="btn btn-secondary" style={{ marginLeft:'auto', fontSize:10, padding:'2px 9px', lineHeight:'16px', opacity: stablePinned ? 0.4 : 1 }}
+                  disabled={stablePinned}
+                  title={stablePinned ? 'Unpin to collapse the stable manually' : 'Collapse your stable (auto re-opens on your turn or when something hits it)'}
+                  onClick={() => setStableCollapsedUser(!stableCollapsed)}>
+                  {stableCollapsed ? '▲' : '▼'}
+                </button>
+                <button className={`btn ${stablePinned ? 'btn-primary' : 'btn-secondary'}`} style={{ fontSize:10, padding:'2px 9px', lineHeight:'16px' }}
+                  aria-pressed={stablePinned}
+                  title={stablePinned ? 'Pinned: the stable stays open — unpin to allow collapsing' : 'Pin the stable open (blocks all auto/manual collapse)'}
+                  onClick={() => setStablePinned(v => !v)}>
+                  📌
+                </button>
               </div>
+              <div className={`stable-collapse-wrap${stableCollapsed ? ' collapsed' : ''}`}>
               <Stable player={getDisplayPlayer(effectivePid)} isMe={true}
                 castingCard={getCastingCardFor(effectivePid)}
                 heldCardIds={getHeldCardIdsFor(effectivePid)}
@@ -4749,32 +5328,36 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                 highlight={needsSacrifice || ((pendingEffect?.type==='destroy_upgrade_or_sacrifice_downgrade' || pendingEffect?.type==='beginning_destroy_end_turn' || pendingEffect?.type==='move_unicorn_to_deck_draw') && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_upgrade_or_downgrade_between_stables' && !moveUpgState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_own_unicorn_steal_unicorn' && !swapState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_unicorn_any_stable_not_own' && !dominatrixState && pendingEffect?.playerId===effectivePid) || (['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player','move_own_unicorn_to_opponent'].includes(pendingEffect?.type) && !downgradeMoveState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_upgrade_steal_upgrade' && !swapState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='mafia_sac_or_destroy' && choiceStep && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='return_one_each_stable' && pendingEffect?.remaining?.includes(effectivePid))}
                 onCardSelect={handleStableClick}
                 selectedCardId={tgtCid}
+                dragKind={dragKindFor(effectivePid)}
+                dragValidIds={dragCardSet}
+                dragDim={dragDimFor(effectivePid)}
+                dragArmedCid={drag?.over?.pid === effectivePid && dragCardSet?.has(drag.over.cid) ? drag.over.cid : null}
+                onZoomBoard={()=>{ setBoardZoomPid(effectivePid); setBoardZoomScale(1); }}
                 selectedCardIds={needsSacrifice && isMultiSelEffect ? multiSelIds : undefined}
                 onHover={setHoverCard}
                 onZoom={setZoomedCard}
+                multiDrag={isMultiSelEffect && isMyEffect}
+                onCardDrag={(ev, c) => beginCardDrag(ev, c, 'stable')}
                 allowOwnClick={needsSacrifice||(pendingEffect?.type==='return_card_draw_one')||((pendingEffect?.type==='move_upgrade_or_downgrade_between_stables'||pendingEffect?.type==='destroy_upgrade_or_sacrifice_downgrade'||pendingEffect?.type==='beginning_destroy_end_turn')&&pendingEffect?.playerId===effectivePid)||(pendingEffect?.type==='move_own_unicorn_steal_unicorn'&&!swapState&&pendingEffect?.playerId===effectivePid)||(pendingEffect?.type==='move_unicorn_any_stable_not_own'&&!dominatrixState&&pendingEffect?.playerId===effectivePid)||(['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player','move_own_unicorn_to_opponent'].includes(pendingEffect?.type)&&!downgradeMoveState&&pendingEffect?.playerId===effectivePid)||(pendingEffect?.type==='move_upgrade_steal_upgrade'&&!swapState&&pendingEffect?.playerId===effectivePid)||(pendingEffect?.type==='mafia_sac_or_destroy'&&choiceStep&&pendingEffect?.playerId===effectivePid)||(pendingEffect?.type==='return_one_each_stable'&&pendingEffect?.remaining?.includes(effectivePid))}
               />
+              </div>
             </div>
           )}
-
-          {/* Game log */}
-          <div>
-            <div style={{ fontSize:10, color:'var(--c-muted)', textTransform:'uppercase', letterSpacing:1, marginBottom:5 }}>Game Log</div>
-            <GameLog log={state.log} />
-          </div>
         </div>
 
         {/* Right sidebar — hand + actions + chat */}
         <div ref={sidebarRef} className={`game-board-sidebar hand-view-${handView}`} style={{ position:'relative', width:handPx, transition: resizingHand ? 'none' : 'width 0.18s ease', flexShrink:0, borderLeft:'1px solid var(--c-border)', display:'flex', flexDirection:'column', overflow:'hidden', background:'rgba(0,0,0,0.25)' }}>
           {/* Drag this edge (or focus it and use ←/→) to make the hand panel any width you like */}
-          <div className={`hand-resize-handle${resizingHand ? ' dragging' : ''}`}
+          <div className={`hand-resize-handle${resizingHand ? ' dragging' : ''}${handArming ? ' arming' : ''}`}
             role="separator" aria-orientation="vertical" aria-label="Resize hand panel"
             aria-valuemin={HAND_W_MIN} aria-valuemax={HAND_W_MAX} aria-valuenow={handPx} tabIndex={0}
-            title="Drag to resize the hand panel (double-click to reset)"
+            title="Resize the two areas side by side — mouse: drag; touch: press-hold 2s then drag (double-click resets)"
             onPointerDown={onHandResizeDown} onPointerMove={onHandResizeMove}
             onPointerUp={onHandResizeUp} onPointerCancel={onHandResizeUp} onLostPointerCapture={onHandResizeUp}
             onDoubleClick={()=>setHandView('normal')} onKeyDown={onHandResizeKey} />
-          <div className="hand-panel-scroll" style={{ flex:1, overflowY:'auto', scrollbarGutter:'stable', padding:10 }}>
+          <div className={`hand-panel-scroll${drag?.glowMode === 'hand' ? ' drag-target-panel' : ''}${drag?.over?.hand ? ' drop-armed' : ''}`}
+            data-hand-drop="true"
+            style={{ flex:1, overflowY:'auto', scrollbarGutter:'stable', padding:10 }}>
             <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:6, marginBottom:7 }}>
               <div style={{ fontSize:10, color:'var(--c-muted)', textTransform:'uppercase', letterSpacing:1, minWidth:90, flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                 {me?.name}'s Hand ({me?.hand?.length||0}){(me?.handLimit||7)<7?` · limit ${me.handLimit}`:''}
@@ -4796,10 +5379,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
             {/* Hand cards */}
             <div className="hand-grid" style={{ gridTemplateColumns:`repeat(auto-fill, minmax(calc(${handSmall?68:92}px * var(--card-scale, 1)), 1fr))` }}>
               {(me?.hand||[]).map(card => (
-                <div key={card.id} style={{ position:'relative', display:'inline-block' }}
+                <LongPressShell key={card.id} onLongPress={() => setZoomedCard(card)}
+                  style={{ position:'relative', display:'inline-block', touchAction:'none' }}
                   onMouseEnter={()=>setHoverCard({ ...card, _fromHand:true })}
                   onMouseLeave={()=>setHoverCard(h=>h?.id===card.id?null:h)}
                   onContextMenu={e=>{ e.preventDefault(); setZoomedCard(card); }}
+                  onPointerDown={e => beginCardDrag(e, card, 'hand')}
                 >
                   <GameCard card={card} artMap={artMap} small={handSmall}
                     selectable={(isMyTurn || isMyEffect) && (phase==='action' || phase==='end' || !!pendingEffect) && !neighWindow && !superNeighWindow}
@@ -4808,7 +5393,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   />
                   {/* Zoom button — proper touch-target size, not the old ~10x10px hitbox */}
                   <ZoomButton card={card} onZoom={setZoomedCard} />
-                </div>
+                </LongPressShell>
               ))}
               {!me?.hand?.length && <div style={{ gridColumn:'1 / -1', color:'var(--c-muted)', fontSize:11, fontStyle:'italic' }}>No cards in hand</div>}
             </div>
