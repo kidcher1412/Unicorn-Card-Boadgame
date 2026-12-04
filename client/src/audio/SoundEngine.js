@@ -264,6 +264,13 @@ class ChiptuneEngine {
         this._playTone(783.99, 0.11, { type: 'square', gain: 0.16, delay: 0.14 });
         this._playTone(1046.5, 0.22, { type: 'triangle', gain: 0.22, delay: 0.22 });
         break;
+      case 'danger': {
+        // Danger siren: rising + falling sweep over a low rumble, aimed-at-you alerts
+        this._playTone(330, 0.26, { type: 'sawtooth', gain: 0.24, slideTo: 660 });
+        this._playTone(660, 0.28, { type: 'sawtooth', gain: 0.22, delay: 0.26, slideTo: 300 });
+        this._playTone(110, 0.6, { type: 'triangle', gain: 0.12 });
+        break;
+      }
       case 'win':
         [
           { f: 523.25, d: 0.12, t: 0 },
