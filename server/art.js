@@ -111,9 +111,16 @@ function buildMissing(cards, haveArt, unmatchedFiles) {
  */
 function buildManifest(artDir, cardNames, { urlPrefix = '/art' } = {}) {
   const byKey = new Map();   // normalised name -> { name, expansion }
+  const aliasKey = new Map(); // apostrophe-dropping alias -> same entry
   for (const c of cardNames) {
     const entry = typeof c === 'string' ? { name: c } : c;
     const k = normalizeText(entry.name); if (!byKey.has(k)) byKey.set(k, entry);
+    // A file named "Nightmares Conjuring.png" still finds the card "Nightmare's
+    // Conjuring" (normalizeText turns ' into a space, so the plain key would be
+    // "nightmare s conjuring"). Kept separate from byKey so totalCards/the missing
+    // list don't double-count the card.
+    const alias = normalizeText(String(entry.name).replace(/['’]/g, ''));
+    if (alias !== k && !aliasKey.has(alias) && !byKey.has(alias)) aliasKey.set(alias, entry);
   }
   const cards = [...byKey.values()];
 
@@ -129,7 +136,7 @@ function buildManifest(artDir, cardNames, { urlPrefix = '/art' } = {}) {
     const keys = candidateKeys(file.base);
     let hit = null;
     for (let tier = 0; tier < keys.length && !hit; tier++) {
-      const card = byKey.get(keys[tier])?.name;
+      const card = (byKey.get(keys[tier]) || aliasKey.get(keys[tier]))?.name;
       if (card) hit = { card, tier };
     }
     if (!hit) { result.unmatched.push(file.rel); continue; }

@@ -229,6 +229,30 @@ function legacyCopy(text) {
   }
 }
 
+// ─── Dev Toolkit store ────────────────────────────────────────────────────────
+// Nothing in the Dev Toolkit renders unless a dev_auth succeeded at some point
+// in this browser session (sessionStorage, not localStorage — closing the tab
+// locks it again). Normal players never see any of it.
+const DevStore = {
+  _actions: [],
+  unlocked() { try { return sessionStorage.getItem('uu_dev') === '1'; } catch { return false; } },
+  creds() { try { return JSON.parse(sessionStorage.getItem('uu_dev_creds') || 'null'); } catch { return null; } },
+  unlock(user, pass) {
+    try {
+      sessionStorage.setItem('uu_dev', '1');
+      sessionStorage.setItem('uu_dev_creds', JSON.stringify({ user, pass }));
+    } catch { /* private-mode etc. — unlocked for this render at least */ }
+  },
+  lock() { try { sessionStorage.removeItem('uu_dev'); sessionStorage.removeItem('uu_dev_creds'); } catch {} },
+  // Ring of every WS message this client sent, for the DevConsole audit trail.
+  logSend(msg) {
+    if (!this.unlocked()) return;
+    this._actions.push({ seq: this._actions.length + 1, t: Date.now(), src: 'client', kind: 'send:' + msg.type, ...msg });
+    if (this._actions.length > 1000) this._actions.splice(0, 200);
+  },
+  actions() { return this._actions; },
+};
+
 // ─── WebSocket hook ───────────────────────────────────────────────────────────
 // Key fix: handlers are stored in a ref so they always see current closure state.
 // The `on` function itself is stable (never changes), so useEffect([on]) only
@@ -243,6 +267,7 @@ function useGameSocket(serverUrl) {
 
   // Stable: sends a message if socket is open
   const send = useCallback((msg) => {
+    try { DevStore.logSend(msg); } catch { /* dev logging must never break play */ }
     if (wsRef.current?.readyState === WebSocket.OPEN)
       wsRef.current.send(JSON.stringify(msg));
   }, []);
@@ -1092,13 +1117,182 @@ function JoinAnimSettingsButton() {
 }
 
 // ─── Join / Main Menu ─────────────────────────────────────────────────────────
-function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManager, cardScale, setCardScale }) {
+// ─── Dev Toolkit UI ───────────────────────────────────────────────────────────
+function DevLoginModal({ onClose, onSubmit }) {
+  const [user, setUser] = useState('');
+  const [pass, setPass] = useState('');
+  const submit = () => { if (user && pass) onSubmit(user, pass); };
+  return (
+    <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.7)', zIndex:2000, display:'flex', alignItems:'center', justifyContent:'center', padding:16 }}>
+      <div onClick={e=>e.stopPropagation()} className="panel" style={{ width:320, padding:20 }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:14 }}>
+          <span style={{ fontWeight:800, color:'var(--c-purple)', fontSize:14 }}>🛠 Dev Access</span>
+          <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:12 }} onClick={onClose}>✕</button>
+        </div>
+        <div style={{ marginBottom:10 }}>
+          <label style={{ fontSize:11, color:'var(--c-muted)', display:'block', marginBottom:4 }}>User</label>
+          <input className="input" value={user} onChange={e=>setUser(e.target.value)} autoFocus maxLength={32} />
+        </div>
+        <div style={{ marginBottom:14 }}>
+          <label style={{ fontSize:11, color:'var(--c-muted)', display:'block', marginBottom:4 }}>Password</label>
+          <input className="input" type="password" value={pass} onChange={e=>setPass(e.target.value)} maxLength={64}
+            onKeyDown={e=>e.key==='Enter'&&submit()} />
+        </div>
+        <button className="btn btn-primary" style={{ width:'100%', justifyContent:'center' }} onClick={submit}>🔓 Unlock Dev Toolkit</button>
+      </div>
+    </div>
+  );
+}
+
+function DevSetupPanel({ onCreate, busy }) {
+  const [botCount, setBotCount]   = useState(3);
+  const [includeMe, setIncludeMe] = useState(true);
+  const [difficulty, setDifficulty] = useState('easy');
+  const [decks, setDecks]         = useState(['2nd_edition']);
+  const [exps, setExps]           = useState([]);
+  const [win, setWin]             = useState(7);
+  const toggle = (arr, setArr, id) => setArr(arr.includes(id) ? arr.filter(x=>x!==id) : [...arr, id]);
+  const chip = (on, color) => ({
+    fontSize:10, padding:'4px 8px', borderRadius:6, cursor:'pointer', fontWeight:700,
+    border:`1.5px solid ${on ? color : 'rgba(255,255,255,0.12)'}`,
+    background: on ? color+'22' : 'transparent',
+    color: on ? color : 'var(--c-muted)',
+  });
+  return (
+    <div style={{ border:'1.5px solid rgba(255,154,60,0.4)', background:'rgba(255,154,60,0.06)', borderRadius:12, padding:12, marginBottom:14 }}>
+      <div style={{ fontSize:11, color:'#ff9a3c', fontWeight:800, marginBottom:10 }}>🛠 DEV — quick table</div>
+      <div style={{ display:'flex', gap:10, marginBottom:8, alignItems:'center', flexWrap:'wrap' }}>
+        <label style={{ fontSize:11, color:'var(--c-muted)' }}>🤖 Bots</label>
+        <input type="number" min="1" max="7" value={botCount} onChange={e=>setBotCount(Math.max(1, Math.min(7, +e.target.value||1)))}
+          className="input" style={{ width:52, padding:'4px 6px', fontSize:12 }} />
+        <label style={{ fontSize:11, color:'var(--c-muted)', display:'flex', alignItems:'center', gap:4, cursor:'pointer' }}>
+          <input type="checkbox" checked={includeMe} onChange={e=>setIncludeMe(e.target.checked)} /> me at the table
+        </label>
+        <label style={{ fontSize:11, color:'var(--c-muted)' }}>Win</label>
+        <input type="number" min="4" max="9" value={win} onChange={e=>setWin(Math.max(4, Math.min(9, +e.target.value||7)))}
+          className="input" style={{ width:52, padding:'4px 6px', fontSize:12 }} />
+      </div>
+      <div style={{ display:'flex', gap:4, marginBottom:8 }}>
+        {['easy','medium','hard'].map(d => (
+          <button key={d} onClick={()=>setDifficulty(d)} style={{ ...chip(difficulty===d,'#b44fff'), flex:1, textTransform:'capitalize' }}>{d}</button>
+        ))}
+      </div>
+      <div style={{ display:'flex', gap:4, flexWrap:'wrap', marginBottom:6 }}>
+        {BASE_DECK_META.map(b => (
+          <button key={b.id} onClick={()=>toggle(decks,setDecks,b.id)} style={chip(decks.includes(b.id), b.color)}>{b.name}</button>
+        ))}
+      </div>
+      <div style={{ display:'flex', gap:4, flexWrap:'wrap', marginBottom:10 }}>
+        {Object.entries(EXP_META).map(([id,e]) => (
+          <button key={id} onClick={()=>toggle(exps,setExps,id)} style={chip(exps.includes(id), e.color)}>{e.name}</button>
+        ))}
+      </div>
+      <button className="btn" style={{ width:'100%', justifyContent:'center', background:'rgba(255,154,60,0.18)', border:'1.5px solid rgba(255,154,60,0.5)', color:'#ff9a3c', fontWeight:800 }}
+        disabled={busy || !decks.length} onClick={()=>onCreate({ botCount, includeMe, difficulty, decks, exps, win })}>
+        {busy ? '⏳ Building table…' : `🎲 ${includeMe ? 'Play vs ' + botCount + ' bots' : botCount + ' bots vs each other (I watch)'}`}
+      </button>
+    </div>
+  );
+}
+
+function DevConsole({ send, state, devEvents }) {
+  const [open, setOpen]           = useState(false);
+  const [filter, setFilter]       = useState('');
+  const [autoScroll, setAutoScroll] = useState(true);
+  const bodyRef = useRef(null);
+
+  // Merge the live server trail (bundled with every state_update once dev is
+  // unlocked), the on-demand dev_events fetch (fuller history), and this
+  // client's own sent-message ring — deduped by source+seq, sorted by time.
+  const merged = (() => {
+    const rows = [
+      ...(devEvents || []).map(e => ({ ...e, src: 'server' })),
+      ...(state?.events || []).map(e => ({ ...e, src: 'server' })),
+      ...DevStore.actions(),
+    ];
+    const byKey = new Map();
+    for (const r of rows) byKey.set(r.src + ':' + r.seq, r);
+    return [...byKey.values()].sort((a, b) => a.t - b.t);
+  })();
+  const kinds = [...new Set(merged.map(e => e.kind))];
+  const fl = filter.trim().toLowerCase();
+  const visible = fl ? merged.filter(e => (e.kind + ' ' + JSON.stringify(e)).toLowerCase().includes(fl)) : merged;
+
+  useEffect(() => {
+    if (open && autoScroll && bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+  }, [open, autoScroll, merged.length]);
+
+  const exportJsonl = () => {
+    const blob = new Blob([merged.map(e => JSON.stringify(e)).join('\n') + '\n'], { type: 'application/x-ndjson' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `uu-events-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+
+  const fmt = e => {
+    const time = new Date(e.t).toLocaleTimeString();
+    const { seq, t, src, kind, ...rest } = e;
+    let payload = JSON.stringify(rest);
+    if (payload && payload.length > 140) payload = payload.slice(0, 140) + '…';
+    return { time, kind, payload };
+  };
+
+  return (
+    <>
+      <button onClick={()=>setOpen(o=>!o)} title="Dev event console"
+        style={{ position:'fixed', bottom:14, right:14, zIndex:1500, width:44, height:44, borderRadius:'50%',
+          background:'rgba(255,154,60,0.22)', border:'2px solid rgba(255,154,60,0.7)', color:'#ff9a3c',
+          fontSize:20, cursor:'pointer', boxShadow:'0 2px 12px rgba(0,0,0,0.5)', lineHeight:1 }}>🐞</button>
+      {open && (
+        <div style={{ position:'fixed', top:0, right:0, bottom:0, width:'min(560px, 92vw)', zIndex:1501,
+          background:'rgba(12,8,20,0.97)', borderLeft:'2px solid rgba(255,154,60,0.5)', display:'flex', flexDirection:'column',
+          color:'#e8e0f5', fontFamily:'monospace', fontSize:11 }}>
+          <div style={{ padding:'10px 12px', borderBottom:'1px solid rgba(255,255,255,0.12)', display:'flex', gap:6, alignItems:'center', flexWrap:'wrap' }}>
+            <span style={{ fontWeight:800, color:'#ff9a3c' }}>🐞 Dev events</span>
+            <span style={{ opacity:0.6 }}>({visible.length}/{merged.length})</span>
+            <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:11 }} onClick={()=>send({ type:'dev_events' })}>⟳ Fetch full</button>
+            <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:11 }} onClick={exportJsonl}>⬇ .jsonl</button>
+            <label style={{ display:'flex', alignItems:'center', gap:4, cursor:'pointer' }}>
+              <input type="checkbox" checked={autoScroll} onChange={e=>setAutoScroll(e.target.checked)} /> auto-scroll
+            </label>
+            <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:12, marginLeft:'auto' }} onClick={()=>setOpen(false)}>✕</button>
+          </div>
+          <div style={{ padding:'6px 12px', borderBottom:'1px solid rgba(255,255,255,0.08)' }}>
+            <input placeholder={`filter… (${kinds.length} kinds)`} value={filter} onChange={e=>setFilter(e.target.value)}
+              style={{ width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.15)',
+                borderRadius:6, padding:'4px 8px', color:'#e8e0f5', fontSize:11, outline:'none' }} />
+          </div>
+          <div ref={bodyRef} style={{ flex:1, overflowY:'auto', padding:'4px 0' }}>
+            {visible.map((e, i) => {
+              const { time, kind, payload } = fmt(e);
+              const clr = e.src === 'client' ? '#4fb8ff' : (kind === 'game_over' || kind === 'action_error' || kind === 'error' ? '#ff5555' : '#4fffa0');
+              return (
+                <div key={e.src + ':' + e.seq + ':' + i} style={{ display:'flex', gap:8, padding:'2px 12px', borderBottom:'1px solid rgba(255,255,255,0.04)' }}>
+                  <span style={{ opacity:0.5, flexShrink:0 }}>{time}</span>
+                  <span style={{ color:clr, fontWeight:700, flexShrink:0, minWidth:110 }}>{e.src === 'client' ? '⇡ ' : ''}{kind}</span>
+                  <span style={{ opacity:0.85, wordBreak:'break-all' }}>{payload}</span>
+                </div>
+              );
+            })}
+            {!visible.length && <div style={{ padding:16, opacity:0.5, textAlign:'center' }}>No events yet{fl ? ' matching filter' : ''}.</div>}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManager, cardScale, setCardScale,
+                      devUnlocked, onDevAuth, onDevCreate, onDevLock, devBusy }) {
   const [name, setName]       = useState(() => localStorage.getItem('uu_name') || '');
   const [room, setRoom]       = useState(initialRoom || '');
   const [creating, setCreating] = useState(false);
   const [startingBotGame, setStartingBotGame] = useState(false);
   const [botDifficulty, setBotDifficulty] = useState('medium');
   const [error, setError]     = useState('');
+  const [showDevLogin, setShowDevLogin] = useState(false);
 
   const doCreate = async () => {
     if (!name.trim()) { setError('Enter your name first'); return; }
@@ -1174,6 +1368,8 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
           </button>
         </div>
 
+        {devUnlocked && <DevSetupPanel onCreate={onDevCreate} busy={devBusy} />}
+
         <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:14 }}>
           <div style={{ flex:1, height:1, background:'var(--c-border)' }}/>
           <span style={{ color:'var(--c-muted)', fontSize:11, textTransform:'uppercase' }}>or join</span>
@@ -1194,11 +1390,21 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
       </div>
 
       {/* Art Manager entry */}
-      <div style={{ marginTop:16, textAlign:'center' }}>
+      <div style={{ marginTop:16, textAlign:'center', display:'flex', gap:8, justifyContent:'center' }}>
         <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={onOpenArtManager}>
           🖼 Manage Card Artwork
         </button>
+        {!devUnlocked && (
+          <button className="btn btn-secondary" style={{ fontSize:12, opacity:0.45 }} title="Dev access"
+            onClick={()=>setShowDevLogin(true)}>🛠</button>
+        )}
+        {devUnlocked && (
+          <button className="btn btn-secondary" style={{ fontSize:12, color:'#ff9a3c', borderColor:'rgba(255,154,60,0.5)' }}
+            onClick={()=>{ if (!window.confirm('Lock the Dev Toolkit for this session?')) return; DevStore.lock(); onDevLock && onDevLock(); }}>🛠 Dev unlocked — lock</button>
+        )}
       </div>
+      {showDevLogin && <DevLoginModal onClose={()=>setShowDevLogin(false)}
+        onSubmit={(u,p)=>{ setShowDevLogin(false); onDevAuth(u,p); }} />}
 
       {/* Card size preference — applies everywhere (hand, stable, in-game header) */}
       <div style={{ marginTop:12, display:'flex', alignItems:'center', justifyContent:'center', gap:10 }}>
@@ -1870,16 +2076,23 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     'sacrifice_unicorn_or_self_return','sacrifice_self_steal_unicorn','sacrifice_then_destroy_one',
     'discard_then_sacrifice_downgrade','destroy_upgrade_or_sacrifice_downgrade','beginning_destroy_end_turn',
     'may_destroy_optional','all_may_destroy_unicorn','discard_two_return_all_opponents_one',
-    'return_one_each_stable','discard_three_remove_from_game']);
+    'return_one_each_stable','discard_three_remove_from_game','lady_justice',
+    'return_card_draw_one','steal_unicorn_temp',
+    // Batch-5 alt base deck
+    'mafia_sac_or_destroy','move_upgrade_steal_upgrade']);
   const needsStableClick  = pendingEffect && STABLE_EFFECTS.has(pendingEffect.type) && 
     (pendingEffect.discardDone || pendingEffect.sacrificeDone || pendingEffect.step1Done ||
      ['choose_destroy','choose_steal','choose_return','steal_downgrade','steal_baby',
-      'steal_basic_temp','steal_baby_temp','move_unicorn_to_deck_draw',
+      'steal_basic_temp','steal_baby_temp','steal_unicorn_temp','return_card_draw_one','move_unicorn_to_deck_draw',
       'destroy_upgrade_or_sacrifice_downgrade','beginning_destroy_end_turn',
-      'may_destroy_optional','all_may_destroy_unicorn','return_one_each_stable'].includes(pendingEffect.type) ||
-     (pendingEffect.type==='sacrifice_self_steal_unicorn'&&pendingEffect.sacrificeDone));
+      'may_destroy_optional','all_may_destroy_unicorn','return_one_each_stable','lady_justice'].includes(pendingEffect.type) ||
+     (pendingEffect.type==='sacrifice_self_steal_unicorn'&&pendingEffect.sacrificeDone) ||
+     (pendingEffect.type==='mafia_sac_or_destroy'&&choiceStep) ||
+     (pendingEffect.type==='move_upgrade_steal_upgrade'&&swapState));
   const needsSacrifice    = ['sacrifice_unicorn','sacrifice_any','sacrifice_unicorn_tiny_stable',
-    'sacrifice_unicorn_then_draw','sacrifice_basic_draw_three'].includes(pendingEffect?.type) ||
+    'sacrifice_unicorn_then_draw','sacrifice_basic_draw_three','sacrifice_n_cards','sd_unicorns','archangel_blessing',
+    'nine_tailed','sacrifice_two_cards','sacrifice_baby_search_unicorn','sacrifice_basic_pull_all','return_own_unicorn_hand',
+    'sacrifice_magical_search_basic','sacrifice_unicorn_search_unicorn','shuffle_unicorn_draw'].includes(pendingEffect?.type) ||
     (pendingEffect?.type === 'sacrifice_unicorn_destroy_unicorn' && !pendingEffect.sacrificeDone) ||
     (pendingEffect?.type === 'sacrifice_then_revive' && pendingEffect.step==='sacrifice') ||
     (pendingEffect?.type === 'sacrifice_then_destroy_two' && pendingEffect.step==='sacrifice') ||
@@ -1899,6 +2112,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     setMoveUpgNote('');
     setChoiceStep(null);
     setDowngradeMoveState(null);
+    setSwapState(null);
   }, [pendingEffect?.type]);
 
   // Effects where the player can select MULTIPLE hand cards before confirming
@@ -1909,11 +2123,15 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     'discard_two_steal_unicorn','discard_two_unicorns_revive','discard_two_return_all_opponents_one',
     'discard_extra_turn_pending','discard_three_remove_from_game','discard_for_extra_turn',
     'discard_two_bring_two_babies',
+    // Alt base decks: multi-pick from your stable / hand
+    'nine_tailed','sacrifice_two_cards','greener_pastures','sacrifice_n_cards','sd_unicorns',
+    'discard_fixed_draw_extra',
   ]);
   // Also treat plain 'discard' as multi-select when amount > 1
   const effectNeedsMulti = pendingEffect && (
     MULTI_SEL_EFFECTS.has(pendingEffect.type) ||
-    (['discard','end_discard','target_discard','discard_choice'].includes(pendingEffect.type) && (pendingEffect.amount||1) > 1)
+    (['discard','end_discard','target_discard','discard_choice'].includes(pendingEffect.type) && (pendingEffect.amount||1) > 1) ||
+    (pendingEffect.type === 'discard_then_nursery' && (pendingEffect.amount||1) > 1 && !pendingEffect.discardDone)
   );
   const isMultiSelEffect = effectNeedsMulti && !pendingEffect.sacrificeDone && !pendingEffect.discardDone;
 
@@ -1949,7 +2167,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
     // Must have a player (but not necessarily a specific card)
     if (['skip_turn','trade_hands','force_discard',
          'force_discard_give_card_destroy_unicorn',
-         'look_hand_take_one','look_and_take',
+         'look_hand_take_one','look_and_take','sd_unicorns',
+         'time_rift','pull_random_from_hand','destroy_all_upgrades_one_player','black_market',
          'search_nightmare_downgrade_into_stable',   // The Cornjuring: pick whose Stable first, then the card
          'destroy_all_basics_one_player'].includes(t)) return 'player';
     return null;
@@ -1981,7 +2200,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
 
     // ── move_downgrade_to_opponent / move_downgrade_steal_upgrade / move_own_card_pull_from_that_player:
     //    step 1 — click your own stable card to move (Downgrade-only for the first two, any card for Gift Receipt) ──
-    if (['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player'].includes(pendingEffect?.type)
+    if (['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player','move_own_unicorn_to_opponent'].includes(pendingEffect?.type)
         && pendingEffect.playerId === effectivePid) {
       if (!downgradeMoveState && pid === effectivePid) {
         setDowngradeMoveState({ cardId: cid });
@@ -2032,6 +2251,26 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
         setSwapState(null);
         return;
       }
+    }
+
+    // ── move_upgrade_steal_upgrade (Academicorn): two-step pick (reuses swapState) ──
+    if (pendingEffect?.type === 'move_upgrade_steal_upgrade' && pendingEffect.playerId === effectivePid) {
+      if (!swapState) {
+        if (pid !== effectivePid) return;
+        setSwapState({ ownCardId: cid });
+        return;
+      } else {
+        if (pid === effectivePid) return;
+        send({ type:'resolve_effect', selectedCardIds:[swapState.ownCardId], extra:{ targetPlayerId:pid, targetCardId:cid } });
+        setSwapState(null);
+        return;
+      }
+    }
+
+    // ── mafia_sac_or_destroy (Unicorn Mafia): choice button first, then stable click ──
+    if (pendingEffect?.type === 'mafia_sac_or_destroy' && pendingEffect.playerId === effectivePid && (choiceStep==='destroy'||choiceStep==='sacrifice')) {
+      send({ type:'resolve_effect', selectedCardIds:[], extra:{ choice:choiceStep, targetPlayerId:pid, targetCardId:cid } });
+      setChoiceStep(null); return;
     }
 
     // ── move_self_steal_and_draw: pick a unicorn to steal from chosen player ──
@@ -2290,6 +2529,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       'wall_of_horns_offer',
       'intercept_offer',
       'critical_hit_optional',
+      'trojan_offer',
+      'sticky_situation',
+      'bribe_pay_pick',
     ]);
     const scheduleAnim = (fn, delay) => {
       if (delay <= 0) { fn(); return; }
@@ -2984,7 +3226,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                     <GameCard card={state.pendingCard} small artMap={artMap} />
                     <div>
                       <div style={{ fontWeight:700, fontSize:12 }}>{state.pendingCard.emoji} {state.pendingCard.name}</div>
-                      <div style={{ fontSize:10, color:'var(--c-muted)', marginTop:2, maxWidth:200 }}>{state.pendingCard.description?.slice(0,80)}</div>
+                      <div style={{ fontSize:10, color:'var(--c-muted)', marginTop:2, maxWidth:240 }}>{state.pendingCard.description}</div>
                     </div>
                   </div>
                 )}
@@ -3083,11 +3325,24 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
             <div className="animate-bounce-in" style={{ background: isMyEffect ? 'rgba(255,224,102,0.07)' : 'rgba(180,79,255,0.07)', border:`2px solid ${isMyEffect ? 'rgba(255,224,102,0.35)' : 'rgba(180,79,255,0.35)'}`, borderRadius:12, padding:'12px 16px' }}>
               <div style={{ fontWeight:800, color: isMyEffect ? 'var(--c-yellow)' : 'var(--c-purple)', marginBottom:8, fontSize:13 }}>
                 {isMyEffect ? '⚡' : `⏳ ${state.players[pendingEffect.playerId]?.name||'?'} must:`} {
-                  pendingEffect.type==='search_deck_pick'             ? `Choose a card from the deck to ${pendingEffect.intoStable?'add to stable':'add to hand'}:` :
+                  pendingEffect.type==='search_deck_pick'             ? `Choose a card from the deck to ${pendingEffect.placeInPlayer ? "put into " + (state.players[pendingEffect.placeInPlayer]?.name || 'the other player') + "'s stable" : pendingEffect.intoStable?'add to stable':'add to hand'}:` :
                   pendingEffect.type==='from_discard_pick'            ? `Choose from discard pile to ${pendingEffect.intoStable?'revive into stable':'add to hand'}:` :
                   pendingEffect.type==='end_discard'                  ? `Discard ${pendingEffect.amount} card(s) to hand limit` :
                   pendingEffect.type==='discard'                      ? `Discard ${pendingEffect.amount} card(s)` :
                   pendingEffect.type==='discard_choice'                ? `${pendingEffect.source||'Effect'} — choose ${pendingEffect.amount} card(s) to DISCARD:` :
+                  // ── Batch-5 alt base deck ──
+                  pendingEffect.type==='discard_fixed_draw_extra'      ? (pendingEffect.amount==='all'
+                      ? `Make It Snow — DISCARD your ENTIRE hand, then draw ${pendingEffect.draw||3} and take another turn:`
+                      : `${pendingEffect.source||'Make it Rain'} — select ${pendingEffect.amount||2} cards to DISCARD, then draw ${pendingEffect.draw||2} and take another turn:`) :
+                  pendingEffect.type==='spring_cleaning_players'       ? 'Spring Cleaning — check players: you DISCARD 1 card per chosen player, then DESTROY a Unicorn in each of their stables:' :
+                  pendingEffect.type==='cc_destroy_or_search'          ? 'Controlled Chaos — paid the discard: DESTROY a Unicorn OR SEARCH the deck for one into your hand:' :
+                  pendingEffect.type==='mafia_sac_or_destroy'          ? (choiceStep==='sacrifice' ? 'Unicorn Mafia — click a card in YOUR stable to SACRIFICE:' : choiceStep==='destroy' ? 'Unicorn Mafia — click a card in ANY stable to DESTROY:' : 'Unicorn Mafia — paid the discard: choose SACRIFICE (your stable) or DESTROY (any stable), then click the card:') :
+                  pendingEffect.type==='move_upgrade_steal_upgrade'    ? (!swapState ? 'Academicorn — Step 1: Click an Upgrade in YOUR stable to move to another player:' : 'Academicorn — Step 2: Click an Upgrade in that player\'s stable to STEAL:') :
+                  pendingEffect.type==='shuffle_unicorn_draw'          ? 'Unicorn Abduction — click a Unicorn in YOUR stable to shuffle into the deck (then draw 1):' :
+                  pendingEffect.type==='parallel_offer'                ? `⛏ Parallel Universicorn — DRAW a card instead of discarding for ${pendingEffect.orig?.source||'this effect'}?` :
+                  pendingEffect.type==='trapped_chest_offer'           ? `📦 Play Trapped Chest on ${state.players[pendingEffect.targetPid]?.name||'the drawing player'}? They must DISCARD a card instead of drawing.` :
+                  pendingEffect.type==='betrayal_offer'                ? `🗡 Unicorn of Betrayal — STEAL it into your stable instead of destroying it?` :
+                  pendingEffect.type==='pipercorn_offer'               ? `🎵 Pied Pipercorn — DISCARD a card to take ${state.players[pendingEffect.fromPid]?.name||'the other player'}'s Baby Unicorn from the Nursery for yourself?` :
                   pendingEffect.type==='discard_extra_turn_pending'   ? `Discard ${pendingEffect.amount} cards to take an extra turn` :
                   pendingEffect.type==='choose_destroy'               ? 'Click any card in any stable to DESTROY it' :
                   pendingEffect.type==='choose_steal'                 ? 'Click any card in any stable to STEAL it' :
@@ -3099,18 +3354,31 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   pendingEffect.type==='look_top_keep_one'            ? (pendingEffect.giveRest ? 'Add one of these cards to your hand (the other goes to another player):' : 'Pick 1 card to keep from top of deck:') :
                   pendingEffect.type==='give_card_to_player'          ? 'Not-So-Secret Santacorn \u2014 give the other card to another player:' :
                   pendingEffect.type==='look_deck_return_order'       ? 'Click cards in order you want them on top:' :
-                  pendingEffect.type==='look_and_take'                ? `Viewing ${state.players[pendingEffect.targetPlayerId]?.name}'s hand — click to take or skip:` :
+                  pendingEffect.type==='look_and_take'                ? (pendingEffect.peekOnly
+                      ? `👀 ${state.players[pendingEffect.targetPlayerId]?.name}'s hand — just looking:`
+                      : pendingEffect.toDiscard
+                      ? `Viewing ${state.players[pendingEffect.targetPlayerId]?.name}'s hand — click a Unicorn to move it to the discard pile (or skip):`
+                      : pendingEffect.unicornOnly
+                      ? `Viewing ${state.players[pendingEffect.targetPlayerId]?.name}'s hand — click a Unicorn to take it (or skip):`
+                      : `Viewing ${state.players[pendingEffect.targetPlayerId]?.name}'s hand — click to take or skip:`) :
                   pendingEffect.type==='take_one_from_list'           ? 'Choose one of the discarded cards to keep:' :
                   pendingEffect.type==='sacrifice_then_revive'        ? (pendingEffect.step==='sacrifice'?'Click a unicorn in YOUR stable to SACRIFICE:':'Pick a unicorn from discard to revive:') :
+                  pendingEffect.type==='discard_two_unicorns_revive'  ? '💀 Necromancer Unicorn — select 2 Unicorn cards in your HAND to DISCARD, then Confirm (or Skip):' :
                   pendingEffect.type==='sacrifice_then_destroy_two'   ? 'Click a card in YOUR stable to SACRIFICE (then destroy 2):' :
                   pendingEffect.type==='sacrifice_then_destroy_one'   ? (pendingEffect.sacrificeDone?'Now click any card in any stable to DESTROY':'Click a card in YOUR stable to SACRIFICE (then destroy 1):') :
+                  pendingEffect.type==='archangel_blessing'           ? `Archangel's Blessing — click a ${pendingEffect.step} in YOUR stable to SACRIFICE (${pendingEffect.step==='unicorn'?'1':pendingEffect.step==='upgrade'?'2':'3'} of 3):` :
+                  pendingEffect.type==='sacrifice_n_cards'            ? `Click ${pendingEffect.amount||3} cards in YOUR stable to SACRIFICE, then Confirm:` :
+                  pendingEffect.type==='sd_unicorns'                  ? 'Sex, Drugs, and Unicorns — select 3 cards from your hand to DISCARD, or click a Unicorn in your stable to SACRIFICE, then Confirm:' :
+                  pendingEffect.type==='return_card_draw_one'         ? 'Temporal Paradox — click a card in ANY stable to return it to its owner\'s hand (then you draw 1):' :
+                  pendingEffect.type==='steal_unicorn_temp'           ? 'No Strings Attached — click a Unicorn to steal until end of your turn (or skip):' :
+                  pendingEffect.type==='nightmare_pact_choose'        ? 'Nightmare Pact — choose which card type you may fetch from the discard each turn:' :
                   pendingEffect.type==='sacrifice_unicorn_destroy_unicorn' ? (pendingEffect.sacrificeDone?'Now click a unicorn to DESTROY':'Click a unicorn in YOUR stable to SACRIFICE:') :
                   pendingEffect.type==='sacrifice_n_destroy_n'        ? (pendingEffect.sacrificeDone?`Now click ${pendingEffect.destroyCount} card(s) to DESTROY`:'Click unicorns in YOUR stable to select (multi-select), then Confirm:') :
                   pendingEffect.type==='discard_then_steal'           ? (pendingEffect.discardDone?'Now click a card in any stable to STEAL':'Select a card to DISCARD first:') :
                   pendingEffect.type==='discard_n_steal_unicorn'      ? (pendingEffect.discardDone?'Now click a unicorn to STEAL':`Select ${pendingEffect.needed||2} cards to DISCARD:`) :
                   pendingEffect.type==='discard_two_steal_any'        ? (pendingEffect.discardDone?'Now click any card to STEAL':'Select 2 cards to DISCARD:') :
                   pendingEffect.type==='discard_two_destroy_unicorn'  ? (pendingEffect.discardDone?'Now click a unicorn to DESTROY':'Select 2 cards to DISCARD:') :
-                  pendingEffect.type==='discard_then_nursery'         ? 'Select a card to DISCARD, then receive a Baby Unicorn:' :
+                  pendingEffect.type==='discard_then_nursery'         ? `Select ${(pendingEffect.amount||1)>1?pendingEffect.amount:'a'} card${(pendingEffect.amount||1)>1?'s':''} to DISCARD, then receive a Baby Unicorn:` :
                   pendingEffect.type==='discard_two_bring_two_babies' ? (pendingEffect.discardDone?'Getting 2 babies…':'Select 2 cards to DISCARD:') :
                   pendingEffect.type==='discard_remove_from_game'     ? (pendingEffect.discardDone?'Now click any card to REMOVE FROM GAME':'Select a card to DISCARD first:') :
                   pendingEffect.type==='discard_look_top_three_keep_one' ? (pendingEffect.discardDone?'Pick 1 card to keep:':'Select a card to DISCARD first:') :
@@ -3135,6 +3403,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   pendingEffect.type==='destroy_three_add_three_babies'? 'Click a player to A Cute Attack (destroy 3 unicorns, give 3 babies):' :
                   pendingEffect.type==='destroy_all_basics_one_player'? 'Click a player to DESTROY all their Basic Unicorns:' :
                   pendingEffect.type==='sacrifice_magical_search_basic'? 'Select a Magical Unicorn from YOUR stable to SACRIFICE:' :
+                  pendingEffect.type==='sacrifice_unicorn_search_unicorn'? 'Ancestor Unicorn — Select a Unicorn from YOUR stable to SACRIFICE:' :
                   pendingEffect.type==='target_discard'               ? (pendingEffect.giveTo ? `Select a card from your hand to GIVE to ${state.players[pendingEffect.giveTo]?.name || 'the other player'}:` : 'Select a card from your hand to DISCARD:') :
                   pendingEffect.type==='discard_n_others_discard_n'   ? 'Select any number of cards to DISCARD (opponents discard same):' :
                   pendingEffect.type==='discard_n_draw_n_extra_turn'  ? 'Select any number of cards to DISCARD (draw same + extra turn):' :
@@ -3186,13 +3455,28 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   pendingEffect.type==='shield_offer'                          ? `🛡️ ${pendingEffect.protectedName} is about to be ${pendingEffect.how==='sacrifice'?'sacrificed':'destroyed'} — use ${pendingEffect.shieldName}? (or let it go):` :
                   pendingEffect.type==='flare_gun_offer'                       ? `🔫 ${state.players[pendingEffect.targetId]?.name||'A player'}'s turn is about to start — play Flare Gun so they skip their Beginning and Draw phases? (or let it go):` :
                   pendingEffect.type==='intercept_offer'                       ? `🎣 Intercept! Someone is about to ${pendingEffect.kind==='steal'?'STEAL':'SACRIFICE/DESTROY'} a card — play your counter-instant? (or let it happen):` :
+                  pendingEffect.type==='trojan_offer'                          ? `🐴 Trojan Unicorn — ${state.players[pendingEffect.victimPid]?.name||'a player'} just played ${state.players[pendingEffect.victimPid]?.stable?.find(c=>c.id===pendingEffect.victimCardId)?.name||'a Unicorn'}: sacrifice your Trojan Unicorn to STEAL it? (or let it go):` :
+                  pendingEffect.type==='sticky_situation'                      ? '🍯 Sticky Situation — which phase do you skip?' :
+                  pendingEffect.type==='bribe_pay_pick'                        ? `💸 ${pendingEffect.shieldName||'Unicorn Bribe'} — click an Upgrade or Downgrade in YOUR stable to sacrifice instead:` :
+                  pendingEffect.type==='nine_tailed'                   ? '🦊 Nine-Tailed Foxicorn — click 2 Unicorns in YOUR stable to SACRIFICE:' :
+                  pendingEffect.type==='sacrifice_two_cards'           ? '⏳ Time-Shifting Unicorn — click 2 cards in YOUR stable to SACRIFICE:' :
+                  pendingEffect.type==='sacrifice_baby_search_unicorn' ? '🌱 Grow Up — click a Baby Unicorn in YOUR stable to SACRIFICE (then search a Unicorn):' :
+                  pendingEffect.type==='sacrifice_basic_pull_all'      ? '🕵️ Double Agent Unicorn — sacrifice a Basic Unicorn, then pull a random card from every other player (or skip):' :
+                  pendingEffect.type==='return_own_unicorn_hand'       ? '💨 Unicorn Flatulence — click a Unicorn in YOUR stable to return it to your hand:' :
+                  pendingEffect.type==='lady_justice'                  ? '⚖️ Lady Justice — click a Unicorn in the Stable with the MOST Unicorns (moves it to the fewest):' :
+                  pendingEffect.type==='black_market'                  ? '🃏 Unicorn Black Market — choose up to 2 cards from their hand:' :
+                  pendingEffect.type==='black_market_counter'          ? `🃏 Unicorn Black Market — you may pull a random card from ${state.players[pendingEffect.actorId]?.name||'the other player'}'s hand (or skip):` :
+                  pendingEffect.type==='unicorns_forever'              ? '🌈 Unicorns Forever — choose a Unicorn from the deck for your Stable:' :
+                  pendingEffect.type==='greener_pastures'              ? '🌿 Greener Pastures — select 3 cards to DISCARD (then it sacrifices itself), or Skip to move a Unicorn instead:' :
+                  pendingEffect.type==='look_deck_discard_or_return'   ? '🔮 Fortune Teller — click cards to return to the top (the rest go to the discard pile):' :
+                  pendingEffect.type==='search_unicorn_on_leave'       ? '🦊 Nine-Tailed Foxicorn left your Stable — search the deck for a Unicorn? (or skip):' :
                   'Resolve effect'
 
                 }
               </div>
 
               {/* Search deck pick */}
-              {pendingEffect.type==='search_deck_pick' && pendingEffect.options && (() => {
+              {['search_deck_pick','unicorns_forever','archangel_search'].includes(pendingEffect.type) && pendingEffect.options && (() => {
                 const need = pendingEffect.count>1 ? Math.min(pendingEffect.count, pendingEffect.options.length) : 1, multi = pendingEffect.count>1;
                 return (
                 <div>
@@ -3385,6 +3669,56 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                 </div>
               )}
 
+              {/* Fortune Teller: return a chosen subset to the top, rest to discard */}
+              {pendingEffect.type==='look_deck_discard_or_return' && pendingEffect.options && (
+                <div>
+                  <div className="card-row" style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8}}>
+                    {pendingEffect.options.map(c=>(
+                      <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
+                        onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
+                        style={{position:'relative',display:'inline-block',cursor:'pointer'}}
+                        onClick={()=>toggleMultiSel(c.id)}>
+                        <GameCard card={c} small artMap={artMap} selectable selected={multiSelIds.includes(c.id)} />
+                        <ZoomButton card={c} onZoom={setZoomedCard} small />
+                      </div>
+                    ))}
+                  </div>
+                  <button className="btn btn-primary" style={{fontSize:11}}
+                    onClick={()=>{ send({type:'resolve_effect',selectedCardIds:multiSelIds}); setMultiSelIds([]); }}>
+                    ✓ {multiSelIds.length ? `Return ${multiSelIds.length} to top, discard ${pendingEffect.options.length-multiSelIds.length}` : 'Discard all'}
+                  </button>
+                </div>
+              )}
+
+              {/* Black Market (step 1): choose up to 2 cards from the revealed hand */}
+              {pendingEffect.type==='black_market' && pendingEffect.revealedHand && (
+                <div>
+                  <div className="card-row" style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8}}>
+                    {pendingEffect.revealedHand.map(c=>(
+                      <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
+                        onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
+                        style={{position:'relative',display:'inline-block',cursor:'pointer'}}
+                        onClick={()=>toggleMultiSel(c.id)}>
+                        <GameCard card={c} small artMap={artMap} selectable selected={multiSelIds.includes(c.id)} />
+                        <ZoomButton card={c} onZoom={setZoomedCard} small />
+                      </div>
+                    ))}
+                  </div>
+                  <button className="btn btn-danger" style={{fontSize:11}} disabled={!multiSelIds.length}
+                    onClick={()=>{ send({type:'resolve_effect',selectedCardIds:multiSelIds.slice(0,2)}); setMultiSelIds([]); }}>
+                    Pull {Math.min(multiSelIds.length,2)} card{Math.min(multiSelIds.length,2)===1?'':'s'} ({Math.min(multiSelIds.length,2)}/2)
+                  </button>
+                </div>
+              )}
+
+              {/* No-selection action buttons for alt-base-deck pendings */}
+              {['black_market_counter','search_unicorn_on_leave'].includes(pendingEffect.type) && (
+                <button className="btn btn-primary" style={{fontSize:11,marginTop:4}}
+                  onClick={()=>send({type:'resolve_effect',selectedCardIds:[]})}>
+                  {pendingEffect.type==='black_market_counter' ? '🃏 Pull a random card back' : '🦊 Search the deck for a Unicorn'}
+                </button>
+              )}
+
               {/* Look and take */}
               {pendingEffect.type==='look_and_take' && pendingEffect.revealedHand && (
                 <div>
@@ -3496,9 +3830,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
               )}
 
               {/* choose_players_draw_each: multi-checkbox player picker (Unicorn Rainbow Princess) */}
-              {(pendingEffect.type==='choose_players_draw_each' || pendingEffect.type==='choose_players_force_sacrifice') && (
+              {(pendingEffect.type==='choose_players_draw_each' || pendingEffect.type==='choose_players_force_sacrifice' || pendingEffect.type==='spring_cleaning_players') && (
                 <div>
-                  <div style={{fontSize:11,color:'var(--c-muted)',marginBottom:6}}>{pendingEffect.type==='choose_players_force_sacrifice' ? `Check up to ${pendingEffect.maxPlayers} player${pendingEffect.maxPlayers===1?'':'s'} who must sacrifice a Unicorn:` : 'Check players who will draw 1 card:'}</div>
+                  <div style={{fontSize:11,color:'var(--c-muted)',marginBottom:6}}>{pendingEffect.type==='choose_players_force_sacrifice' ? `Check up to ${pendingEffect.maxPlayers} player${pendingEffect.maxPlayers===1?'':'s'} who must sacrifice a Unicorn:` : pendingEffect.type==='spring_cleaning_players' ? 'Check players — you DISCARD 1 card per chosen player, then DESTROY a Unicorn in each of their stables:' : 'Check players who will draw 1 card:'}</div>
                   <div style={{display:'flex',flexDirection:'column',gap:5,marginBottom:8}}>
                     {state.playerOrder.filter(p=>pendingEffect.type!=='choose_players_force_sacrifice' || pendingEffect.candidates.includes(p)).map(p=>(
                       <label key={p} style={{display:'flex',alignItems:'center',gap:8,cursor:'pointer',fontSize:12,padding:'4px 8px',borderRadius:6,background:chosenPlayerIds.includes(p)?'rgba(180,79,255,0.18)':'rgba(255,255,255,0.04)',border:`1px solid ${chosenPlayerIds.includes(p)?'rgba(180,79,255,0.5)':'rgba(255,255,255,0.08)'}`}}>
@@ -3510,12 +3844,14 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   <div style={{display:'flex',gap:6}}>
                     <button className="btn btn-primary" style={{fontSize:11}}
                       onClick={()=>{send({type:'resolve_effect',selectedCardIds:[],extra:{chosenPlayerIds}});setChosenPlayerIds([]);}}>
-                      ✓ Confirm ({chosenPlayerIds.length} {pendingEffect.type==='choose_players_force_sacrifice' ? 'sacrifice' : 'draw'})
+                      ✓ Confirm ({chosenPlayerIds.length} {pendingEffect.type==='choose_players_force_sacrifice' ? 'sacrifice' : pendingEffect.type==='spring_cleaning_players' ? 'target'+(chosenPlayerIds.length===1?'':'s') : 'draw'})
                     </button>
+                    {pendingEffect.type!=='spring_cleaning_players' && (
                     <button className="btn btn-secondary" style={{fontSize:11}}
                       onClick={()=>{send({type:'resolve_effect',selectedCardIds:[],extra:{chosenPlayerIds:[]}});setChosenPlayerIds([]);}}>
                       {pendingEffect.type==='choose_players_force_sacrifice' ? 'Choose nobody' : 'Skip (none draw)'}
                     </button>
+                    )}
                   </div>
                 </div>
               )}
@@ -3684,12 +4020,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
 
               {/* White Elephantcorn / Playful Puppet Unicorn / Orcicorn Raider / Gift Receipt:
                   step 1 prompt + step 2 opponent picker (+ step 3 for Orcicorn Raider's optional steal) */}
-              {['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player'].includes(pendingEffect?.type) && !downgradeMoveState && (
+              {['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player','move_own_unicorn_to_opponent'].includes(pendingEffect?.type) && !downgradeMoveState && (
                 <div style={{fontSize:11,color:'var(--c-yellow)',marginTop:6}}>
-                  👆 Click a {pendingEffect.type==='move_own_card_pull_from_that_player' ? 'card' : 'Downgrade'} in YOUR stable to move
+                  👆 Click a {['move_own_card_pull_from_that_player','move_own_unicorn_to_opponent'].includes(pendingEffect.type) ? (pendingEffect.type==='move_own_unicorn_to_opponent'?'Unicorn':'card') : 'Downgrade'} in YOUR stable to move
                 </div>
               )}
-              {['move_downgrade_to_opponent','move_own_card_pull_from_that_player'].includes(pendingEffect?.type) && downgradeMoveState && !downgradeMoveState.targetPlayerId && (
+              {['move_downgrade_to_opponent','move_own_card_pull_from_that_player','move_own_unicorn_to_opponent'].includes(pendingEffect?.type) && downgradeMoveState && !downgradeMoveState.targetPlayerId && (
                 <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:6}}>
                   {opponents.map(p=>(
                     <button key={p} className="btn btn-danger" style={{fontSize:11}}
@@ -3987,6 +4323,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                 'critical_hit_optional','destroy_upgrade_or_sacrifice_downgrade','intercept_offer','move_self_steal_and_draw',
                 'sacrifice_self_destroy_unicorn','draw_reveal_if_unicorn_upgrade_downgrade_into_stable','draw_n_optional',
                 'choose_destroy','choose_steal','choose_return','move_upgrade_or_downgrade_between_stables','choose_opponent_pull_random',
+                'greener_pastures',
               ].includes(pendingEffect.type) && (
                 <div style={{marginTop:6}}>
                   <button className="btn btn-secondary" style={{fontSize:11}}
@@ -4015,6 +4352,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                 const c = pendingEffect.cost;
                 const price = c.kind==='discard'
                   ? `discard ${c.n} card${c.n===1?'':'s'} of your choice`
+                  : c.kind==='vest_draw'
+                  ? 'DRAW a card instead'
+                  : c.kind==='intervention_destroy'
+                  ? 'DESTROY a card in the attacker\'s Stable instead'
                   : `sacrifice ${pendingEffect.shieldName}`;
                 const canPay = c.kind!=='discard' || (me?.hand?.length||0) >= c.n;
                 return (
@@ -4030,6 +4371,138 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   </div>
                 );
               })()}
+
+              {/* ── Trojan Unicorn offer: sacrifice the Trojan to steal the Unicorn just played ── */}
+              {pendingEffect?.type==='trojan_offer' && isMyEffect && (
+                <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
+                  <button className="btn btn-primary" style={{fontSize:12}}
+                    disabled={!me?.stable?.some(c=>c.id===pendingEffect.cardId)}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{use:true}})}>
+                    🐴 Sacrifice Trojan Unicorn → STEAL it
+                  </button>
+                  <button className="btn btn-secondary" style={{fontSize:11}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{use:false}})}>
+                    Let them keep it
+                  </button>
+                </div>
+              )}
+
+              {/* ── Sticky Situation: mandatory skip of Draw or Action phase ── */}
+              {pendingEffect?.type==='sticky_situation' && isMyEffect && (
+                <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
+                  <button className="btn btn-danger" style={{fontSize:12}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{choice:'draw'}})}>
+                    🚫 Skip your Draw phase
+                  </button>
+                  <button className="btn btn-secondary" style={{fontSize:12}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{choice:'action'}})}>
+                    🚫 Skip your Action phase
+                  </button>
+                </div>
+              )}
+
+              {/* ── Unicorn Bribe payment: pick the Upgrade/Downgrade to sacrifice ── */}
+              {pendingEffect?.type==='bribe_pay_pick' && isMyEffect && (
+                <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
+                  {(me?.stable||[]).filter(c=>c.type==='upgrade'||c.type==='downgrade').map(c=>(
+                    <button key={c.id} className="btn btn-primary" style={{fontSize:12}}
+                      onClick={()=>send({type:'resolve_effect',selectedCardIds:[c.id],extra:{}})}>
+                      💸 Sacrifice {c.emoji||''} {c.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* ── Batch-5 offers: Parallel Universicorn / Trapped Chest / Betrayal / Pied Pipercorn ── */}
+              {pendingEffect?.type==='parallel_offer' && isMyEffect && (
+                <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
+                  <button className="btn btn-primary" style={{fontSize:12}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{use:true}})}>
+                    ⛏ DRAW a card instead
+                  </button>
+                  <button className="btn btn-secondary" style={{fontSize:11}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{use:false}})}>
+                    Just discard
+                  </button>
+                </div>
+              )}
+              {pendingEffect?.type==='trapped_chest_offer' && isMyEffect && (
+                <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
+                  <button className="btn btn-primary" style={{fontSize:12}} disabled={!me?.hand?.some(c=>c.id===pendingEffect.cardId)}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{use:true}})}>
+                    📦 Play Trapped Chest on {state.players[pendingEffect.targetPid]?.name||'them'}
+                  </button>
+                  <button className="btn btn-secondary" style={{fontSize:11}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{use:false}})}>
+                    Let them draw
+                  </button>
+                </div>
+              )}
+              {pendingEffect?.type==='betrayal_offer' && isMyEffect && (
+                <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
+                  <button className="btn btn-primary" style={{fontSize:12}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{use:true}})}>
+                    🗡 STEAL it into your Stable
+                  </button>
+                  <button className="btn btn-secondary" style={{fontSize:11}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{use:false}})}>
+                    Just DESTROY it
+                  </button>
+                </div>
+              )}
+              {pendingEffect?.type==='pipercorn_offer' && isMyEffect && (
+                <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
+                  <button className="btn btn-primary" style={{fontSize:12}} disabled={(me?.hand?.length||0)<1}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{use:true}})}>
+                    🎵 DISCARD a card and take the Baby Unicorn
+                  </button>
+                  <button className="btn btn-secondary" style={{fontSize:11}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{use:false}})}>
+                    Let them have it
+                  </button>
+                </div>
+              )}
+
+              {/* ── Batch-5 choice pendings ── */}
+              {pendingEffect?.type==='cc_destroy_or_search' && isMyEffect && (
+                <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
+                  <button className="btn btn-danger" style={{fontSize:12}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{choice:'destroy'}})}>
+                    DESTROY a Unicorn
+                  </button>
+                  <button className="btn btn-primary" style={{fontSize:12}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{choice:'search'}})}>
+                    SEARCH deck for a Unicorn (into hand)
+                  </button>
+                </div>
+              )}
+              {pendingEffect?.type==='mafia_sac_or_destroy' && isMyEffect && !choiceStep && (
+                <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
+                  <button className="btn btn-secondary" style={{fontSize:12}}
+                    onClick={()=>setChoiceStep('sacrifice')}>
+                    SACRIFICE (your Stable)
+                  </button>
+                  <button className="btn btn-danger" style={{fontSize:12}}
+                    onClick={()=>setChoiceStep('destroy')}>
+                    DESTROY (any Stable)
+                  </button>
+                </div>
+              )}
+              {pendingEffect?.type==='mafia_sac_or_destroy' && isMyEffect && choiceStep && (
+                <div style={{marginTop:6}}>
+                  <button className="btn btn-secondary" style={{fontSize:11}} onClick={()=>setChoiceStep(null)}>
+                    ← Change choice
+                  </button>
+                </div>
+              )}
+              {pendingEffect?.type==='discard_fixed_draw_extra' && isMyEffect && pendingEffect.amount==='all' && (
+                <div style={{marginTop:6}}>
+                  <button className="btn btn-danger" style={{fontSize:12}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:(me?.hand||[]).map(c=>c.id)})}>
+                    ❄ Discard ENTIRE Hand ({me?.hand?.length||0})
+                  </button>
+                </div>
+              )}
 
               {/* ── Intercept offer: play counter-instant (Fishing Rod / Unicorn Net) or decline ── */}
               {pendingEffect?.type==='flare_gun_offer' && isMyEffect && (
@@ -4080,9 +4553,21 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
               )}
 
               {/* ── Temp steal confirm buttons ────────────────────────────────── */}
-              {(pendingEffect?.type==='steal_basic_temp'||pendingEffect?.type==='steal_baby_temp') && (
+              {(pendingEffect?.type==='steal_basic_temp'||pendingEffect?.type==='steal_baby_temp'||pendingEffect?.type==='steal_unicorn_temp') && (
                 <div style={{fontSize:11,color:'var(--c-muted)',marginTop:6}}>
-                  👆 Click a {pendingEffect.type==='steal_basic_temp'?'Basic':'Baby'} Unicorn in an opponent's stable
+                  👆 Click a {pendingEffect.type==='steal_basic_temp'?'Basic':pendingEffect.type==='steal_baby_temp'?'Baby':''} Unicorn in an opponent's stable
+                </div>
+              )}
+
+              {/* ── Nightmare Pact type chooser (enter) ───────────────────────── */}
+              {pendingEffect?.type==='nightmare_pact_choose' && (
+                <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:6}}>
+                  {(pendingEffect.options||[{id:'unicorn',name:'🦄 Unicorns'},{id:'upgrade',name:'✨ Upgrades'},{id:'downgrade',name:'💣 Downgrades'}]).map(o=>(
+                    <button key={o.id} className="btn btn-primary" style={{fontSize:11}}
+                      onClick={()=>send({type:'resolve_effect',selectedCardIds:[o.id]})}>
+                      {o.name}
+                    </button>
+                  ))}
                 </div>
               )}
 
@@ -4261,13 +4746,13 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                     : null
                 }
                 artMap={artMap} winCondition={winCondition}
-                highlight={needsSacrifice || ((pendingEffect?.type==='destroy_upgrade_or_sacrifice_downgrade' || pendingEffect?.type==='beginning_destroy_end_turn' || pendingEffect?.type==='move_unicorn_to_deck_draw') && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_upgrade_or_downgrade_between_stables' && !moveUpgState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_own_unicorn_steal_unicorn' && !swapState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_unicorn_any_stable_not_own' && !dominatrixState && pendingEffect?.playerId===effectivePid) || (['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player'].includes(pendingEffect?.type) && !downgradeMoveState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='return_one_each_stable' && pendingEffect?.remaining?.includes(effectivePid))}
+                highlight={needsSacrifice || ((pendingEffect?.type==='destroy_upgrade_or_sacrifice_downgrade' || pendingEffect?.type==='beginning_destroy_end_turn' || pendingEffect?.type==='move_unicorn_to_deck_draw') && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_upgrade_or_downgrade_between_stables' && !moveUpgState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_own_unicorn_steal_unicorn' && !swapState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_unicorn_any_stable_not_own' && !dominatrixState && pendingEffect?.playerId===effectivePid) || (['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player','move_own_unicorn_to_opponent'].includes(pendingEffect?.type) && !downgradeMoveState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_upgrade_steal_upgrade' && !swapState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='mafia_sac_or_destroy' && choiceStep && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='return_one_each_stable' && pendingEffect?.remaining?.includes(effectivePid))}
                 onCardSelect={handleStableClick}
                 selectedCardId={tgtCid}
                 selectedCardIds={needsSacrifice && isMultiSelEffect ? multiSelIds : undefined}
                 onHover={setHoverCard}
                 onZoom={setZoomedCard}
-                allowOwnClick={needsSacrifice||((pendingEffect?.type==='move_upgrade_or_downgrade_between_stables'||pendingEffect?.type==='destroy_upgrade_or_sacrifice_downgrade'||pendingEffect?.type==='beginning_destroy_end_turn')&&pendingEffect?.playerId===effectivePid)||(pendingEffect?.type==='move_own_unicorn_steal_unicorn'&&!swapState&&pendingEffect?.playerId===effectivePid)||(pendingEffect?.type==='move_unicorn_any_stable_not_own'&&!dominatrixState&&pendingEffect?.playerId===effectivePid)||(['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player'].includes(pendingEffect?.type)&&!downgradeMoveState&&pendingEffect?.playerId===effectivePid)||(pendingEffect?.type==='return_one_each_stable'&&pendingEffect?.remaining?.includes(effectivePid))}
+                allowOwnClick={needsSacrifice||(pendingEffect?.type==='return_card_draw_one')||((pendingEffect?.type==='move_upgrade_or_downgrade_between_stables'||pendingEffect?.type==='destroy_upgrade_or_sacrifice_downgrade'||pendingEffect?.type==='beginning_destroy_end_turn')&&pendingEffect?.playerId===effectivePid)||(pendingEffect?.type==='move_own_unicorn_steal_unicorn'&&!swapState&&pendingEffect?.playerId===effectivePid)||(pendingEffect?.type==='move_unicorn_any_stable_not_own'&&!dominatrixState&&pendingEffect?.playerId===effectivePid)||(['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player','move_own_unicorn_to_opponent'].includes(pendingEffect?.type)&&!downgradeMoveState&&pendingEffect?.playerId===effectivePid)||(pendingEffect?.type==='move_upgrade_steal_upgrade'&&!swapState&&pendingEffect?.playerId===effectivePid)||(pendingEffect?.type==='mafia_sac_or_destroy'&&choiceStep&&pendingEffect?.playerId===effectivePid)||(pendingEffect?.type==='return_one_each_stable'&&pendingEffect?.remaining?.includes(effectivePid))}
               />
             </div>
           )}
@@ -4548,6 +5033,9 @@ export default function App() {
   const [showArtMgr, setShowArtMgr] = useState(false);
   const [isSpectating, setIsSpectating] = useState(false);
   const [cardScale, setCardScaleState] = useState(() => CardSizeStore.load());
+  const [devUnlocked, setDevUnlocked] = useState(() => DevStore.unlocked());
+  const [devBusy, setDevBusy]       = useState(false);
+  const [devEvents, setDevEvents]   = useState(null);
 
   // Unlock 8-bit Web Audio on first user interaction + play soft UI click blips
   useEffect(() => {
@@ -4585,6 +5073,8 @@ export default function App() {
   const playerIdRef  = useRef(playerId);
   const roomIdRef    = useRef(roomId);
   const pendingBotDifficulty = useRef(null); // set by "Play vs Bot" quick-start
+  const pendingDevPlan = useRef(null);  // dev quick-table plan, applied after 'joined'
+  const devCredsTry    = useRef(null);  // creds awaiting a dev_ready ok from the server
   useEffect(() => { screenRef.current   = screen;    }, [screen]);
   useEffect(() => { playerIdRef.current = playerId;  }, [playerId]);
   useEffect(() => { roomIdRef.current   = roomId;    }, [roomId]);
@@ -4610,7 +5100,29 @@ export default function App() {
       send({ type:'add_bot', difficulty: pendingBotDifficulty.current });
       pendingBotDifficulty.current = null;
     }
+    if (pendingDevPlan.current) {
+      const plan = pendingDevPlan.current; pendingDevPlan.current = null;
+      send({ type:'update_settings', settings: { baseDecks: plan.decks, expansions: plan.exps, winCondition: plan.win } });
+      for (let i = 0; i < plan.botCount; i++) send({ type:'add_bot', difficulty: plan.difficulty });
+      setTimeout(() => send({ type:'start_game' }), 400);
+      setDevBusy(false);
+    }
   });
+
+  on('dev_ready', (msg) => {
+    if (msg.ok) {
+      if (devCredsTry.current) { DevStore.unlock(devCredsTry.current.user, devCredsTry.current.pass); devCredsTry.current = null; }
+      setDevUnlocked(true);
+      setDevBusy(false);
+    } else {
+      devCredsTry.current = null;
+      setDevBusy(false);
+      setError('⛔ Dev login failed — wrong user or password.');
+      setTimeout(() => setError(''), 5000);
+    }
+  });
+
+  on('dev_events', (msg) => setDevEvents(msg.events || []));
 
   on('joined_spectator', (msg) => {
     setRoomId(msg.roomId);
@@ -4663,6 +5175,10 @@ export default function App() {
   // re-attaches to the existing player rather than requiring a hard refresh.
   useEffect(() => {
     if (!connected) return;
+    // Re-auth dev on every (re)connect — the server tracks dev per socket, so a
+    // dropped connection silently drops the audit-event stream until re-verified.
+    const creds = DevStore.creds();
+    if (creds) { devCredsTry.current = creds; send({ type:'dev_auth', user:creds.user, pass:creds.pass }); }
     const pid  = playerId || localStorage.getItem('uu_pid');
     const room = roomId   || localStorage.getItem('uu_room');
     const name = localStorage.getItem('uu_name');
@@ -4687,6 +5203,38 @@ export default function App() {
     }
   };
   const handleStart    = () => send({ type:'start_game' });
+  const handleDevAuth  = (user, pass) => { devCredsTry.current = { user, pass }; send({ type:'dev_auth', user, pass }); };
+  const handleDevLock  = () => { setDevUnlocked(false); setDevEvents(null); };
+  const handleDevCreate = async (plan) => {
+    try {
+      setDevBusy(true);
+      const creds = DevStore.creds();
+      if (!plan.includeMe) {
+        // Bots-only table: the server seeds bots + settings and starts the game;
+        // we come in as a spectator.
+        const r = await fetch(`${API_BASE}/api/rooms`, {
+          method:'POST', headers:{ 'Content-Type':'application/json' },
+          body: JSON.stringify({ dev: { pass: creds?.pass, botCount: Math.max(2, plan.botCount), difficulty: plan.difficulty,
+                                         baseDecks: plan.decks, expansions: plan.exps, winCondition: plan.win, human: false } }),
+        });
+        if (!r.ok) throw new Error('Server error');
+        const { roomId: newRoomId } = await r.json();
+        send({ type:'join_spectator', room: newRoomId });
+        setDevBusy(false);
+        return;
+      }
+      const r = await fetch(`${API_BASE}/api/rooms`, { method:'POST' });
+      if (!r.ok) throw new Error('Server error');
+      const { roomId: newRoomId } = await r.json();
+      const name = (localStorage.getItem('uu_name') || 'Dev').slice(0, 24);
+      pendingDevPlan.current = plan;
+      send({ type:'join', name, room: newRoomId });
+    } catch (e) {
+      setDevBusy(false);
+      setError('Could not create dev room — is the server running?');
+      setTimeout(() => setError(''), 6000);
+    }
+  };
   const handleSettings = (settings) => send({ type:'update_settings', settings });
   const handleAddBot   = (name, difficulty) => send({ type:'add_bot', name, difficulty });
   const handleRemoveBot = (botId) => send({ type:'remove_bot', botId });
@@ -4737,6 +5285,11 @@ export default function App() {
           onOpenArtManager={() => setShowArtMgr(true)}
           cardScale={cardScale}
           setCardScale={setCardScale}
+          devUnlocked={devUnlocked}
+          onDevAuth={handleDevAuth}
+          onDevCreate={handleDevCreate}
+          onDevLock={handleDevLock}
+          devBusy={devBusy}
         />
       )}
 
@@ -4777,6 +5330,11 @@ export default function App() {
           playerId={playerId}
           onBackToMenu={handleLeave}
         />
+      )}
+
+      {/* Dev Toolkit console — fixed overlay, only ever mounted once dev_auth passed */}
+      {devUnlocked && (screen === 'game' || screen === 'spectate') && gameState && (
+        <DevConsole send={send} state={gameState} devEvents={devEvents} />
       )}
     </div>
   );

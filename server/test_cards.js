@@ -404,9 +404,12 @@ console.log('\n── Chainsaw Unicorn ──');
   injH(g, 'p1', find('Chainsaw Unicorn'), 'cs');
   g.playCard('p1', 'cs', null, null);
   g.resolveNeigh('p1');
-  !g.pendingEffect
-    ? pass('Chainsaw: no modifiers → no effect queued')
-    : fail('Chainsaw skip', g.pendingEffect?.type);
+  // May-doctrine: "you MAY" cards always offer the banner, even with no
+  // Upgrades/Downgrades on board — Skip closes it cleanly.
+  g.pendingEffect?.type === 'destroy_upgrade_or_sacrifice_downgrade'
+    ? (g.resolvePendingEffect('p1', [], { skip: true }),
+       !g.pendingEffect ? pass('Chainsaw: banner + clean Skip when no modifiers') : fail('Chainsaw skip close', g.pendingEffect?.type))
+    : fail('Chainsaw banner missing', g.pendingEffect?.type);
 }
 
 {
@@ -453,8 +456,12 @@ console.log('\n── Feasibility guards ──');
   injH(g, 'p1', find('Necromancer Unicorn'), 'nec');
   g.playCard('p1', 'nec', null, null);
   g.resolveNeigh('p1');
-  !g.pendingEffect
-    ? pass('Necromancer: skips when not feasible') : fail('Necromancer', g.pendingEffect?.type);
+  // May-doctrine: "you MAY" cards always offer the Activate/Skip banner,
+  // even when not feasible — Skip must cleanly close it.
+  g.pendingEffect?.type === 'discard_two_unicorns_revive' && g.pendingEffect.optional
+    ? (g.resolvePendingEffect('p1', [], { skip: true }),
+       !g.pendingEffect ? pass('Necromancer: offers banner + clean Skip when not feasible') : fail('Necromancer skip', g.pendingEffect?.type))
+    : fail('Necromancer banner missing', g.pendingEffect?.type);
 }
 
 // ─── Section 10: Tiny Stable via _placeCard ──────────────────────────────────

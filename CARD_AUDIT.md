@@ -1,13 +1,31 @@
 # Card-text audit
 
-Source of truth: `unstable_unicorns_cards.csv`. Scope: 2nd Edition base deck + 7 expansions (the Control, Chaos, NSFW Base and Diamond
-decks in the CSV are out of scope). Every unique card with an effect has at least one behavioural test in
-`server/test_card_text_behavior.js` (run by `npm test`); each test is written from the printed text and asserts the final game state.
+Source of truth: `unstable_unicorns_cards.csv`. Scope: all 12 decks. Every unique card with an effect has at least one behavioural test in
+`server/test_card_text_behavior.js`, and `server/test_csv_fidelity.js` (both run by `npm test`) mechanically re-checks every CSV row
+against the cards the game actually loads: name, quantity, printed TYPE, effect presence and description.
 
 ## Inventory
 Deck names/quantities match the CSV exactly, including 8 cards that were missing and have been added: Heavenly Smite, Llamapocalypse, Overpopulation,
 Storm of Cuteness, Ultimate Destruction (Rainbow Apocalypse), Dirty Mind ×2 (NSFW), Not-So-Secret Santacorn, Nutcrackercorn (Christmas).
 (The Nightmares "Reference card" is not a playable card.)
+
+## CSV-vs-code re-audit (all 12 decks, 699 rows) — found and fixed
+- **Type precedence bug**: `baseDecks.js` let a same-named card from another set override the deck's printed type/description.
+  Fixed — the CSV row now decides TYPE and DESCRIPTION for Control/Chaos/NSFW-Base/Diamond. Real mismatches this caused:
+  **Putting on a Show** and **Unicorn Adoption Agency** printed as Upgrades but loaded as 🦄 Magical Unicorns.
+- **3 cards loaded with NO effect at all** although the CSV gives them rules text — now implemented end-to-end
+  (engine + bot + UI + behaviour tests):
+  | Card | Deck(s) | Mechanic added |
+  |---|---|---|
+  | Trojan Unicorn | Control, Chaos | Reaction offer when another player plays a Unicorn: SACRIFICE this → STEAL that card (fizzles unpaid if the card already left) |
+  | Unicorn Bribe | Control | Shield: your Unicorn would be sacrificed/destroyed → SACRIFICE an Upgrade or Downgrade of your choice instead (the Bribe can pay with itself) |
+  | Sticky Situation | NSFW Base | Mandatory beginning-of-turn choice: skip your Draw phase or your Action phase |
+- **Rhinocorn** (2nd Edition + Diamond): description said "then immediately end your turn"; printed text is "**If you do**, immediately
+  end your turn" — behaviour already matched (skipping the destroy does not end the turn); the text is now verbatim.
+- Quantity/missing/extra: 0 across all decks (was already correct).
+- Remaining description deltas in the hand-authored 2nd Edition/expansion pools are deliberate paraphrases (e.g. the Neigh-family
+  omits the standard "play this card when another player tries to play a card…" preamble); `test_csv_fidelity.js` enforces
+  VERBATIM CSV text for the four alternate base decks and non-empty text everywhere else.
 
 ## Rules confirmed with the project owner
 - SACRIFICE: only cards in your own Stable. DESTROY: only cards in another player's Stable.

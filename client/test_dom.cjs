@@ -18,6 +18,7 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
   const { window } = dom;
   global.window = window; global.document = window.document; global.localStorage = window.localStorage;
+  global.sessionStorage = window.sessionStorage;
   global.HTMLElement = window.HTMLElement; global.SVGElement = window.SVGElement; global.Element = window.Element;
   global.requestAnimationFrame = window.requestAnimationFrame || (cb => setTimeout(() => cb(Date.now()), 16));
   global.cancelAnimationFrame = window.cancelAnimationFrame || (id => clearTimeout(id));
@@ -34,11 +35,11 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
 
   // Bundle the real App.jsx, plus the three things this test needs exported.
   const srcDir = path.join(__dirname, 'src');
-  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal };\n';
+  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen };\n';
   const out = await esbuild.build({ stdin: { contents: src, resolveDir: srcDir, sourcefile: 'App.jsx', loader: 'jsx' },
     bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic', external: ['react', 'react-dom', 'react-dom/client'], logLevel: 'error' });
   const m = { exports: {} }; new Function('module', 'exports', 'require', out.outputFiles[0].text)(m, m.exports, require);
-  const { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal } = m.exports;
+  const { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen } = m.exports;
   const React = require('react'); const { createRoot } = require('react-dom/client'); const { act } = React;
   const text = () => document.body.textContent;
   const btn = label => [...document.querySelectorAll('button')].find(b => b.textContent.includes(label));
@@ -427,6 +428,55 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     const searchInput = document.querySelector('input[placeholder^="Search by name"]');
     await act(async () => { Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(searchInput, firstDeckCard.name); searchInput.dispatchEvent(new window.Event('input', { bubbles: true })); });
     ok(!!document.querySelector(`[data-card-id="${firstDeckCard.id}"]`), 'search filters cards in Pile Line');
+  }
+
+  console.log('\n── Dev Toolkit ──');
+  {
+    ok(DevStore.unlocked() === false, 'Dev Toolkit starts locked (no sessionStorage flag)');
+    // JoinScreen: normal users see no dev panel, but the small 🛠 login entry exists.
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(JoinScreen, {
+      onJoin(){}, onWatch(){}, onPlayVsBot: async () => {}, initialRoom: '', onOpenArtManager(){}, cardScale: 1, setCardScale(){},
+      devUnlocked: false, onDevAuth(){}, onDevCreate(){}, onDevLock(){}, devBusy: false })); });
+    ok(!text().includes('DEV — quick table'), 'locked JoinScreen shows no dev quick-table panel');
+    const toolBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('🛠'));
+    ok(!!toolBtn, 'locked JoinScreen has a discreet dev-login button');
+    await act(async () => { toolBtn.click(); });
+    ok(text().includes('Dev Access'), 'dev button opens the login modal');
+    // Unlock + panel rendering
+    DevStore.unlock('admin', 'admin');
+    ok(DevStore.unlocked() === true && DevStore.creds().pass === 'admin', 'DevStore.unlock persists flag + creds in sessionStorage');
+    await act(async () => { root.render(React.createElement(JoinScreen, {
+      onJoin(){}, onWatch(){}, onPlayVsBot: async () => {}, initialRoom: '', onOpenArtManager(){}, cardScale: 1, setCardScale(){},
+      devUnlocked: true, onDevAuth(){}, onDevCreate(){}, onDevLock(){}, devBusy: false })); });
+    ok(text().includes('DEV — quick table') && text().includes('Play vs 3 bots'), 'unlocked JoinScreen shows the dev quick-table builder');
+    // DevStore.send logging only when unlocked
+    DevStore._actions.length = 0;
+    DevStore.logSend({ type:'play_card', cardId:'x' });
+    ok(DevStore.actions().length === 1 && DevStore.actions()[0].kind === 'send:play_card', 'DevStore records outgoing WS messages while unlocked');
+    DevStore.lock();
+    DevStore.logSend({ type:'draw_card' });
+    ok(DevStore.unlocked() === false && DevStore.actions().length === 1, 'DevStore.lock re-locks and stops logging');
+    DevStore.unlock('admin', 'admin');
+    // DevConsole: floating button, merged event stream, filter
+    const st = { events: [{ seq:1, t:Date.now(), kind:'game_start', deckSize:100 }, { seq:2, t:Date.now(), kind:'draw_card', pid:'p1' }] };
+    DevStore._actions.push({ seq:1, t:Date.now(), src:'client', kind:'send:draw_card' });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    let sentMsg = null;
+    await act(async () => { root.render(React.createElement(DevConsole, { send: m => { sentMsg = m; }, state: st, devEvents: null })); });
+    const bugBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('🐞'));
+    ok(!!bugBtn, 'DevConsole renders its floating button');
+    await act(async () => { bugBtn.click(); });
+    ok(text().includes('game_start') && text().includes('send:draw_card'), 'DevConsole merges server events and client send-log');
+    await act(async () => {
+      const f = document.querySelector('input[placeholder^="filter"]');
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(f, 'game_start');
+      f.dispatchEvent(new window.Event('input', { bubbles: true }));
+    });
+    ok(text().includes('game_start') && !text().includes('send:draw_card'), 'DevConsole filter hides non-matching rows');
+    await act(async () => { [...document.querySelectorAll('button')].find(b => b.textContent.includes('Fetch full')).click(); });
+    ok(sentMsg && sentMsg.type === 'dev_events', 'DevConsole fetch button sends dev_events over the socket');
+    DevStore._actions.length = 0; DevStore.lock();
   }
 
   console.log(`\n── Results: ${passes} passed, ${fails} failed ──`);

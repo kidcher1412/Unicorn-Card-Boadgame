@@ -1075,3 +1075,74 @@ T('Flare Gun: if it is Neigh\'d, another holder may still play theirs', () => {
   const g = world(3); give(g, 'p2', 'Flare Gun', 'A'); give(g, 'p3', 'Flare Gun', 'B'); give(g, 'p1', 'Neigh', 'N1'); g.currentPlayerIndex = g.playerOrder.indexOf('p1'); g.phase = 'beginning'; g._beginningPhase();
   const first = g.pendingEffect.playerId; R(g, first, [], { use: true }); g.playInstant('p1', 'N1'); g.resolveNeigh('p1'); A(pt(g) === 'flare_gun_offer' && g.pendingEffect.playerId !== first, 'the other holder is now asked: ' + pt(g));
 });
+
+console.log('\n── Alternate base decks: Trojan Unicorn / Unicorn Bribe / Sticky Situation ──');
+// These cards live in baseDeckEffects.js (not in the createDeck/expansions pool), so
+// build them from the override table itself — this also proves the table wires real effects.
+const { BASE_EFFECT_OVERRIDES } = require(S + 'baseDeckEffects');
+const alt = (name, id) => { const o = BASE_EFFECT_OVERRIDES[name.toLowerCase()]; A(o && o.effect, 'no override entry for ' + name); return { id, type: o.type, name, emoji: '🦄', effect: o.effect, description: o.description }; };
+T('Trojan Unicorn: when another player plays a Unicorn, its holder is offered SACRIFICE-this-then-STEAL that card', () => {
+  const g = world(); putS(g, 'p2', alt('Trojan Unicorn', 'TJ')); putH(g, 'p1', bu('S')); play(g, 'p1', 'S');
+  A(pt(g) === 'trojan_offer' && g.pendingEffect.playerId === 'p2', 'offer: ' + pt(g) + '/' + (g.pendingEffect && g.pendingEffect.playerId));
+  R(g, 'p2', [], { use: true });
+  A(inD(g, 'TJ'), 'Trojan not sacrificed'); A(inS(g, 'p2', 'S') && !inS(g, 'p1', 'S'), 'Unicorn not stolen: p2=' + stN(g, 'p2')); A(!pe(g), 'effect closed');
+});
+T('Trojan Unicorn: "may" — declining lets the other player keep their new Unicorn', () => {
+  const g = world(); putS(g, 'p2', alt('Trojan Unicorn', 'TJ')); putH(g, 'p1', bu('S')); play(g, 'p1', 'S'); A(pt(g) === 'trojan_offer');
+  R(g, 'p2', [], { use: false });
+  A(inS(g, 'p1', 'S') && inS(g, 'p2', 'TJ') && !inD(g, 'TJ') && !pe(g), 'decline must change nothing');
+});
+T('Trojan Unicorn: if that Unicorn left play before the answer, the offer fizzles WITHOUT paying', () => {
+  const g = world(); putS(g, 'p2', alt('Trojan Unicorn', 'TJ')); putH(g, 'p1', bu('S')); play(g, 'p1', 'S'); A(pt(g) === 'trojan_offer');
+  g.players.p1.stable = [];   // simulate the card being gone by the time the holder answers
+  R(g, 'p2', [], { use: true });
+  A(inS(g, 'p2', 'TJ') && !inD(g, 'TJ') && !pe(g), 'Trojan must not be paid for nothing');
+});
+T('Trojan Unicorn: with two holders, each is asked in turn', () => {
+  const g = world(3); putS(g, 'p2', alt('Trojan Unicorn', 'TA')); putS(g, 'p3', alt('Trojan Unicorn', 'TB')); putH(g, 'p1', bu('S')); play(g, 'p1', 'S');
+  const first = g.pendingEffect.playerId; R(g, first, [], { use: false });
+  const second = g.pendingEffect && g.pendingEffect.playerId; A(pt(g) === 'trojan_offer' && second && second !== first, 'other holder asked next: ' + pt(g));
+  R(g, second, [], { use: true });
+  A(inS(g, second, 'S') && inD(g, second === 'p2' ? 'TA' : 'TB'), 'second holder took the steal');
+});
+T('Unicorn Bribe: when your Unicorn would be destroyed, you may pay an Upgrade/Downgrade instead', () => {
+  const g = world(); putS(g, 'p1', alt('Unicorn Bribe', 'BR')); putS(g, 'p1', bu('v')); putS(g, 'p1', upg('u'));
+  give(g, 'p2', 'Unicorn Poison', 'UP'); g.currentPlayerIndex = g.playerOrder.indexOf('p2'); play(g, 'p2', 'UP', 'p1', 'v');
+  A(pt(g) === 'shield_offer' && g.pendingEffect.playerId === 'p1' && g.pendingEffect.cost.kind === 'bribe_pay', 'offer: ' + pt(g));
+  R(g, 'p1', [], { use: true });
+  A(pt(g) === 'bribe_pay_pick' && g.pendingEffect.playerId === 'p1', 'pick step: ' + pt(g));
+  const bad = res(g, 'p1', ['v']); A(hasErr(bad), 'a Unicorn must not pay the Bribe');
+  R(g, 'p1', ['u']);
+  A(inD(g, 'u') && inS(g, 'p1', 'v') && inS(g, 'p1', 'BR'), 'Upgrade paid, Unicorn and Bribe survive: u=' + inD(g, 'u') + ' v=' + inS(g, 'p1', 'v'));
+});
+T('Unicorn Bribe: the Bribe itself may pay (it is an Upgrade)', () => {
+  const g = world(); putS(g, 'p1', alt('Unicorn Bribe', 'BR')); putS(g, 'p1', bu('v'));
+  give(g, 'p2', 'Unicorn Poison', 'UP'); g.currentPlayerIndex = g.playerOrder.indexOf('p2'); play(g, 'p2', 'UP', 'p1', 'v');
+  A(pt(g) === 'shield_offer'); R(g, 'p1', [], { use: true }); R(g, 'p1', ['BR']);
+  A(inD(g, 'BR') && inS(g, 'p1', 'v'), 'Bribe paid with itself and saved the Unicorn');
+});
+T('Unicorn Bribe: declining lets the destroy proceed; it never protects non-Unicorns', () => {
+  const g = world(); putS(g, 'p1', alt('Unicorn Bribe', 'BR')); putS(g, 'p1', bu('v'));
+  give(g, 'p2', 'Unicorn Poison', 'UP'); g.currentPlayerIndex = g.playerOrder.indexOf('p2'); play(g, 'p2', 'UP', 'p1', 'v');
+  A(pt(g) === 'shield_offer'); R(g, 'p1', [], { use: false });
+  A(inD(g, 'v') && inS(g, 'p1', 'BR'), 'decline destroyed nothing right: v=' + inD(g, 'v'));
+  const h = world(); putS(h, 'p1', alt('Unicorn Bribe', 'BR')); putS(h, 'p1', upg('ux'));
+  h._destroyCard('p1', 'ux', 'p2');
+  A(inD(h, 'ux') && !pe(h), 'an Upgrade being destroyed must NOT offer the Bribe: ' + pt(h));
+});
+T('Sticky Situation: mandatory beginning-of-turn choice to skip the Draw or the Action phase', () => {
+  const g = world(); putS(g, 'p1', alt('Sticky Situation', 'ST')); putH(g, 'p1', bu('x')); begin(g);
+  A(pt(g) === 'sticky_situation' && g.pendingEffect.playerId === 'p1', 'queued: ' + pt(g));
+  A(hasErr(res(g, 'p1', [], { choice: 'bogus' })), 'bogus choice accepted');
+  R(g, 'p1', [], { choice: 'draw' });
+  A(g.skippedDrawPlayers.has('p1'), 'draw not marked skipped'); const h0 = handN(g, 'p1');
+  A(g.phase === 'draw', 'phase after closing a beginning effect: ' + g.phase);
+  g.drawCard('p1'); A(handN(g, 'p1') === h0, 'drew anyway');
+  A(!hasErr(g.playCard('p1', 'x')), 'action phase still playable');
+});
+T('Sticky Situation: skipping the Action phase blocks playing cards', () => {
+  const g = world(); putS(g, 'p1', alt('Sticky Situation', 'ST')); putH(g, 'p1', bu('x')); begin(g); A(pt(g) === 'sticky_situation');
+  R(g, 'p1', [], { choice: 'action' });
+  A(g.skippedActionPlayers.has('p1'), 'action not marked skipped');
+  A(hasErr(g.playCard('p1', 'x')), 'played a card despite the skipped Action phase');
+});

@@ -40,6 +40,52 @@ const wss    = new WebSocket.Server({ server, maxPayload: 64 * 1024 });
 const rooms = {};
 const MAX_ROOMS = 1000; // hard cap so spamming room creation can't grow memory unbounded
 
+// ── Dev Toolkit ───────────────────────────────────────────────────────────────
+// A socket that passes dev_auth gets: the game's full audit event trail streamed in
+// its state updates (stateFor opts.dev), an on-demand dev_events fetch, and per-room
+// JSONL event files under server/logs/ for offline cross-referencing with the audit
+// tests. Credentials come from env (DEV_USER/DEV_PASS), defaulting to admin/admin.
+const DEV_USER = process.env.DEV_USER || 'admin';
+const DEV_PASS = process.env.DEV_PASS || 'admin';
+const DEV_LOG_DIR = process.env.DEV_LOG_DIR || path.join(__dirname, 'logs');
+
+function devLogEnabled(room) {
+  return !!(room && (room.devUnlocked || room.game.settings?.debugMode));
+}
+
+function devLogStream(room, rid) {
+  const day = new Date().toISOString().slice(0, 10);
+  if (room._logDay === day && room._logStream) return room._logStream;
+  if (room._logStream) { try { room._logStream.end(); } catch { /* ignore */ } room._logStream = null; }
+  try {
+    fs.mkdirSync(DEV_LOG_DIR, { recursive: true });
+    room._logDay = day;
+    room._logStream = fs.createWriteStream(
+      path.join(DEV_LOG_DIR, `events-${rid}-${day}.jsonl`), { flags: 'a' });
+  } catch (e) {
+    console.warn('[UU] dev log: could not open file for room', rid, e.message);
+  }
+  return room._logStream;
+}
+
+// Tail the in-memory event ring into the room's JSONL file, tracking progress by
+// event `seq` (the ring trims old entries, so a plain length offset would drift).
+function flushEventLog(rid) {
+  const room = rooms[rid];
+  if (!room || !devLogEnabled(room)) return;
+  const events = room.game.events;
+  if (!Array.isArray(events) || !events.length) return;
+  const since = room._evLoggedSeq || 0;
+  const fresh = events.filter(e => e.seq > since);
+  if (!fresh.length) { if (events[0].seq > since) room._evLoggedSeq = events[events.length - 1].seq; return; }
+  const stream = devLogStream(room, rid);
+  if (!stream) return;
+  for (const ev of fresh) {
+    try { stream.write(JSON.stringify({ roomId: rid, ...ev }) + '\n'); } catch { /* ignore */ }
+  }
+  room._evLoggedSeq = fresh[fresh.length - 1].seq;
+}
+
 // ── Persistence ───────────────────────────────────────────────────────────────
 const SAVE_FILE = process.env.SAVE_FILE || path.join(__dirname, 'rooms_snapshot.json');
 let   saveTimer = null;
@@ -221,17 +267,15 @@ function botTickLoop(roomId, iterations) {
       return;
     }
   }
-  // Pacing: longer "thinking" pause for turn actions and before closing a neigh
-  // window (gives human opponents a beat to react), shorter for quick decisions.
-  // 'neigh_wait' is polled at a bounded interval (not the full remaining wait in
-  // one jump) so other bots still get their own regular chance to act — e.g. a
-  // second bot deciding whether to counter-Neigh — instead of being blocked for
-  // up to the full MIN_HUMAN_NEIGH_WAIT_MS by one bot's wait.
-  const delay = kind === 'turn_action' ? 1800 + Math.random() * 700
-    : (kind === 'neigh_resolve' || kind === 'superneigh_resolve') ? 2000
-    : (kind === 'neigh_decision' || kind === 'superneigh_decision') ? 1200
-    : kind === 'neigh_wait' ? Math.min(1000, waitMs || 1000)
-    : 1000;
+  // Pacing: every visible bot action is followed by a randomized 1.5–3s beat
+  // so humans can follow the game flow (turn actions, neigh decisions and
+  // window closes alike). 'neigh_wait' is the exception — it is a silent poll
+  // (nothing changed on board), kept at a bounded short interval so other bots
+  // still get their own regular chance to act and human neigh windows close on
+  // time.
+  const actionDelay = () => 1500 + Math.random() * 1500;
+  const delay = kind === 'neigh_wait' ? Math.min(1000, waitMs || 1000)
+    : actionDelay();
   setTimeout(() => botTickLoop(roomId, iterations + 1), delay);
 }
 
@@ -263,15 +307,17 @@ function broadcastState(roomId) {
   const room = rooms[roomId];
   if (!room) return;
   settleNeigh(roomId);
+  flushEventLog(roomId);
   const spectatorCount = Object.keys(room.spectators || {}).length;
   for (const pid of Object.keys(room.clients)) {
     const ws = room.clients[pid];
     if (ws?.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ type:'state_update', state: { ...room.game.stateFor(pid), spectatorCount } }));
+      const dev = room.devPids?.has(pid);
+      ws.send(JSON.stringify({ type:'state_update', state: { ...room.game.stateFor(pid, { dev }), spectatorCount } }));
     }
   }
   if (room.spectators) {
-    const specState = JSON.stringify({ type:'state_update', state: { ...room.game.stateFor(null, {spectator:true}), spectatorCount } });
+    const specState = JSON.stringify({ type:'state_update', state: { ...room.game.stateFor(null, {spectator:true, dev: room.devUnlocked}), spectatorCount } });
     for (const ws of Object.values(room.spectators)) {
       if (ws?.readyState === WebSocket.OPEN) ws.send(specState);
     }
@@ -331,6 +377,31 @@ app.post('/api/rooms', (req, res) => {
   const g = new Game(roomId);
   g.deferAdvanceTurn = true;
   rooms[roomId] = { game: g, clients: {} };
+
+  // Dev Toolkit preset: {"dev":{pass,botCount,difficulty,baseDecks,expansions,winCondition,human}}.
+  // Only honoured with the dev password; `human:false` means an all-bot table the
+  // caller spectates, so the server seeds everything and starts the game itself.
+  const dev = req.body && typeof req.body === 'object' ? req.body.dev : null;
+  if (dev && typeof dev === 'object' && DEV_PASS && dev.pass === DEV_PASS) {
+    rooms[roomId].devUnlocked = true;
+    try {
+      g.updateSettings({
+        baseDecks: Array.isArray(dev.baseDecks) ? dev.baseDecks : undefined,
+        expansions: Array.isArray(dev.expansions) ? dev.expansions : undefined,
+        winCondition: Number(dev.winCondition) || undefined,
+      });
+      if (dev.human === false) {
+        const n = Math.max(2, Math.min(7, Number(dev.botCount) || 2));
+        for (let i = 0; i < n; i++) g.addBot(null, ['easy','medium','hard'].includes(dev.difficulty) ? dev.difficulty : 'medium');
+        g.startGame();
+        // No human socket owns this room's setup, so nothing would otherwise kick
+        // the deferred turn advance or the bot scheduler — do it explicitly.
+        broadcastState(roomId);
+      }
+    } catch (e) {
+      console.warn('[UU] dev room preset failed for', roomId, e.message);
+    }
+  }
   res.json({ roomId });
 });
 
@@ -404,6 +475,7 @@ const isNonEmptyString = (v, maxLen) => typeof v === 'string' && v.length > 0 &&
 
 wss.on('connection', ws => {
   let playerId = null, roomId = null, spectatorId = null;
+  let isDev = false;
 
   ws.on('error', err => {
     console.error('[UU] WebSocket connection error (ignored):', err.message);
@@ -420,6 +492,29 @@ wss.on('connection', ws => {
       const { type } = msg;
       if (typeof type !== 'string') return;
 
+      if (type === 'dev_auth') {
+        isDev = msg.user === DEV_USER && msg.pass === DEV_PASS;
+        if (isDev && roomId && rooms[roomId]) {
+          rooms[roomId].devUnlocked = true;
+          if (playerId) { (rooms[roomId].devPids = rooms[roomId].devPids || new Set()).add(playerId); }
+          flushEventLog(roomId);
+        }
+        ws.send(JSON.stringify({ type: 'dev_ready', ok: isDev }));
+        if (isDev && roomId) broadcastState(roomId); // re-send state so the event trail appears
+        return;
+      }
+
+      if (type === 'dev_events') {
+        if (!isDev) { ws.send(JSON.stringify({ type: 'error', error: 'Dev access required' })); return; }
+        const r = roomId && rooms[roomId];
+        ws.send(JSON.stringify({
+          type: 'dev_events',
+          events: r?.game?.events ? r.game.events.slice(-1000) : [],
+          log: r?.game?.log ? r.game.log.slice(-300) : [],
+        }));
+        return;
+      }
+
       if (type === 'join_spectator') {
         const { room } = msg;
         if (!isNonEmptyString(room, 12)) { ws.send(JSON.stringify({type:'error',error:'Room required'})); return; }
@@ -429,8 +524,9 @@ wss.on('connection', ws => {
         spectatorId = uuidv4(); roomId = rid;
         if (!r.spectators) r.spectators = {};
         r.spectators[spectatorId] = ws;
+        if (isDev) r.devUnlocked = true;
         ws.send(JSON.stringify({type:'joined_spectator', roomId}));
-        ws.send(JSON.stringify({type:'state_update', state: r.game.stateFor(null, {spectator:true})}));
+        ws.send(JSON.stringify({type:'state_update', state: r.game.stateFor(null, {spectator:true, dev: isDev})}));
         return;
       }
 
@@ -461,6 +557,7 @@ wss.on('connection', ws => {
           }
           r.clients[playerId] = ws;
           r.game.reconnectPlayer(playerId);
+          if (isDev) { r.devUnlocked = true; (r.devPids = r.devPids || new Set()).add(playerId); }
           ws.send(JSON.stringify({type:'joined',playerId,roomId,isHost:r.game.players[playerId].isHost}));
           broadcastState(roomId); return;
         }
@@ -470,6 +567,7 @@ wss.on('connection', ws => {
         const result = r.game.addPlayer(playerId, name);
         if (result.error) { ws.send(JSON.stringify({type:'error',error:result.error})); return; }
         r.clients[playerId] = ws;
+        if (isDev) { r.devUnlocked = true; (r.devPids = r.devPids || new Set()).add(playerId); }
         ws.send(JSON.stringify({type:'joined',playerId,roomId,isHost:r.game.players[playerId].isHost}));
         broadcastState(roomId); return;
       }
@@ -481,7 +579,10 @@ wss.on('connection', ws => {
       const send_err = e => ws.send(JSON.stringify({type:'error',error:e}));
       const handle = (fn, ...args) => {
         const r = fn(...args);
-        if (r?.error) { send_err(r.error); broadcastState(roomId); }
+        if (r?.error) {
+          try { game.recordEvent?.('action_error', { pid: playerId, action: type, error: r.error }); } catch { /* ignore */ }
+          send_err(r.error); broadcastState(roomId);
+        }
         else {
           broadcastState(roomId);
           if (r?.gameOver) broadcast(roomId, {type:'game_over', winner:r.winner, name:game.players[r.winner]?.name});

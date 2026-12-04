@@ -1,0 +1,2095 @@
+{
+ "summary": {
+  "csvRows": 700,
+  "uniqueDeckCards": 695,
+  "ok": 434,
+  "missingExpansion": 0,
+  "missingBase": 260,
+  "hardcodedNullEffect": 0
+ },
+ "missingExpansion": [],
+ "missingBase": [
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Angelic Baby Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Archangel Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Bearicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Belugacorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Nightmare Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Pegasuscorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Penguincorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Slothicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Demonic Baby Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Million Dollar Baby Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Corn On The Cob",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Raccoonicorn",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Red Pandacorn",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Suburban Dadicorn",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Tech Supporticorn",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Tourist",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Weeniecorn",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Ancestor Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE a Unicorn card . Search the deck for a Unicorn card and bring it into your Stable , the"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Archangel Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE 3 cards. If a card in your Stable would be sacrificed or destroyed , you may DISCARD a "
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Chronocorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , DISCARD a card. You may play this card as though it were an instant card when any other player pl"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Elusive Oceloticorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE 2 Unicorn cards . Other players cannot play Neigh cards. This card cannot be Neigh'd ."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Game Master Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , DISCARD your hand . If this card is in your Stable at the beginning of your turn , you may DRAW a"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Nine-Tailed Foxicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE 2 Unicorn cards . Search the deck for a Unicorn card and bring it into your Stable , th"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "The Rad Scientist Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : When this card enters your Stable , SACRIFICE a card. If a card in your Stable would be destroyed , you may DISCARD 2 card"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn of Conniving Artistry",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE a Unicorn card . If a Unicorn card in your Stable would be destroyed , you may SACRIFIC"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn of Glory",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , DISCARD a card. When another player plays a Downgrade card into your Stable , you may search the "
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Time-Shifting Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE 2 cards. If this card is in your Stable at the beginning of your turn , you may look at"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Academicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may move an Upgrade card from your Stable to another player's Stable , then STEAL an Upgrade "
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Alchemist Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may DESTROY a Unicorn card in another player's Stable . If you do, search the deck for a Unic"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Dingocorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may return all Baby Unicorn cards in each player's Stable to the Nursery ."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Dread Pirate Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Each time any player (including you) would DISCARD a card, that player must DISCARD 2 cards instead."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Excited Sealicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may DISCARD a card, then bring an Upgrade card from your hand into your Stable ."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Fortune Teller Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may look at the top 3 cards of the deck. If you do, move any number of them to the discard pi"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Foxicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : When this card enters your Stable , you may choose any player. That player must shuffle their hand into the deck, then DRA"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Golden Retrievercorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may search the deck for an Upgrade card and bring it into your Stable , then shuffle the deck"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Hypnocorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When any other player tries to use a Unicorn card effect, you may DISCARD a card. If you do, stop that effect from being used."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Lady Justice Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : When this card enters your Stable , you may move a Unicorn card from the Stable with the most Unicorns to the Stable with "
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Mama Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may DISCARD a card, then bring a Baby Unicorn card from the Nursery into your Stable ."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Mutually Assured Destructicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : If this card is sacrificed or destroyed , each other player must SACRIFICE a card."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Nannycorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may bring a Baby Unicorn card from the Nursery into your Stable . "
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Nymphicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , force each player that does not have a Magical Unicorn card in their S"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Parallel Universicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Each time any player (including you) would DISCARD a card, that player may DRAW a card instead if they are not at or above their hand"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Patient Zero Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Each time any player (including you) would SACRIFICE a card, that player must SACRIFICE 2 cards instead."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Pickpocket Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card leaves your Stable , you may pull a card at random from another player's hand."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Pied Pipercorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When another player tries to bring a Baby Unicorn card from the Nursery into their Stable , you may DISCARD a card, then bring that B"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Regifting Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may move a Downgrade card from your Stable to another player's Stable ."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Sacrificial Lambicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may SACRIFICE it. If you do, DISCARD your hand, then DRAW 5 cards."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Slothicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print 2nd Edition : All other Unicorn cards in your Stable are considered Basic Unicorns with no effects."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Spy Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may look at another player's hand."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Traffic Director Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may move an Upgrade or Downgrade card from any player's"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Trojan Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When another player plays a Unicorn card , you may SACRIFICE this card, then STEAL that Unicorn card ."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Twin Unicorns",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may DISCARD a card. If you do, play 2 cards during your"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn of Charity",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may DRAW a card. If you do, each other player may DRAW a card."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Prophet",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may look at the top 2 cards of the deck, then return them to the t"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Trap Master",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may DISCARD a card, then bring a Downgrade card from your hand into any player's Stable ."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Wrecking Ball Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : This card cannot be Neigh'd ."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Archangel's Blessing",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : SACRIFICE a Unicorn , Upgrade , and Downgrade card. Search the deck for a Unicorn card and an Upgrade card and bring them into your S"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Controlled Destruction",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : DESTROY a card. If that card has an effect, ignore it."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Grow Up",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : SACRIFICE a Baby Unicorn card . Search the deck for a Unicorn card and bring it into your Stable , then Shuffle the deck."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Merry-Go-Round",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Each player (including you) must pass their hand to the player on their left."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Prospecting",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : Flip one card at a time from the top of the deck into the discard pile until you find a Unicorn card . Bring that card into your Stab"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Quid Pro Quo",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : DRAW 4 cards, then DISCARD 4 cards."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Rainbow Bazooka",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : DESTROY a Unicorn card in another player's Stable . Both you and that player may DRAW a card."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Rainbow Bridge",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : DRAW a card and reveal it. If it's a Unicorn card , Upgrade , or Downgrade card, bring it into your Stable , then DRAW a second card."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Spring Cleaning",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Choose any number of players. DISCARD cards equal to the number of chosen players, then DESTROY a Unicorn card in each chosen player'"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Temporal Paradox",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print /C&C Print Second Edition : Return a card in any player's Stable to that player's hand and DRAW a card."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Time Rift",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Return all cards in another player's Stable to that player's hand, then immediately bring the same cards into that player's Stable ."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Totally Not Two Unicorns",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : DRAW a card, then play 2 cards. Skip your next turn."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Black Market",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Choose any other player. Pull 2 cards from that player's hand . That player may pull a card from your hand. That player may not pull "
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Trap",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print /C&C Print Second Edition : STEAL a Unicorn card ."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorns Forever",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : Search the deck for a Unicorn card and bring it into your Stable , then shuffle the discard pile into the deck. Each other player may"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicornucopia",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : DRAW until you reach your hand limit. Each other player may DRAW 2 cards."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Wishing Well",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print /C&C Print Second Edition : DISCARD a card, then DRAW 3 cards."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Yoink!",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print /C&C Print Second Edition : STEAL an Upgrade or Downgrade card."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Bulletproof Vest",
+   "cardType": "instant",
+   "qty": "3",
+   "desc": "C&C Print Second Edition : Play this card when another player tries to DESTROY a card in your Stable . DRAW a card instead."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Destabilize",
+   "cardType": "instant",
+   "qty": "3",
+   "desc": "C&C Print Second Edition : Play this card when another player tries to play an Upgrade or Downgrade card. Stop their card from being played and add it to your h"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Imitation",
+   "cardType": "instant",
+   "qty": "3",
+   "desc": "C&C Print Second Edition : Play this card when another player plays a Unicorn card . Bring a Basic Unicorn card from your hand directly into your Stable ."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unwind and Rewind",
+   "cardType": "instant",
+   "qty": "3",
+   "desc": "C&C Print Second Edition : Play this card when another player tries to play a card. Stop that card from being played , then add it to the top of the deck instea"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Controlled Chaos",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may DISCARD 2 cards, then: DESTROY a Unicorn card . OR Search the "
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Extra Life",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If a Unicorn card is sacrificed or destroyed , then bring that Unicorn card from the discard pile into your Stable ."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Foresight",
+   "cardType": "upgrade",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may look at the top 3 cards of the deck . If you do, add one to yo"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Glass Half Full",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Each time a Downgrade card enters your Stable , you may search the deck for an Upgrade card and bring it into your Stable , then shuf"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Imaginary Friendicorn",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : If you have a Baby Unicorn card in your Stable , you need 1 fewer Unicorn to win."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Objection",
+   "cardType": "upgrade",
+   "qty": "2",
+   "desc": "C&C Print /C&C Print Second Edition : When any other player tries to play a Neigh card, you may DISCARD a card. If you do, stop that card from being played and "
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Retribution",
+   "cardType": "upgrade",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : Each time another player destroys a Unicorn card in your Stable , you may DESTROY a Unicorn card in that player's Stable ."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Adoption Agency",
+   "cardType": "upgrade",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : If you have 2 or more Basic Unicorn cards in your Stable at the beginning of your turn , you may DISCARD a card. If you do, bring a B"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Bribe",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : If one of your Unicorn cards would be sacrificed or destroyed , you may SACRIFICE an Upgrade or Downgrade card instead."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Mafia",
+   "cardType": "upgrade",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may DISCARD 2 cards, then SACRIFICE or DESTROY a card."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Anti-Magic Bubble",
+   "cardType": "downgrade",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE all other Downgrade cards . You cannot play Magic cards . If a Downgrade card enters yo"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Black Hole",
+   "cardType": "downgrade",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , SACRIFICE a Magical Unicorn card, then Search the deck for a Basic Uni"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Brain Freeze",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : You cannot play Instant cards ."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Catastrophe",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : All of your Unicorns are considered Cats. Cards that affect Unicorn cards do not affect your Cats."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Greener Pastures",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may DISCARD 3 cards, then SACRIFICE this card. If you do not, move"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Otter Devastation",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : All of your Unicorns are considered Otters. Cards that affect Unicorn cards do not affect your Otters."
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Restricted Area",
+   "cardType": "downgrade",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE all other Downgrade cards . You cannot play Magical Unicorn cards. If a Downgrade card "
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Abduction",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , shuffle a Unicorn card from your Stable into the deck , the"
+  },
+  {
+   "deck": "Control Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Tax",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Each time you DRAW any number of cards, DISCARD a card."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Angelic Baby Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Archangel Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Bearicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Belugacorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Nightmare Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Pegasuscorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Penguincorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Slothicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Demonic Baby Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Million Dollar Baby Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Corn On The Cob",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Raccoonicorn",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Red Pandacorn",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Suburban Dadicorn",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Tech Supporticorn",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Tourist",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Weeniecorn",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Epic Level Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE 2 Unicorn cards . Each time you DESTROY a card, you may DESTROY 2 cards instead."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Frankencorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , DISCARD a card. When another player tries to play a card, you may SACRIFICE this card. If you do,"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Nightmare Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE 3 cards. If this card is in your Stable at the beginning of your turn , you may choose "
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Puppetmaster Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , DISCARD a card. Each time you DISCARD a card, you may force up to 2 other players to DISCARD a ca"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Shadow Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE a Unicorn card . When a Unicorn card in another player's Stable would be sacrificed or "
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "The Reaper Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : When this card enters your Stable , SACRIFICE a Unicorn card . If this card is in your Stable at the beginning of your tur"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn of Foreboding Doom",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE a Unicorn card . When any player plays an Upgrade card into their Stable , you may DISC"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn of Misfortune",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : When this card enters your Stable , DISCARD 2 cards. If this card is in your Stable at the beginning of your turn , each o"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Valkyrie Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE a Unicorn card . If this card is in your Stable at the beginning of your turn , you may"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Manticore Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : When this card enters your Stable , SACRIFICE 2 cards. If this card is in your Stable at the beginning of your turn , you "
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Academicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may move an Upgrade card from your Stable to another player's Stable , then STEAL an Upgrade "
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Alchemist Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may DESTROY a Unicorn card in another player's Stable . If you do, search the deck for a Unic"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Dingocorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may return all Baby Unicorn cards in each player's Stable to the Nursery ."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Dread Pirate Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Each time any player (including you) would DISCARD a card, that player must DISCARD 2 cards instead."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Excited Sealicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may DISCARD a card, then bring an Upgrade card from your hand into your Stable ."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Fortune Teller Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may look at the top 3 cards of the deck. If you do, move any number of them to the discard pi"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Foxicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : When this card enters your Stable , you may choose any player. That player must shuffle their hand into the deck, then DRA"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Golden Retrievercorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may search the deck for an Upgrade card and bring it into your Stable , then shuffle the deck"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Lady Justice Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : When this card enters your Stable , you may move a Unicorn card from the Stable with the most Unicorns to the Stable with "
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Mama Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may DISCARD a card, then bring a Baby Unicorn card from the Nursery into your Stable ."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Mutually Assured Destructicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : If this card is sacrificed or destroyed , each other player must SACRIFICE a card."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Nannycorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may bring a Baby Unicorn card from the Nursery into your Stable . "
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Nymphicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , force each player that does not have a Magical Unicorn card in their S"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Parallel Universicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Each time any player (including you) would DISCARD a card, that player may DRAW a card instead if they are not at or above their hand"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Patient Zero Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Each time any player (including you) would SACRIFICE a card, that player must SACRIFICE 2 cards instead."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Pickpocket Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card leaves your Stable , you may pull a card at random from another player's hand."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Pied Pipercorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When another player tries to bring a Baby Unicorn card from the Nursery into their Stable , you may DISCARD a card, then bring that B"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Regifting Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may move a Downgrade card from your Stable to another player's Stable ."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Sacrificial Lambicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may SACRIFICE it. If you do, DISCARD your hand, then DRAW 5 cards."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Slothicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print 2nd Edition : All other Unicorn cards in your Stable are considered Basic Unicorns with no effects."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Sniper Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may DESTROY a Upgrade card . If you do, skip your Actio"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Spy Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may look at another player's hand."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Traffic Director Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may move an Upgrade or Downgrade card from any player's"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Trojan Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When another player plays a Unicorn card , you may SACRIFICE this card, then STEAL that Unicorn card ."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Twin Unicorns",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may DISCARD a card. If you do, play 2 cards during your"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn of Betrayal",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may DESTROY a Unicorn card . If this card would be destroyed by another player, that player m"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Prophet",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may look at the top 2 cards of the deck, then return them to the t"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Trap Master",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , you may DISCARD a card, then bring a Downgrade card from your hand into any player's Stable ."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Wrecking Ball Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : This card cannot be Neigh'd ."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Controlled Destruction",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : DESTROY a card. If that card has an effect, ignore it."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Grow Up",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : SACRIFICE a Baby Unicorn card . Search the deck for a Unicorn card and bring it into your Stable , then Shuffle the deck."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Kittencorn Burglar",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : DISCARD a card, then add 2 cards from the discard pile to you hand ."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Merry-Go-Round",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Each player (including you) must pass their hand to the player on their left."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Nightmare's Conjuring",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : DISCARD a card, then bring a card from the discard pile into your Stable ."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Prospecting",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : Flip one card at a time from the top of the deck into the discard pile until you find a Unicorn card . Bring that card into your Stab"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Quid Pro Quo",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : DRAW 4 cards, then DISCARD 4 cards."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Rainbow Bazooka",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : DESTROY a Unicorn card in another player's Stable . Both you and that player may DRAW a card."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Spring Cleaning",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Choose any number of players. DISCARD cards equal to the number of chosen players, then DESTROY a Unicorn card in each chosen player'"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Temporal Paradox",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print /C&C Print Second Edition : Return a card in any player's Stable to that player's hand and DRAW a card."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Time Rift",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Return all cards in another player's Stable to that player's hand, then immediately bring the same cards into that player's Stable ."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Totally Not Two Unicorns",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : DRAW a card, then play 2 cards. Skip your next turn."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Black Market",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Choose any other player. Pull 2 cards from that player's hand . That player may pull a card from your hand. That player may not pull "
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorns Forever",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : Search the deck for a Unicorn card and bring it into your Stable , then shuffle the discard pile into the deck. Each other player may"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Trap",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print /C&C Print Second Edition : STEAL a Unicorn card ."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicornucopia",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : DRAW until you reach your hand limit. Each other player may DRAW 2 cards."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Wishing Well",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print /C&C Print Second Edition : DISCARD a card, then DRAW 3 cards."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Yoink!",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "C&C Print /C&C Print Second Edition : STEAL an Upgrade or Downgrade card."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Absorb and Reflect",
+   "cardType": "instant",
+   "qty": "3",
+   "desc": "C&C Print Second Edition : Play this card when another player tries to play a Magic card . Add that card to your hand instead, then play it immediately."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Intervention",
+   "cardType": "instant",
+   "qty": "3",
+   "desc": "C&C Print Second Edition : Play this card when another player tries to SACRIFICE a card. DESTROY a card in that player's Stable instead."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Redirect",
+   "cardType": "instant",
+   "qty": "3",
+   "desc": "C&C Print Second Edition : Play this card when another player tries to DESTROY a Unicorn card . Stop that card from being destroyed , then DESTROY another Unico"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Trapped Chest",
+   "cardType": "instant",
+   "qty": "3",
+   "desc": "C&C Print Second Edition : Play this card when another player tries to DRAW a card. That player must DISCARD a card instead."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Controlled Chaos",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may DISCARD 2 cards, then: DESTROY a Unicorn card . OR Search the "
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Extra Life",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If a Unicorn card is sacrificed or destroyed , then bring that Unicorn card from the discard pile into your Stable ."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Foresight",
+   "cardType": "upgrade",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may look at the top 3 cards of the deck . If you do, add one to yo"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Glass Half Full",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Each time a Downgrade card enters your Stable , you may search the deck for an Upgrade card and bring it into your Stable , then shuf"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Imaginary Friendicorn",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : If you have a Baby Unicorn card in your Stable , you need 1 fewer Unicorn to win."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Nightmare Pact",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , choose one of these card types: Upgrade , Downgrade or Unicorn . If this card is in your Stable a"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Objection",
+   "cardType": "upgrade",
+   "qty": "2",
+   "desc": "C&C Print /C&C Print Second Edition : When any other player tries to play a Neigh card, you may DISCARD a card. If you do, stop that card from being played and "
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Retribution",
+   "cardType": "upgrade",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : Each time another player destroys a Unicorn card in your Stable , you may DESTROY a Unicorn card in that player's Stable ."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Adoption Agency",
+   "cardType": "upgrade",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : If you have 2 or more Basic Unicorn cards in your Stable at the beginning of your turn , you may DISCARD a card. If you do, bring a B"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Mafia",
+   "cardType": "upgrade",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may DISCARD 2 cards, then SACRIFICE or DESTROY a card."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Anti-Magic Bubble",
+   "cardType": "downgrade",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE all other Downgrade cards . You cannot play Magic cards . If a Downgrade card enters yo"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Black Hole",
+   "cardType": "downgrade",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , SACRIFICE a Magical Unicorn card, then Search the deck for a Basic Uni"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Brain Freeze",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : You cannot play Instant cards ."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Catastrophe",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : All of your Unicorns are considered Cats. Cards that affect Unicorn cards do not affect your Cats."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Greener Pastures",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , you may DISCARD 3 cards, then SACRIFICE this card. If you do not, move"
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Otter Devastation",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : All of your Unicorns are considered Otters. Cards that affect Unicorn cards do not affect your Otters."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Restricted Area",
+   "cardType": "downgrade",
+   "qty": "2",
+   "desc": "C&C Print Second Edition : When this card enters your Stable , SACRIFICE all other Downgrade cards . You cannot play Magical Unicorn cards. If a Downgrade card "
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Tollbooth",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "C&C Print Second Edition : Each time you play a Unicorn card , DISCARD a card."
+  },
+  {
+   "deck": "Chaos Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Abduction",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "C&C Print /C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , shuffle a Unicorn card from your Stable into the deck , the"
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Unicorn of Incest",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Conjoined Baby Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Faceless Baby Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Fucking Cute Baby Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Fucking Ugly Baby Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Pageant Baby Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Someone Else's Baby Unicorn",
+   "cardType": "baby_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Fuckboi Unicorn",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn on the Street Corner",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Vanillacorn",
+   "cardType": "basic_unicorn",
+   "qty": "3",
+   "desc": ""
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Black Market Baby Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "If this card is in your Stable at the beginning of your turn , you may DISCARD 2 cards, then bring a Baby Unicorn card from the Nursery into your Stable ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Bukkakecorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "If this card is in your Stable at the beginning of your turn , you may DISCARD 3 cards, then STEAL a Unicorn card ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Double Agent Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "If this card is in your Stable at the beginning of your turn , you may SACRIFICE a Basic Unicorn card , then pull a card at random from each other player's hand"
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Dumpster Diving Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "When this card enters your Stable , you may add a card from the discard pile to your hand ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Entitled Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "When this card enters your Stable , you may look at another player's hand . Choose a Unicorn card and add it to your hand ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Eunuchorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "NSFW Base / 2nd Edition : Baby Unicorn cards cannot enter any player's Stable ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Flesh-Eating Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "When this card enters your Stable , you may force another player to DISCARD 2 cards ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Giant Horned Cock",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "NSFW Base / 2nd Edition : This card counts for 2 Unicorns . You cannot play Magic cards ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Hentaicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "If a Unicorn card in your Stable would be destroyed , you may SACRIFICE this card instead."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Homicidal Psychocorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "If this card is in your Stable at the beginning of your turn , you may DISCARD your hand , then DESTROY a Unicorn card ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Kittencorn in Heat",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "When this card enters your Stable , you may bring a Baby Unicorn card from the Nursery into your Stable ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Manscaped Llamacorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "NSFW Base / 2nd Edition : When this card enters your Stable , each other player must DISCARD a card ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Moist Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "When this card enters your Stable , you may search the deck for a Unicorn card and add it to your hand , then Shuffle the deck ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Mother Fuckin' Flying Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "When this card enters your Stable , you may force another player to DISCARD a card . If this card is sacrificed or destroyed , return it to your hand ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Officer Hornie",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "When this card enters your Stable , you may look at another player's hand . Choose a Unicorn card and move it to the discard pile ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Peeping Narwhal",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "When this card enters your Stable , each other player must show you their hand."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Sadomasocorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "If this card is in your Stable at the beginning of your turn , you may SACRIFICE a card , then DESTROY a Unicorn card ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Semenbiscuit",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "When this card enters your Stable , SACRIFICE all Downgrade cards in your Stable ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Sextra-Terrestrial Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "When this card enters your Stable , you may return a card in another player's Stable to their hand ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Total Stud Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "NSFW Base / 2nd Edition : This card counts for 2 Unicorns . You cannot play Basic Unicorn cards ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Uncut Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "Your hand limit is increased by 1 card."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unexpected Miracle Unicorn",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "When this card enters your Stable , you may DISCARD a card , then Bring a Baby Unicorn card from the Nursery into your Stable ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Cuckold",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "Each time a Unicorn card in your Stable is stolen, you may add a card from the discard pile to your hand."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Dancer",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": "If this card is in your Stable at the beginning of your turn , you may DRAW a card and DISCARD a card ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Baby Trap",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "NSFW Base / 2nd Edition : STEAL a Baby Unicorn card ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Blaze and Graze",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "Reveal the top card in the deck . If it is a Unicorn card , bring it into your Stable . If it is anything else, add it to your hand ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Breaking and Entering",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "Pull 2 cards at random from another player's hand ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Buck Naked",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "DESTROY all Upgrade cards in another player's Stable ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Hoof Job",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "Look at another player's hand . Choose a card and add it to your hand ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Horrifying Impaling",
+   "cardType": "magic",
+   "qty": "2",
+   "desc": "DESTROY a Unicorn card . Each player (including you) must DISCARD a card ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Kink Shame",
+   "cardType": "magic",
+   "qty": "3",
+   "desc": "DESTROY an Upgrade card or SACRIFICE a Downgrade card ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Make it Rain",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "DISCARD 2 cards , then DRAW 2 cards and take another turn."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Make It Snow",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "DISCARD your hand , then DRAW 3 cards and take another turn."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Sex, Drugs, and Unicorns",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "Choose a player . That player must either DISCARD 3 cards or SACRIFICE a Unicorn card ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Acid Trip",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "Each player (including you) must DISCARD their hand and DRAW the same number of cards they discarded. You may DRAW an additional 2 cards ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Enema",
+   "cardType": "magic",
+   "qty": "1",
+   "desc": "SACRIFICE all Downgrade cards in your Stable ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Neigh Means Neigh",
+   "cardType": "instant",
+   "qty": "1",
+   "desc": "Play this card when another player tries to play a card. Stop their card from being played and send it to the discard pile . This card cannot be Neigh'd ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "The Safeword is Neigh",
+   "cardType": "instant",
+   "qty": "5",
+   "desc": "Play this card when another player tries to play a card. Stop their card from being played and send it to the discard pile ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "A Little Side Hustle",
+   "cardType": "upgrade",
+   "qty": "2",
+   "desc": "If this card is in your Stable at the beginning of your turn , you may bring an Upgrade card from your hand into your Stable"
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Fuzzy Hoofcuffs",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "If this card is in your Stable at the beginning of your turn , you may DISCARD 2 cards, then STEAL a Unicorn card."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "No Strings Attached",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "NSFW Base : If this card is in your Stable at the beginning of your turn , you may STEAL a Unicorn card . At the end of your turn , return that Unicorn card to "
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Putting on a Show",
+   "cardType": "upgrade",
+   "qty": "2",
+   "desc": "If this card is in your Stable at the beginning of your turn , you may SACRIFICE a card , then DESTROY a card ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Chastity Belt",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "NSFW Base / 2nd Edition : Your Unicorn cards cannot be destroyed ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Dungeon",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "NSFW Base / 2nd Edition : If this card is in your Stable at the beginning of your turn , you may play 2 cards during your UU Game Terminology - Action Phase ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Speed",
+   "cardType": "upgrade",
+   "qty": "2",
+   "desc": "You can only play this card if there is a Basic Unicorn card in your Stable . If this card is in your Stable at the beginning of your turn , you may DRAW a card"
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Vibrator",
+   "cardType": "upgrade",
+   "qty": "2",
+   "desc": "NSFW Base : If this card is in your Stable at the beginning of your turn , you may DRAW a card at the end of your turn ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn with Benefits",
+   "cardType": "upgrade",
+   "qty": "1",
+   "desc": "You can only play this card if there is a Basic Unicorn card in your Stable . If this card is in your Stable at the beginning of your turn , you may bring a Bas"
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Horse Shit",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "Unicorns in your Stable are considered Shits. Cards that affect Unicorn cards do not affect your Shits."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Limp Horn",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "NSFW Base / 2nd Edition : You cannot play Upgrade cards ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Mid-sex Charlie Horse",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "Unicorn cards in your Stable are considered Basic Unicorns with no effects."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Sticky Situation",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "NSFW Base : If this card is in your Stable at the beginning of your turn , skip either your Draw phase or your Action Phase ."
+  },
+  {
+   "deck": "NSFW Base Deck",
+   "deckType": "Base Deck",
+   "name": "Unicorn Flatulence",
+   "cardType": "downgrade",
+   "qty": "1",
+   "desc": "NSFW Base / 2nd Edition : If this card is in your Stable at the beginning of your turn , return a Unicorn card from your Stable to your hand . If at any time yo"
+  },
+  {
+   "deck": "Unstable Unicorns Diamond Edition",
+   "deckType": "Base Deck",
+   "name": "Prismawing",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Unstable Unicorns Diamond Edition",
+   "deckType": "Base Deck",
+   "name": "Reaper",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Unstable Unicorns Diamond Edition",
+   "deckType": "Base Deck",
+   "name": "Shimmerblade",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": ""
+  },
+  {
+   "deck": "Unstable Unicorns Diamond Edition",
+   "deckType": "Base Deck",
+   "name": "Sparklestar",
+   "cardType": "magical_unicorn",
+   "qty": "1",
+   "desc": ""
+  }
+ ],
+ "hardcodedNullEffect": [],
+ "okCount": 434
+}

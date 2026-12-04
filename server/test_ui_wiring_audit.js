@@ -69,7 +69,9 @@ const failLog = (name, detail) => { fail++; failures.push(`${name}: ${detail}`);
 // Phase 1's dynamic findings)
 // ═══════════════════════════════════════════════════════════════════════════════
 const appPath = path.join(__dirname, '..', 'client', 'src', 'App.jsx');
-const appSrc = fs.readFileSync(appPath, 'utf8');
+// Normalise line endings: the markers below (multi-line blocks, blank lines) are
+// written for \n; a Windows checkout that saved App.jsx as CRLF must not break them.
+const appSrc = fs.readFileSync(appPath, 'utf8').replace(/\r\n/g, '\n');
 
 function grabBlock(text, startRe, endMarker) {
   const m = text.match(startRe);

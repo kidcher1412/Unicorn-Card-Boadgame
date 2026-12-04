@@ -16,9 +16,9 @@ Before writing a single line of code:
 2. Read EVERY file in full: server/game.js, server/cards.js, server/expansions.js,
    server/index.js, server/bot.js, server/art.js, client/src/App.jsx, client/src/index.css
 3. npm install: cd server && npm install && cd ../client && npm install
-4. Run every server suite: cd server && npm test   → runs all 16 suites in sequence, must exit 0 (~10 s).
+4. Run every server suite: cd server && npm test   → runs all 18 suites in sequence, must exit 0 (~15 s).
    Expected per-suite counts are in the table under "Audit checklist" below.
-5. Run the client DOM tests: cd client && npm run test:dom   → must be 51/51
+5. Run the client DOM tests: cd client && npm run test:dom   → must be 118/118
 6. Build the client: cd client && npm run build            → must be 0 errors
 7. Run the effect coverage check (Audit checklist § B)     → exactly 2 false positives
 8. Run all 18 smoke tests (Audit checklist § F)            → all pass
@@ -44,7 +44,7 @@ Unstable Unicorns Online — self-hostable real-time multiplayer web implementat
 | Card art | Folder scanner + matcher | `server/art.js` (~149 lines) |
 | Frontend | React 18 + Vite | `client/src/App.jsx` (~3,376 lines) |
 | Styles | CSS custom props, dark purple | `client/src/index.css` |
-| Tests — server | Plain Node.js, 16 suites | `server/test_*.js` — run all with `cd server && npm test`. `test_card_text_behavior.js` (~290 tests) asserts every card against its CSV text |
+| Tests — server | Plain Node.js, 18 suites | `server/test_*.js` — run all with `cd server && npm test`. `test_card_text_behavior.js` (~316 tests) asserts every card against its CSV text; `test_csv_fidelity.js` re-checks all 699 CSV rows vs the loaded cards (qty / type / effect presence / verbatim descriptions for the alternate base decks) |
 | Tests — client | jsdom renders the real components | `client/test_dom.cjs` — `cd client && npm run test:dom` |
 
 Quick start:
@@ -380,6 +380,7 @@ cd server && node test_client_server_target_consistency.js   # must be 29/29, 0 
 | `test_bot_playthroughs.js` | 40/40 games | full bot-vs-bot games, 0 crashed |
 | `test_multiplayer.js` | 44/44 | 2–4 player flows incl. full bot games |
 | `test_deep_flow_verification.js` | 24/24 | multi-step effect flows |
+| `test_dev_toolkit.js` | 21/21 | Dev Toolkit server layer: `dev_auth` gate, per-socket event stream in `state_update`, `dev_events` fetch, `POST /api/rooms` dev preset (all-bot auto-start), JSONL tail-logging, non-dev clients never see `events` |
 | `test_universal_card_audit.js` | 705/705 | every card × 2/3/4 players driven by bot.js; 0 skipped |
 | `test_ui_wiring_audit.js` / `test_optional_skip_audit.js` | 3/3 · 2/2 | client wiring + skip-option coverage |
 | `test_text_vs_effect_audit.js` | exit 0 | prints an advisory list of text/effect mismatches (not a pass/fail count) |
@@ -755,15 +756,50 @@ doc can drift out of date.)*
 | Item | Description |
 |------|-------------|
 | Broader inline-sacrifice/stable.splice audit | `_sacrificeCard`/`_destroyCard`'s protection chain only fires for code paths that route through them. Bypasses found and fixed across sessions: Pit Covered in Leaves, `sacrifice_four_search_four`, and (this session) HEEEEERE'S STABBY's `remove_from_game`. Every remaining `stable.splice` site in `game.js` (~30) has now been reviewed; the rest are legitimate non-destroy moves (return-to-deck, return-to-hand, move-between-stables via `_placeCard`, temp-steal returns, or internal to `_destroyCard`/`_sacrificeCard`/`_stealCard` themselves) — see the Development Rules for the checklist to re-apply if a new card effect is added. |
-| Demonicorn's `on_destroyed` trigger isn't wired up at all | Noticed while updating docs after the bot session (checking whether other `remove_from_game`-effect cards shared the intercept fix). Demonicorn's card definition has `{trigger:'on_destroyed', type:'remove_from_game', optional:true}`, but `game.js` has no `on_destroyed`/`effect.trigger` dispatch anywhere (confirmed via grep) — so the ability silently never fires when Demonicorn is destroyed. Not touched this session (out of scope — found via a documentation cross-check, not targeted testing); needs a dedicated fix session. |
 | Full audit of remaining "you may" (optional) effects | The user-reported skip-option bug was fixed for the highest-impact cases (see Fixed Bugs table) plus a generic client-side Skip fallback for anything else flagged `pendingEffect.optional`, but the underlying card-level audit (~121 cards, ~75 distinct effect types) was not individually verified end-to-end. Priority follow-ups if more are found: (1) check for other cards handled *synchronously* in `_enterTrigger`'s switch with a bare `break` despite `optional:true` on the card (the same bug class as Rainbow Unicorn/Mother Goose/Chainsaw Massicorn/Americorn, all fixed this session) — search for `case` bodies that end in `break;` rather than `return {pendingEffect:true}` and cross-reference against cards with `optional:true`; (2) check that every pendingEffect type queued from an `optional:true` card actually carries `optional:true` on the object itself (only ~14/75 did before this session); (3) verify `resolvePendingEffect`'s handler for each supports `extra?.skip` (or the type's natural empty-selection equivalent) — watch for shared types like `discard_then_steal` where ONE card using the type is optional and another (Possession) isn't, so skip must be gated on `eff.optional`, not added unconditionally. |
-| **Free Candy Unicorn rules mismatch** | Printed text: "If this card leaves your Stable, return that Baby Unicorn." Implemented as a time-based temp steal (`steal_baby_temp` → back to its owner when the thief's next turn begins); the card's `onLeave:{type:'return_stolen_baby'}` is never wired up (no handler exists). Needs: remember the stolen Baby on the Free Candy card and return it from the leave hook; drop the `tempSteals` entry for it. Naked Narwhal's temp steal is separate and may be correct as is. |
 | Survivalist Unicorn target ambiguity | The text doesn't say whose Stable the sacrificed Downgrade comes from; it currently allows any Stable. Left as is. |
 | Effect types no card uses still have `case`s | e.g. `sacrifice_magical_search_basic`, `revive_unicorn`, `return_to_deck` — dead but harmless (the duplicate-dispatch cleanup deliberately left card-less types alone). |
 | `test_integration.js` mocks the WS handler | It does not cover `index.js`; `test_server_layer.js` does. Don't add server-rule tests to the mock. |
 | One unexplained OOM | `test_multiplayer.js` ran out of memory once during development and has never reproduced (0 in 50 reruns + ~1,350 stress games). If it recurs, run with `--max-old-space-size=300` and a per-step breadcrumb file to find the step that never returns. |
 | Room browser | List public rooms on landing page |
 | Sound effects | Web Audio API or Howler.js |
+
+---
+
+## Dev Toolkit (admin/admin)
+
+A developer-only layer over the existing game — the normal player UI is byte-for-byte identical for everyone else.
+
+**Unlock:** tiny 🛠 button on the join screen → user/pass modal → server `dev_auth` WS message
+(`server/index.js`, creds from `DEV_USER`/`DEV_PASS` env, default `admin`/`admin`). On success the socket
+is dev-flagged, the client stores a flag+creds in `sessionStorage` (`uu_dev`/`uu_dev_creds`, so a page
+refresh or reconnect silently re-auths) and the room is marked `devUnlocked`. A "lock" button on the
+join screen reverts to the normal UI.
+
+**Quick table (join screen, unlocked only):** pick bot count (1–7), difficulty, base decks, expansions,
+win condition, and whether you sit at the table. With "me at the table" it joins as host then sends
+`update_settings` + `add_bot`×N + `start_game`; without, `POST /api/rooms` accepts a `dev` preset object
+(verified against `DEV_PASS`) that seeds bots and auto-starts, and the dev joins as a spectator.
+
+**Match UI is unchanged** — same `GameBoard`, no dev widgets on the board itself. The only in-game
+addition is a floating 🐞 button (rendered by `App`, only when unlocked) opening the **DevConsole**
+drawer: merged stream of server audit events + this client's sent-message ring, filter box,
+auto-scroll, "⟳ Fetch full" (`dev_events`), and "⬇ .jsonl" export (Blob download).
+
+**Server audit trail (`game.js`):** `Game.recordEvent(kind, data)` appends `{seq,t,kind,…}` to a
+2 000-entry ring (`game.events`). Recorded: `game_start`, `player_join`, `bot_removed`,
+`player_disconnect`, `turn`, `draw_card`, `action_draw`, `play_card`, `play_neigh`, `pass_neigh`,
+`resolve_neigh`, `resolve_effect`, `enter_stable`, `sacrifice`, `destroy`, `steal`, `return_to_hand`,
+`game_over`, and `action_error` (from `index.js handle()`). The public API is unchanged — recording
+wrappers sit on top of `_*Impl` copies of `drawCard/actionDrawCard/playCard/playInstant/passNeigh/
+resolveNeigh` and the existing `_sacrificeCard`/`_destroyCard`/`_stealCard`/`_returnToHand` wrappers.
+`stateFor(pid, {dev})` includes the last 300 events; `broadcastState` passes `{dev}` only for
+dev-authenticated pids/rooms, so normal clients never receive the `events` field.
+
+**Log files:** for rooms that are dev-unlocked or have `debugMode` on, `flushEventLog()` tails the
+ring (tracked by `seq`) into `server/logs/events-<ROOM>-<YYYY-MM-DD>.jsonl` (dir via `DEV_LOG_DIR`).
+Locked rooms never write anything. These files are the cross-reference artifact for auditing card
+behaviour against `test_card_text_behavior.js` / `test_universal_card_audit.js` expectations.
 
 ---
 
@@ -780,7 +816,7 @@ doc can drift out of date.)*
    - `resolvePendingEffect()` — to handle player input
    - The pending effect label map in `App.jsx` — so the UI shows what to do
 7. **Build after every change:** `cd client && npm run build` must be 0 errors.
-8. **Run all test suites after every change:** `cd server && npm test` (16 suites, must exit 0) and `cd client && npm run test:dom` (51/51).
+8. **Run all test suites after every change:** `cd server && npm test` (18 suites, must exit 0) and `cd client && npm run test:dom` (118/118).
 9. Use `str_replace` for targeted edits — never rewrite entire large files.
 10. `isMyEffect = pendingEffect?.playerId === effectivePid` — must be declared AFTER `const { phase, pendingEffect, ... } = state` to avoid blank screen (temporal dead zone).
 11. Card wrappers need `position:relative; display:inline-block` — otherwise zoom button positions incorrectly.
@@ -798,8 +834,8 @@ doc can drift out of date.)*
 ```
 1. Extract zip, read all files in full (incl. server/bot.js, server/art.js)
 2. npm install (server + client)
-3. cd server && npm test            → 16 suites, exit 0
-4. cd client && npm run test:dom    → 51/51
+3. cd server && npm test            → 18 suites, exit 0
+4. cd client && npm run test:dom    → 118/118
 5. cd client && npm run build       → 0 errors
 6. Effect coverage check            → 2 false positives only
 7. 18 smoke checks                  → all pass
@@ -823,8 +859,8 @@ doc can drift out of date.)*
 | `server/bot.js` | 766 |
 | `server/art.js` | 149 |
 | `client/src/App.jsx` | 3,376 |
-| `server/test_*.js` (16 suites) | ~8,500 total |
-| `client/test_dom.cjs` | 93 |
+| `server/test_*.js` (18 suites) | ~8,500 total |
+| `client/test_dom.cjs` | ~640 |
 
 ---
 
@@ -855,6 +891,8 @@ Everything below is already documented in the sections above; this is just the i
 - **Dead code removed:** `_discardRandom`, `_processDestroyEachOpponent`, ~22 unreachable dispatch cases.
 - **Client:** hand-panel size buttons; Art Manager shows cards without art + expected file names; opponents grid `auto-fit`. →
   "Hand panel size", "Card art", "Stable card display"
-- **Tests/infra:** `npm test` (16 suites), `test_neigh_settle.js`, `test_server_layer.js` (real `index.js` over real sockets),
+- **Tests/infra:** `npm test` (18 suites), `test_neigh_settle.js`, `test_server_layer.js` (real `index.js` over real sockets),
+  `test_dev_toolkit.js` (Dev Toolkit: dev_auth gate, event trail, JSONL log, room presets),
+  `test_csv_fidelity.js` (CSV ↔ loaded-cards integrity for all 12 decks),
   `client/test_dom.cjs` (`npm run test:dom`); `index.js` is require-able with a `SAVE_FILE` override.
-- **Open:** Free Candy Unicorn's "return when this leaves" rule isn't implemented (time-based instead); see Known Remaining Issues.
+- **Tests/infra (this session):** Dev Toolkit (admin/admin): login, quick-table creator, 🐞 event console, server `recordEvent` audit trail + `server/logs/events-<ROOM>-<date>.jsonl`; vite manualChunks split (index chunk 673→259 kB); `test_dev_toolkit.js` (21) added to `npm test`; DOM suite now 118/118.

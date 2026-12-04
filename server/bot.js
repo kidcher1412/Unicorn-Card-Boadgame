@@ -485,8 +485,34 @@ const TIER1_HANDLERS = {
     const shield = me.stable.find(c => c.id === eff.shieldCardId);
     let use;
     if (eff.cost.kind === 'discard') use = me.hand.length > eff.cost.n;
+    else if (eff.cost.kind === 'bribe_pay') use = !!protectedCard && protectedCard.type !== 'baby_unicorn'
+      && me.stable.some(c => c.type === 'upgrade' || c.type === 'downgrade');
     else use = !!protectedCard && !!shield && protectedCard.id !== shield.id && protectedCard.type !== 'baby_unicorn';
     return { sel: [], extra: { use } };
+  },
+
+  // Trojan Unicorn: a free steal paid with the Trojan itself — take it when the
+  // prize is a real Unicorn and we're not being baited out of a winning board.
+  trojan_offer: (game, pid, eff, cfg) => {
+    const victim = game.players[eff.victimPid];
+    const uc = victim && victim.stable.find(c => c.id === eff.victimCardId);
+    if (!uc) return { extra: { use: false } };
+    return { extra: { use: chance(cfg.aggression * 0.6 + 0.25) } };
+  },
+
+  // Sticky Situation: forced choice — skip Draw when we have cards to play,
+  // otherwise (an empty hand makes the Action phase pointless) skip Action.
+  sticky_situation: (game, pid) => {
+    const me = game.players[pid];
+    return { extra: { choice: me.hand.length > 0 ? 'action' : 'draw' } };
+  },
+
+  // Unicorn Bribe payment: sacrifice the least useful payer — a Downgrade is a
+  // bonus to get rid of, so it always goes first.
+  bribe_pay_pick: (game, pid) => {
+    const st = game.players[pid].stable;
+    const pay = st.find(c => c.type === 'downgrade') || st.find(c => c.type === 'upgrade');
+    return pay ? { sel: [pay.id], extra: {} } : null;
   },
 
   // ── destroy_upgrade_or_sacrifice_downgrade (Chainsaw Unicorn etc.) ────────
@@ -667,6 +693,9 @@ function genericResolve(game, pid, eff, cfg) {
     worstStableCards(game, pid, 1, { targetType: 'unicorn' }),
     worstStableCards(game, pid, 1, { targetType: 'downgrade' }),
     worstStableCards(game, pid, 1),
+    worstStableCards(game, pid, 2, { targetType: 'unicorn' }),
+    worstStableCards(game, pid, 2),
+    worstStableCards(game, pid, 3),
     (eff.options || []).length ? [bestFrom(eff.options).id] : [],
   ];
 
