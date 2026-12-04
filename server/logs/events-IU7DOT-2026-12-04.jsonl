@@ -1,0 +1,40 @@
+{"roomId":"IU7DOT","seq":1,"t":1796405974771,"kind":"player_join","pid":"994ac115-fbe0-4108-b2bc-ef821a89c4e4","name":"sd","isBot":false}
+{"roomId":"IU7DOT","seq":2,"t":1796405974772,"kind":"player_join","pid":"bot_6tk3nyy8","name":"Bot","isBot":true,"botDifficulty":"medium"}
+{"roomId":"IU7DOT","seq":3,"t":1796405976164,"kind":"player_join","pid":"bot_crvc6y4v","name":"Rainbow Rex","isBot":true,"botDifficulty":"medium"}
+{"roomId":"IU7DOT","seq":4,"t":1796405976731,"kind":"player_join","pid":"bot_ow2msbu2","name":"Sparkle Sam","isBot":true,"botDifficulty":"medium"}
+{"roomId":"IU7DOT","seq":5,"t":1796405977100,"kind":"player_join","pid":"bot_ujutbvyn","name":"Glitter Gus","isBot":true,"botDifficulty":"medium"}
+{"roomId":"IU7DOT","seq":6,"t":1796405977556,"kind":"player_join","pid":"bot_9tch4rf2","name":"Chaos Cassie","isBot":true,"botDifficulty":"medium"}
+{"roomId":"IU7DOT","seq":7,"t":1796405983412,"kind":"game_start","baseDecks":["nsfw_base"],"expansions":["nsfw"],"deckSize":133,"nurserySize":13,"order":["bot_9tch4rf2","bot_6tk3nyy8","bot_ujutbvyn","994ac115-fbe0-4108-b2bc-ef821a89c4e4","bot_crvc6y4v","bot_ow2msbu2"]}
+{"roomId":"IU7DOT","seq":8,"t":1796405983413,"kind":"draw_card","pid":"bot_9tch4rf2","phase":"action","deckBefore":132,"error":null,"gameOver":false}
+{"roomId":"IU7DOT","seq":9,"t":1796405985178,"kind":"play_card","pid":"bot_9tch4rf2","cardId":"b100165","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"IU7DOT","seq":10,"t":1796405987328,"kind":"pass_neigh","pid":"bot_6tk3nyy8","error":null}
+{"roomId":"IU7DOT","seq":11,"t":1796405989268,"kind":"pass_neigh","pid":"bot_ow2msbu2","error":null}
+{"roomId":"IU7DOT","seq":12,"t":1796406005700,"kind":"pass_neigh","pid":"994ac115-fbe0-4108-b2bc-ef821a89c4e4","error":null}
+{"roomId":"IU7DOT","seq":13,"t":1796406006205,"kind":"turn","pid":"bot_6tk3nyy8","phase":"beginning"}
+{"roomId":"IU7DOT","seq":14,"t":1796406006466,"kind":"draw_card","pid":"bot_6tk3nyy8","phase":"action","deckBefore":131,"error":null,"gameOver":false}
+{"roomId":"IU7DOT","seq":15,"t":1796406008566,"kind":"play_card","pid":"bot_6tk3nyy8","cardId":"e12168","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"IU7DOT","seq":16,"t":1796406011546,"kind":"pass_neigh","pid":"bot_9tch4rf2","error":null}
+{"roomId":"IU7DOT","seq":17,"t":1796406013922,"kind":"play_neigh","pid":"bot_9tch4rf2","cardId":"b100232","error":null,"gameOver":false}
+{"roomId":"IU7DOT","seq":18,"t":1796406015465,"kind":"play_neigh","pid":"bot_6tk3nyy8","cardId":"e12180","error":null,"gameOver":false}
+{"roomId":"IU7DOT","seq":19,"t":1796406017764,"kind":"pass_neigh","pid":"bot_ow2msbu2","error":null}
+{"roomId":"IU7DOT","seq":20,"t":1796406036094,"kind":"play_neigh","pid":"994ac115-fbe0-4108-b2bc-ef821a89c4e4","cardId":"b100225","error":null,"gameOver":false}
+{"roomId":"IU7DOT","seq":21,"t":1796406036982,"kind":"pass_neigh","pid":"bot_ow2msbu2","error":null}
+{"roomId":"IU7DOT","seq":22,"t":1796406037487,"kind":"turn","pid":"bot_ujutbvyn","phase":"beginning"}
+{"roomId":"IU7DOT","seq":23,"t":1796406038683,"kind":"draw_card","pid":"bot_ujutbvyn","phase":"action","deckBefore":130,"error":null,"gameOver":false}
+{"roomId":"IU7DOT","seq":24,"t":1796406040398,"kind":"play_card","pid":"bot_ujutbvyn","cardId":"b100179","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"IU7DOT","seq":25,"t":1796406042245,"kind":"play_neigh","pid":"bot_ow2msbu2","cardId":"b100223","error":null,"gameOver":false}
+{"roomId":"IU7DOT","seq":26,"t":1796406042748,"kind":"turn","pid":"994ac115-fbe0-4108-b2bc-ef821a89c4e4","phase":"beginning"}
+{"roomId":"IU7DOT","seq":27,"t":1796406148397,"kind":"draw_card","pid":"994ac115-fbe0-4108-b2bc-ef821a89c4e4","phase":"action","deckBefore":5,"error":null,"gameOver":false}
+{"roomId":"IU7DOT","seq":28,"t":1796406154086,"kind":"play_card","pid":"994ac115-fbe0-4108-b2bc-ef821a89c4e4","cardId":"b100241","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"IU7DOT","seq":29,"t":1796406161157,"kind":"turn","pid":"bot_crvc6y4v","phase":"beginning"}
+{"roomId":"IU7DOT","seq":30,"t":1796406168381,"kind":"play_card","pid":"bot_crvc6y4v","cardId":"e12161","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"IU7DOT","seq":31,"t":1796406181355,"kind":"turn","pid":"bot_ow2msbu2","phase":"beginning"}
+{"roomId":"IU7DOT","seq":32,"t":1796406182468,"kind":"turn","pid":"bot_9tch4rf2","phase":"beginning"}
+{"roomId":"IU7DOT","seq":33,"t":1796406183102,"kind":"resolve_effect","pid":"bot_9tch4rf2","effect":"beginning_optional_choices","effectOwner":"bot_9tch4rf2","optional":false,"selected":["b100165"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"IU7DOT","seq":34,"t":1796406183739,"kind":"turn","pid":"bot_6tk3nyy8","phase":"beginning"}
+{"roomId":"IU7DOT","seq":35,"t":1796406184687,"kind":"resolve_effect","pid":"bot_9tch4rf2","effect":"discard_then_nursery","effectOwner":"bot_9tch4rf2","optional":true,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"IU7DOT","seq":36,"t":1796406184687,"kind":"resolve_effect","pid":"bot_9tch4rf2","effect":"discard_then_nursery","effectOwner":"bot_9tch4rf2","optional":true,"selected":[],"skipped":true,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"IU7DOT","seq":37,"t":1796406197308,"kind":"pass_neigh","pid":"994ac115-fbe0-4108-b2bc-ef821a89c4e4","error":null}
+{"roomId":"IU7DOT","seq":38,"t":1796406209696,"kind":"turn","pid":"bot_ujutbvyn","phase":"beginning"}
+{"roomId":"IU7DOT","seq":39,"t":1796406221406,"kind":"action_draw","pid":"bot_ujutbvyn","phase":"end","deckBefore":4,"error":null}
+{"roomId":"IU7DOT","seq":40,"t":1796406425534,"kind":"player_disconnect","pid":"994ac115-fbe0-4108-b2bc-ef821a89c4e4","name":"sd"}

@@ -345,6 +345,10 @@ class Game {
     if (!this.tempSteals || !this.tempSteals.length) return;
     const keep = [], back = [];
     for (const ts of this.tempSteals) {
+      // No Strings Attached steals are bound to the TURN (returned in _endPhase), not to a
+      // source card — they carry no sourceCardId, so without this they looked "orphaned"
+      // here and bounced back to the owner the moment the steal resolved.
+      if (ts.endOfTurnPid) { keep.push(ts); continue; }
       const holder = this.players[ts.pid], dest = this.players[ts.returnTo];
       if (holder && holder.stable.some(c => c.id === ts.sourceCardId)) { keep.push(ts); continue; }   // stealing card still here
       const ci = holder ? holder.stable.findIndex(c => c.id === ts.cardId) : -1;

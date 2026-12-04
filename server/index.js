@@ -353,6 +353,75 @@ function broadcast(roomId, msg, excludePlayerId) {
   }
 }
 
+// ─── Pre-game loading gate ────────────────────────────────────────────────────
+// When the host presses Start we do NOT deal immediately: the room enters a short
+// loading state during which every client preloads ALL card art (deck + expansions)
+// and reports 0–100 via 'art_progress'. Bots and offline players count as ready.
+// The game truly starts once everyone is ready — or after the grace period (clients
+// too old to report) / the hard cap, so a stuck loader never blocks the table.
+const LOADING_GRACE_MS = 2500;   // nobody reported any progress → old build, start anyway
+const LOADING_MAX_MS = 20000;    // never delay the start beyond this
+const loadingRooms = new Map();  // roomId -> { pids:{pid:pct}, tracked, timer, grace }
+
+function loadingSnapshot(game, L) {
+  return game.playerOrder.map(pid => ({
+    id: pid,
+    name: game.players[pid]?.name || '?',
+    isBot: !!game.players[pid]?.isBot,
+    connected: !!game.players[pid]?.connected,
+    pct: L.pids[pid] || 0,
+  }));
+}
+
+function loadingReady(game, L) {
+  return game.playerOrder.every(pid => {
+    const p = game.players[pid];
+    return !p || p.isBot || !p.connected || (L.pids[pid] || 0) >= 100;
+  });
+}
+
+function beginLoading(roomId, game) {
+  if (loadingRooms.has(roomId)) return loadingRooms.get(roomId);
+  const L = { pids: {}, tracked: false, timer: null, grace: null };
+  loadingRooms.set(roomId, L);
+  L.timer = setTimeout(() => finishLoading(roomId), LOADING_MAX_MS);
+  L.grace = setTimeout(() => { if (!L.tracked) finishLoading(roomId); }, LOADING_GRACE_MS);
+  broadcast(roomId, { type: 'loading_started', players: loadingSnapshot(game, L) });
+  return L;
+}
+
+// Re-share the roster after join/reconnect/bot changes during loading, and close
+// the gate early if the roster change made everyone ready (e.g. a player left).
+function syncLoading(roomId) {
+  const room = rooms[roomId];
+  const L = room && loadingRooms.get(roomId);
+  if (!room || !L) return;
+  const game = room.game;
+  for (const pid of Object.keys(L.pids)) if (!game.players[pid]) delete L.pids[pid];
+  broadcast(roomId, { type: 'loading_started', players: loadingSnapshot(game, L) });
+  if (loadingReady(game, L)) finishLoading(roomId);
+}
+
+function finishLoading(roomId) {
+  const L = loadingRooms.get(roomId);
+  if (!L) return;
+  loadingRooms.delete(roomId);
+  clearTimeout(L.timer);
+  clearTimeout(L.grace);
+  const room = rooms[roomId];
+  if (!room) return;
+  const game = room.game;
+  if (game.phase !== 'waiting') return; // already started (or game_over) by another path
+  const r = game.startGame();
+  if (r?.error) {
+    broadcast(roomId, { type: 'loading_cancelled', error: r.error });
+    broadcastState(roomId);
+    return;
+  }
+  broadcastState(roomId);
+  broadcast(roomId, { type: 'game_started' });
+}
+
 // ── REST endpoints ────────────────────────────────────────────────────────────
 // Simple in-memory rate limit on room creation: max 20 rooms per IP per 10 minutes.
 // Not a substitute for a real reverse-proxy rate limiter in production, but stops
@@ -559,7 +628,7 @@ wss.on('connection', ws => {
           r.game.reconnectPlayer(playerId);
           if (isDev) { r.devUnlocked = true; (r.devPids = r.devPids || new Set()).add(playerId); }
           ws.send(JSON.stringify({type:'joined',playerId,roomId,isHost:r.game.players[playerId].isHost}));
-          broadcastState(roomId); return;
+          broadcastState(roomId); syncLoading(roomId); return;
         }
 
         // New player
@@ -569,7 +638,7 @@ wss.on('connection', ws => {
         r.clients[playerId] = ws;
         if (isDev) { r.devUnlocked = true; (r.devPids = r.devPids || new Set()).add(playerId); }
         ws.send(JSON.stringify({type:'joined',playerId,roomId,isHost:r.game.players[playerId].isHost}));
-        broadcastState(roomId); return;
+        broadcastState(roomId); syncLoading(roomId); return;
       }
 
       if (!playerId || !roomId) { ws.send(JSON.stringify({type:'error',error:'Not in a game'})); return; }
@@ -598,6 +667,7 @@ wss.on('connection', ws => {
           const difficulty = ['easy','medium','hard'].includes(msg.difficulty) ? msg.difficulty : 'medium';
           const name = isNonEmptyString(msg.name, MAX_NAME_LEN) ? msg.name : undefined;
           handle(game.addBot.bind(game), name, difficulty);
+          syncLoading(roomId);
           break;
         }
         case 'remove_bot': {
@@ -608,7 +678,20 @@ wss.on('connection', ws => {
         }
         case 'start_game':
           if (!game.players[playerId]?.isHost) { send_err('Only host can start'); return; }
-          handle(game.startGame.bind(game)); broadcast(roomId, {type:'game_started'}); break;
+          if (game.phase !== 'waiting') { send_err('Game already started'); return; }
+          beginLoading(roomId, game);
+          break;
+        case 'art_progress': {
+          const L = loadingRooms.get(roomId);
+          if (!L || game.players[playerId]?.isBot) break;
+          const pct = Math.max(0, Math.min(100, Math.round(Number(msg.pct) || 0)));
+          if (L.pids[playerId] === pct) break;
+          L.pids[playerId] = pct;
+          L.tracked = true;
+          broadcast(roomId, { type: 'art_progress', playerId, pct });
+          if (loadingReady(game, L)) finishLoading(roomId);
+          break;
+        }
         case 'draw_card':        handle(game.drawCard.bind(game), playerId); break;
         case 'action_draw':      handle(game.actionDrawCard.bind(game), playerId); break;
         case 'play_card':        handle(game.playCard.bind(game), playerId, msg.cardId, msg.targetPlayerId, msg.targetCardId); break;
@@ -656,6 +739,7 @@ wss.on('connection', ws => {
       rooms[roomId].game.removePlayer(playerId);
       delete rooms[roomId].clients[playerId];
       broadcastState(roomId);
+      syncLoading(roomId);
     }
     if (spectatorId && roomId && rooms[roomId]?.spectators?.[spectatorId] === ws) {
       delete rooms[roomId].spectators[spectatorId];

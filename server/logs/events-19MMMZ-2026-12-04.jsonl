@@ -1,0 +1,32 @@
+{"roomId":"19MMMZ","seq":1,"t":1796415076950,"kind":"player_join","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","name":"dsaw","isBot":false}
+{"roomId":"19MMMZ","seq":2,"t":1796415076952,"kind":"player_join","pid":"bot_z75hqr2v","name":"Bot","isBot":true,"botDifficulty":"medium"}
+{"roomId":"19MMMZ","seq":3,"t":1796415077863,"kind":"player_join","pid":"bot_4wryk9zk","name":"Rainbow Rex","isBot":true,"botDifficulty":"medium"}
+{"roomId":"19MMMZ","seq":4,"t":1796415078247,"kind":"player_join","pid":"bot_cilcy2gt","name":"Sparkle Sam","isBot":true,"botDifficulty":"medium"}
+{"roomId":"19MMMZ","seq":5,"t":1796415080039,"kind":"game_start","baseDecks":["base"],"expansions":[],"deckSize":94,"nurserySize":9,"order":["bot_cilcy2gt","bot_z75hqr2v","9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","bot_4wryk9zk"]}
+{"roomId":"19MMMZ","seq":6,"t":1796415080040,"kind":"draw_card","pid":"bot_cilcy2gt","phase":"action","deckBefore":93,"error":null,"gameOver":false}
+{"roomId":"19MMMZ","seq":7,"t":1796415082862,"kind":"action_draw","pid":"bot_cilcy2gt","phase":"end","deckBefore":92,"error":null}
+{"roomId":"19MMMZ","seq":8,"t":1796415083367,"kind":"turn","pid":"bot_z75hqr2v","phase":"beginning"}
+{"roomId":"19MMMZ","seq":9,"t":1796415084525,"kind":"draw_card","pid":"bot_z75hqr2v","phase":"action","deckBefore":91,"error":null,"gameOver":false}
+{"roomId":"19MMMZ","seq":10,"t":1796415087105,"kind":"play_card","pid":"bot_z75hqr2v","cardId":"c4736","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"19MMMZ","seq":11,"t":1796415091135,"kind":"pass_neigh","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","error":null}
+{"roomId":"19MMMZ","seq":12,"t":1796415091529,"kind":"resolve_effect","pid":"bot_z75hqr2v","effect":"choose_opponent_pull_random","effectOwner":"bot_z75hqr2v","optional":true,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"19MMMZ","seq":13,"t":1796415091529,"kind":"resolve_effect","pid":"bot_z75hqr2v","effect":"choose_opponent_pull_random","effectOwner":"bot_z75hqr2v","optional":true,"selected":[],"skipped":true,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"19MMMZ","seq":14,"t":1796415092030,"kind":"turn","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","phase":"beginning"}
+{"roomId":"19MMMZ","seq":15,"t":1796415093784,"kind":"turn","pid":"bot_4wryk9zk","phase":"beginning"}
+{"roomId":"19MMMZ","seq":16,"t":1796415093785,"kind":"draw_card","pid":"bot_4wryk9zk","phase":"action","deckBefore":89,"error":null,"gameOver":false}
+{"roomId":"19MMMZ","seq":17,"t":1796415095056,"kind":"turn","pid":"bot_cilcy2gt","phase":"beginning"}
+{"roomId":"19MMMZ","seq":18,"t":1796415096193,"kind":"turn","pid":"bot_z75hqr2v","phase":"beginning"}
+{"roomId":"19MMMZ","seq":19,"t":1796415097146,"kind":"turn","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","phase":"beginning"}
+{"roomId":"19MMMZ","seq":20,"t":1796415100856,"kind":"draw_card","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","phase":"action","deckBefore":88,"error":null,"gameOver":false}
+{"roomId":"19MMMZ","seq":21,"t":1796415101695,"kind":"play_card","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","cardId":"c4793","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"19MMMZ","seq":22,"t":1796415102203,"kind":"turn","pid":"bot_4wryk9zk","phase":"beginning"}
+{"roomId":"19MMMZ","seq":23,"t":1796415102204,"kind":"draw_card","pid":"bot_4wryk9zk","phase":"action","deckBefore":87,"error":null,"gameOver":false}
+{"roomId":"19MMMZ","seq":24,"t":1796415103626,"kind":"turn","pid":"bot_cilcy2gt","phase":"beginning"}
+{"roomId":"19MMMZ","seq":25,"t":1796415103856,"kind":"draw_card","pid":"bot_cilcy2gt","phase":"action","deckBefore":86,"error":null,"gameOver":false}
+{"roomId":"19MMMZ","seq":26,"t":1796415104393,"kind":"turn","pid":"bot_z75hqr2v","phase":"beginning"}
+{"roomId":"19MMMZ","seq":27,"t":1796415104963,"kind":"turn","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","phase":"beginning"}
+{"roomId":"19MMMZ","seq":28,"t":1796415107399,"kind":"resolve_effect","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","effect":"beginning_optional_choices","effectOwner":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","optional":false,"selected":["c4793"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"19MMMZ","seq":29,"t":1796415110783,"kind":"resolve_effect","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","effect":"discard_then_draw_beginning","effectOwner":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","optional":true,"selected":["c4715"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"19MMMZ","seq":30,"t":1796415112332,"kind":"draw_card","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","phase":"action","deckBefore":84,"error":null,"gameOver":false}
+{"roomId":"19MMMZ","seq":31,"t":1796415123236,"kind":"player_disconnect","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","name":"dsaw"}
+{"roomId":"19MMMZ","seq":32,"t":1796416069632,"kind":"player_disconnect","pid":"9b18291f-4ed7-4b4c-aaf6-db545ebc9b04","name":"dsaw"}

@@ -218,6 +218,7 @@ function genericResolve(g, eff, opts = {}) {
   // ── Batch-5 alternate-base-deck pendings ──
   if (['parallel_offer', 'trapped_chest_offer', 'betrayal_offer', 'pipercorn_offer'].includes(eff.type)) extra.use = false;
   if (eff.type === 'cc_destroy_or_search') extra.choice = 'destroy';
+  if (eff.type === 'sticky_situation') extra.choice = player.hand.length ? 'action' : 'draw';
   if (eff.type === 'mafia_sac_or_destroy') { extra.choice = 'destroy'; const v = [...others, pid].find(p => g.players[p]?.stable?.length); if (v) { extra.targetPlayerId = v; extra.targetCardId = g.players[v].stable[0].id; } }
   if (eff.type === 'spring_cleaning_players') extra.chosenPlayerIds = [others.find(p => g.players[p].stable.some(c => IS_UNICORN(c.type))) || others[0]];
   if (eff.type === 'discard_fixed_draw_extra') sel = (eff.amount === 'all' ? player.hand : player.hand.slice(0, eff.amount || 2)).map(c => c.id);

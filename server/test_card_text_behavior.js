@@ -557,6 +557,16 @@ for (const [name, type, stealTypeLabel] of [['Naked Narwhal', 'basic_unicorn', '
     A(inS(g, 'p2', 'x') && !inS(g, 'p1', 'x'), 'x not returned to p2'); });
 }
 
+console.log('\n── No Strings Attached (beginning temp-steal) ──');
+const nsaSetup = () => { const g = world(); putS(g, 'p2', bu('x')); putS(g, 'p1', { id: 'S', name: 'No Strings Attached', type: 'upgrade', emoji: '🔗', description: '', effect: { trigger: 'beginning', type: 'steal_unicorn_temp', optional: true } }); begin(g); opt(g); R(g, 'p1', [], { targetPlayerId: 'p2', targetCardId: 'x' }); return g; };
+T('No Strings Attached: the temp-stolen Unicorn is in MY Stable right after the steal (does not bounce back)', () => {
+  const g = nsaSetup(); A(inS(g, 'p1', 'x') && !inS(g, 'p2', 'x'), 'x did not move to p1');
+});
+T('No Strings Attached: it STAYS through the rest of my turn, then returns at END OF TURN only', () => {
+  const g = nsaSetup(); A(inS(g, 'p1', 'x'), 'not stolen'); g._endPhase();
+  A(inS(g, 'p2', 'x') && !inS(g, 'p1', 'x'), 'x should return to p2 at end of turn');
+});
+
 console.log('\n── Unicorns of Legend ──');
 const chooseAll = (g, who, n = 10) => { for (let i = 0; i < n && g.pendingEffect; i++) { const e = g.pendingEffect; const pid = e.playerId; const c = g.players[pid].stable.find(c => /unicorn/.test(c.type)) || g.players[pid].stable[0]; R(g, pid, c ? [c.id] : [], { targetCardId: c && c.id, targetPlayerId: pid }); } };
 T('Beast Master Unicorn: beginning — may bring a Baby from the Nursery into your Stable; if you do, SKIP your Draw phase', () => {
