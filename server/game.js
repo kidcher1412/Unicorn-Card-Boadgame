@@ -45,6 +45,9 @@ const SHIELD_RULES = [
   { match: e => e.shieldType==='archangel',                                           scope:'any',     how:['destroy','sacrifice'], cost:{ kind:'discard', n:1 } },
   // The Rad Scientist Unicorn (Control base): "If a card in your Stable would be destroyed, you may DISCARD 2 cards instead"
   { match: e => e.shieldType==='rad_scientist',                                       scope:'any',     how:['destroy'],             cost:{ kind:'discard', n:2 } },
+  // Unicorn Bribe (Control base): "If one of your Unicorn cards would be sacrificed or destroyed,
+  // you may SACRIFICE an Upgrade or Downgrade card instead" — payment card chosen in a follow-up step.
+  { match: e => e.shieldType==='bribe',                                               scope:'unicorn', how:['destroy','sacrifice'], cost:{ kind:'bribe_pay' } },
 ];
 
 class Game {
@@ -102,6 +105,19 @@ class Game {
     // _maybeIntercept already captures this value into its stored `action` object at
     // offer-time, so it stays correct even across an async intercept round-trip.
     this._kittenProtects = false;
+    // ── Dev/audit event log ──────────────────────────────────────────────────
+    // Structured record of every player-visible action and state transition
+    // (plays, neighs, effect activations/skips, steals, destroys, card movements,
+    // turn changes, wins). Powers the in-app Dev Toolkit console and the per-room
+    // JSONL file export; kept regardless of debugMode so history survives a
+    // toggle, and capped so a long game can't grow it without bound.
+    this.events = [];
+    this._evSeq = 0;
+  }
+
+  recordEvent(kind, data = {}) {
+    this.events.push({ seq: ++this._evSeq, t: Date.now(), kind, ...data });
+    if (this.events.length > 2000) this.events.splice(0, 500);
   }
 
   addPlayer(pid, name, opts={}) {
@@ -113,6 +129,7 @@ class Game {
       isBot, ...(isBot ? { botDifficulty } : {}) };
     this.playerOrder.push(pid);
     this.addLog(`${name} joined${isBot ? ` (bot — ${botDifficulty})` : ''}`);
+    this.recordEvent('player_join', { pid, name, isBot, botDifficulty: isBot ? botDifficulty : undefined });
     return { ok:true };
   }
   // Bots get an internally-generated id (never exposed as a "reconnect token" since
@@ -135,6 +152,7 @@ class Game {
     // added first — but guard anyway), hand host to the next real/earliest player.
     if (p.isHost && this.playerOrder.length) this.players[this.playerOrder[0]].isHost = true;
     this.addLog(`${p.name} (bot) removed`);
+    this.recordEvent('bot_removed', { pid, name: p.name });
     return { ok:true };
   }
   removePlayer(pid) {
@@ -142,6 +160,7 @@ class Game {
     if (!p) return;
     p.connected = false;
     this.addLog(`${p.name} disconnected`);
+    this.recordEvent('player_disconnect', { pid, name: p.name });
     // If the disconnected player was host and the game hasn't started yet, the
     // lobby would otherwise be stuck forever — nobody else can start the game
     // or change settings while waiting for a host who may never come back.
@@ -197,6 +216,7 @@ class Game {
     this.currentPlayerIndex = 0;
     this.phase = PHASES.BEGINNING;
     const baseLabel = usedHardcoded ? 'base' : (this.settings.baseDecks || []).join(', ');
+    this.recordEvent('game_start', { baseDecks: baseLabel.split(','), expansions: [...this.settings.expansions], deckSize: this.deck.length, nurserySize: this.nursery.length, order: [...this.playerOrder] });
     this.addLog(`Game started! [${baseLabel}]${this.settings.expansions.length ? ' +' + this.settings.expansions.join(', ') : ''}`);
     if (this.settings.localMode) this.addLog('LOCAL MODE: all hands visible');
     if (this.settings.debugMode) this.addLog('DEBUG MODE: enabled');
@@ -586,7 +606,7 @@ class Game {
     }
     const win = this.winner || this._checkWin();
     if (win) {
-      if (!this.winner) { this.winner = win; this.addLog(`🎉 ${this.players[win].name} wins!`); }
+      if (!this.winner) { this.winner = win; this.addLog(`🎉 ${this.players[win].name} wins!`); this.recordEvent('game_over', { winnerPid: win }); }
       this.phase = PHASES.GAME_OVER;
       return;
     }
@@ -602,7 +622,7 @@ class Game {
     }
     const win = this.winner || this._checkWin();
     if (win) {
-      if (!this.winner) { this.winner = win; this.addLog(`🎉 ${this.players[win].name} wins!`); }
+      if (!this.winner) { this.winner = win; this.addLog(`🎉 ${this.players[win].name} wins!`); this.recordEvent('game_over', { winnerPid: win }); }
       this.phase = PHASES.GAME_OVER;
       return;
     }
@@ -632,7 +652,7 @@ class Game {
     }
     for (const e of [this.pendingEffect, ...this.pendingEffectQueue]) if (e && e.fromBeginning === undefined) e.fromBeginning = true;
     const win = this.winner || this._checkWin();   // the owner may have just regained a winning Unicorn
-    if (win && !this.winner) { this.winner = win; this.addLog(`🎉 ${this.players[win].name} wins!`); }
+    if (win && !this.winner) { this.winner = win; this.addLog(`🎉 ${this.players[win].name} wins!`); this.recordEvent('game_over', { winnerPid: win }); }
     if (this.winner) { this._salvageAllPendingOptions(); this.phase = PHASES.GAME_OVER; this.pendingEffect = null; this.pendingEffectQueue = []; }
   }
 
@@ -667,6 +687,31 @@ class Game {
     this.phase = PHASES.BEGINNING;
     this.pendingEffect = { type:'flare_gun_offer', playerId:first.holder, targetId:pid, cardId:first.cardId, remaining:rest };
     this.addLog(`${this.players[pid].name}'s turn is starting — ${this.players[first.holder].name} may play Flare Gun`);
+    return true;
+  }
+
+  // Trojan Unicorn (Control/Chaos base) — "When another player plays a Unicorn card,
+  // you may SACRIFICE this card, then STEAL that Unicorn card." Every other player
+  // holding one is offered it in turn order (like Flare Gun); the offer is queued
+  // behind any enter-trigger effects of the played card.
+  _offerTrojan(byPid, playedCard) {
+    if (!playedCard || !IS_UNICORN(playedCard.type)) return false;
+    const order = this.playerOrder, i = order.indexOf(byPid), holders = [];
+    for (let k = 1; k < order.length; k++) {
+      const h = order[(i + k) % order.length];
+      if (this._unicornsNeutralized(h)) continue;   // Blinding Light etc. — the Trojan is just a Basic Unicorn
+      for (const c of this.players[h].stable) {
+        if (c.effect?.type === 'trojan_steal') holders.push({ holder:h, cardId:c.id });
+      }
+    }
+    if (holders.length === 0) return false;
+    const [first, ...rest] = holders;
+    const trojan = this.players[first.holder].stable.find(c=>c.id===first.cardId);
+    this._queueEffect({ type:'trojan_offer', playerId:first.holder, cardId:first.cardId,
+      victimPid:byPid, victimCardId:playedCard.id, remaining:rest, reactive:true,
+      fromBeginning: this.phase === PHASES.BEGINNING,
+      sourceName:'Trojan Unicorn', sourceType:trojan?.type, sourceCardId:first.cardId, sourceCard:this._compactCard(trojan) });
+    this.addLog(`${this.players[first.holder].name} may sacrifice Trojan Unicorn to STEAL ${playedCard.name}`);
     return true;
   }
 
@@ -786,6 +831,8 @@ class Game {
       case 'steal_downgrade': this._queueEffect({ type:'steal_downgrade', playerId:pid, optional:e.optional, fromBeginning:true }); break;
       // Glitter Bomb: sacrifice 1, destroy 1 (beginning phase)
       case 'sacrifice_then_destroy': this._queueEffect({ type:'sacrifice_then_destroy_one', playerId:pid, optional:e.optional, targetType:e.targetType||null, fromBeginning:true }); break;
+      // Sticky Situation (NSFW base): "skip either your Draw phase or your Action Phase" — mandatory, own choice.
+      case 'sticky_situation': this._queueEffect({ type:'sticky_situation', playerId:pid, fromBeginning:true, sourceCardId:card.id }); break;
       // Dragon's Fortune: optionally sacrifice itself for an extra turn
       case 'sacrifice_self_take_extra_turn': this._queueEffect({ type:'sacrifice_self_take_extra_turn', playerId:pid, sourceCardId:card.id }); break;
       // Dragon Skies: move a unicorn from any stable to bottom of deck, that player draws 1
@@ -938,7 +985,12 @@ class Game {
     }
   }
 
-  drawCard(pid) {
+  drawCard(...a) {
+    const r = this._drawCardImpl(...a);
+    this.recordEvent('draw_card', { pid:a[0], phase: this.phase, deckBefore: this.deck.length, error: r?.error || null, gameOver: !!r?.gameOver });
+    return r;
+  }
+  _drawCardImpl(pid) {
     if (this.phase !== PHASES.DRAW) return { error:'Not in draw phase' };
     if (pid !== this.currentPlayer) return { error:'Not your turn' };
     if (this.skippedDrawPlayers.has(pid)) { this.skippedDrawPlayers.delete(pid); this.phase=PHASES.ACTION; return {ok:true}; }
@@ -957,7 +1009,12 @@ class Game {
     return { ok:true };
   }
 
-  actionDrawCard(pid) {
+  actionDrawCard(...a) {
+    const r = this._actionDrawCardImpl(...a);
+    this.recordEvent('action_draw', { pid:a[0], phase: this.phase, deckBefore: this.deck.length, error: r?.error || null });
+    return r;
+  }
+  _actionDrawCardImpl(pid) {
     if (this.phase !== PHASES.ACTION) return { error:'Not in action phase' };
     if (pid !== this.currentPlayer) return { error:'Not your turn' };
     const chested = this._offerTrappedChest(pid, 1, false);   // Trapped Chest may replace this draw
@@ -980,7 +1037,12 @@ class Game {
     return { ok:true };
   }
 
-  playCard(pid, cardId, targetPlayerId, targetCardId) {
+  playCard(...a) {
+    const r = this._playCardImpl(...a);
+    this.recordEvent('play_card', { pid: a[0], cardId: a[1], targetPlayerId: a[2] || null, targetCardId: a[3] || null, error: r?.error || null, neighWindow: !!r?.neighWindow, pendingEffect: !!r?.pendingEffect, gameOver: !!r?.gameOver });
+    return r;
+  }
+  _playCardImpl(pid, cardId, targetPlayerId, targetCardId) {
     if (this.phase !== PHASES.ACTION) return { error:'Not in action phase' };
     if (pid !== this.currentPlayer) return { error:'Not your turn' };
     if (this.skippedActionPlayers.has(pid)) { this.skippedActionPlayers.delete(pid); return { error:'Action phase skipped this turn' }; }
@@ -1097,7 +1159,12 @@ class Game {
     this._beginningPhaseBody(free.targetId);
   }
 
-  playInstant(pid, cardId) {
+  playInstant(...a) {
+    const r = this._playInstantImpl(...a);
+    this.recordEvent('play_neigh', { pid: a[0], cardId: a[1], error: r?.error || null, gameOver: !!r?.gameOver });
+    return r;
+  }
+  _playInstantImpl(pid, cardId) {
     const player = this.players[pid];
     const idx = player.hand.findIndex(c => c.id === cardId);
     if (idx === -1) return { error:'Card not in hand' };
@@ -1219,7 +1286,12 @@ class Game {
   // window closes automatically — nobody has to wait on the acting player's own
   // button (which still exists only as a fallback for a stalled/AFK opponent;
   // see MIN_NEIGH_WAIT_MS / index.js).
-  passNeigh(pid) {
+  passNeigh(...a) {
+    const r = this._passNeighImpl(...a);
+    this.recordEvent('pass_neigh', { pid: a[0], error: r?.error || null });
+    return r;
+  }
+  _passNeighImpl(pid) {
     const isSuper = this.superNeighWindow;
     if (!this.neighWindow && !isSuper) return { error:'No Neigh window open' };
     const actorId = isSuper ? this.superNeighPendingCard?.playerId : this.pendingCard?.playerId;
@@ -1237,7 +1309,12 @@ class Game {
     return this._finalizeCardResolution();
   }
 
-  resolveNeigh(pid) {
+  resolveNeigh(...a) {
+    const r = this._resolveNeighImpl(...a);
+    this.recordEvent('resolve_neigh', { pid: a[0], error: r?.error || null, gameOver: !!r?.gameOver });
+    return r;
+  }
+  _resolveNeighImpl(pid) {
     // Super Neigh window open: the player who played the most recent (still-standing)
     // Neigh in the chain confirms nobody countered it further, so the chain resolves.
     if (this.superNeighWindow) {
@@ -1377,7 +1454,7 @@ class Game {
     if (result?.error) return result;
     if (_free) {
       const w0 = !!this.winner, w = this.winner || this._checkWin();
-      if (w) { this.phase=PHASES.GAME_OVER; this.winner=w; if(!w0)this.addLog(`🎉 ${this.players[w].name} wins!`); return {ok:true,gameOver:true,winner:w}; }
+      if (w) { this.phase=PHASES.GAME_OVER; this.winner=w; if(!w0){this.addLog(`🎉 ${this.players[w].name} wins!`); this.recordEvent('game_over', { winnerPid: w });} return {ok:true,gameOver:true,winner:w}; }
       if (!this.pendingEffect) this._afterFree(_free, false);   // effects the card queued carry on by themselves via _effectDone
       return { ok:true };
     }
@@ -1385,7 +1462,7 @@ class Game {
     const maxActions = 1 + this.extraActionsThisTurn;
     const alreadyWon = !!this.winner;
     const win = this.winner || this._checkWin();
-    if (win) { this.phase=PHASES.GAME_OVER; this.winner=win; if(!alreadyWon)this.addLog(`🎉 ${this.players[win].name} wins!`); return {ok:true,gameOver:true,winner:win}; }
+    if (win) { this.phase=PHASES.GAME_OVER; this.winner=win; if(!alreadyWon){this.addLog(`🎉 ${this.players[win].name} wins!`); this.recordEvent('game_over', { winnerPid: win });} return {ok:true,gameOver:true,winner:win}; }
     if (!this.pendingEffect) {
       if (this.actionsUsedThisTurn < maxActions) return { ok:true }; // stay in action (Double Dutch)
       this.phase = PHASES.END; this._endPhase();
@@ -1434,6 +1511,7 @@ class Game {
         this.addLog(`${player.name} adds ${card.emoji} ${card.name} to stable`);
         this._onUnicornEntered(pid, card);   // Barbed Wire / Tiny Stable / Gingerbread Stable
         const r = this._enterTrigger(card,pid,tPid,tCid);
+        if (this._offerTrojan(pid, card) && !r?.pendingEffect) return {ok:true};
         if (r?.pendingEffect) return {ok:true};
         break;
       }
@@ -2225,13 +2303,20 @@ class Game {
       else sc = { id: this.pendingEffect.sourceCardId || null, name: nm, emoji: '✨', type: this.pendingEffect.sourceType || 'magic' };
     }
     this._srcCard = sc;
+    this.recordEvent('resolve_effect', {
+      pid: a[0], effect: this.pendingEffect?.type || null, effectOwner: this.pendingEffect?.playerId || null,
+      optional: !!this.pendingEffect?.optional,
+      selected: Array.isArray(a[1]) ? a[1] : [], skipped: !!(a[2] && a[2].skip),
+      targetPlayerId: a[2]?.targetPlayerId || null, targetCardId: a[2]?.targetCardId || null,
+      extraKeys: a[2] ? Object.keys(a[2]).filter(k => !['targetPlayerId','targetCardId','skip'].includes(k)) : [],
+    });
     try {
       const r = this.resolvePendingEffectImpl(...a);
       this._reconcileLinkedSteals();
       if (!r?.error) {
         const win = this.winner || this._checkWin();
         if (win) {
-          if (!this.winner) { this.winner = win; this.addLog(`🎉 ${this.players[win].name} wins!`); }
+          if (!this.winner) { this.winner = win; this.addLog(`🎉 ${this.players[win].name} wins!`); this.recordEvent('game_over', { winnerPid: win }); }
           this.phase = PHASES.GAME_OVER;
           this._salvageAllPendingOptions();
           this.pendingEffect = null;
@@ -2267,6 +2352,38 @@ class Game {
       if (next) { this.pendingEffect = { type:'flare_gun_offer', playerId:next.holder, targetId:eff.targetId, cardId:next.cardId, remaining:rest }; return {ok:true}; }
       this.pendingEffect = null; this._beginningPhaseBody(eff.targetId);
       return {ok:true};
+    }
+
+    // ── Trojan Unicorn offer: "When another player plays a Unicorn card, you may
+    // SACRIFICE this card, then STEAL that Unicorn card." Queued by _offerTrojan;
+    // the played card may have been removed since, in which case the steal fizzles.
+    if (eff.type==='trojan_offer' && eff.playerId===pid) {
+      if (extra?.use) {
+        const trojan = player.stable.find(c=>c.id===eff.cardId);
+        if (!trojan) return { error:'Trojan Unicorn is no longer in your Stable' };
+        const victim = this.players[eff.victimPid];
+        const uc = victim && victim.stable.find(c=>c.id===eff.victimCardId);
+        if (!uc) { this.addLog(`${player.name}'s Trojan Unicorn fizzles — that Unicorn is no longer in play`); return eff.fromBeginning ? doneB() : done(); }
+        this.addLog(`${player.name} plays the Trojan! Sacrificing 🐴 Trojan Unicorn to STEAL ${uc.name} from ${victim.name}`);
+        // The sacrifice itself names THIS card, so the Bribe replacement (which
+        // could otherwise pay with some other Upgrade) must not apply to it.
+        const bribeIds = player.stable.filter(c=>c.effect?.shieldType==='bribe').map(c=>c.id);
+        this._sacrificeCard(pid, eff.cardId, { declined:bribeIds });
+        this._stealCard(pid, eff.victimPid, eff.victimCardId);
+        return eff.fromBeginning ? doneB() : done();
+      }
+      const [next, ...rest] = eff.remaining || [];
+      if (next) { this.pendingEffect = { ...eff, playerId:next.holder, cardId:next.cardId, remaining:rest }; return {ok:true}; }
+      return eff.fromBeginning ? doneB() : done();
+    }
+
+    // ── Sticky Situation (NSFW base): "at the beginning of your turn, skip either
+    // your Draw phase or your Action Phase" — mandatory, which one is your choice.
+    if (eff.type==='sticky_situation' && eff.playerId===pid) {
+      if (extra?.choice!=='draw' && extra?.choice!=='action') return { error:'Choose which phase to skip: draw or action' };
+      if (extra.choice==='draw') { this.skippedDrawPlayers.add(pid); this.addLog(`${player.name}: 🍯 Sticky Situation — skipping the Draw phase`); }
+      else { this.skippedActionPlayers.add(pid); this.addLog(`${player.name}: 🍯 Sticky Situation — skipping the Action phase`); }
+      return doneB();
     }
 
     // ── Beginning choices ──────────────────────────────────────────────────────
@@ -2486,6 +2603,10 @@ class Game {
           this.discard.push(player.hand.splice(hi,1)[0]);
           if (eff.cost.kind === 'vest_draw') this._drawCards(pid,1);
           else if (eff.byPid && this.players[eff.byPid]?.stable.length) this._queueEffect({ type:'choose_destroy', playerId:pid, onlyPlayerId:eff.byPid, source:'Intervention' });
+        } else if (eff.cost.kind === 'bribe_pay') {
+          // Unicorn Bribe: "SACRIFICE an Upgrade or Downgrade card instead" — which one is the owner's pick.
+          this._queueEffect({ type:'bribe_pay_pick', playerId:pid, shieldName:eff.shieldName, protectedName:eff.protectedName,
+            reactive:true, fromBeginning:eff.fromBeginning, sourceCardId:eff.shieldCardId });
         } else if (player.stable.some(c => c.id === eff.shieldCardId)) {
           this._sacrificeCard(pid, eff.shieldCardId, { declined:eff.declined });
         }
@@ -2498,6 +2619,16 @@ class Game {
       if (eff.how === 'sacrifice') this._sacrificeCard(pid, eff.protectedCardId, { declined:eff.declined });
       else this._destroyCard(pid, eff.protectedCardId, eff.byPid, eff.byMagic, eff.toRemovedFromGame, { declined:eff.declined });
       return finish();
+    }
+
+    // ── bribe_pay_pick: Unicorn Bribe follow-up — which Upgrade/Downgrade pays ──
+    if (eff.type==='bribe_pay_pick' && eff.playerId===pid) {
+      const pay = player.stable.find(c=>c.id===sel[0]);
+      if (!pay || (pay.type!==CARD_TYPES.UPGRADE && pay.type!==CARD_TYPES.DOWNGRADE))
+        return { error:'Click an Upgrade or Downgrade card in your Stable to sacrifice instead' };
+      this.addLog(`${player.name} pays 💸 ${eff.shieldName}: ${pay.emoji} ${pay.name} is sacrificed instead`);
+      this._sacrificeCard(pid, pay.id);
+      return eff.fromBeginning ? doneB() : done();
     }
 
     // ── wall_of_horns_offer: "you MAY pull a card at random from that player's hand" ──
@@ -4789,6 +4920,7 @@ class Game {
       if (rule.scope === 'self'    && sc.id !== card.id) continue;
       if (rule.scope === 'unicorn' && (!IS_UNICORN(card.type) || sc.id === card.id)) continue;
       if (rule.cost.kind === 'discard' && owner.hand.length < rule.cost.n) continue; // can't pay
+      if (rule.cost.kind === 'bribe_pay' && !owner.stable.some(c => c.type === CARD_TYPES.UPGRADE || c.type === CARD_TYPES.DOWNGRADE)) continue; // no Upgrade/Downgrade to pay with
       return { shield: sc, cost: rule.cost };
     }
     return null;
@@ -4838,7 +4970,7 @@ class Game {
   // opts.declined: ids of shields the owner already said no to for THIS removal
   // (so the retry after a declined offer doesn't ask again, and a second,
   // different shield can still be offered).
-  _sacrificeCard(...a) { const r = this._sacrificeCardImpl(...a); this._reconcileLinkedSteals(); return r; }
+  _sacrificeCard(...a) { const r = this._sacrificeCardImpl(...a); this._reconcileLinkedSteals(); if (!r?.error) this.recordEvent('sacrifice', { byPid:a[0], cardId:a[1], redirected: !!r?.redirected }); return r; }
 
   _sacrificeCardImpl(pid, cid, opts = {}) {
     const player = this.players[pid];
@@ -4932,21 +5064,24 @@ class Game {
           this.discard.push(card); this.addLog(`${card.emoji} ${card.name} blocked by Humbug`); return;
         }
         player.stable.push(card);
+        this.recordEvent('enter_stable', { pid, cardId:card.id, cardName:card.name, cardType:card.type, fromPlayer:tPid||null });
         this.addLog(`${player.name} adds ${card.emoji} ${card.name} to stable`);
         this._onUnicornEntered(pid, card);
         this._enterTrigger(card, pid, tPid, tCid);
         if (!this.winner) {
           const w = this._checkWin();
-          if (w) { this.winner = w; this.phase = PHASES.GAME_OVER; this.addLog(`🎉 ${this.players[w].name} wins!`); }
+          if (w) { this.winner = w; this.phase = PHASES.GAME_OVER; this.addLog(`🎉 ${this.players[w].name} wins!`); this.recordEvent('game_over', { winnerPid:w }); }
         }
         break;
       case CARD_TYPES.UPGRADE:
         player.stable.push({...card, isUpgrade:true});
+        this.recordEvent('enter_stable', { pid, cardId:card.id, cardName:card.name, cardType:card.type, fromPlayer:tPid||null });
         this.addLog(`${player.name} adds ${card.emoji} ${card.name} to stable`);
         this._enterTrigger(card, pid, tPid, tCid);
         break;
       case CARD_TYPES.DOWNGRADE:
         player.stable.push({...card, isDowngrade:true});
+        this.recordEvent('enter_stable', { pid, cardId:card.id, cardName:card.name, cardType:card.type, fromPlayer:tPid||null });
         this.addLog(`${player.name} adds ${card.emoji} ${card.name} to stable`);
         this._onDowngradeEntered(pid, card);   // Anti-Magic Bubble / Restricted Area
         break;
@@ -4969,7 +5104,7 @@ class Game {
   // Returns { destroyed:true, card } when the card left the Stable, otherwise
   // { destroyed:false } (blocked) or { destroyed:false, deferred:true } (a shield
   // offer is waiting on the owner — the card has NOT moved yet).
-  _destroyCard(...a) { const r = this._destroyCardImpl(...a); this._reconcileLinkedSteals(); if (r?.destroyed) this._snowmancorn(a[2], a[1]); return r; }
+  _destroyCard(...a) { const r = this._destroyCardImpl(...a); this._reconcileLinkedSteals(); if (r?.destroyed) { this.recordEvent('destroy', { byPid:a[2], targetPid:a[0], cardId:a[1], removedFromGame: !!a[4] }); this._snowmancorn(a[2], a[1]); } return r; }
 
   // Friendly Snowmancorn: "If you STEAL or DESTROY another card, SACRIFICE Friendly Snowmancorn."
   _snowmancorn(byPid, victimCardId) {
@@ -5115,7 +5250,7 @@ class Game {
     return { destroyed:true, card };
   }
 
-  _stealCard(...a) { const r = this._stealCardImpl(...a); this._reconcileLinkedSteals(); if (!(r && r.error)) this._snowmancorn(a[0], a[2]); return r; }
+  _stealCard(...a) { const r = this._stealCardImpl(...a); this._reconcileLinkedSteals(); if (!(r && r.error)) { this.recordEvent('steal', { byPid:a[0], fromPid:a[1], cardId:a[2] }); this._snowmancorn(a[0], a[2]); } return r; }
 
   _stealCardImpl(byPid, fromPid, cid) {
     if(this._hasPassive(fromPid,'unicorns_cannot_be_stolen')){this.addLog(`Steal blocked!`);return;}
@@ -5136,7 +5271,7 @@ class Game {
     this._enterTrigger(stolen, byPid, null, null);
   }
 
-  _returnToHand(...a) { const r = this._returnToHandImpl(...a); this._reconcileLinkedSteals(); return r; }
+  _returnToHand(...a) { const r = this._returnToHandImpl(...a); this._reconcileLinkedSteals(); if (!r?.error) this.recordEvent('return_to_hand', { fromPid:a[0], cardId:a[1], byPid:a[2] }); return r; }
 
   _returnToHandImpl(fromPid, cid, byPid) {
     const from=this.players[fromPid];const idx=from.stable.findIndex(c=>c.id===cid);if(idx===-1)return;
@@ -5251,6 +5386,7 @@ class Game {
     this.phase=PHASES.BEGINNING;this.pendingEffectQueue=[];
     const next=this.players[this.currentPlayer];
     if(next)this.addLog(`─── ${next.name}'s turn ───`);
+    this.recordEvent('turn', { pid: this.currentPlayer, phase: this.phase });
     this._beginningPhase();
   }
 
@@ -5303,6 +5439,9 @@ class Game {
       superNeighPlayerId:this.superNeighWindow?this.superNeighPendingCard?.playerId:null,
       lastNeigh:this.lastNeigh,
       lastPlayed:this.lastPlayed || null,
+      // Full audit trail for the Dev Toolkit — exposed while the in-game debug
+      // switch is on (or a dev-authenticated socket asks via opts.dev).
+      events:(debug || opts.dev) ? this.events.slice(-300) : undefined,
       effectEvents:this.effectEvents.slice(-15),
       activeEffect:this.pendingEffect ? {
         type:this.pendingEffect.type,

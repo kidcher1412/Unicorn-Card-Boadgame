@@ -78,8 +78,13 @@ function mapCsvCardType(rawType) {
 
 function cleanDescription(desc) {
   return String(desc || '')
-    .replace(/^(?:C&C Print(?:\s*\/\s*C&C Print)?\s*Second Edition|2nd Edition(?:\s*\/\s*Second Print)?|Second Print\s*\/\s*Second Edition)\s*:\s*/i, '')
-    .trim();
+    // Leading provenance tags from the CSV, e.g. "C&C Print Second Edition :",
+    // "NSFW Base :", "Chaos Base Deck :" — printing artifacts, not card text.
+    .replace(/^[\s\w'&.,()\/-]{1,70}?(?:Base\s+Deck|Base|Second\s+Edition|Edition|Second\s+Print|Print(?:\s*\/\s*C&C\s+Print)?|C&C\s+Print)\s*:\s*/i, '')
+    .trim()
+    // CSV spacing noise: "Stable , you" / "turn ." → "Stable, you" / "turn."
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/\s{2,}/g, ' ');
 }
 
 function inferEffectFromDescription(type, name, rawDesc) {
@@ -208,9 +213,10 @@ function loadCsvBaseData() {
     }
   }
   // Hand-authored effects for alternate base-deck cards (Control/Chaos/NSFW base),
-  // preferred over the inferEffectFromDescription heuristic below.
+  // preferred over the inferEffectFromDescription heuristic below. They are keyed by
+  // lowercase name, so they carry no display casing — the CSV row's own name wins.
   for (const [k, ov] of Object.entries(BASE_EFFECT_OVERRIDES)) {
-    if (!knownCards.has(k)) knownCards.set(k, { name:k, id:`ov-${k}`, ...ov });
+    if (!knownCards.has(k)) knownCards.set(k, { name: k, fromOverride: true, ...ov });
   }
 
   const byId = new Map();
@@ -237,10 +243,13 @@ function loadCsvBaseData() {
       const known = knownCards.get(name.toLowerCase()) || null;
       const cleanedDesc = cleanDescription(rawDesc);
       const cardDef = {
-        type: known ? known.type : mappedType,
-        name: known ? known.name : name,
+        // The CSV is authoritative for the printed type and rules text of each
+        // alternate base deck: a card that also exists in another set (knownCards)
+        // must not silently inherit that set's type or paraphrased description.
+        type: mappedType,
+        name: known && !known.fromOverride ? known.name : name,
         effect: known ? known.effect : inferEffectFromDescription(mappedType, name, cleanedDesc),
-        description: known?.description || cleanedDesc,
+        description: cleanedDesc || known?.description || '',
         emoji: known?.emoji || TYPE_EMOJI[mappedType] || '🦄',
         qty,
         baseDeckId: bucket.id,

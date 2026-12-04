@@ -229,6 +229,30 @@ function legacyCopy(text) {
   }
 }
 
+// ─── Dev Toolkit store ────────────────────────────────────────────────────────
+// Nothing in the Dev Toolkit renders unless a dev_auth succeeded at some point
+// in this browser session (sessionStorage, not localStorage — closing the tab
+// locks it again). Normal players never see any of it.
+const DevStore = {
+  _actions: [],
+  unlocked() { try { return sessionStorage.getItem('uu_dev') === '1'; } catch { return false; } },
+  creds() { try { return JSON.parse(sessionStorage.getItem('uu_dev_creds') || 'null'); } catch { return null; } },
+  unlock(user, pass) {
+    try {
+      sessionStorage.setItem('uu_dev', '1');
+      sessionStorage.setItem('uu_dev_creds', JSON.stringify({ user, pass }));
+    } catch { /* private-mode etc. — unlocked for this render at least */ }
+  },
+  lock() { try { sessionStorage.removeItem('uu_dev'); sessionStorage.removeItem('uu_dev_creds'); } catch {} },
+  // Ring of every WS message this client sent, for the DevConsole audit trail.
+  logSend(msg) {
+    if (!this.unlocked()) return;
+    this._actions.push({ seq: this._actions.length + 1, t: Date.now(), src: 'client', kind: 'send:' + msg.type, ...msg });
+    if (this._actions.length > 1000) this._actions.splice(0, 200);
+  },
+  actions() { return this._actions; },
+};
+
 // ─── WebSocket hook ───────────────────────────────────────────────────────────
 // Key fix: handlers are stored in a ref so they always see current closure state.
 // The `on` function itself is stable (never changes), so useEffect([on]) only
@@ -243,6 +267,7 @@ function useGameSocket(serverUrl) {
 
   // Stable: sends a message if socket is open
   const send = useCallback((msg) => {
+    try { DevStore.logSend(msg); } catch { /* dev logging must never break play */ }
     if (wsRef.current?.readyState === WebSocket.OPEN)
       wsRef.current.send(JSON.stringify(msg));
   }, []);
@@ -1092,13 +1117,182 @@ function JoinAnimSettingsButton() {
 }
 
 // ─── Join / Main Menu ─────────────────────────────────────────────────────────
-function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManager, cardScale, setCardScale }) {
+// ─── Dev Toolkit UI ───────────────────────────────────────────────────────────
+function DevLoginModal({ onClose, onSubmit }) {
+  const [user, setUser] = useState('');
+  const [pass, setPass] = useState('');
+  const submit = () => { if (user && pass) onSubmit(user, pass); };
+  return (
+    <div onClick={onClose} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.7)', zIndex:2000, display:'flex', alignItems:'center', justifyContent:'center', padding:16 }}>
+      <div onClick={e=>e.stopPropagation()} className="panel" style={{ width:320, padding:20 }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:14 }}>
+          <span style={{ fontWeight:800, color:'var(--c-purple)', fontSize:14 }}>🛠 Dev Access</span>
+          <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:12 }} onClick={onClose}>✕</button>
+        </div>
+        <div style={{ marginBottom:10 }}>
+          <label style={{ fontSize:11, color:'var(--c-muted)', display:'block', marginBottom:4 }}>User</label>
+          <input className="input" value={user} onChange={e=>setUser(e.target.value)} autoFocus maxLength={32} />
+        </div>
+        <div style={{ marginBottom:14 }}>
+          <label style={{ fontSize:11, color:'var(--c-muted)', display:'block', marginBottom:4 }}>Password</label>
+          <input className="input" type="password" value={pass} onChange={e=>setPass(e.target.value)} maxLength={64}
+            onKeyDown={e=>e.key==='Enter'&&submit()} />
+        </div>
+        <button className="btn btn-primary" style={{ width:'100%', justifyContent:'center' }} onClick={submit}>🔓 Unlock Dev Toolkit</button>
+      </div>
+    </div>
+  );
+}
+
+function DevSetupPanel({ onCreate, busy }) {
+  const [botCount, setBotCount]   = useState(3);
+  const [includeMe, setIncludeMe] = useState(true);
+  const [difficulty, setDifficulty] = useState('easy');
+  const [decks, setDecks]         = useState(['2nd_edition']);
+  const [exps, setExps]           = useState([]);
+  const [win, setWin]             = useState(7);
+  const toggle = (arr, setArr, id) => setArr(arr.includes(id) ? arr.filter(x=>x!==id) : [...arr, id]);
+  const chip = (on, color) => ({
+    fontSize:10, padding:'4px 8px', borderRadius:6, cursor:'pointer', fontWeight:700,
+    border:`1.5px solid ${on ? color : 'rgba(255,255,255,0.12)'}`,
+    background: on ? color+'22' : 'transparent',
+    color: on ? color : 'var(--c-muted)',
+  });
+  return (
+    <div style={{ border:'1.5px solid rgba(255,154,60,0.4)', background:'rgba(255,154,60,0.06)', borderRadius:12, padding:12, marginBottom:14 }}>
+      <div style={{ fontSize:11, color:'#ff9a3c', fontWeight:800, marginBottom:10 }}>🛠 DEV — quick table</div>
+      <div style={{ display:'flex', gap:10, marginBottom:8, alignItems:'center', flexWrap:'wrap' }}>
+        <label style={{ fontSize:11, color:'var(--c-muted)' }}>🤖 Bots</label>
+        <input type="number" min="1" max="7" value={botCount} onChange={e=>setBotCount(Math.max(1, Math.min(7, +e.target.value||1)))}
+          className="input" style={{ width:52, padding:'4px 6px', fontSize:12 }} />
+        <label style={{ fontSize:11, color:'var(--c-muted)', display:'flex', alignItems:'center', gap:4, cursor:'pointer' }}>
+          <input type="checkbox" checked={includeMe} onChange={e=>setIncludeMe(e.target.checked)} /> me at the table
+        </label>
+        <label style={{ fontSize:11, color:'var(--c-muted)' }}>Win</label>
+        <input type="number" min="4" max="9" value={win} onChange={e=>setWin(Math.max(4, Math.min(9, +e.target.value||7)))}
+          className="input" style={{ width:52, padding:'4px 6px', fontSize:12 }} />
+      </div>
+      <div style={{ display:'flex', gap:4, marginBottom:8 }}>
+        {['easy','medium','hard'].map(d => (
+          <button key={d} onClick={()=>setDifficulty(d)} style={{ ...chip(difficulty===d,'#b44fff'), flex:1, textTransform:'capitalize' }}>{d}</button>
+        ))}
+      </div>
+      <div style={{ display:'flex', gap:4, flexWrap:'wrap', marginBottom:6 }}>
+        {BASE_DECK_META.map(b => (
+          <button key={b.id} onClick={()=>toggle(decks,setDecks,b.id)} style={chip(decks.includes(b.id), b.color)}>{b.name}</button>
+        ))}
+      </div>
+      <div style={{ display:'flex', gap:4, flexWrap:'wrap', marginBottom:10 }}>
+        {Object.entries(EXP_META).map(([id,e]) => (
+          <button key={id} onClick={()=>toggle(exps,setExps,id)} style={chip(exps.includes(id), e.color)}>{e.name}</button>
+        ))}
+      </div>
+      <button className="btn" style={{ width:'100%', justifyContent:'center', background:'rgba(255,154,60,0.18)', border:'1.5px solid rgba(255,154,60,0.5)', color:'#ff9a3c', fontWeight:800 }}
+        disabled={busy || !decks.length} onClick={()=>onCreate({ botCount, includeMe, difficulty, decks, exps, win })}>
+        {busy ? '⏳ Building table…' : `🎲 ${includeMe ? 'Play vs ' + botCount + ' bots' : botCount + ' bots vs each other (I watch)'}`}
+      </button>
+    </div>
+  );
+}
+
+function DevConsole({ send, state, devEvents }) {
+  const [open, setOpen]           = useState(false);
+  const [filter, setFilter]       = useState('');
+  const [autoScroll, setAutoScroll] = useState(true);
+  const bodyRef = useRef(null);
+
+  // Merge the live server trail (bundled with every state_update once dev is
+  // unlocked), the on-demand dev_events fetch (fuller history), and this
+  // client's own sent-message ring — deduped by source+seq, sorted by time.
+  const merged = (() => {
+    const rows = [
+      ...(devEvents || []).map(e => ({ ...e, src: 'server' })),
+      ...(state?.events || []).map(e => ({ ...e, src: 'server' })),
+      ...DevStore.actions(),
+    ];
+    const byKey = new Map();
+    for (const r of rows) byKey.set(r.src + ':' + r.seq, r);
+    return [...byKey.values()].sort((a, b) => a.t - b.t);
+  })();
+  const kinds = [...new Set(merged.map(e => e.kind))];
+  const fl = filter.trim().toLowerCase();
+  const visible = fl ? merged.filter(e => (e.kind + ' ' + JSON.stringify(e)).toLowerCase().includes(fl)) : merged;
+
+  useEffect(() => {
+    if (open && autoScroll && bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+  }, [open, autoScroll, merged.length]);
+
+  const exportJsonl = () => {
+    const blob = new Blob([merged.map(e => JSON.stringify(e)).join('\n') + '\n'], { type: 'application/x-ndjson' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `uu-events-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+
+  const fmt = e => {
+    const time = new Date(e.t).toLocaleTimeString();
+    const { seq, t, src, kind, ...rest } = e;
+    let payload = JSON.stringify(rest);
+    if (payload && payload.length > 140) payload = payload.slice(0, 140) + '…';
+    return { time, kind, payload };
+  };
+
+  return (
+    <>
+      <button onClick={()=>setOpen(o=>!o)} title="Dev event console"
+        style={{ position:'fixed', bottom:14, right:14, zIndex:1500, width:44, height:44, borderRadius:'50%',
+          background:'rgba(255,154,60,0.22)', border:'2px solid rgba(255,154,60,0.7)', color:'#ff9a3c',
+          fontSize:20, cursor:'pointer', boxShadow:'0 2px 12px rgba(0,0,0,0.5)', lineHeight:1 }}>🐞</button>
+      {open && (
+        <div style={{ position:'fixed', top:0, right:0, bottom:0, width:'min(560px, 92vw)', zIndex:1501,
+          background:'rgba(12,8,20,0.97)', borderLeft:'2px solid rgba(255,154,60,0.5)', display:'flex', flexDirection:'column',
+          color:'#e8e0f5', fontFamily:'monospace', fontSize:11 }}>
+          <div style={{ padding:'10px 12px', borderBottom:'1px solid rgba(255,255,255,0.12)', display:'flex', gap:6, alignItems:'center', flexWrap:'wrap' }}>
+            <span style={{ fontWeight:800, color:'#ff9a3c' }}>🐞 Dev events</span>
+            <span style={{ opacity:0.6 }}>({visible.length}/{merged.length})</span>
+            <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:11 }} onClick={()=>send({ type:'dev_events' })}>⟳ Fetch full</button>
+            <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:11 }} onClick={exportJsonl}>⬇ .jsonl</button>
+            <label style={{ display:'flex', alignItems:'center', gap:4, cursor:'pointer' }}>
+              <input type="checkbox" checked={autoScroll} onChange={e=>setAutoScroll(e.target.checked)} /> auto-scroll
+            </label>
+            <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:12, marginLeft:'auto' }} onClick={()=>setOpen(false)}>✕</button>
+          </div>
+          <div style={{ padding:'6px 12px', borderBottom:'1px solid rgba(255,255,255,0.08)' }}>
+            <input placeholder={`filter… (${kinds.length} kinds)`} value={filter} onChange={e=>setFilter(e.target.value)}
+              style={{ width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.15)',
+                borderRadius:6, padding:'4px 8px', color:'#e8e0f5', fontSize:11, outline:'none' }} />
+          </div>
+          <div ref={bodyRef} style={{ flex:1, overflowY:'auto', padding:'4px 0' }}>
+            {visible.map((e, i) => {
+              const { time, kind, payload } = fmt(e);
+              const clr = e.src === 'client' ? '#4fb8ff' : (kind === 'game_over' || kind === 'action_error' || kind === 'error' ? '#ff5555' : '#4fffa0');
+              return (
+                <div key={e.src + ':' + e.seq + ':' + i} style={{ display:'flex', gap:8, padding:'2px 12px', borderBottom:'1px solid rgba(255,255,255,0.04)' }}>
+                  <span style={{ opacity:0.5, flexShrink:0 }}>{time}</span>
+                  <span style={{ color:clr, fontWeight:700, flexShrink:0, minWidth:110 }}>{e.src === 'client' ? '⇡ ' : ''}{kind}</span>
+                  <span style={{ opacity:0.85, wordBreak:'break-all' }}>{payload}</span>
+                </div>
+              );
+            })}
+            {!visible.length && <div style={{ padding:16, opacity:0.5, textAlign:'center' }}>No events yet{fl ? ' matching filter' : ''}.</div>}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManager, cardScale, setCardScale,
+                      devUnlocked, onDevAuth, onDevCreate, onDevLock, devBusy }) {
   const [name, setName]       = useState(() => localStorage.getItem('uu_name') || '');
   const [room, setRoom]       = useState(initialRoom || '');
   const [creating, setCreating] = useState(false);
   const [startingBotGame, setStartingBotGame] = useState(false);
   const [botDifficulty, setBotDifficulty] = useState('medium');
   const [error, setError]     = useState('');
+  const [showDevLogin, setShowDevLogin] = useState(false);
 
   const doCreate = async () => {
     if (!name.trim()) { setError('Enter your name first'); return; }
@@ -1174,6 +1368,8 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
           </button>
         </div>
 
+        {devUnlocked && <DevSetupPanel onCreate={onDevCreate} busy={devBusy} />}
+
         <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:14 }}>
           <div style={{ flex:1, height:1, background:'var(--c-border)' }}/>
           <span style={{ color:'var(--c-muted)', fontSize:11, textTransform:'uppercase' }}>or join</span>
@@ -1194,11 +1390,21 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
       </div>
 
       {/* Art Manager entry */}
-      <div style={{ marginTop:16, textAlign:'center' }}>
+      <div style={{ marginTop:16, textAlign:'center', display:'flex', gap:8, justifyContent:'center' }}>
         <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={onOpenArtManager}>
           🖼 Manage Card Artwork
         </button>
+        {!devUnlocked && (
+          <button className="btn btn-secondary" style={{ fontSize:12, opacity:0.45 }} title="Dev access"
+            onClick={()=>setShowDevLogin(true)}>🛠</button>
+        )}
+        {devUnlocked && (
+          <button className="btn btn-secondary" style={{ fontSize:12, color:'#ff9a3c', borderColor:'rgba(255,154,60,0.5)' }}
+            onClick={()=>{ if (!window.confirm('Lock the Dev Toolkit for this session?')) return; DevStore.lock(); onDevLock && onDevLock(); }}>🛠 Dev unlocked — lock</button>
+        )}
       </div>
+      {showDevLogin && <DevLoginModal onClose={()=>setShowDevLogin(false)}
+        onSubmit={(u,p)=>{ setShowDevLogin(false); onDevAuth(u,p); }} />}
 
       {/* Card size preference — applies everywhere (hand, stable, in-game header) */}
       <div style={{ marginTop:12, display:'flex', alignItems:'center', justifyContent:'center', gap:10 }}>
@@ -2323,6 +2529,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
       'wall_of_horns_offer',
       'intercept_offer',
       'critical_hit_optional',
+      'trojan_offer',
+      'sticky_situation',
+      'bribe_pay_pick',
     ]);
     const scheduleAnim = (fn, delay) => {
       if (delay <= 0) { fn(); return; }
@@ -3246,6 +3455,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                   pendingEffect.type==='shield_offer'                          ? `🛡️ ${pendingEffect.protectedName} is about to be ${pendingEffect.how==='sacrifice'?'sacrificed':'destroyed'} — use ${pendingEffect.shieldName}? (or let it go):` :
                   pendingEffect.type==='flare_gun_offer'                       ? `🔫 ${state.players[pendingEffect.targetId]?.name||'A player'}'s turn is about to start — play Flare Gun so they skip their Beginning and Draw phases? (or let it go):` :
                   pendingEffect.type==='intercept_offer'                       ? `🎣 Intercept! Someone is about to ${pendingEffect.kind==='steal'?'STEAL':'SACRIFICE/DESTROY'} a card — play your counter-instant? (or let it happen):` :
+                  pendingEffect.type==='trojan_offer'                          ? `🐴 Trojan Unicorn — ${state.players[pendingEffect.victimPid]?.name||'a player'} just played ${state.players[pendingEffect.victimPid]?.stable?.find(c=>c.id===pendingEffect.victimCardId)?.name||'a Unicorn'}: sacrifice your Trojan Unicorn to STEAL it? (or let it go):` :
+                  pendingEffect.type==='sticky_situation'                      ? '🍯 Sticky Situation — which phase do you skip?' :
+                  pendingEffect.type==='bribe_pay_pick'                        ? `💸 ${pendingEffect.shieldName||'Unicorn Bribe'} — click an Upgrade or Downgrade in YOUR stable to sacrifice instead:` :
                   pendingEffect.type==='nine_tailed'                   ? '🦊 Nine-Tailed Foxicorn — click 2 Unicorns in YOUR stable to SACRIFICE:' :
                   pendingEffect.type==='sacrifice_two_cards'           ? '⏳ Time-Shifting Unicorn — click 2 cards in YOUR stable to SACRIFICE:' :
                   pendingEffect.type==='sacrifice_baby_search_unicorn' ? '🌱 Grow Up — click a Baby Unicorn in YOUR stable to SACRIFICE (then search a Unicorn):' :
@@ -4160,6 +4372,47 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale }) 
                 );
               })()}
 
+              {/* ── Trojan Unicorn offer: sacrifice the Trojan to steal the Unicorn just played ── */}
+              {pendingEffect?.type==='trojan_offer' && isMyEffect && (
+                <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
+                  <button className="btn btn-primary" style={{fontSize:12}}
+                    disabled={!me?.stable?.some(c=>c.id===pendingEffect.cardId)}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{use:true}})}>
+                    🐴 Sacrifice Trojan Unicorn → STEAL it
+                  </button>
+                  <button className="btn btn-secondary" style={{fontSize:11}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{use:false}})}>
+                    Let them keep it
+                  </button>
+                </div>
+              )}
+
+              {/* ── Sticky Situation: mandatory skip of Draw or Action phase ── */}
+              {pendingEffect?.type==='sticky_situation' && isMyEffect && (
+                <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
+                  <button className="btn btn-danger" style={{fontSize:12}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{choice:'draw'}})}>
+                    🚫 Skip your Draw phase
+                  </button>
+                  <button className="btn btn-secondary" style={{fontSize:12}}
+                    onClick={()=>send({type:'resolve_effect',selectedCardIds:[],extra:{choice:'action'}})}>
+                    🚫 Skip your Action phase
+                  </button>
+                </div>
+              )}
+
+              {/* ── Unicorn Bribe payment: pick the Upgrade/Downgrade to sacrifice ── */}
+              {pendingEffect?.type==='bribe_pay_pick' && isMyEffect && (
+                <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
+                  {(me?.stable||[]).filter(c=>c.type==='upgrade'||c.type==='downgrade').map(c=>(
+                    <button key={c.id} className="btn btn-primary" style={{fontSize:12}}
+                      onClick={()=>send({type:'resolve_effect',selectedCardIds:[c.id],extra:{}})}>
+                      💸 Sacrifice {c.emoji||''} {c.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {/* ── Batch-5 offers: Parallel Universicorn / Trapped Chest / Betrayal / Pied Pipercorn ── */}
               {pendingEffect?.type==='parallel_offer' && isMyEffect && (
                 <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}}>
@@ -4780,6 +5033,9 @@ export default function App() {
   const [showArtMgr, setShowArtMgr] = useState(false);
   const [isSpectating, setIsSpectating] = useState(false);
   const [cardScale, setCardScaleState] = useState(() => CardSizeStore.load());
+  const [devUnlocked, setDevUnlocked] = useState(() => DevStore.unlocked());
+  const [devBusy, setDevBusy]       = useState(false);
+  const [devEvents, setDevEvents]   = useState(null);
 
   // Unlock 8-bit Web Audio on first user interaction + play soft UI click blips
   useEffect(() => {
@@ -4817,6 +5073,8 @@ export default function App() {
   const playerIdRef  = useRef(playerId);
   const roomIdRef    = useRef(roomId);
   const pendingBotDifficulty = useRef(null); // set by "Play vs Bot" quick-start
+  const pendingDevPlan = useRef(null);  // dev quick-table plan, applied after 'joined'
+  const devCredsTry    = useRef(null);  // creds awaiting a dev_ready ok from the server
   useEffect(() => { screenRef.current   = screen;    }, [screen]);
   useEffect(() => { playerIdRef.current = playerId;  }, [playerId]);
   useEffect(() => { roomIdRef.current   = roomId;    }, [roomId]);
@@ -4842,7 +5100,29 @@ export default function App() {
       send({ type:'add_bot', difficulty: pendingBotDifficulty.current });
       pendingBotDifficulty.current = null;
     }
+    if (pendingDevPlan.current) {
+      const plan = pendingDevPlan.current; pendingDevPlan.current = null;
+      send({ type:'update_settings', settings: { baseDecks: plan.decks, expansions: plan.exps, winCondition: plan.win } });
+      for (let i = 0; i < plan.botCount; i++) send({ type:'add_bot', difficulty: plan.difficulty });
+      setTimeout(() => send({ type:'start_game' }), 400);
+      setDevBusy(false);
+    }
   });
+
+  on('dev_ready', (msg) => {
+    if (msg.ok) {
+      if (devCredsTry.current) { DevStore.unlock(devCredsTry.current.user, devCredsTry.current.pass); devCredsTry.current = null; }
+      setDevUnlocked(true);
+      setDevBusy(false);
+    } else {
+      devCredsTry.current = null;
+      setDevBusy(false);
+      setError('⛔ Dev login failed — wrong user or password.');
+      setTimeout(() => setError(''), 5000);
+    }
+  });
+
+  on('dev_events', (msg) => setDevEvents(msg.events || []));
 
   on('joined_spectator', (msg) => {
     setRoomId(msg.roomId);
@@ -4895,6 +5175,10 @@ export default function App() {
   // re-attaches to the existing player rather than requiring a hard refresh.
   useEffect(() => {
     if (!connected) return;
+    // Re-auth dev on every (re)connect — the server tracks dev per socket, so a
+    // dropped connection silently drops the audit-event stream until re-verified.
+    const creds = DevStore.creds();
+    if (creds) { devCredsTry.current = creds; send({ type:'dev_auth', user:creds.user, pass:creds.pass }); }
     const pid  = playerId || localStorage.getItem('uu_pid');
     const room = roomId   || localStorage.getItem('uu_room');
     const name = localStorage.getItem('uu_name');
@@ -4919,6 +5203,38 @@ export default function App() {
     }
   };
   const handleStart    = () => send({ type:'start_game' });
+  const handleDevAuth  = (user, pass) => { devCredsTry.current = { user, pass }; send({ type:'dev_auth', user, pass }); };
+  const handleDevLock  = () => { setDevUnlocked(false); setDevEvents(null); };
+  const handleDevCreate = async (plan) => {
+    try {
+      setDevBusy(true);
+      const creds = DevStore.creds();
+      if (!plan.includeMe) {
+        // Bots-only table: the server seeds bots + settings and starts the game;
+        // we come in as a spectator.
+        const r = await fetch(`${API_BASE}/api/rooms`, {
+          method:'POST', headers:{ 'Content-Type':'application/json' },
+          body: JSON.stringify({ dev: { pass: creds?.pass, botCount: Math.max(2, plan.botCount), difficulty: plan.difficulty,
+                                         baseDecks: plan.decks, expansions: plan.exps, winCondition: plan.win, human: false } }),
+        });
+        if (!r.ok) throw new Error('Server error');
+        const { roomId: newRoomId } = await r.json();
+        send({ type:'join_spectator', room: newRoomId });
+        setDevBusy(false);
+        return;
+      }
+      const r = await fetch(`${API_BASE}/api/rooms`, { method:'POST' });
+      if (!r.ok) throw new Error('Server error');
+      const { roomId: newRoomId } = await r.json();
+      const name = (localStorage.getItem('uu_name') || 'Dev').slice(0, 24);
+      pendingDevPlan.current = plan;
+      send({ type:'join', name, room: newRoomId });
+    } catch (e) {
+      setDevBusy(false);
+      setError('Could not create dev room — is the server running?');
+      setTimeout(() => setError(''), 6000);
+    }
+  };
   const handleSettings = (settings) => send({ type:'update_settings', settings });
   const handleAddBot   = (name, difficulty) => send({ type:'add_bot', name, difficulty });
   const handleRemoveBot = (botId) => send({ type:'remove_bot', botId });
@@ -4969,6 +5285,11 @@ export default function App() {
           onOpenArtManager={() => setShowArtMgr(true)}
           cardScale={cardScale}
           setCardScale={setCardScale}
+          devUnlocked={devUnlocked}
+          onDevAuth={handleDevAuth}
+          onDevCreate={handleDevCreate}
+          onDevLock={handleDevLock}
+          devBusy={devBusy}
         />
       )}
 
@@ -5009,6 +5330,11 @@ export default function App() {
           playerId={playerId}
           onBackToMenu={handleLeave}
         />
+      )}
+
+      {/* Dev Toolkit console — fixed overlay, only ever mounted once dev_auth passed */}
+      {devUnlocked && (screen === 'game' || screen === 'spectate') && gameState && (
+        <DevConsole send={send} state={gameState} devEvents={devEvents} />
       )}
     </div>
   );

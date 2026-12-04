@@ -339,7 +339,7 @@ const BASE_EFFECT_OVERRIDES = {
     effect: { trigger:'beginning', type:'sacrifice_then_destroy', optional:true, targetType:'unicorn' },
     description: 'If this card is in your Stable at the beginning of your turn, you may SACRIFICE a card, then DESTROY a Unicorn card.' },
 
-  'putting on a show': { type: MU,
+  'putting on a show': { type: UP,
     effect: { trigger:'beginning', type:'sacrifice_then_destroy', optional:true },
     description: 'If this card is in your Stable at the beginning of your turn, you may SACRIFICE a card, then DESTROY a card.' },
 
@@ -359,7 +359,7 @@ const BASE_EFFECT_OVERRIDES = {
     effect: { trigger:'beginning', type:'discard_then_nursery', amount:2, optional:true },
     description: 'If this card is in your Stable at the beginning of your turn, you may DISCARD 2 cards, then bring a Baby Unicorn card from the Nursery into your Stable.' },
 
-  'unicorn adoption agency': { type: MU,
+  'unicorn adoption agency': { type: UP,
     effect: { trigger:'beginning', type:'discard_then_nursery', amount:1, optional:true, requiresBasicUnicorns:2 },
     description: 'If you have 2 or more Basic Unicorn cards in your Stable at the beginning of your turn, you may DISCARD a card. If you do, bring a Baby Unicorn card from the Nursery into your Stable.' },
 
@@ -395,6 +395,18 @@ const BASE_EFFECT_OVERRIDES = {
   'unicorn of betrayal': { type: MU,
     effect: { trigger:'enter', type:EFFECTS.DESTROY, targetType:'unicorn', optional:true, betrayal:true },
     description: 'When this card enters your Stable, you may DESTROY a Unicorn card. If this card would be destroyed by another player, that player may STEAL it instead.' },
+
+  'trojan unicorn': { type: MU,
+    effect: { trigger:'on_opponent_plays_unicorn', type:'trojan_steal', optional:true },
+    description: 'When another player plays a Unicorn card, you may SACRIFICE this card, then STEAL that Unicorn card.' },
+
+  'unicorn bribe': { type: UP,
+    effect: { trigger:'on_sac_or_destroy', type:'bribe_replace', shieldType:'bribe' },
+    description: 'If one of your Unicorn cards would be sacrificed or destroyed, you may SACRIFICE an Upgrade or Downgrade card instead.' },
+
+  'sticky situation': { type: DN,
+    effect: { trigger:'beginning', type:'sticky_situation' },
+    description: 'If this card is in your Stable at the beginning of your turn, skip either your Draw phase or your Action Phase.' },
 
   'controlled chaos': { type: UP,
     effect: { trigger:'beginning', type:'cc_discard_then_choice', optional:true },

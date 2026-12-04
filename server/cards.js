@@ -149,7 +149,7 @@ function createDeck() {
 
   cards.push(...makeCard(CARD_TYPES.MAGICAL_UNICORN, 'Rhinocorn',
     { trigger:'beginning', type: EFFECTS.DESTROY, targetType:'unicorn', optional:true, cost:{ type:'end_turn' } },
-    'At the beginning of your turn, you may DESTROY a Unicorn card, then immediately end your turn.', '🦏', 1));
+    'If this card is in your Stable at the beginning of your turn, you may DESTROY a Unicorn card. If you do, immediately end your turn.', '🦏', 1));
 
   cards.push(...makeCard(CARD_TYPES.MAGICAL_UNICORN, 'Seductive Unicorn',
     { trigger:'enter', type:'discard_then_steal', targetType:'unicorn', optional:true },
