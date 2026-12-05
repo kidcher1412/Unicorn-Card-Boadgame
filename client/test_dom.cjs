@@ -811,6 +811,78 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     ok(!document.querySelector('[data-pending-banner] .hand-pick-ready'), 'banner drag stays a stable-card drag in that step');
   }
 
+  console.log('\n── R40: a typed hand prompt pulses ONLY the named kind ──');
+  {
+    const mkTyped = (pe) => {
+      const st = JSON.parse(JSON.stringify(state));
+      st.phase = 'action'; st.currentPlayer = 'p1';
+      st.players.p1.hand = [
+        { id: 'h1', name: 'Tossable Upgradeorn', type: 'upgrade', emoji: '⬆️', effect: { type: 'draw_two_cards' }, description: 'x' },
+        { id: 'h2', name: 'Hornicorn', type: 'basic_unicorn', emoji: '🦄', description: 'y' },
+      ];
+      st.pendingEffect = pe;
+      return st;
+    };
+    const remountT = async (st, sink) => {
+      await act(async () => { root.unmount(); });
+      document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+      await act(async () => { root.render(React.createElement(GameBoard, { state: st, playerId: 'p1', send: m => sink.push(m), onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    };
+    const playBtn = () => [...document.querySelectorAll('button')].find(b => b.textContent.includes('Play Selected Card'));
+    const upPe = { type: 'play_upgrade_from_hand', playerId: 'p1', sourceCardId: 'puh1', sourceName: 'Upgrade Emporium', sourceType: 'magic' };
+    const sentT = [];
+    await remountT(mkTyped(upPe), sentT);
+    ok(text().includes('Select an Upgrade from your hand'), 'the prompt names the Upgrade restriction');
+    ok(document.querySelectorAll('.hand-pick-ready').length === 1 && !!document.querySelector('[data-card-id="h1"]').closest('.hand-pick-ready'),
+      'only the Upgrade pulses purple — the Unicorn stays dark');
+    ok(!!document.querySelector('[data-card-id="h2"]').closest('.hand-pick-reject'), 'the unplayable kind gets the red shake flag');
+    {
+      const cssR = fs.readFileSync(path.join(srcDir, 'index.css'), 'utf8');
+      ok(/\.hand-pick-reject\s*\{[^}]*pick-reject-shake/.test(cssR) && /\.hand-pick-reject::after\s*\{[^}]*rgba\(255,60,60/.test(cssR),
+        'the reject flag ships with red-border + shake keyframes');
+    }
+    await act(async () => { document.querySelector('[data-card-id="h2"]').dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
+    ok(sentT.length === 0 && playBtn() && playBtn().disabled, 'a click on the wrong kind selects nothing');
+    // banner → hand: hovering/dropping the wrong kind never arms or picks
+    const srcT = document.querySelector('[data-pending-src]');
+    ok(!!srcT, 'the banner card is a drag handle for the upgrade prompt');
+    document.elementFromPoint = () => document.querySelector('[data-card-id="h2"]');
+    await act(async () => { srcT.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 100 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 120, clientY: 500 })); });
+    ok(!document.querySelector('[data-card-id="h2"]').closest('.drop-armed'), 'hovering the Unicorn does not arm it');
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 120, clientY: 500 })); });
+    ok(sentT.length === 0 && playBtn().disabled, 'dropping on the Unicorn picks nothing');
+    // …but the Upgrade arms green and picks
+    document.elementFromPoint = () => document.querySelector('[data-card-id="h1"]');
+    await act(async () => { document.querySelector('[data-pending-src]').dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 100 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 120, clientY: 500 })); });
+    {
+      const w1 = document.querySelector('[data-card-id="h1"]').closest('.hand-pick-drag');
+      ok(!!w1 && w1.className.includes('drop-armed'), 'hovering the Upgrade arms it green');
+    }
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 120, clientY: 500 })); });
+    ok(sentT.length === 0 && !playBtn().disabled, 'dropping on the Upgrade selects it — confirm unlocks');
+    await act(async () => { playBtn().click(); });
+    ok(sentT.length === 1 && sentT[0].type === 'resolve_effect' && sentT[0].selectedCardIds.join() === 'h1', 'confirming plays exactly the Upgrade');
+    // reverse direction: hand → banner obeys the same guard
+    const sentT2 = [];
+    await remountT(mkTyped(upPe), sentT2);
+    document.elementFromPoint = () => document.querySelector('[data-pending-banner]');
+    await act(async () => { document.querySelector('[data-card-id="h2"]').dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 120, clientY: 500 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 100, clientY: 100 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 100, clientY: 100 })); });
+    ok(sentT2.length === 0 && playBtn() && playBtn().disabled, 'hand Unicorn → banner picks nothing');
+    await act(async () => { document.querySelector('[data-card-id="h1"]').dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 120, clientY: 500 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 100, clientY: 100 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 100, clientY: 100 })); });
+    ok(sentT2.length === 0 && playBtn() && !playBtn().disabled, 'hand Upgrade → banner picks it');
+    // the mirror prompt (play_basic_from_hand) flips the suggestion to the Unicorn
+    await remountT(mkTyped({ type: 'play_basic_from_hand', playerId: 'p1', sourceCardId: 'pbf1', sourceName: 'Barn Expansion', sourceType: 'magic' }), []);
+    ok(document.querySelectorAll('.hand-pick-ready').length === 1 && !!document.querySelector('[data-card-id="h2"]').closest('.hand-pick-ready'),
+      'a basic prompt pulses only the Basic Unicorn');
+    ok(!!document.querySelector('[data-card-id="h1"]').closest('.hand-pick-reject'), '…and flags the Upgrade with the red shake instead');
+  }
+
   console.log('\n── Dev Toolkit ──');
   {
     ok(DevStore.unlocked() === false, 'Dev Toolkit starts locked (no sessionStorage flag)');
@@ -1008,12 +1080,12 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     const chip = () => document.querySelector('[data-cast-for="p2"]');
     await act(async () => { root.unmount(); });
     document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
-    // A: plain neigh vote — gold Activating chip as before
+    // A: plain neigh vote — no chip yet (the card is NOT activating while votes are open)
     await act(async () => { root.render(React.createElement(GameBoard, { state: mkNeigh({ neighWindow: true }), playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
-    ok(!!chip() && chip().textContent.includes('Activating') && !chip().className.includes('cast-blocked'), 'awaiting the Neigh vote: the gold Activating chip shows');
-    // B: someone Neighs — SAME tree, chip must NOT vanish: red pulse + chains
+    ok(!chip(), 'while the plain Neigh vote is open the gold Activating chip stays hidden');
+    // B: someone Neighs — SAME tree, the chip APPEARS bound in red chains
     await act(async () => { root.render(React.createElement(GameBoard, { state: mkNeigh({ superNeighWindow: true, len: 1, top: neigh1, topBy: 'p2', lastNeigh: { playerId: 'p2', playerName: 'Bob', cardName: 'Neigh', card: neigh1, targetPlayerId: 'p2', targetCardName: playCard.name, ts: Date.now() } }), playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
-    ok(!!chip(), 'after a Neigh the chip stays — everyone can still see WHICH card is contested');
+    ok(!!chip(), 'when a Neigh lands the chip shows up — everyone can see WHICH card is contested');
     ok(!!chip() && chip().className.includes('cast-blocked') && !!chip().querySelector('.cast-chains'), 'the blocked card is bound in chains and pulses red');
     ok(!!chip() && chip().textContent.includes('Neighed'), 'the chip now says NEIGHED instead of Activating');
     // C: counter-Neigh lands (chain 2) — chains snap off, back to the normal gold chip

@@ -637,6 +637,29 @@ body::before {
   outline: 3px solid #4fffa0;
   box-shadow: 0 0 18px rgba(79,255,160,1);
 }
+/* A TYPED hand prompt ("Select an Upgrade…") that a hand card cannot answer: instead of
+   hiding it in the dim, flag it — pulsing red border + a periodic shake, so it is obvious
+   this is NOT the card to drop. */
+@keyframes pick-reject-shake {
+  0%, 16%, 100% { transform: translateX(0) rotate(0deg); }
+  2%  { transform: translateX(-4px) rotate(-3deg); }
+  4%  { transform: translateX(4px) rotate(3deg); }
+  6%  { transform: translateX(-3px) rotate(-2deg); }
+  8%  { transform: translateX(3px) rotate(2deg); }
+  10% { transform: translateX(-2px) rotate(-1deg); }
+  12% { transform: translateX(2px) rotate(1deg); }
+  14% { transform: translateX(-1px) rotate(0deg); }
+}
+@keyframes pick-reject-border {
+  0%, 100% { opacity: 0.55; box-shadow: 0 0 6px rgba(255,45,45,0.35); }
+  50%      { opacity: 1;    box-shadow: 0 0 16px rgba(255,45,45,0.8); }
+}
+.hand-pick-reject { animation: pick-reject-shake 2.6s ease-in-out infinite; }
+.hand-pick-reject::after {
+  content: ''; position: absolute; inset: -3px; border-radius: 13px; pointer-events: none;
+  border: 2px solid rgba(255,60,60,0.9);
+  animation: pick-reject-border 1.3s ease-in-out infinite;
+}
 
 /* ─── Neigh chain: while a Neigh against the pending card is itself up for votes, the
      "✨ Activating" chip stays on the player's board but goes RED and is bound in chains;
