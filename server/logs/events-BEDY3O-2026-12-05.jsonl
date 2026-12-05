@@ -1,0 +1,152 @@
+{"roomId":"BEDY3O","seq":1,"t":1796455036546,"cat":"sys","kind":"player_join","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","name":"SD","isBot":false}
+{"roomId":"BEDY3O","seq":2,"t":1796455036547,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:error","d":"Not in a game"}
+{"roomId":"BEDY3O","seq":3,"t":1796455036547,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:joined"}
+{"roomId":"BEDY3O","seq":4,"t":1796455036547,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:add_bot"}
+{"roomId":"BEDY3O","seq":5,"t":1796455036547,"cat":"sys","kind":"player_join","pid":"bot_fe9hh76e","name":"Bot","isBot":true,"botDifficulty":"medium"}
+{"roomId":"BEDY3O","seq":6,"t":1796455038792,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:update_settings"}
+{"roomId":"BEDY3O","seq":7,"t":1796455040079,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:update_settings"}
+{"roomId":"BEDY3O","seq":8,"t":1796455040575,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:update_settings"}
+{"roomId":"BEDY3O","seq":9,"t":1796455042935,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:update_settings"}
+{"roomId":"BEDY3O","seq":10,"t":1796455043448,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:start_game"}
+{"roomId":"BEDY3O","seq":11,"t":1796455043460,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:loading_started"}
+{"roomId":"BEDY3O","seq":12,"t":1796455043480,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:art_progress","d":"4"}
+{"roomId":"BEDY3O","seq":13,"t":1796455043482,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:art_progress"}
+{"roomId":"BEDY3O","seq":14,"t":1796455043802,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:art_progress","d":"24"}
+{"roomId":"BEDY3O","seq":15,"t":1796455043804,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:art_progress"}
+{"roomId":"BEDY3O","seq":16,"t":1796455044141,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:art_progress","d":"34"}
+{"roomId":"BEDY3O","seq":17,"t":1796455044147,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:art_progress"}
+{"roomId":"BEDY3O","seq":18,"t":1796455044468,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:art_progress","d":"44"}
+{"roomId":"BEDY3O","seq":19,"t":1796455044471,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:art_progress"}
+{"roomId":"BEDY3O","seq":20,"t":1796455044759,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:art_progress","d":"54"}
+{"roomId":"BEDY3O","seq":21,"t":1796455044761,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:art_progress"}
+{"roomId":"BEDY3O","seq":22,"t":1796455045032,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:art_progress","d":"64"}
+{"roomId":"BEDY3O","seq":23,"t":1796455045033,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:art_progress"}
+{"roomId":"BEDY3O","seq":24,"t":1796455045244,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:art_progress","d":"74"}
+{"roomId":"BEDY3O","seq":25,"t":1796455045247,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:art_progress"}
+{"roomId":"BEDY3O","seq":26,"t":1796455045564,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:art_progress","d":"84"}
+{"roomId":"BEDY3O","seq":27,"t":1796455045566,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:art_progress"}
+{"roomId":"BEDY3O","seq":28,"t":1796455045821,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:art_progress","d":"94"}
+{"roomId":"BEDY3O","seq":29,"t":1796455045822,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:art_progress"}
+{"roomId":"BEDY3O","seq":30,"t":1796455046010,"cat":"sys","kind":"game_start","baseDecks":["nsfw_base"],"expansions":["nsfw"],"deckSize":153,"nurserySize":17,"order":["bot_fe9hh76e","d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6"],"engineBuild":"2026-12-04T22:52"}
+{"roomId":"BEDY3O","seq":31,"t":1796455046012,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_fe9hh76e","phase":"action","deckBefore":152,"error":null,"gameOver":false}
+{"roomId":"BEDY3O","seq":32,"t":1796455046016,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:game_started"}
+{"roomId":"BEDY3O","seq":33,"t":1796455047560,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_fe9hh76e","cardId":"b100066","cardName":"Baby Trap","ask":["d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6"],"askNames":["SD"]}
+{"roomId":"BEDY3O","seq":34,"t":1796455047560,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_fe9hh76e","cardId":"b100066","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"BEDY3O","seq":35,"t":1796455047576,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"BEDY3O","seq":36,"t":1796455050967,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:pass_neigh"}
+{"roomId":"BEDY3O","seq":37,"t":1796455050967,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_fe9hh76e","result":"played_untouched","cardName":"Baby Trap"}
+{"roomId":"BEDY3O","seq":38,"t":1796455050969,"cat":"prompt","kind":"prompt","name":"Bot","pid":"bot_fe9hh76e","effType":"steal_baby","sourceCard":"Baby Trap","queued":false}
+{"roomId":"BEDY3O","seq":39,"t":1796455050970,"cat":"neigh","kind":"pass_neigh","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","error":null}
+{"roomId":"BEDY3O","seq":40,"t":1796455050982,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"BEDY3O","seq":41,"t":1796455051862,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_fe9hh76e","effect":"steal_baby","effectOwner":"bot_fe9hh76e","optional":false,"selected":[],"skipped":false,"targetPlayerId":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","targetCardId":"b100007","extraKeys":[]}
+{"roomId":"BEDY3O","seq":42,"t":1796455051868,"cat":"effect","kind":"steal","byPid":"bot_fe9hh76e","fromPid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardId":"b100007"}
+{"roomId":"BEDY3O","seq":43,"t":1796455051874,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"BEDY3O","seq":44,"t":1796455052223,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"ui","d":"zoom:Stoner Unicorn"}
+{"roomId":"BEDY3O","seq":45,"t":1796455052375,"cat":"sys","kind":"turn","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","phase":"beginning"}
+{"roomId":"BEDY3O","seq":46,"t":1796455052381,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"BEDY3O","seq":47,"t":1796455052625,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchArrow"}
+{"roomId":"BEDY3O","seq":48,"t":1796455053098,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFlight"}
+{"roomId":"BEDY3O","seq":49,"t":1796455055991,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:draw_card"}
+{"roomId":"BEDY3O","seq":50,"t":1796455055991,"cat":"action","kind":"draw_card","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","phase":"action","deckBefore":151,"error":null,"gameOver":false}
+{"roomId":"BEDY3O","seq":51,"t":1796455055999,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFlight"}
+{"roomId":"BEDY3O","seq":52,"t":1796455056823,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:play_card","d":"b100052"}
+{"roomId":"BEDY3O","seq":53,"t":1796455056823,"cat":"neigh","kind":"neigh_open","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardId":"b100052","cardName":"Peeping Narwhal","ask":["bot_fe9hh76e"],"askNames":["Bot"]}
+{"roomId":"BEDY3O","seq":54,"t":1796455056823,"cat":"action","kind":"play_card","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardId":"b100052","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"BEDY3O","seq":55,"t":1796455056824,"cat":"neigh","kind":"play_neigh","name":"Bot","pid":"bot_fe9hh76e","cardId":"b100103","error":null,"gameOver":false}
+{"roomId":"BEDY3O","seq":56,"t":1796455056841,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"BEDY3O","seq":57,"t":1796455057427,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchArrow"}
+{"roomId":"BEDY3O","seq":58,"t":1796455057895,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"triggerShake"}
+{"roomId":"BEDY3O","seq":59,"t":1796455076287,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:play_neigh","d":"e10753"}
+{"roomId":"BEDY3O","seq":60,"t":1796455076287,"cat":"neigh","kind":"neigh_super_open","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardName":"Neigh, Bitch!","neighedName":"The Safeword is Neigh","chain":2}
+{"roomId":"BEDY3O","seq":61,"t":1796455076287,"cat":"neigh","kind":"play_neigh","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardId":"e10753","error":null,"gameOver":false}
+{"roomId":"BEDY3O","seq":62,"t":1796455076287,"cat":"neigh","kind":"neigh_close","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","result":"resolved","chainLen":2}
+{"roomId":"BEDY3O","seq":63,"t":1796455076287,"cat":"prompt","kind":"prompt","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","effType":"look_and_take","sourceCard":"Peeping Narwhal","queued":false}
+{"roomId":"BEDY3O","seq":64,"t":1796455076307,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFlight"}
+{"roomId":"BEDY3O","seq":65,"t":1796455076609,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"BEDY3O","seq":66,"t":1796455076939,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchArrow"}
+{"roomId":"BEDY3O","seq":67,"t":1796455077350,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"triggerShake"}
+{"roomId":"BEDY3O","seq":68,"t":1796455089775,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:resolve_effect"}
+{"roomId":"BEDY3O","seq":69,"t":1796455089775,"cat":"effect","kind":"resolve_effect","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","effect":"look_and_take","effectOwner":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","optional":false,"selected":["b100074"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"BEDY3O","seq":70,"t":1796455090290,"cat":"sys","kind":"turn","name":"Bot","pid":"bot_fe9hh76e","phase":"beginning"}
+{"roomId":"BEDY3O","seq":71,"t":1796455090291,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_fe9hh76e","phase":"action","deckBefore":150,"error":null,"gameOver":false}
+{"roomId":"BEDY3O","seq":72,"t":1796455090294,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"BEDY3O","seq":73,"t":1796455091979,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_fe9hh76e","cardId":"b100107","cardName":"Blow Up Unicorn","ask":[],"askNames":[]}
+{"roomId":"BEDY3O","seq":74,"t":1796455091979,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_fe9hh76e","cardId":"b100107","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"BEDY3O","seq":75,"t":1796455091979,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_fe9hh76e","result":"played_untouched","cardName":"Blow Up Unicorn"}
+{"roomId":"BEDY3O","seq":76,"t":1796455091987,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"BEDY3O","seq":77,"t":1796455092480,"cat":"sys","kind":"turn","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","phase":"beginning"}
+{"roomId":"BEDY3O","seq":78,"t":1796455092484,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"BEDY3O","seq":79,"t":1796455093583,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:draw_card"}
+{"roomId":"BEDY3O","seq":80,"t":1796455093584,"cat":"action","kind":"draw_card","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","phase":"action","deckBefore":149,"error":null,"gameOver":false}
+{"roomId":"BEDY3O","seq":81,"t":1796455093600,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFlight"}
+{"roomId":"BEDY3O","seq":82,"t":1796455104023,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:play_card","d":"e10738"}
+{"roomId":"BEDY3O","seq":83,"t":1796455104023,"cat":"action","kind":"play_card","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardId":"e10738","targetPlayerId":null,"targetCardId":null,"error":"The Bitchiest Unicorn can only be played if you have a Basic Unicorn card in your Stable","neighWindow":false,"pendingEffect":false,"gameOver":false}
+{"roomId":"BEDY3O","seq":84,"t":1796455104023,"cat":"block","kind":"action_error","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","action":"play_card","error":"The Bitchiest Unicorn can only be played if you have a Basic Unicorn card in your Stable"}
+{"roomId":"BEDY3O","seq":85,"t":1796455104023,"cat":"net","kind":"notify","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","note":"error","text":"The Bitchiest Unicorn can only be played if you have a Basic Unicorn card in your Stable"}
+{"roomId":"BEDY3O","seq":86,"t":1796455104028,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:error","d":"The Bitchiest Unicorn can only be played if you have a Basic Unicorn card in you"}
+{"roomId":"BEDY3O","seq":87,"t":1796455117592,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:play_card","d":"e10738"}
+{"roomId":"BEDY3O","seq":88,"t":1796455117592,"cat":"action","kind":"play_card","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardId":"e10738","targetPlayerId":null,"targetCardId":null,"error":"The Bitchiest Unicorn can only be played if you have a Basic Unicorn card in your Stable","neighWindow":false,"pendingEffect":false,"gameOver":false}
+{"roomId":"BEDY3O","seq":89,"t":1796455117592,"cat":"block","kind":"action_error","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","action":"play_card","error":"The Bitchiest Unicorn can only be played if you have a Basic Unicorn card in your Stable"}
+{"roomId":"BEDY3O","seq":90,"t":1796455117592,"cat":"net","kind":"notify","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","note":"error","text":"The Bitchiest Unicorn can only be played if you have a Basic Unicorn card in your Stable"}
+{"roomId":"BEDY3O","seq":91,"t":1796455117597,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"recv:error","d":"The Bitchiest Unicorn can only be played if you have a Basic Unicorn card in you"}
+{"roomId":"BEDY3O","seq":92,"t":1796455127039,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"ui","d":"zoom:Horse With A Dildo"}
+{"roomId":"BEDY3O","seq":93,"t":1796455129271,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:play_card","d":"e10725"}
+{"roomId":"BEDY3O","seq":94,"t":1796455129271,"cat":"neigh","kind":"neigh_open","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardId":"e10725","cardName":"Horse With A Dildo","ask":[],"askNames":[]}
+{"roomId":"BEDY3O","seq":95,"t":1796455129271,"cat":"action","kind":"play_card","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardId":"e10725","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"BEDY3O","seq":96,"t":1796455129271,"cat":"neigh","kind":"neigh_close","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","result":"played_untouched","cardName":"Horse With A Dildo"}
+{"roomId":"BEDY3O","seq":97,"t":1796455129282,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"BEDY3O","seq":98,"t":1796455129777,"cat":"sys","kind":"turn","name":"Bot","pid":"bot_fe9hh76e","phase":"beginning"}
+{"roomId":"BEDY3O","seq":99,"t":1796455129778,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_fe9hh76e","phase":"action","deckBefore":148,"error":null,"gameOver":false}
+{"roomId":"BEDY3O","seq":100,"t":1796455129786,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFlight"}
+{"roomId":"BEDY3O","seq":101,"t":1796455131795,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_fe9hh76e","cardId":"b100053","cardName":"Polyamorous Unicorn","ask":[],"askNames":[]}
+{"roomId":"BEDY3O","seq":102,"t":1796455131796,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_fe9hh76e","cardId":"b100053","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"BEDY3O","seq":103,"t":1796455131796,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_fe9hh76e","result":"played_untouched","cardName":"Polyamorous Unicorn"}
+{"roomId":"BEDY3O","seq":104,"t":1796455131814,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"BEDY3O","seq":105,"t":1796455132300,"cat":"sys","kind":"turn","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","phase":"beginning"}
+{"roomId":"BEDY3O","seq":106,"t":1796455132304,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"BEDY3O","seq":107,"t":1796455134111,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:draw_card"}
+{"roomId":"BEDY3O","seq":108,"t":1796455134111,"cat":"action","kind":"draw_card","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","phase":"action","deckBefore":147,"error":null,"gameOver":false}
+{"roomId":"BEDY3O","seq":109,"t":1796455134118,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFlight"}
+{"roomId":"BEDY3O","seq":110,"t":1796455135223,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:play_card","d":"e10738"}
+{"roomId":"BEDY3O","seq":111,"t":1796455135223,"cat":"neigh","kind":"neigh_open","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardId":"e10738","cardName":"The Bitchiest Unicorn","ask":[],"askNames":[]}
+{"roomId":"BEDY3O","seq":112,"t":1796455135224,"cat":"action","kind":"play_card","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardId":"e10738","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"BEDY3O","seq":113,"t":1796455135224,"cat":"neigh","kind":"neigh_close","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","result":"played_untouched","cardName":"The Bitchiest Unicorn"}
+{"roomId":"BEDY3O","seq":114,"t":1796455135232,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"BEDY3O","seq":115,"t":1796455135726,"cat":"sys","kind":"turn","name":"Bot","pid":"bot_fe9hh76e","phase":"beginning"}
+{"roomId":"BEDY3O","seq":116,"t":1796455135726,"cat":"prompt","kind":"prompt","name":"Bot","pid":"bot_fe9hh76e","effType":"beginning_optional_choices","queued":false}
+{"roomId":"BEDY3O","seq":117,"t":1796455135729,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_fe9hh76e","effect":"beginning_optional_choices","effectOwner":"bot_fe9hh76e","optional":false,"selected":["b100053"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"BEDY3O","seq":118,"t":1796455135730,"cat":"prompt","kind":"prompt","name":"Bot","pid":"bot_fe9hh76e","effType":"move_self_steal_unicorn","sourceCard":"Polyamorous Unicorn","queued":true}
+{"roomId":"BEDY3O","seq":119,"t":1796455135735,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"BEDY3O","seq":120,"t":1796455138160,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_fe9hh76e","effect":"move_self_steal_unicorn","effectOwner":"bot_fe9hh76e","optional":false,"selected":[],"skipped":false,"targetPlayerId":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","targetCardId":"b100052","extraKeys":[]}
+{"roomId":"BEDY3O","seq":121,"t":1796455138162,"cat":"effect","kind":"enter_stable","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardId":"b100053","cardName":"Polyamorous Unicorn","cardType":"magical_unicorn","fromPlayer":null}
+{"roomId":"BEDY3O","seq":122,"t":1796455138162,"cat":"prompt","kind":"prompt","name":"Bot","pid":"bot_fe9hh76e","effType":"look_and_take","sourceCard":"Peeping Narwhal","queued":true}
+{"roomId":"BEDY3O","seq":123,"t":1796455138162,"cat":"effect","kind":"steal","byPid":"bot_fe9hh76e","fromPid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardId":"b100052"}
+{"roomId":"BEDY3O","seq":124,"t":1796455138180,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"BEDY3O","seq":125,"t":1796455138643,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"burstParticles"}
+{"roomId":"BEDY3O","seq":126,"t":1796455138922,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchArrow"}
+{"roomId":"BEDY3O","seq":127,"t":1796455139410,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFlight"}
+{"roomId":"BEDY3O","seq":128,"t":1796455140297,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_fe9hh76e","effect":"look_and_take","effectOwner":"bot_fe9hh76e","optional":false,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"BEDY3O","seq":129,"t":1796455140810,"cat":"sys","kind":"turn","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","phase":"beginning"}
+{"roomId":"BEDY3O","seq":130,"t":1796455140810,"cat":"prompt","kind":"prompt","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","effType":"beginning_optional_choices","queued":false}
+{"roomId":"BEDY3O","seq":131,"t":1796455140819,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"BEDY3O","seq":132,"t":1796455162423,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:resolve_effect"}
+{"roomId":"BEDY3O","seq":133,"t":1796455162424,"cat":"effect","kind":"resolve_effect","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","effect":"beginning_optional_choices","effectOwner":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","optional":false,"selected":["e10738"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"BEDY3O","seq":134,"t":1796455162424,"cat":"prompt","kind":"prompt","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","effType":"force_opponent_discard","sourceCard":"The Bitchiest Unicorn","queued":true}
+{"roomId":"BEDY3O","seq":135,"t":1796455162435,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"BEDY3O","seq":136,"t":1796455167687,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:resolve_effect"}
+{"roomId":"BEDY3O","seq":137,"t":1796455167688,"cat":"effect","kind":"resolve_effect","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","effect":"force_opponent_discard","effectOwner":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","optional":false,"selected":[],"skipped":false,"targetPlayerId":"bot_fe9hh76e","targetCardId":null,"extraKeys":[]}
+{"roomId":"BEDY3O","seq":138,"t":1796455167688,"cat":"prompt","kind":"prompt","name":"Bot","pid":"bot_fe9hh76e","effType":"discard_choice","sourceCard":"The Bitchiest Unicorn","queued":true}
+{"roomId":"BEDY3O","seq":139,"t":1796455167689,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_fe9hh76e","effect":"discard_choice","effectOwner":"bot_fe9hh76e","optional":false,"selected":["e10764"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"BEDY3O","seq":140,"t":1796455167701,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchShatter"}
+{"roomId":"BEDY3O","seq":141,"t":1796455168184,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"triggerShake"}
+{"roomId":"BEDY3O","seq":142,"t":1796455171127,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:draw_card"}
+{"roomId":"BEDY3O","seq":143,"t":1796455171128,"cat":"action","kind":"draw_card","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","phase":"action","deckBefore":146,"error":null,"gameOver":false}
+{"roomId":"BEDY3O","seq":144,"t":1796455171134,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFlight"}
+{"roomId":"BEDY3O","seq":145,"t":1796455173968,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"send:play_card","d":"e10749"}
+{"roomId":"BEDY3O","seq":146,"t":1796455173968,"cat":"neigh","kind":"neigh_open","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardId":"e10749","cardName":"Rainbow Shitstorm","ask":[],"askNames":[]}
+{"roomId":"BEDY3O","seq":147,"t":1796455173968,"cat":"action","kind":"play_card","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","cardId":"e10749","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"BEDY3O","seq":148,"t":1796455173968,"cat":"neigh","kind":"neigh_close","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","result":"played_untouched","cardName":"Rainbow Shitstorm"}
+{"roomId":"BEDY3O","seq":149,"t":1796455173968,"cat":"prompt","kind":"prompt","name":"Bot","pid":"bot_fe9hh76e","effType":"sacrifice_any","sourceCard":"Rainbow Shitstorm","queued":false}
+{"roomId":"BEDY3O","seq":150,"t":1796455173968,"cat":"prompt","kind":"prompt","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","effType":"sacrifice_any","sourceCard":"Rainbow Shitstorm","queued":true}
+{"roomId":"BEDY3O","seq":151,"t":1796455173970,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_fe9hh76e","effect":"sacrifice_any","effectOwner":"bot_fe9hh76e","optional":false,"selected":["b100107"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"BEDY3O","seq":152,"t":1796455173971,"cat":"effect","kind":"sacrifice","byPid":"bot_fe9hh76e","cardId":"b100107","redirected":false}
