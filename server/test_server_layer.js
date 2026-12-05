@@ -14,6 +14,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'uu-srv-'));
 process.env.SAVE_FILE = path.join(tmp, 'snap.json');          // never touch the real snapshot
 process.env.ART_DIR   = path.join(tmp, 'art');
+process.env.REPORTS_DIR = path.join(tmp, 'reports');        // R30 report store stays in tmp
 fs.mkdirSync(process.env.ART_DIR);
 fs.writeFileSync(path.join(process.env.ART_DIR, 'Unicorn Net.png'), Buffer.from('89504e470d0a1a0a', 'hex'));
 fs.writeFileSync(path.join(process.env.ART_DIR, '.secret.png'), 'nope');
@@ -224,6 +225,72 @@ const inStable = (g, c, id) => g.players[c.id].stable.some(x => x.id === id);
     const raw = await new Promise(res => { const http = require('http'); const u = new URL(base);
       http.get({ host:u.hostname, port:u.port, path:'/art/../index.js' }, r => { let d = ''; r.on('data', c => d += c); r.on('end', () => res(d)); }); });
     check('raw ../ traversal is blocked too', !raw.includes('wss.on('), raw.slice(0, 60));
+  }
+
+  console.log('\n── Global match log + bug reports (R30) ──');
+  {
+    const { roomId, a, b, g } = await newTable();
+    const rep = require('./reports');
+    g.players[b.id].stable.push({ id:'qb', type:'magical_unicorn', name:'Queen Bee', emoji:'👑', effect:{ trigger:'passive', type:'block_basic_to_others' }, description:'', expansion:null });
+    g.players[a.id].hand = [{ id:'bu1', type:'basic_unicorn', name:'BU', emoji:'🦄', effect:null, description:'', expansion:null }];
+    a.send({ type:'play_card', cardId:'bu1' });
+    await a.waitFor(() => a.errors.length);
+    a.send({ type:'ui_event', ev:'send:play_card', d:'bu1' });
+    await a.waitFor(() => g.events.some(e => e.kind === 'ui_event'));
+    const of = k => g.events.filter(e => e.kind === k);
+    // The play itself opens a Neigh window (error:null, neighWindow:true); the
+    // Queen Bee refusal lands one step later, when the auto-settled card tries
+    // to ENTER the Stable — both halves must be in the trail.
+    check('play attempt logged cat=action (window opened)', of('play_card').some(e => e.cat === 'action' && e.neighWindow === true), JSON.stringify(of('play_card').slice(-1)));
+    check('the later blocked entry logged cat=block', of('action_error').some(e => e.cat === 'block' && /Queen Bee/.test(e.error || '')), JSON.stringify(of('action_error').slice(-1)));
+    check('the toast the player received is logged too (cat=net notify)', of('notify').some(e => e.cat === 'net' && /Queen Bee/.test(e.text || '')), JSON.stringify(of('notify').slice(-1)));
+    check('client UI events fold into the same trail, tagged per user', of('ui_event').some(e => e.cat === 'ui' && e.pid === a.id && e.name === 'Ann'), JSON.stringify(of('ui_event').slice(-1)));
+    check('lifecycle events carry cat=sys', of('player_join').every(e => e.cat === 'sys') && of('player_join').length >= 2);
+    // bug report from Bob — carries cards, tags, text, the client trail AND the match log
+    b.send({ type:'bug_report', cards:[{ id:'qb', name:'Queen Bee', owner:'Bob' }], tags:['Không hoạt động'], desc:'queen bee not blocking on phones', clientEvents:[{ t:Date.now(), name:'ui', d:'zoom:Queen Bee' }] });
+    await b.waitFor(() => b.msgs.some(m => m.type === 'bug_report_saved'));
+    const saved = b.msgs.find(m => m.type === 'bug_report_saved');
+    check('bug_report_saved returns a ROOM-timestamp code', saved && saved.code.startsWith(roomId + '-'), saved && saved.code);
+    const r0 = saved && rep.getReport(saved.code);
+    check('report stores cards + tags + description', r0 && r0.cards[0].name === 'Queen Bee' && r0.tags[0] === 'Không hoạt động' && /not blocking/.test(r0.desc));
+    check('report snapshots the match log incl. the blocked entry', r0 && r0.events.some(e => e.kind === 'action_error' && /Queen Bee/.test(e.error || '')));
+    check('report carries the client trail + reporter + room meta', r0 && r0.clientEvents.length === 1 && r0.reporter.name === 'Bob' && r0.meta.phase === 'action');
+    // dev sees everything; players see nothing
+    const d = await new Client('Dev').connect();
+    d.send({ type:'dev_auth', user:'admin', pass:'admin' });
+    await d.waitFor(() => d.msgs.some(m => m.type === 'dev_ready' && m.ok));
+    d.send({ type:'reports_list' }); // d never joined a room — dev report access works from the menu
+    await d.waitFor(() => d.msgs.some(m => m.type === 'reports_list'));
+    const rl = d.msgs.filter(m => m.type === 'reports_list').pop();
+    check('dev lists reports + open badge WITHOUT being in a room', rl && rl.reports.some(x => x.code === saved.code) && rl.open >= 1);
+    a.send({ type:'reports_list' });
+    await a.waitFor(() => a.errors.includes('Dev access required'));
+    check('report store is dev-only for players', a.errors.includes('Dev access required'));
+    d.send({ type:'reports_get', code: saved.code });
+    await d.waitFor(() => d.msgs.some(m => m.type === 'reports_get' && m.report));
+    const rg = d.msgs.filter(m => m.type === 'reports_get').pop();
+    check('dev opens one report with its full log', rg && rg.report.code === saved.code && rg.report.events.length > 0);
+    d.send({ type:'reports_resolve', code: saved.code, resolved: true });
+    await d.waitFor(() => d.msgs.some(m => m.type === 'reports_resolve_done' && m.code === saved.code));
+    const rd = d.msgs.filter(m => m.type === 'reports_resolve_done').pop();
+    check('marking handled decreases the open badge', rd.resolved === true && rd.open === rl.open - 1, JSON.stringify(rd));
+    // throttle: a second report seconds later is refused
+    b.send({ type:'bug_report', cards:[], tags:[], desc:'again' });
+    await b.waitFor(() => b.errors.some(e => /Slow down/.test(e)));
+    check('rapid repeat reports are throttled', b.errors.some(e => /Slow down/.test(e)));
+    // R32: once a dev unlocks the ROOM, member sockets can refresh reports even without
+    // their own dev flag — covers a silent reconnect that loses the per-socket isDev.
+    d.send({ type:'join_spectator', room: roomId });
+    await d.waitFor(() => d.msgs.some(m => m.type === 'joined_spectator'));
+    const nBefore = a.msgs.filter(m => m.type === 'reports_list').length;
+    a.send({ type:'reports_list' });
+    await a.waitFor(() => a.msgs.filter(m => m.type === 'reports_list').length > nBefore);
+    const rl2 = a.msgs.filter(m => m.type === 'reports_list').pop();
+    check('room-level dev unlock renews report access for member sockets', rl2 && rl2.reports.some(x => x.code === saved.code), JSON.stringify(rl2 && rl2.reports && rl2.reports.length));
+    a.send({ type:'dev_events' });
+    await a.waitFor(() => a.msgs.some(m => m.type === 'dev_events'));
+    check('…and the event trail fetch too', a.msgs.some(m => m.type === 'dev_events'));
+    a.ws.close(); b.ws.close(); d.ws.close();
   }
 
   console.log(`\n── Results: ${passed} passed, ${failed} failed ──`);

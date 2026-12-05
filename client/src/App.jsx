@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import { AnimSettingsStore, AnimSettingsModal, useAnimSettings, isAnimEnabled } from './animations/AnimSettings';
 import { AnimationOverlay } from './animations/AnimationOverlay';
+export { shatterBox } from './animations/AnimationOverlay'; // re-exported for the DOM test harness
 import { AudioSettingsStore, SoundEngine } from './audio/SoundEngine';
 
 const API_BASE = (import.meta.env?.VITE_SERVER_URL || 'http://localhost:3001').replace(/\/$/, '');
@@ -286,6 +287,39 @@ const DevStore = {
   actions() { return this._actions; },
 };
 
+// ─── Global UI interaction log (R30 standard) ────────────────────────────────
+// Mirrors the server-side match log with the CLIENT's side of the story: every
+// message the user triggers (button presses, confirmations, drags) and every
+// notification the server pushes to them, plus local UI/animation moments.
+// Relayed to the server as ui_event messages (folded into the same trail) and
+// kept in a local ring that the 🐛 bug-report form attaches.
+const UiRlog = {
+  buf: [],
+  sender: null,
+  _last: {},
+  setSender(fn) { this.sender = fn; },
+  ev(name, d) {
+    const t = Date.now();
+    if (this._last[name] && t - this._last[name] < 200) return; // debounce identical bursts
+    this._last[name] = t;
+    const detail = d == null ? undefined : String(d).slice(0, 160);
+    this.buf.push({ t, name, ...(detail != null ? { d: detail } : {}) });
+    if (this.buf.length > 600) this.buf.shift();
+    try { this.sender?.({ type: 'ui_event', ev: name, d: detail }); } catch { /* never break play */ }
+  },
+  logSend(msg) {
+    if (!msg || msg.type === 'ui_event') return;
+    const hint = msg.cardId || msg.action || msg.pct || msg.error || '';
+    this.ev('send:' + msg.type, hint ? String(hint) : undefined);
+  },
+  logRecv(msg) {
+    if (!msg || msg.type === 'state_update' || msg.type === 'ui_event') return;
+    const hint = msg.error || msg.winner || msg.code || '';
+    this.ev('recv:' + msg.type, hint ? String(hint).slice(0, 80) : undefined);
+  },
+  snapshot() { return this.buf.slice(-400); },
+};
+
 // ─── WebSocket hook ───────────────────────────────────────────────────────────
 // Key fix: handlers are stored in a ref so they always see current closure state.
 // The `on` function itself is stable (never changes), so useEffect([on]) only
@@ -301,6 +335,7 @@ function useGameSocket(serverUrl) {
   // Stable: sends a message if socket is open
   const send = useCallback((msg) => {
     try { DevStore.logSend(msg); } catch { /* dev logging must never break play */ }
+    try { UiRlog.logSend(msg); } catch { /* ditto */ }
     if (wsRef.current?.readyState === WebSocket.OPEN)
       wsRef.current.send(JSON.stringify(msg));
   }, []);
@@ -320,6 +355,7 @@ function useGameSocket(serverUrl) {
       ws.onmessage = (e) => {
         try {
           const msg = JSON.parse(e.data);
+          try { UiRlog.logRecv(msg); } catch { /* logging must never break play */ }
           // Always call the CURRENT handler (not a stale captured one)
           handlers.current[msg.type]?.(msg);
         } catch {}
@@ -386,7 +422,7 @@ function ZoomButton({ card, onZoom, small }) {
   return (
     <div
       className="zoom-btn"
-      onClick={e => { e.stopPropagation(); onZoom && onZoom(card); }}
+      onClick={e => { e.stopPropagation(); UiRlog.ev('ui', 'zoom:' + (card?.name || card?.id || '')); onZoom && onZoom(card); }}
       title="View card detail"
       style={{
         position: 'absolute', bottom: 1, right: 1, zIndex: 10,
@@ -1343,10 +1379,12 @@ function DevSetupPanel({ onCreate, busy }) {
   );
 }
 
-function DevConsole({ send, state, devEvents }) {
+function DevConsole({ send, state, devEvents, reports, reportsOpen, reportDetail, onCloseDetail }) {
   const [open, setOpen]           = useState(false);
+  const [tab, setTab]             = useState('events'); // 'events' | 'reports'
   const [filter, setFilter]       = useState('');
   const [autoScroll, setAutoScroll] = useState(true);
+  const [rCopied, setRCopied]     = useState(false);
   const bodyRef = useRef(null);
 
   // Merge the live server trail (bundled with every state_update once dev is
@@ -1379,6 +1417,42 @@ function DevConsole({ send, state, devEvents }) {
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
 
+  // Full plain-text dump of one report — header + complete match log + client
+  // trail — so the dev can paste it straight into a chat or save it as a file.
+  const reportText = (d) => {
+    const L = [];
+    L.push(`Unicorn card game — bug report ${d.code}`);
+    L.push(`time: ${new Date(d.ts).toLocaleString()}`);
+    L.push(`reporter: ${d.reporter?.name || '?'} · room ${d.roomId}`);
+    if (d.cards?.length) L.push(`cards: ${d.cards.map(c => c.name || c.id).join(', ')}`);
+    if (d.tags?.length) L.push(`tags: ${d.tags.join(' · ')}`);
+    if (d.desc) L.push(`description: ${d.desc}`);
+    if (d.meta) L.push(`state: phase=${d.meta.phase} current=${d.meta.currentPlayer} pending=${d.meta.pendingEffect || '—'} pendingCard=${d.meta.pendingCard || '—'}${d.meta.neighWindow ? ' NEIGH-WINDOW' : ''}${d.meta.superNeighWindow ? ' SUPER' : ''}`);
+    for (const s of d.meta?.stables || []) L.push(`  ${s}`);
+    L.push('', `── match log (${(d.events || []).length}) ──`);
+    for (const e of d.events || []) { const { t, ...rest } = e; L.push(`${new Date(t).toISOString()} ${rest.cat || 'game'}:${rest.kind || ''} ${JSON.stringify(rest)}`); }
+    L.push('', `── client trail (${(d.clientEvents || []).length}) ──`);
+    for (const e of d.clientEvents || []) { const { t, ...rest } = e; L.push(`${new Date(t).toISOString()} ${e.name || ''} ${JSON.stringify(rest)}`); }
+    return L.join('\n');
+  };
+  const copyReport = () => {
+    const txt = reportText(reportDetail);
+    const done = () => { setRCopied(true); setTimeout(() => setRCopied(false), 1500); };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(done, () => { if (legacyCopy(txt)) done(); });
+    else if (legacyCopy(txt)) done();
+  };
+  const downloadReport = () => {
+    const blob = new Blob([reportText(reportDetail) + '\n'], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `uu-report-${reportDetail.code}.txt`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+
+  // Pull the report store whenever the Reports tab (or the console) opens.
+  useEffect(() => { if (open && tab === 'reports') send({ type:'reports_list' }); }, [open, tab]);
+
   const fmt = e => {
     const time = new Date(e.t).toLocaleTimeString();
     const { seq, t, src, kind, ...rest } = e;
@@ -1392,21 +1466,32 @@ function DevConsole({ send, state, devEvents }) {
       <button onClick={()=>setOpen(o=>!o)} title="Dev event console"
         style={{ position:'fixed', bottom:14, right:14, zIndex:1500, width:44, height:44, borderRadius:'50%',
           background:'rgba(255,154,60,0.22)', border:'2px solid rgba(255,154,60,0.7)', color:'#ff9a3c',
-          fontSize:20, cursor:'pointer', boxShadow:'0 2px 12px rgba(0,0,0,0.5)', lineHeight:1 }}>🐞</button>
+          fontSize:20, cursor:'pointer', boxShadow:'0 2px 12px rgba(0,0,0,0.5)', lineHeight:1, overflow:'visible' }}>
+        🐞
+        {!!reportsOpen && <span data-report-badge style={{ position:'absolute', top:-6, right:-8, minWidth:18, height:18, borderRadius:9,
+          background:'#ff3355', color:'#fff', fontSize:10, fontWeight:800, lineHeight:'18px', padding:'0 4px' }}>{reportsOpen}</span>}
+      </button>
       {open && (
         <div style={{ position:'fixed', top:0, right:0, bottom:0, width:'min(560px, 92vw)', zIndex:1501,
           background:'rgba(12,8,20,0.97)', borderLeft:'2px solid rgba(255,154,60,0.5)', display:'flex', flexDirection:'column',
           color:'#e8e0f5', fontFamily:'monospace', fontSize:11 }}>
           <div style={{ padding:'10px 12px', borderBottom:'1px solid rgba(255,255,255,0.12)', display:'flex', gap:6, alignItems:'center', flexWrap:'wrap' }}>
-            <span style={{ fontWeight:800, color:'#ff9a3c' }}>🐞 Dev events</span>
-            <span style={{ opacity:0.6 }}>({visible.length}/{merged.length})</span>
-            <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:11 }} onClick={()=>send({ type:'dev_events' })}>⟳ Fetch full</button>
-            <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:11 }} onClick={exportJsonl}>⬇ .jsonl</button>
-            <label style={{ display:'flex', alignItems:'center', gap:4, cursor:'pointer' }}>
-              <input type="checkbox" checked={autoScroll} onChange={e=>setAutoScroll(e.target.checked)} /> auto-scroll
-            </label>
+            <button className="btn" data-dev-tab="events" style={{ padding:'2px 8px', fontSize:11, background: tab==='events' ? 'rgba(255,154,60,0.3)' : 'transparent', color:'#ff9a3c', border:'1px solid rgba(255,154,60,0.5)' }} onClick={()=>setTab('events')}>📡 Events</button>
+            <button className="btn" data-dev-tab="reports" style={{ padding:'2px 8px', fontSize:11, background: tab==='reports' ? 'rgba(255,85,85,0.25)' : 'transparent', color:'#ff7a7a', border:'1px solid rgba(255,85,85,0.5)' }} onClick={()=>setTab('reports')}>
+              📋 Reports{reportsOpen ? ` (${reportsOpen})` : ''}
+            </button>
+            {tab === 'events' && (<>
+              <span style={{ opacity:0.6 }}>({visible.length}/{merged.length})</span>
+              <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:11 }} onClick={()=>send({ type:'dev_events' })}>⟳ Fetch full</button>
+              <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:11 }} onClick={exportJsonl}>⬇ .jsonl</button>
+              <label style={{ display:'flex', alignItems:'center', gap:4, cursor:'pointer' }}>
+                <input type="checkbox" checked={autoScroll} onChange={e=>setAutoScroll(e.target.checked)} /> auto-scroll
+              </label>
+            </>)}
+            {tab === 'reports' && <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:11 }} onClick={()=>send({ type:'reports_list' })}>⟳ Reload</button>}
             <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:12, marginLeft:'auto' }} onClick={()=>setOpen(false)}>✕</button>
           </div>
+          {tab === 'events' && (<>
           <div style={{ padding:'6px 12px', borderBottom:'1px solid rgba(255,255,255,0.08)' }}>
             <input placeholder={`filter… (${kinds.length} kinds)`} value={filter} onChange={e=>setFilter(e.target.value)}
               style={{ width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.15)',
@@ -1426,6 +1511,77 @@ function DevConsole({ send, state, devEvents }) {
             })}
             {!visible.length && <div style={{ padding:16, opacity:0.5, textAlign:'center' }}>No events yet{fl ? ' matching filter' : ''}.</div>}
           </div>
+          </>)}
+          {tab === 'reports' && (
+            <div style={{ flex:1, overflowY:'auto', padding:'4px 0' }}>
+              {reportDetail && (
+                <div data-report-detail style={{ border:'1px solid rgba(255,85,85,0.4)', margin:'6px 10px', borderRadius:8, padding:10 }}>
+                  <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6 }}>
+                    <b style={{ color:'#ff7a7a' }}>{reportDetail.code}</b>
+                    <span style={{ opacity:0.6 }}>{new Date(reportDetail.ts).toLocaleString()}</span>
+                    <button className="btn" data-report-copy style={{ marginLeft:'auto', padding:'2px 8px', fontSize:11, background:'rgba(255,154,60,0.2)', color:'#ff9a3c', border:'1px solid rgba(255,154,60,0.5)', cursor:'pointer' }}
+                      onClick={copyReport} title="Copy toàn bộ báo cáo + log để dán vào chat">{rCopied ? '✓ Đã copy' : '📋 Copy'}</button>
+                    <button className="btn" data-report-download style={{ padding:'2px 8px', fontSize:11, background:'rgba(79,184,255,0.18)', color:'#4fb8ff', border:'1px solid rgba(79,184,255,0.5)', cursor:'pointer' }}
+                      onClick={downloadReport} title="Tải báo cáo kèm log về máy">⬇ .txt</button>
+                    <button data-report-close style={{ background:'none', border:'none', color:'#ff9a3c', cursor:'pointer', fontSize:14 }}
+                      title="Đóng chi tiết" onClick={()=>{ if (onCloseDetail) onCloseDetail(); }}>✕</button>
+                  </div>
+                  <div style={{ opacity:0.8, marginBottom:4 }}>👤 {reportDetail.reporter?.name} · room {reportDetail.roomId}</div>
+                  {!!reportDetail.cards?.length && <div style={{ marginBottom:4 }}>🃏 {reportDetail.cards.map(c => c.name || c.id).join(', ')}</div>}
+                  {!!reportDetail.tags?.length && <div style={{ marginBottom:4 }}>🏷 {reportDetail.tags.join(' · ')}</div>}
+                  {reportDetail.desc && <div style={{ background:'rgba(255,255,255,0.06)', borderRadius:6, padding:'5px 8px', marginBottom:6, whiteSpace:'pre-wrap' }}>{reportDetail.desc}</div>}
+                  {reportDetail.meta && (
+                    <div style={{ opacity:0.65, marginBottom:6 }}>
+                      phase={reportDetail.meta.phase} · current={reportDetail.meta.currentPlayer} · pending={reportDetail.meta.pendingEffect || '—'} · pendingCard={reportDetail.meta.pendingCard || '—'}
+                      {reportDetail.meta.neighWindow ? ' · NEIGH WINDOW' : ''}{reportDetail.meta.superNeighWindow ? ' · SUPER' : ''}
+                      <div>{(reportDetail.meta.stables || []).join(' | ')}</div>
+                    </div>
+                  )}
+                  <div style={{ fontWeight:700, margin:'6px 0 2px' }}>Match log ({(reportDetail.events || []).length} events)</div>
+                  {(reportDetail.events || []).slice(-200).map((e, i) => {
+                    const { seq, t, cat, kind, ...rest } = e;
+                    let p = JSON.stringify(rest); if (p && p.length > 160) p = p.slice(0, 160) + '…';
+                    const cc = { block:'#ff5555', error:'#ff5555', neigh:'#ffe066', ui:'#4fb8ff', prompt:'#b44fff', net:'#ff9a3c', report:'#ff4fa3' }[cat] || '#4fffa0';
+                    return (
+                      <div key={i} style={{ display:'flex', gap:6, padding:'1px 4px', borderBottom:'1px solid rgba(255,255,255,0.04)' }}>
+                        <span style={{ opacity:0.45, flexShrink:0 }}>{new Date(t).toLocaleTimeString()}</span>
+                        <span style={{ color:cc, fontWeight:700, flexShrink:0, minWidth:84 }}>{cat}:{kind}</span>
+                        <span style={{ opacity:0.85, wordBreak:'break-all' }}>{p}</span>
+                      </div>
+                    );
+                  })}
+                  {!!reportDetail.clientEvents?.length && (<>
+                    <div style={{ fontWeight:700, margin:'6px 0 2px' }}>Client trail ({reportDetail.clientEvents.length})</div>
+                    {reportDetail.clientEvents.slice(-120).map((e, i) => (
+                      <div key={'c'+i} style={{ display:'flex', gap:6, padding:'1px 4px', borderBottom:'1px solid rgba(255,255,255,0.04)' }}>
+                        <span style={{ opacity:0.45, flexShrink:0 }}>{new Date(e.t).toLocaleTimeString()}</span>
+                        <span style={{ color:'#4fb8ff', fontWeight:700, flexShrink:0 }}>{e.name}</span>
+                        <span style={{ opacity:0.8 }}>{e.d || ''}</span>
+                      </div>
+                    ))}
+                  </>)}
+                </div>
+              )}
+              {(reports || []).map(r => (
+                <div key={r.code} data-report-row={r.code} style={{ display:'flex', gap:8, alignItems:'center', padding:'5px 12px', borderBottom:'1px solid rgba(255,255,255,0.07)', cursor:'pointer', background: reportDetail?.code === r.code ? 'rgba(255,85,85,0.12)' : undefined }}
+                  onClick={()=>send({ type:'reports_get', code: r.code })}>
+                  <input type="checkbox" checked={!!r.resolved} title={r.resolved ? 'Đã xử lý' : 'Chưa xử lý'}
+                    onClick={e=>e.stopPropagation()}
+                    onChange={e=>send({ type:'reports_resolve', code: r.code, resolved: e.target.checked })} />
+                  <span style={{ minWidth:78, opacity:0.55, flexShrink:0 }}>{new Date(r.ts).toLocaleString([], { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' })}</span>
+                  <span style={{ flexShrink:0, color: r.resolved ? '#4fffa0' : '#ff5555', fontWeight:800 }}>{r.resolved ? '✓' : '●'}</span>
+                  <span style={{ flex:1, minWidth:0 }}>
+                    <span style={{ color:'#ff9a3c' }}>{r.code}</span>
+                    <span> · {(r.cards || []).slice(0,3).join(', ')}{r.cards?.length > 3 ? '…' : ''}</span>
+                    {r.desc && <div style={{ opacity:0.6, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{r.desc}</div>}
+                  </span>
+                  <span style={{ opacity:0.5, flexShrink:0 }}>🗒{r.logLines} 💻{r.clientLines}</span>
+                </div>
+              ))}
+              {!reports && <div style={{ padding:16, opacity:0.5, textAlign:'center' }}>Loading reports…</div>}
+              {reports && !reports.length && <div style={{ padding:16, opacity:0.5, textAlign:'center' }}>No bug reports yet.</div>}
+            </div>
+          )}
         </div>
       )}
     </>
@@ -2522,7 +2678,121 @@ function GameOverScreen({ winner, players, winCondition, playerId, onBackToMenu 
 }
 
 // ─── Game Board ───────────────────────────────────────────────────────────────
-function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, justStarted, onIntroDone }) {
+// ─── 🐛 Bug report wizard (R30) ──────────────────────────────────────────────
+// Step 1 lists the cards that were played or are active right now (every Stable +
+// the pending effect / pending card / Neigh chain) for multi-select; step 2 is the
+// problem form (Vietnamese tag chips + free text). Submitting sends bug_report —
+// the server stores the report PLUS the whole match log + this client's UiRlog
+// trail under code ROOM-TIMESTAMP, viewable from the dev console.
+const BUG_TAGS = ['Không hoạt động', 'Gây treo hệ thống', 'Mất hình ảnh', 'Hiệu ứng sai luật', 'Bị chặn/Neigh nhầm', 'Không bị chặn/Neigh', 'Hoạt ảnh lỗi', 'Âm thanh lỗi', 'Text sai', 'Khác'];
+function BugReportModal({ state, send, savedCode, onClearCode, onClose, selfPid }) {
+  const [step, setStep]         = useState(1);
+  const [picked, setPicked]     = useState(() => new Set());
+  const [q, setQ]               = useState('');
+  const [tags, setTags]         = useState(() => new Set());
+  const [desc, setDesc]         = useState('');
+  const [sent, setSent]         = useState(false);
+  const rows = useMemo(() => {
+    const out = []; const seen = new Set();
+    const push = (c, owner, where) => {
+      if (!c || !c.name) return;
+      const idk = c.id || c.name;           // one row per card INSTANCE, wherever it sits
+      if (seen.has(idk)) return; seen.add(idk);
+      out.push({ key: `${owner}:${where}:${idk}`, id: idk, name: c.name, type: c.type || '', owner, where });
+    };
+    const players = state?.players || {};
+    const me = players[selfPid];
+    for (const pid of state?.playerOrder || Object.keys(players)) {
+      const p = players[pid]; if (!p) continue;
+      for (const c of p.stable || []) push(c, p.name, 'stable');
+    }
+    if (state?.pendingCard) push(state.pendingCard, players[state.pendingCardPlayerId]?.name || me?.name || '?', 'đang chờ');
+    const pe = state?.pendingEffect;
+    if (pe?.sourceCard) push(pe.sourceCard, 'hiệu ứng', 'đang kích hoạt');
+    else if (pe?.source) push({ id: String(pe.source).slice(0, 48), name: String(pe.source) }, 'hiệu ứng', 'đang kích hoạt');
+    // The card just played — it can be BLOCKED and bounced back to hand, which is
+    // exactly what needs reporting, so list it (and my whole hand) explicitly.
+    if (state?.lastPlayed) push(state.lastPlayed, me?.name || 'tôi', 'vừa đánh');
+    for (const c of me?.hand || []) push(c, me?.name || 'tôi', 'trên tay');
+    for (const c of (state?.discardPile || []).slice(0, 150)) push(c, 'Bộ bài bỏ', 'discard');
+    return out;
+  }, [state, selfPid]);
+  const fl = q.trim().toLowerCase();
+  const shown = fl ? rows.filter(r => (r.name + ' ' + r.owner + ' ' + r.type).toLowerCase().includes(fl)) : rows;
+  const toggle = (s, v) => { const n = new Set(s); n.has(v) ? n.delete(v) : n.add(v); return n; };
+  const chosen = rows.filter(r => picked.has(r.key));
+  const submit = () => {
+    send({
+      type: 'bug_report',
+      cards: chosen.map(r => ({ id: r.id, name: r.name, owner: r.owner })),
+      tags: [...tags], desc,
+      clientEvents: UiRlog.snapshot(),
+    });
+    setSent(true);
+  };
+  const card = { position:'fixed', inset:0, zIndex:1400, background:'rgba(8,4,16,0.85)', display:'flex', alignItems:'center', justifyContent:'center', padding:10 };
+  const panel = { width:'min(520px, 94vw)', maxHeight:'86vh', overflowY:'auto', background:'#171025', border:'2px solid rgba(255,85,85,0.55)', borderRadius:14, padding:14, color:'#e8e0f5' };
+  if (sent && savedCode) {
+    return (
+      <div style={card} data-report-done>
+        <div style={panel}>
+          <div style={{ fontSize:22, textAlign:'center' }}>✅ Đã gửi báo cáo</div>
+          <div style={{ textAlign:'center', margin:'10px 0', fontSize:13, opacity:0.85 }}>Log của trận đấu đã được lưu kèm báo cáo:</div>
+          <div data-report-code style={{ fontFamily:'monospace', fontSize:15, textAlign:'center', background:'rgba(255,255,255,0.08)', border:'1px dashed rgba(255,255,255,0.3)', borderRadius:8, padding:'8px 10px', wordBreak:'break-all' }}>{savedCode}</div>
+          <div style={{ display:'flex', gap:8, justifyContent:'center', marginTop:12 }}>
+            <button className="btn btn-secondary" onClick={() => legacyCopy(savedCode)}>⧉ Copy mã</button>
+            <button className="btn btn-primary" onClick={() => { onClearCode?.(); onClose(); }}>Đóng</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div style={card} data-report-modal onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div style={panel}>
+        <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:8 }}>
+          <span style={{ fontWeight:800, color:'#ff5555' }}>🐛 Báo lỗi lá bài {step === 1 ? '(1/2)' : '(2/2)'}</span>
+          <button className="btn btn-secondary" style={{ marginLeft:'auto', padding:'2px 8px' }} onClick={onClose}>✕</button>
+        </div>
+        {step === 1 ? (<>
+          <div style={{ fontSize:11, opacity:0.7, marginBottom:6 }}>Chọn lá bài bị lỗi (stable, trên tay, vừa đánh, bài bỏ…). Có thể bỏ trống nếu là lỗi chung của ván:</div>
+          <input data-report-search placeholder="🔍 Tìm lá bài…" value={q} onChange={e => setQ(e.target.value)}
+            style={{ width:'100%', boxSizing:'border-box', background:'rgba(255,255,255,0.07)', border:'1px solid rgba(255,255,255,0.2)', borderRadius:8, padding:'6px 8px', color:'#e8e0f5', fontSize:12, marginBottom:6 }} />
+          <div style={{ maxHeight:'44vh', overflowY:'auto', border:'1px solid rgba(255,255,255,0.12)', borderRadius:8 }}>
+            {!shown.length && <div style={{ padding:10, fontSize:12, opacity:0.6 }}>{rows.length ? 'Không có lá nào khớp từ khóa — bấm Tiếp để bỏ qua.' : 'Chưa có lá bài nào trong ván này.'}</div>}
+            {shown.map(r => (
+              <label key={r.key} data-report-card={r.key} style={{ display:'flex', gap:8, alignItems:'center', padding:'5px 8px', borderBottom:'1px solid rgba(255,255,255,0.06)', fontSize:12, cursor:'pointer' }}>
+                <input type="checkbox" checked={picked.has(r.key)} onChange={() => setPicked(s => toggle(s, r.key))} />
+                <span style={{ flex:1 }}>{r.name}</span>
+                <span style={{ opacity:0.55 }}>{r.owner}{r.where !== 'stable' ? ` · ${r.where}` : ''}</span>
+              </label>
+            ))}
+          </div>
+          <div style={{ display:'flex', gap:8, marginTop:10, justifyContent:'flex-end' }}>
+            <span style={{ fontSize:11, opacity:0.6, alignSelf:'center', marginRight:'auto' }}>{picked.size} đã chọn</span>
+            <button className="btn btn-primary" data-report-next onClick={() => setStep(2)}>Tiếp →</button>
+          </div>
+        </>) : (<>
+          <div style={{ fontSize:11, opacity:0.7, marginBottom:4 }}>{chosen.length ? chosen.map(c => c.name).join(', ') : 'Không chọn lá nào — báo lỗi chung của ván.'}</div>
+          <div style={{ display:'flex', flexWrap:'wrap', gap:5, margin:'6px 0 10px' }}>
+            {BUG_TAGS.map(t => (
+              <button key={t} data-report-tag={t} className={`btn ${tags.has(t) ? 'btn-primary' : 'btn-secondary'}`}
+                style={{ fontSize:11, padding:'3px 8px' }} onClick={() => setTags(s => toggle(s, t))}>{tags.has(t) ? '✓ ' : ''}{t}</button>
+            ))}
+          </div>
+          <textarea data-report-desc placeholder="Mô tả lỗi (xảy ra khi nào, bạn làm gì, lỗi ra sao)…" value={desc} onChange={e => setDesc(e.target.value)}
+            style={{ width:'100%', boxSizing:'border-box', minHeight:84, background:'rgba(255,255,255,0.07)', border:'1px solid rgba(255,255,255,0.2)', borderRadius:8, padding:'6px 8px', color:'#e8e0f5', fontSize:12, resize:'vertical' }} />
+          <div style={{ display:'flex', gap:8, marginTop:10 }}>
+            <button className="btn btn-secondary" onClick={() => setStep(1)}>← Quay lại</button>
+            <button className="btn btn-primary" data-report-submit style={{ marginLeft:'auto' }} onClick={submit}>📤 Gửi báo cáo + log</button>
+          </div>
+        </>)}
+      </div>
+    </div>
+  );
+}
+
+function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, justStarted, onIntroDone, reportCode, onClearCode }) {
   const [selCardId, setSelCardId]         = useState(null);
   const [multiSelIds, setMultiSelIds]     = useState([]);   // for multi-select effects
   const [chosenPlayerIds, setChosenPlayerIds] = useState([]); // for choose_players_draw_each
@@ -2575,12 +2845,15 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
   const mainScrollYRef = useRef(0);
   // Game log now lives in a toggleable overlay (📜 button in the toolbar) instead of under the stable
   const [showLog, setShowLog] = useState(false);
+  const [showBug, setShowBug] = useState(false);
   const { settings: animSettings } = useAnimSettings();
   const boardRef       = useRef(null);
   const animOverlayRef = useRef(null);
   const prevStateRef   = useRef(null);
   const cardRectsRef   = useRef({});
   const lastSpotlightIdRef = useRef(null);
+  const pickKeyRef = useRef(null);        // which pile-pick prompt the pile animation is serving
+  const pickLandedRef = useRef(null);     // where that pile is sitting (banner center + origin pile)
   const lastFieldSpinKeyRef = useRef(null);
   const lastEffectSeqRef = useRef(0);
   const lastLayoutSeqRef = useRef(0);
@@ -2727,6 +3000,34 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
     (neighWindow && state.pendingCardPlayerId !== effectivePid) ||
     (superNeighWindow && state.superNeighPlayerId !== effectivePid && !state.superNeighCard?.effect?.super)
   );
+  // ── Play restrictions — client mirror of game.js playBlockReason(). Keep the two in
+  // sync: a new play-restricting passive belongs in BOTH. Powers the ⚠ badge on hand
+  // cards and keeps the green Neigh pulse off cards the engine would refuse.
+  const passiveAt = (pid, type) => (((state.players || {})[pid]?.stable) || []).some(c =>
+    (c.effect?.trigger === 'passive' && c.effect?.type === type) || c.effect?.passive?.type === type);
+  const someoneElseHas = type => (state.playerOrder || []).some(p => p !== effectivePid && passiveAt(p, type));
+  const handBlockReason = card => {
+    if (!card) return null;
+    const isNeighFx = card.effect?.type === 'neigh' || card.effect?.type === 'neigh_remove_from_game';
+    if (card.type === 'instant' && !isNeighFx) return 'Instants are played in response to other cards, not as your action';
+    if (card.effect?.passive?.type === 'requires_basic_in_stable' && !(me?.stable || []).some(c => c.type === 'basic_unicorn'))
+      return 'Needs a Basic Unicorn in your Stable to be played';
+    if (card.type === 'baby_unicorn' && someoneElseHas('block_babies_all_stables')) return "Eunuchorn blocks Baby Unicorns from every Stable";
+    if (card.type === 'basic_unicorn') {
+      if (someoneElseHas('block_basic_to_others')) return "An opponent's Queen Bee Unicorn blocks Basic Unicorns";
+      if (passiveAt(effectivePid, 'block_basic_unicorns_own_stable')) return 'Your own Extreme Adventurer Unicorn blocks Basic Unicorns';
+    }
+    if (card.type === 'magical_unicorn' && passiveAt(effectivePid, 'block_magical_unicorns')) return 'Your own Humbug blocks Magical Unicorns';
+    if (card.type === 'upgrade' && passiveAt(effectivePid, 'cannot_play_upgrades')) return 'Broken Stable prevents playing Upgrades';
+    if (isNeighFx) {
+      if (passiveAt(effectivePid, 'cannot_play_neigh')) return 'Neigh cards are unplayable for you right now';
+      if (someoneElseHas('others_cannot_play_neigh')) return "An opponent's Elusive Oceloticorn blocks Neigh cards";
+      if (passiveAt(effectivePid, 'cannot_play_instants')) return 'Brain Freeze prevents playing Instant cards';
+    }
+    if (card.type === 'magic' && passiveAt(effectivePid, 'cannot_play_magic')) return 'Anti-Magic Bubble prevents playing Magic cards';
+    if (card.type === 'instant' && passiveAt(effectivePid, 'cannot_play_instants')) return 'Brain Freeze prevents playing Instant cards';
+    return null;
+  };
   // The acting player never presses anything to let their own card play: the server closes
   // the Neigh window by itself once every opponent holding a Neigh has played one or
   // answered "Let it play" — and immediately if nobody holds a Neigh. The countdown below only
@@ -3727,7 +4028,15 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
 
   // Automatic state-diff animation engine (draw, enter/leave stable, shatter, return-to-hand, spells, neigh, win)
   useEffect(() => {
-    const ov = animOverlayRef.current;
+    // Every animation this engine launches is mirrored into the global UI log,
+    // so a report shows whether the animation even fired (R30).
+    const raw = animOverlayRef.current;
+    const ov = raw && new Proxy(raw, {
+      get(t, k) {
+        const v = t[k];
+        return typeof v === 'function' ? (...a) => { UiRlog.ev('anim', String(k)); return v.apply(t, a); } : v;
+      },
+    });
     const prev = prevStateRef.current;
     const getCenter = (el) => {
       if (!el) return null;
@@ -3880,6 +4189,45 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
         (p.stable || []).forEach((c) => { curStableMap[c.id] = { pid, card: c }; });
       });
 
+      // ── Pile-pick prompts: ONE stack flies to the banner, then home ────────────
+      // The engine EXTRACTS all pick options from the deck/discard when it asks,
+      // so the raw per-card diff made every option card fly out of the pile —
+      // which reads as cards being stolen. A single pile moving says "the pile
+      // came over for you to choose", then it returns to the top-right corner.
+      const PICK_ANIM_TYPES = ['from_discard_pick','search_deck_pick','look_top_keep_one','discard_look_top_three_keep_one',
+        'look_deck_return_order','look_top_return_any_order','look_top_return_same_order','take_one_from_list',
+        'take_from_nursery','archangel_search','unicorns_forever','look_hand_take_one','choose_opponent_pull_random'];
+      const selfPick = state.pendingEffect && PICK_ANIM_TYPES.includes(state.pendingEffect.type) ? state.pendingEffect : null;
+      // Observers never receive the full pendingEffect, but activeEffect carries
+      // type/playerId/optionsCount — so the SAME pile flight plays on every screen.
+      const watchPick = !selfPick && state.activeEffect && PICK_ANIM_TYPES.includes(state.activeEffect.type) ? state.activeEffect : null;
+      const curPick = selfPick || watchPick;
+      const pickCount = selfPick ? (selfPick.options || []).length : Math.max(watchPick?.optionsCount || 1, 1);
+      const pickKey = curPick ? `${curPick.type}|${curPick.playerId}|${pickCount}` : null;
+      if (pickKey !== pickKeyRef.current) {
+        if (pickKeyRef.current && pickLandedRef.current) {
+          const home = pickLandedRef.current.fromDiscard ? getDiscardCenter() : getDeckCenter();
+          if (home) ov.launchPile({ x: pickLandedRef.current.x, y: pickLandedRef.current.y }, home, { back: true });
+          pickLandedRef.current = null;
+        }
+        if (curPick) {
+          const fromDiscard = curPick.type === 'from_discard_pick';
+          const from = fromDiscard ? getDiscardCenter() : getDeckCenter();
+          // Own screen: land on the pick banner row. Other screens have no banner —
+          // the pile lands on the choosing player's stable area instead.
+          const to = getCenter(document.querySelector('[data-pick-pile-target="true"]'))
+            || (curPick.playerId === effectivePid ? getHandCenter() : getStableCenter(curPick.playerId));
+          if (from && to) {
+            ov.launchPile(from, to, { count: pickCount });
+            pickLandedRef.current = { x: to.x, y: to.y, fromDiscard };
+          }
+        }
+        pickKeyRef.current = pickKey;
+      } else if (curPick && pickLandedRef.current) {
+        const c = getCenter(document.querySelector('[data-pick-pile-target="true"]'));
+        if (c) pickLandedRef.current = { ...pickLandedRef.current, x: c.x, y: c.y };
+      }
+
       // 1a. Cards collected from Discard Pile into a player's hand
       const curDiscardIds = new Set((state.discardPile || []).map((c) => c.id));
       const curDeckIncreased = (state.deckCount ?? 0) > (prev.deckCount ?? 0);
@@ -3887,7 +4235,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
         ? (prev.discardPile || []).filter((c) => !curDiscardIds.has(c.id) && !curStableMap[c.id])
         : [];
       const takenDiscardIds = new Set(takenFromDiscard.map((c) => c.id));
-      if (takenFromDiscard.length > 0) {
+      if (takenFromDiscard.length > 0 && !curPick) {
         const collectorPid =
           state.playerOrder?.find((pid) => {
             const pCnt = state.players?.[pid]?.handCount ?? state.players?.[pid]?.hand?.length ?? 0;
@@ -3926,7 +4274,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
 
       const prevHand = prev.players?.[effectivePid]?.hand || [];
       const curHand = state.players?.[effectivePid]?.hand || [];
-      if (curHand.length > prevHand.length && (deckOrNurseryShrank || fromDeckPickEffect(effectivePid))) {
+      if (curHand.length > prevHand.length && !curPick && (deckOrNurseryShrank || fromDeckPickEffect(effectivePid))) {
         const addedList = curHand.filter(
           (c) => !prevHand.some((p) => p.id === c.id) && !takenDiscardIds.has(c.id) && prevStableMap[c.id]?.pid !== effectivePid
         );
@@ -4089,6 +4437,39 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
         }
         if (magicToken) {
           scheduleAnim(() => releaseHoldToken(magicToken), hasPendingArrow ? 1450 : 950);
+        }
+      }
+
+      // Hand → discard tear: opponent hands are hidden, but handCount and the
+      // public discard pile are not — discard grew AND one hand shrank by that
+      // many, so those cards were discarded and EVERY client shatters them.
+      const discardGrew = (state.discardPile || []).length - (prev.discardPile || []).length;
+      if (discardGrew > 0 && !curPick && state.phase !== 'game_over' && !state.winner) {
+        const handCnt = (p) => p?.handCount ?? (p?.hand || []).length;
+        let discPid = null; let discDrop = 0;
+        (state.playerOrder || Object.keys(state.players || {})).forEach((pid) => {
+          const drop = handCnt(prev.players?.[pid]) - handCnt(state.players?.[pid]);
+          if (drop > discDrop) { discPid = pid; discDrop = drop; }
+        });
+        if (discPid) {
+          const prevDiscardIds = new Set((prev.discardPile || []).map((c) => c.id));
+          const playedIds = new Set([state.lastPlayed?.card?.id, state.pendingCard?.id, state.lastNeigh?.card?.id].filter(Boolean));
+          const torn = (state.discardPile || [])
+            .filter((c) => !handledCardIds.has(c.id) && !playedIds.has(c.id) && !prevStableMap[c.id] && !prevDiscardIds.has(c.id))
+            .slice(0, Math.min(discardGrew, discDrop, 3));
+          torn.forEach((c, idx) => {
+            handledCardIds.add(c.id);
+            scheduleAnim(() => {
+              const rect = cardRectsRef.current[c.id] || getLiveCardRect(c.id, discPid)
+                || getStableEl(discPid)?.getBoundingClientRect() || stableFallbackRect(discPid);
+              if (!rect) return;
+              ov.launchShatter(rect, c, 'discard');
+              scheduleAnim(() => {
+                ov.triggerShake(0.55);
+                SoundEngine.playSfx('destroy');
+              }, 480);
+            }, idx * 320);
+          });
         }
       }
 
@@ -4429,6 +4810,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
             <div style={{ fontSize:11, color:'var(--c-muted)', textAlign:'center' }}>Tap 🔍 on any card for its full detail · tap outside to close</div>
           </div>
         </div>, document.body)}
+      {showBug && (
+        <BugReportModal state={state} send={send} savedCode={reportCode} onClearCode={onClearCode} selfPid={playerId} onClose={()=>{ setShowBug(false); UiRlog.ev('ui','close-bug-report'); }} />
+      )}
       {showDiscardPile && (
         <DiscardPileBrowser
           pile={state.discardPile||[]}
@@ -4452,7 +4836,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           <CardSizeControl cardScale={cardScale} setCardScale={setCardScale} compact />
           <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 9px' }} onClick={()=>setShowAnimSettings(true)} title="Animation & 8-bit Sound Settings">✨ FX</button>
           <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 8px', opacity: bgmOn ? 1 : 0.55 }} onClick={toggleBgmQuick} title={bgmOn ? 'Mute 8-bit music' : 'Play 8-bit music'}>{bgmOn ? '🎵' : '🔇'}</button>
-          <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 8px', opacity: showLog ? 1 : 0.55, border: showLog ? '1.5px solid var(--c-purple)' : undefined }} onClick={()=>setShowLog(v=>!v)} title="Toggle game log">📜</button>
+          <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 8px', opacity: showLog ? 1 : 0.55, border: showLog ? '1.5px solid var(--c-purple)' : undefined }} onClick={()=>{ setShowLog(v=>!v); UiRlog.ev('ui','toggle-log'); }} title="Toggle game log">📜</button>
+          <button className="btn btn-secondary" data-bug-report-open style={{ fontSize:11, padding:'4px 8px', color:'#ff5555' }} onClick={()=>{ setShowBug(true); UiRlog.ev('ui','open-bug-report'); }} title="Report a card problem (attaches the match log)">🐛 Report</button>
           {isPhone && (
             <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 8px' }} onClick={()=>{ if (isFullscreenActive()) { try { document.exitFullscreen?.(); } catch {} } else { requestAppFullscreen(); } }} title="Toggle fullscreen">⛶</button>
           )}
@@ -4844,7 +5229,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                 return (
                 <div>
                   <div style={{fontSize:11,color:'var(--c-muted)',marginBottom:6}}>{multi ? `Choose exactly ${need} (${multiSelIds.length}/${need} selected):` : `${pendingEffect.options.length} card${pendingEffect.options.length!==1?'s':''} found — click one to take it (or drag it onto your hand):`}</div>
-                  <div className="card-row" style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8,maxHeight:200,overflowY:'auto'}}>
+                  <div data-pick-pile-target="true" className="card-row" style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8,maxHeight:200,overflowY:'auto'}}>
                     {pendingEffect.options.map(c=>(
                       <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
                         onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
@@ -4868,7 +5253,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                 return (
                 <div>
                   <div style={{fontSize:11,color:'var(--c-muted)',marginBottom:6}}>{multi ? `Choose exactly ${need} (${multiSelIds.length}/${need} selected):` : `${pendingEffect.options.length} card${pendingEffect.options.length!==1?'s':''} in discard — click one (or drag it onto your hand):`}</div>
-                  <div className="card-row" style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8,maxHeight:200,overflowY:'auto'}}>
+                  <div data-pick-pile-target="true" className="card-row" style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:8,maxHeight:200,overflowY:'auto'}}>
                     {pendingEffect.options.map(c=>(
                       <div key={c.id} onMouseEnter={()=>setHoverCard(c)} onMouseLeave={()=>setHoverCard(null)}
                         onContextMenu={e=>{ e.preventDefault(); setZoomedCard(c); }}
@@ -6202,10 +6587,13 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
 
             {/* Hand cards */}
             <div className="hand-grid" style={{ gridTemplateColumns:`repeat(auto-fill, minmax(calc(${handSmall?68:92}px * var(--card-scale, 1)), 1fr))` }}>
-              {(me?.hand||[]).map(card => (
+              {(me?.hand||[]).map(card => {
+                const br = handBlockReason(card);
+                return (
                 <LongPressShell key={card.id} onLongPress={() => setZoomedCard(card)}
+                  data-block-reason={br || undefined}
                   className={[
-                    neighDropOpen && (card.effect?.type === 'neigh' || card.effect?.type === 'neigh_remove_from_game') ? 'neigh-ready' : '',
+                    neighDropOpen && !br && (card.effect?.type === 'neigh' || card.effect?.type === 'neigh_remove_from_game') ? 'neigh-ready' : '',
                     handPickPrompt ? 'hand-pick-ready' : '',
                     drag?.glowMode === 'handpick' ? 'hand-pick-drag' : '',
                     drag?.glowMode === 'handpick' && drag?.over?.handPick === card.id ? 'drop-armed' : '',
@@ -6221,10 +6609,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                     selected={isMultiSelEffect ? multiSelIds.includes(card.id) : selCardId === card.id}
                     onClick={() => selectCard(card.id)}
                   />
+                  {br && <div className="hand-block-badge" title={br}>⚠</div>}
                   {/* Zoom button — proper touch-target size, not the old ~10x10px hitbox */}
                   <ZoomButton card={card} onZoom={setZoomedCard} />
                 </LongPressShell>
-              ))}
+                );
+              })}
               {!me?.hand?.length && <div style={{ gridColumn:'1 / -1', color:'var(--c-muted)', fontSize:11, fontStyle:'italic' }}>No cards in hand</div>}
             </div>
 
@@ -6451,6 +6841,13 @@ export default function App() {
   const [devUnlocked, setDevUnlocked] = useState(() => DevStore.unlocked());
   const [devBusy, setDevBusy]       = useState(false);
   const [devEvents, setDevEvents]   = useState(null);
+  // Server said "Dev access required" on a socket that used to be authenticated
+  // (reconnect lost the session / creds expired) → pop the login form to renew.
+  const [devRelogin, setDevRelogin] = useState(false);
+  const [reportCode, setReportCode]     = useState(null);
+  const [reports, setReports]           = useState(null);
+  const [reportsOpen, setReportsOpen]   = useState(0);
+  const [reportDetail, setReportDetail] = useState(null);
 
   // Unlock 8-bit Web Audio on first user interaction + play soft UI click blips
   useEffect(() => {
@@ -6503,6 +6900,16 @@ export default function App() {
   const wsUrl = API_BASE.replace(/^http/, 'ws');
 
   const { connected, send, on } = useGameSocket(wsUrl);
+  // R30: the UI trail flows through THIS socket; report stores land in the dev console.
+  useEffect(() => { UiRlog.setSender(send); return () => UiRlog.setSender(null); }, [send]);
+  on('bug_report_saved', (msg) => { setReportCode(msg.code); });
+  on('reports_list', (msg) => { setReports(msg.reports || []); setReportsOpen(msg.open || 0); });
+  on('reports_get', (msg) => setReportDetail(msg.report || null));
+  on('reports_resolve_done', (msg) => {
+    setReports(rs => (rs || []).map(r => r.code === msg.code ? { ...r, resolved: !!msg.resolved } : r));
+    setReportsOpen(msg.open || 0);
+    setReportDetail(d => (d && d.code === msg.code ? { ...d, resolved: !!msg.resolved } : d));
+  });
 
   // ── Register WS message handlers ──────────────────────────────────────────
   // These are re-registered on every render so they always see fresh state.
@@ -6533,9 +6940,14 @@ export default function App() {
       if (devCredsTry.current) { DevStore.unlock(devCredsTry.current.user, devCredsTry.current.pass); devCredsTry.current = null; }
       setDevUnlocked(true);
       setDevBusy(false);
+      setDevRelogin(false);
+      send({ type: 'reports_list' }); // badge count appears without opening the console
     } else {
       devCredsTry.current = null;
       setDevBusy(false);
+      // A previously-good session just failed to re-auth (server restarted with new
+      // credentials, sessionStorage was purged…) — offer the renew form immediately.
+      if (devUnlocked || DevStore.unlocked()) setDevRelogin(true);
       setError('⛔ Dev login failed — wrong user or password.');
       setTimeout(() => setError(''), 5000);
     }
@@ -6589,6 +7001,14 @@ export default function App() {
   on('game_started', () => { setLoadingPlayers(null); setJustStarted(true); setScreen('game'); });
   on('game_over',    () => setScreen('gameover'));
   on('error', (msg) => {
+    // Dev session dropped (per-socket flag lost on a silent reconnect, or the token
+    // expired) → bring back the login form so the user can renew, don't just toast it.
+    if (/dev access required/i.test(msg.error || '')) {
+      setDevRelogin(true);
+      setError('🔒 Dev access expired — re-enter your credentials to continue.');
+      setTimeout(() => setError(''), 6000);
+      return;
+    }
     // Detect stale-session errors (room gone after server restart)
     const isStaleSession = /room not found|unknown room|player not found/i.test(msg.error || '');
     if (isStaleSession) {
@@ -6693,6 +7113,7 @@ export default function App() {
     setRoomId(null);
     setIsSpectating(false);
     setLoadingPlayers(null);
+    setReportCode(null);
     setJustStarted(false);
     window.history.replaceState({}, '', window.location.pathname);
   };
@@ -6772,6 +7193,8 @@ export default function App() {
           setCardScale={setCardScale}
           justStarted={justStarted}
           onIntroDone={() => setJustStarted(false)}
+          reportCode={reportCode}
+          onClearCode={() => setReportCode(null)}
         />
       )}
 
@@ -6785,9 +7208,23 @@ export default function App() {
         />
       )}
 
-      {/* Dev Toolkit console — fixed overlay, only ever mounted once dev_auth passed */}
-      {devUnlocked && (screen === 'game' || screen === 'spectate') && gameState && (
-        <DevConsole send={send} state={gameState} devEvents={devEvents} />
+      {/* Dev Toolkit console — fixed overlay, only ever mounted once dev_auth passed.
+          Mounted on every screen (reports are reviewable from the menu too). */}
+      {devUnlocked && (
+        <DevConsole send={send} state={gameState} devEvents={devEvents}
+          reports={reports} reportsOpen={reportsOpen} reportDetail={reportDetail}
+          onCloseDetail={() => { setReportDetail(null); UiRlog.ev('ui', 'close-report-detail'); }} />
+      )}
+
+      {/* Renew form — pops when the server rejects a dev action ("Dev access required")
+          so the user can re-authenticate without hunting for the 🛠 button. */}
+      {devRelogin && (
+        <div data-dev-relogin>
+          <DevLoginModal
+            onClose={() => setDevRelogin(false)}
+            onSubmit={(u, p) => { setDevRelogin(false); handleDevAuth(u, p); }}
+          />
+        </div>
       )}
     </div>
   );

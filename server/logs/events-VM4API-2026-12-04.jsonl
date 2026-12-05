@@ -1,0 +1,23 @@
+{"roomId":"VM4API","seq":1,"t":1796420518376,"cat":"sys","kind":"player_join","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","name":"dsaw","isBot":false}
+{"roomId":"VM4API","seq":2,"t":1796420518377,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","ev":"recv:error","d":"Not in a game"}
+{"roomId":"VM4API","seq":3,"t":1796420518377,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","ev":"recv:joined"}
+{"roomId":"VM4API","seq":4,"t":1796420518377,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","ev":"send:add_bot"}
+{"roomId":"VM4API","seq":5,"t":1796420518377,"cat":"sys","kind":"player_join","pid":"bot_oc18wbrg","name":"Bot","isBot":true,"botDifficulty":"medium"}
+{"roomId":"VM4API","seq":6,"t":1796420519480,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","ev":"send:start_game"}
+{"roomId":"VM4API","seq":7,"t":1796420519481,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","ev":"recv:loading_started"}
+{"roomId":"VM4API","seq":8,"t":1796420519517,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","ev":"send:art_progress","d":"4"}
+{"roomId":"VM4API","seq":9,"t":1796420519530,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","ev":"recv:art_progress"}
+{"roomId":"VM4API","seq":10,"t":1796420519736,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","ev":"send:art_progress","d":"34"}
+{"roomId":"VM4API","seq":11,"t":1796420519748,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","ev":"recv:art_progress"}
+{"roomId":"VM4API","seq":12,"t":1796420519943,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","ev":"send:art_progress","d":"64"}
+{"roomId":"VM4API","seq":13,"t":1796420519953,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","ev":"recv:art_progress"}
+{"roomId":"VM4API","seq":14,"t":1796420520159,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","ev":"send:art_progress","d":"99"}
+{"roomId":"VM4API","seq":15,"t":1796420520167,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","ev":"recv:art_progress"}
+{"roomId":"VM4API","seq":16,"t":1796420520173,"cat":"sys","kind":"game_start","baseDecks":["base"],"expansions":[],"deckSize":104,"nurserySize":11,"order":["bot_oc18wbrg","8c233396-b684-41aa-b28c-d72fc2806d46"]}
+{"roomId":"VM4API","seq":17,"t":1796420520174,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_oc18wbrg","phase":"action","deckBefore":103,"error":null,"gameOver":false}
+{"roomId":"VM4API","seq":18,"t":1796420520185,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","ev":"recv:game_started"}
+{"roomId":"VM4API","seq":19,"t":1796420521728,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_oc18wbrg","cardId":"c1620","cardName":"Glitter Bomb","ask":["8c233396-b684-41aa-b28c-d72fc2806d46"],"askNames":["dsaw"]}
+{"roomId":"VM4API","seq":20,"t":1796420521728,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_oc18wbrg","cardId":"c1620","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"VM4API","seq":21,"t":1796420526108,"cat":"sys","kind":"player_disconnect","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","name":"dsaw"}
+{"roomId":"VM4API","seq":22,"t":1796420526108,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_oc18wbrg","result":"played_untouched","cardName":"Glitter Bomb"}
+{"roomId":"VM4API","seq":23,"t":1796420526611,"cat":"sys","kind":"turn","name":"dsaw","pid":"8c233396-b684-41aa-b28c-d72fc2806d46","phase":"beginning"}

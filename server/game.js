@@ -1,8 +1,14 @@
 // game.js — Unstable Unicorns game engine (fully fixed)
 
+const fs = require('fs');
 const { createDeck, createBabyUnicornDeck, shuffle, CARD_TYPES, EFFECTS } = require('./cards');
 const { getExpansionCards, EXPANSIONS } = require('./expansions');
 const { BASE_DECK_META, isDefaultBaseSelection, buildBaseDeckCards } = require('./baseDecks');
+
+// mtime of this engine file — a running node process caches this module forever,
+// so bug reports (game_start events) must carry the BUILD the server actually
+// loaded, otherwise a stale process looks like an unfixed bug.
+const ENGINE_BUILD = (() => { try { return fs.statSync(__filename).mtime.toISOString(); } catch { return 'unknown'; } })();
 
 const PHASES = { WAITING:'waiting', BEGINNING:'beginning', DRAW:'draw', ACTION:'action', END:'end', GAME_OVER:'game_over' };
 const IS_UNICORN = t => [CARD_TYPES.BABY_UNICORN, CARD_TYPES.BASIC_UNICORN, CARD_TYPES.MAGICAL_UNICORN].includes(t);
@@ -49,6 +55,20 @@ const SHIELD_RULES = [
   // you may SACRIFICE an Upgrade or Downgrade card instead" — payment card chosen in a follow-up step.
   { match: e => e.shieldType==='bribe',                                               scope:'unicorn', how:['destroy','sacrifice'], cost:{ kind:'bribe_pay' } },
 ];
+
+// R30 global match-log standard: which debug bucket each recorded event kind belongs to.
+// Any new recordEvent(kind) should be listed here so reports stay filterable by category.
+const EV_CATEGORIES = {
+  player_join: 'sys', player_disconnect: 'sys', bot_removed: 'sys',
+  game_start: 'sys', game_over: 'sys', turn: 'sys',
+  play_card: 'action', draw_card: 'action', action_draw: 'action', play_neigh: 'neigh', pass_neigh: 'neigh', resolve_neigh: 'neigh',
+  neigh_open: 'neigh', neigh_super_open: 'neigh', neigh_close: 'neigh',
+  action_error: 'block', place_blocked: 'block',
+  prompt: 'prompt', prompt_answer: 'prompt',
+  resolve_effect: 'effect', enter_stable: 'effect', destroy: 'effect', steal: 'effect',
+  sacrifice: 'effect', return_to_hand: 'effect',
+  ui_event: 'ui', notify: 'net', bug_report: 'report',
+};
 
 class Game {
   constructor(roomId) {
@@ -115,9 +135,30 @@ class Game {
     this._evSeq = 0;
   }
 
+  // ── Global match log (R30 standard) ───────────────────────────────────────
+  // ONE structured trail per room. Every entry:
+  //   { seq, t, cat, kind, ...fields }
+  // cat is the debug bucket:
+  //   sys     joins/leaves/turns/phase/game lifecycle     action   a player attempted something
+  //   block   an attempt or effect was refused (error)    neigh    Neigh/Super-Neigh windows open, answers, close
+  //   prompt  the game ASKED a user to confirm/pick (and who was asked)
+  //   effect  a card actually resolving (enter/leave/destroy/steal/sacrifice/steps)
+  //   ui      raw client interaction events (ui_event messages relayed verbatim)
+  //   net     server→user notifications (toasts, errors)  report  a bug report was filed
   recordEvent(kind, data = {}) {
-    this.events.push({ seq: ++this._evSeq, t: Date.now(), kind, ...data });
-    if (this.events.length > 2000) this.events.splice(0, 500);
+    const e = { seq: ++this._evSeq, t: Date.now(), cat: EV_CATEGORIES[kind] || (data.cat) || 'flow', kind };
+    if (data.pid && this.players[data.pid]?.name && data.name == null) e.name = this.players[data.pid].name;
+    Object.assign(e, data);
+    this.events.push(e);
+    if (this.events.length > 4000) this.events.splice(0, 1000);
+  }
+
+  // Neigh window opened: record WHO could answer — the most common "why was my
+  // card not stopped / why did nobody react" question in bug reports.
+  _logNeighOpen(pid, card) {
+    const ask = this.playerOrder.filter(p => p !== pid && (this.players[p]?.hand || [])
+      .some(c => c.effect?.type === EFFECTS.NEIGH || c.effect?.type === 'neigh_remove_from_game'));
+    this.recordEvent('neigh_open', { pid, cardId: card.id, cardName: card.name, ask, askNames: ask.map(p => this.players[p]?.name) });
   }
 
   addPlayer(pid, name, opts={}) {
@@ -216,7 +257,7 @@ class Game {
     this.currentPlayerIndex = 0;
     this.phase = PHASES.BEGINNING;
     const baseLabel = usedHardcoded ? 'base' : (this.settings.baseDecks || []).join(', ');
-    this.recordEvent('game_start', { baseDecks: baseLabel.split(','), expansions: [...this.settings.expansions], deckSize: this.deck.length, nurserySize: this.nursery.length, order: [...this.playerOrder] });
+    this.recordEvent('game_start', { baseDecks: baseLabel.split(','), expansions: [...this.settings.expansions], deckSize: this.deck.length, nurserySize: this.nursery.length, order: [...this.playerOrder], engineBuild: ENGINE_BUILD.slice(0, 16) });
     this.addLog(`Game started! [${baseLabel}]${this.settings.expansions.length ? ' +' + this.settings.expansions.join(', ') : ''}`);
     if (this.settings.localMode) this.addLog('LOCAL MODE: all hands visible');
     if (this.settings.debugMode) this.addLog('DEBUG MODE: enabled');
@@ -457,6 +498,10 @@ class Game {
     }
     if (!this.pendingEffect) this.pendingEffect = eff;
     else this.pendingEffectQueue.push(eff);
+    // The game just ASKED a user to confirm/pick — the "who was asked what, when"
+    // trail answers most "the prompt never appeared / it hung" reports.
+    this.recordEvent('prompt', { pid: eff?.playerId, effType: eff?.type, targetId: eff?.targetId, sourceCard: eff?.sourceName || eff?.sourceCard?.name, queued: this.pendingEffect !== eff });
+    return eff;
   }
 
   // Stamp helper for beginning-phase effects that queue a pick through
@@ -1100,6 +1145,7 @@ class Game {
     this.superNeighWindow = false;
     this.superNeighPendingCard = null;
     this.neighChain = [];
+    if (this.neighWindow) this._logNeighOpen(pid, card);
     // Build a rich log entry: include target player and target card when known
     const tPName = targetPlayerId ? this.players[targetPlayerId]?.name : null;
     const tCName = targetCardId
@@ -1132,6 +1178,7 @@ class Game {
     this.superNeighWindow = false;
     this.superNeighPendingCard = null;
     this.neighChain = [];
+    if (this.neighWindow) this._logNeighOpen(pid, card);
     this.addLog(`${player.name} plays ${card.emoji} ${card.name}…`);
     // No Neigh window opened (yay-protected, or an unneighable card like
     // Wrecking Ball / Elusive Oceloticorn) — the card resolves immediately.
@@ -1198,6 +1245,7 @@ class Game {
       this.addLog(`${player.name} Super Neigh! — ${neighedCard?.name || 'the Neigh'} is countered!`);
       this.neighChain.push({ card, playerId: pid });
       this.superNeighPendingCard = { card, playerId: pid };
+      this.recordEvent('neigh_super_open', { pid, cardName: card.name, neighedName: neighedCard?.name || null, chain: this.neighChain.length });
       this.lastNeigh = { playerId: pid, playerName: player.name, cardName: card.name, card: this._compactCard(card), targetPlayerId: neighedPlayerId, targetCardName: neighedCard?.name || this.pendingCard?.card?.name || null, ts: Date.now() };
       this.neighWindowOpenedAt = Date.now();
       this.neighPassed = new Set();
@@ -1308,6 +1356,7 @@ class Game {
   }
 
   _closeNeighWindowAndResolve() {
+    this.recordEvent('neigh_close', { pid: this.pendingCard?.playerId, result: 'played_untouched', cardName: this.pendingCard?.card?.name });
     this.neighWindow = false;
     this.neighWindowOpenedAt = null;
     return this._finalizeCardResolution();
@@ -1387,6 +1436,7 @@ class Game {
       // Even-length chain: every Neigh cancelled the one before it, so the original
       // card is unblocked and resolves exactly as if nobody had ever Neighed it.
       this.superNeighWindow = false; this.superNeighPendingCard = null; this.neighChain = []; this.neighWindowOpenedAt = null;
+      this.recordEvent('neigh_close', { pid: chain[chain.length - 1]?.playerId || null, result: 'resolved', chainLen: chain.length });
       return this._finalizeCardResolution();
     }
 
@@ -1425,6 +1475,7 @@ class Game {
     }
     this.addLog(`${pendingName} — Neigh stands, blocked!`);
     this.superNeighWindow = false; this.superNeighPendingCard = null; this.neighChain = []; this.pendingCard = null; this.neighWindowOpenedAt = null;
+    this.recordEvent('neigh_close', { pid: chain[chain.length - 1]?.playerId || null, result: 'blocked', cardName: pendingName, chainLen: chain.length });
     if (freePlay) {   // a free play was Neigh'd: no action was used and the phase is untouched — just carry on
       if (!this.pendingEffect) this._afterFree(freePlay, true);
       return { ok:true, negated:true };
@@ -1653,7 +1704,7 @@ class Game {
     if (matches.length===0) { this.addLog(`Nothing in discard`); return false; }
     const ids = new Set(matches.map(c=>c.id));
     this.discard = this.discard.filter(c=>!ids.has(c.id));
-    this._queueEffect({type:'from_discard_pick',playerId:pid,options:matches,addToHand,intoStable,thenDraw,endTurnAfter,targetType:e?.targetType||null,count});
+    this._queueEffect({type:'from_discard_pick',playerId:pid,options:matches,addToHand,intoStable,thenDraw,endTurnAfter,targetType:e?.targetType||null,count,optional:e?.optional||undefined,source:e?.source||undefined});
     return true;
   }
 
@@ -2447,6 +2498,7 @@ class Game {
             this._emitEffectEvent({ kind:'steal', actorId:pid, sourceCard:this._compactCard(interceptCard), sourcePlayerId:pid, targetPlayerId:action.tPid, targetCardId:grabbed.id, targetCard:this._compactCard(grabbed) });
             this._onUnicornEntered(pid, grabbed);   // the interceptor's Stable gained a Unicorn
             this._enterTrigger(grabbed, pid, null, null);
+            this._onStolenTriggers(action.tPid, grabbed);   // the victim was robbed all the same
           } else {
             player.hand.push(grabbed);
             this.addLog(`${player.name} plays ${interceptCard.emoji} ${interceptCard.name} — adds ${grabbed.emoji} ${grabbed.name} to hand instead!`);
@@ -3829,6 +3881,7 @@ class Game {
           this.addLog(`${player.name} accepts the Betrayal — STEALS ${grabbed.name} instead of destroying it!`);
           this._onUnicornEntered(pid,grabbed);
           this._enterTrigger(grabbed,pid,null,null);
+          this._onStolenTriggers(eff.tPid, grabbed);
         } else this.addLog(`${eff.source||'Unicorn of Betrayal'}: nothing to steal — card already gone`);
         return finish();
       }
@@ -4177,6 +4230,7 @@ class Game {
         this._onUnicornLeft(extra.targetPlayerId, stolen);
         this._onUnicornEntered(pid, stolen);
         this._enterTrigger(stolen, pid, null, null);
+        this._onStolenTriggers(extra.targetPlayerId, stolen);
       }
       return done();
     }
@@ -4199,6 +4253,7 @@ class Game {
         this._onUnicornLeft(extra.targetPlayerId, stolen);
         this._onUnicornEntered(pid, stolen);
         this._enterTrigger(stolen, pid, null, null);
+        this._onStolenTriggers(extra.targetPlayerId, stolen);
       }
       return done();
     }
@@ -4220,6 +4275,7 @@ class Game {
       this._onUnicornLeft(extra.targetPlayerId, stolen);
       this._onUnicornEntered(pid, stolen);
       this._enterTrigger(stolen, pid, null, null);
+      this._onStolenTriggers(extra.targetPlayerId, stolen);
       return doneB();
     }
 
@@ -4855,6 +4911,55 @@ class Game {
     return null;
   }
 
+  // ── "Would this play be refused right now?" ─────────────────────────────────
+  // Read-only preview of every card-PLAY restriction the engine enforces (see the
+  // matching guards in _playCardImpl / playInstant / _resolveCardEffect):
+  //   Broken Stable (cannot_play_upgrades) · Brain Freeze (cannot_play_instants) ·
+  //   Anti-Magic Bubble (cannot_play_magic) · cannot_play_neigh ·
+  //   Elusive Oceloticorn (others_cannot_play_neigh) · Queen Bee (block_basic_to_others) ·
+  //   Extreme Adventurer (block_basic_unicorns_own_stable) · Humbug (block_magical_unicorns) ·
+  //   Eunuchorn (block_babies_all_stables) · Saved by the Sigil / Dragon's Blessing
+  //   (downgrade entry) · Unicornucopia-style requires_basic_in_stable.
+  // bot.js consults this so bots never burn their action (and the whole table never
+  // watches a fake play + reject cycle) on a card the rules forbid. Keep in sync
+  // with those guards; a new play-restricting passive should be listed HERE too.
+  // Returns an error string, or null when the play is not restricted.
+  playBlockReason(pid, card, tPid) {
+    if (!card || !this.players[pid]) return null;
+    const player = this.players[pid];
+    const isNeigh = card.effect?.type === EFFECTS.NEIGH || card.effect?.type === 'neigh_remove_from_game';
+    // Instants are reactions, never action-phase plays.
+    if (card.type === CARD_TYPES.INSTANT && !isNeigh) return `${card.name} is an Instant — it is played in response to something`;
+    if (card.effect?.passive?.type === 'requires_basic_in_stable' && !player.stable.some(c => c.type === CARD_TYPES.BASIC_UNICORN))
+      return `${card.name} can only be played with a Basic Unicorn in your Stable`;
+    if (card.type === CARD_TYPES.BABY_UNICORN && this.playerOrder.some(p => this._hasPassive(p, 'block_babies_all_stables')))
+      return `Eunuchorn blocks Baby Unicorns from entering any Stable`;
+    if (card.type === CARD_TYPES.BASIC_UNICORN) {
+      for (const p of this.playerOrder) {
+        if (p !== pid && this._hasPassive(p, 'block_basic_to_others'))
+          return `${this.players[p].name}'s Queen Bee Unicorn blocks Basic Unicorns`;
+      }
+      if (this._hasPassive(pid, 'block_basic_unicorns_own_stable'))
+        return `Your own Extreme Adventurer Unicorn blocks Basic Unicorns from its Stable`;
+    }
+    if (card.type === CARD_TYPES.MAGICAL_UNICORN && this._hasPassive(pid, 'block_magical_unicorns'))
+      return `Your own Humbug blocks Magical Unicorn cards`;
+    if (card.type === CARD_TYPES.UPGRADE && this._hasPassive(pid, 'cannot_play_upgrades'))
+      return 'Broken Stable prevents playing Upgrades';
+    if (isNeigh) {
+      if (this._hasPassive(pid, 'cannot_play_neigh')) return 'You cannot play Neigh cards right now';
+      if (this.playerOrder.some(p => p !== pid && this._hasPassive(p, 'others_cannot_play_neigh')))
+        return "An Elusive Oceloticorn prevents you from playing Neigh cards";
+    }
+    if (card.type === CARD_TYPES.MAGIC && this._hasPassive(pid, 'cannot_play_magic'))
+      return 'Anti-Magic Bubble prevents playing Magic cards';
+    if ((card.type === CARD_TYPES.INSTANT || isNeigh) && this._hasPassive(pid, 'cannot_play_instants'))
+      return 'Brain Freeze prevents playing Instant cards';
+    if (card.type === CARD_TYPES.DOWNGRADE && tPid && tPid !== pid && this._cardEntryBlocker(card, tPid))
+      return this._cardEntryBlocker(card, tPid);
+    return null;
+  }
+
   // Anti-Magic Bubble / Restricted Area: "If a Downgrade card enters your Stable, SACRIFICE this card."
   // Glass Half Full: "Each time a Downgrade card enters your Stable, you may search the deck for an Upgrade."
   _onDowngradeEntered(pid, enteringCard) {
@@ -5254,6 +5359,25 @@ class Game {
     return { destroyed:true, card };
   }
 
+  // Reactive "Each time a Unicorn card in your Stable is stolen…" (Unicorn Cuckold).
+  // Fires for the VICTIM of any steal: every on_stolen card left in their Stable — plus the
+  // stolen card itself, since Cuckold also reacts when IT is the Unicorn taken — offers its
+  // owner the discard-pile pick. Only UNICORN cards being stolen satisfy the printed text.
+  _onStolenTriggers(victimPid, stolenCard) {
+    const victim = this.players[victimPid];
+    if (!victim || !stolenCard || !IS_UNICORN(stolenCard.type)) return;
+    const triggered = victim.stable.filter(c => c.effect?.trigger === 'on_stolen');
+    if (stolenCard.effect?.trigger === 'on_stolen') triggered.push(stolenCard);
+    for (const c of triggered) {
+      if (c.type === CARD_TYPES.MAGICAL_UNICORN && this._unicornsNeutralized(victimPid)) continue;
+      const e = { ...c.effect, source: c.name };
+      this.addLog(`${victim.name}: ${c.name} reacts to the theft!`);
+      if (!this._discardPick(victimPid, e, e.addToHand !== false, e.intoStable === true) && e.optional !== false) {
+        this._queueEffect({ type:'from_discard_pick', playerId:victimPid, options:[], addToHand:e.addToHand!==false, intoStable:e.intoStable===true, optional:true, source:c.name });
+      }
+    }
+  }
+
   _stealCard(...a) { const r = this._stealCardImpl(...a); this._reconcileLinkedSteals(); if (!(r && r.error)) { this.recordEvent('steal', { byPid:a[0], fromPid:a[1], cardId:a[2] }); this._snowmancorn(a[0], a[2]); } return r; }
 
   _stealCardImpl(byPid, fromPid, cid) {
@@ -5273,6 +5397,7 @@ class Game {
     // A card's "when this enters your Stable" effect fires whenever it enters ANY
     // stable, not just when originally played from hand — including via steal.
     this._enterTrigger(stolen, byPid, null, null);
+    this._onStolenTriggers(fromPid, stolen);   // Unicorn Cuckold (victim side)
   }
 
   _returnToHand(...a) { const r = this._returnToHandImpl(...a); this._reconcileLinkedSteals(); if (!r?.error) this.recordEvent('return_to_hand', { fromPid:a[0], cardId:a[1], byPid:a[2] }); return r; }
@@ -5455,6 +5580,9 @@ class Game {
         sourceCard:this.pendingEffect.sourceCard || null,
         source:this.pendingEffect.source || null,
         fromBeginning:!!this.pendingEffect.fromBeginning,
+        // Lets OTHER players replay the pile-pick animation (they never see the
+        // full pendingEffect) — they only need to know how big the pile is.
+        optionsCount: Array.isArray(this.pendingEffect.options) ? this.pendingEffect.options.length : null,
       } : null,
       neighChainLength:this.superNeighWindow?this.neighChain.length:0,
       // Every opponent who could still Neigh this and hasn't yet passed or played
@@ -5489,4 +5617,4 @@ class Game {
   }
 }
 
-module.exports = { Game, PHASES, MIN_NEIGH_WAIT_MS };
+module.exports = { Game, PHASES, MIN_NEIGH_WAIT_MS, ENGINE_BUILD };

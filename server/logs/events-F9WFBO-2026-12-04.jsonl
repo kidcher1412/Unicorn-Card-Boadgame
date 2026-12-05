@@ -1,0 +1,701 @@
+{"roomId":"F9WFBO","seq":1,"t":1796418715056,"cat":"sys","kind":"player_join","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","name":"dsaw","isBot":false}
+{"roomId":"F9WFBO","seq":2,"t":1796418715058,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:error","d":"Not in a game"}
+{"roomId":"F9WFBO","seq":3,"t":1796418715058,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:joined"}
+{"roomId":"F9WFBO","seq":4,"t":1796418715058,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:add_bot"}
+{"roomId":"F9WFBO","seq":5,"t":1796418715058,"cat":"sys","kind":"player_join","pid":"bot_45a129e1","name":"Bot","isBot":true,"botDifficulty":"medium"}
+{"roomId":"F9WFBO","seq":6,"t":1796418716753,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:add_bot"}
+{"roomId":"F9WFBO","seq":7,"t":1796418716754,"cat":"sys","kind":"player_join","pid":"bot_qy86kimq","name":"Rainbow Rex","isBot":true,"botDifficulty":"medium"}
+{"roomId":"F9WFBO","seq":8,"t":1796418717593,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:add_bot"}
+{"roomId":"F9WFBO","seq":9,"t":1796418717593,"cat":"sys","kind":"player_join","pid":"bot_4x8jz38q","name":"Sparkle Sam","isBot":true,"botDifficulty":"medium"}
+{"roomId":"F9WFBO","seq":10,"t":1796418718113,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:add_bot"}
+{"roomId":"F9WFBO","seq":11,"t":1796418718113,"cat":"sys","kind":"player_join","pid":"bot_2x6j94d5","name":"Glitter Gus","isBot":true,"botDifficulty":"medium"}
+{"roomId":"F9WFBO","seq":12,"t":1796418719177,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:update_settings"}
+{"roomId":"F9WFBO","seq":13,"t":1796418724513,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:start_game"}
+{"roomId":"F9WFBO","seq":14,"t":1796418724518,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:loading_started"}
+{"roomId":"F9WFBO","seq":15,"t":1796418724605,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:art_progress","d":"4"}
+{"roomId":"F9WFBO","seq":16,"t":1796418724606,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:art_progress"}
+{"roomId":"F9WFBO","seq":17,"t":1796418724882,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:art_progress","d":"19"}
+{"roomId":"F9WFBO","seq":18,"t":1796418724883,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:art_progress"}
+{"roomId":"F9WFBO","seq":19,"t":1796418725084,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:art_progress","d":"24"}
+{"roomId":"F9WFBO","seq":20,"t":1796418725085,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:art_progress"}
+{"roomId":"F9WFBO","seq":21,"t":1796418725422,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:art_progress","d":"34"}
+{"roomId":"F9WFBO","seq":22,"t":1796418725426,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:art_progress"}
+{"roomId":"F9WFBO","seq":23,"t":1796418725784,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:art_progress","d":"44"}
+{"roomId":"F9WFBO","seq":24,"t":1796418725785,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:art_progress"}
+{"roomId":"F9WFBO","seq":25,"t":1796418726162,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:art_progress","d":"54"}
+{"roomId":"F9WFBO","seq":26,"t":1796418726166,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:art_progress"}
+{"roomId":"F9WFBO","seq":27,"t":1796418726364,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:art_progress","d":"59"}
+{"roomId":"F9WFBO","seq":28,"t":1796418726370,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:art_progress"}
+{"roomId":"F9WFBO","seq":29,"t":1796418726681,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:art_progress","d":"69"}
+{"roomId":"F9WFBO","seq":30,"t":1796418726682,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:art_progress"}
+{"roomId":"F9WFBO","seq":31,"t":1796418726912,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:art_progress","d":"79"}
+{"roomId":"F9WFBO","seq":32,"t":1796418726916,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:art_progress"}
+{"roomId":"F9WFBO","seq":33,"t":1796418727162,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:art_progress","d":"89"}
+{"roomId":"F9WFBO","seq":34,"t":1796418727162,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:art_progress"}
+{"roomId":"F9WFBO","seq":35,"t":1796418727522,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:art_progress","d":"99"}
+{"roomId":"F9WFBO","seq":36,"t":1796418727522,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:art_progress"}
+{"roomId":"F9WFBO","seq":37,"t":1796418727551,"cat":"sys","kind":"game_start","baseDecks":["base"],"expansions":[],"deckSize":89,"nurserySize":8,"order":["179d136d-a47c-459e-85c6-a07b78f8dc57","bot_45a129e1","bot_4x8jz38q","bot_2x6j94d5","bot_qy86kimq"]}
+{"roomId":"F9WFBO","seq":38,"t":1796418727555,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:game_started"}
+{"roomId":"F9WFBO","seq":39,"t":1796418750177,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:draw_card"}
+{"roomId":"F9WFBO","seq":40,"t":1796418750178,"cat":"action","kind":"draw_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"action","deckBefore":88,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":41,"t":1796418750187,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":42,"t":1796418764346,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:play_card","d":"c406"}
+{"roomId":"F9WFBO","seq":43,"t":1796418764346,"cat":"neigh","kind":"neigh_open","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c406","cardName":"Basic Unicorn (Green)","ask":["bot_45a129e1","bot_2x6j94d5"],"askNames":["Bot","Glitter Gus"]}
+{"roomId":"F9WFBO","seq":44,"t":1796418764346,"cat":"action","kind":"play_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c406","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":45,"t":1796418764348,"cat":"neigh","kind":"pass_neigh","name":"Bot","pid":"bot_45a129e1","error":null}
+{"roomId":"F9WFBO","seq":46,"t":1796418765892,"cat":"neigh","kind":"neigh_close","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","result":"played_untouched","cardName":"Basic Unicorn (Green)"}
+{"roomId":"F9WFBO","seq":47,"t":1796418765895,"cat":"neigh","kind":"pass_neigh","name":"Glitter Gus","pid":"bot_2x6j94d5","error":null}
+{"roomId":"F9WFBO","seq":48,"t":1796418765903,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":49,"t":1796418766208,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":50,"t":1796418766400,"cat":"sys","kind":"turn","name":"Bot","pid":"bot_45a129e1","phase":"beginning"}
+{"roomId":"F9WFBO","seq":51,"t":1796418766408,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":52,"t":1796418768270,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_45a129e1","phase":"action","deckBefore":87,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":53,"t":1796418768287,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":54,"t":1796418770401,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_45a129e1","cardId":"c428","cardName":"Magical Flying Unicorn","ask":["bot_2x6j94d5"],"askNames":["Glitter Gus"]}
+{"roomId":"F9WFBO","seq":55,"t":1796418770401,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_45a129e1","cardId":"c428","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":56,"t":1796418771257,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:dev_events"}
+{"roomId":"F9WFBO","seq":57,"t":1796418771261,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:error","d":"Dev access required"}
+{"roomId":"F9WFBO","seq":58,"t":1796418772311,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_45a129e1","result":"played_untouched","cardName":"Magical Flying Unicorn"}
+{"roomId":"F9WFBO","seq":59,"t":1796418772311,"cat":"prompt","kind":"prompt","name":"Bot","pid":"bot_45a129e1","effType":"from_discard_pick","sourceCard":"Magical Flying Unicorn","queued":false}
+{"roomId":"F9WFBO","seq":60,"t":1796418772311,"cat":"neigh","kind":"pass_neigh","name":"Glitter Gus","pid":"bot_2x6j94d5","error":null}
+{"roomId":"F9WFBO","seq":61,"t":1796418772324,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":62,"t":1796418772630,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":63,"t":1796418774216,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_45a129e1","effect":"from_discard_pick","effectOwner":"bot_45a129e1","optional":true,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":64,"t":1796418774733,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"beginning"}
+{"roomId":"F9WFBO","seq":65,"t":1796418774744,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":66,"t":1796418776565,"cat":"action","kind":"draw_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"action","deckBefore":86,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":67,"t":1796418776579,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":68,"t":1796418779109,"cat":"neigh","kind":"neigh_open","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c444","cardName":"Unicorn on the Cob","ask":["bot_45a129e1","bot_2x6j94d5"],"askNames":["Bot","Glitter Gus"]}
+{"roomId":"F9WFBO","seq":69,"t":1796418779109,"cat":"action","kind":"play_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c444","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":70,"t":1796418781733,"cat":"neigh","kind":"pass_neigh","name":"Bot","pid":"bot_45a129e1","error":null}
+{"roomId":"F9WFBO","seq":71,"t":1796418784391,"cat":"neigh","kind":"play_neigh","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c499","error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":72,"t":1796418784406,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":73,"t":1796418784991,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":74,"t":1796418785450,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":75,"t":1796418787046,"cat":"neigh","kind":"pass_neigh","name":"Bot","pid":"bot_45a129e1","error":null}
+{"roomId":"F9WFBO","seq":76,"t":1796418789686,"cat":"neigh","kind":"neigh_super_open","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardName":"Neigh","neighedName":"Neigh","chain":2}
+{"roomId":"F9WFBO","seq":77,"t":1796418789687,"cat":"neigh","kind":"play_neigh","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c500","error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":78,"t":1796418789692,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":79,"t":1796418790275,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":80,"t":1796418790735,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":81,"t":1796418791782,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_4x8jz38q","result":"resolved","chainLen":2}
+{"roomId":"F9WFBO","seq":82,"t":1796418791782,"cat":"prompt","kind":"prompt","name":"Sparkle Sam","pid":"bot_4x8jz38q","effType":"discard","sourceCard":"Unicorn on the Cob","queued":false}
+{"roomId":"F9WFBO","seq":83,"t":1796418791783,"cat":"neigh","kind":"pass_neigh","name":"Bot","pid":"bot_45a129e1","error":null}
+{"roomId":"F9WFBO","seq":84,"t":1796418791790,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":85,"t":1796418792096,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":86,"t":1796418794127,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_4x8jz38q","effect":"discard","effectOwner":"bot_4x8jz38q","optional":false,"selected":["c464"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":87,"t":1796418794640,"cat":"sys","kind":"turn","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"beginning"}
+{"roomId":"F9WFBO","seq":88,"t":1796418794650,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":89,"t":1796418796404,"cat":"action","kind":"draw_card","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"action","deckBefore":83,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":90,"t":1796418796417,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":91,"t":1796418798694,"cat":"neigh","kind":"neigh_open","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c445","cardName":"Unicorn Oracle","ask":["bot_45a129e1"],"askNames":["Bot"]}
+{"roomId":"F9WFBO","seq":92,"t":1796418798694,"cat":"action","kind":"play_card","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c445","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":93,"t":1796418801564,"cat":"neigh","kind":"play_neigh","name":"Bot","pid":"bot_45a129e1","cardId":"c506","error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":94,"t":1796418801564,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_45a129e1","result":"blocked","cardName":"Unicorn Oracle","chainLen":1}
+{"roomId":"F9WFBO","seq":95,"t":1796418801575,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":96,"t":1796418802067,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"beginning"}
+{"roomId":"F9WFBO","seq":97,"t":1796418802080,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":98,"t":1796418802624,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":99,"t":1796418803394,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"action","deckBefore":82,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":100,"t":1796418803408,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":101,"t":1796418804963,"cat":"neigh","kind":"neigh_open","name":"Rainbow Rex","pid":"bot_qy86kimq","cardId":"c434","cardName":"Necromancer Unicorn","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":102,"t":1796418804963,"cat":"action","kind":"play_card","name":"Rainbow Rex","pid":"bot_qy86kimq","cardId":"c434","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":103,"t":1796418804963,"cat":"neigh","kind":"neigh_close","name":"Rainbow Rex","pid":"bot_qy86kimq","result":"played_untouched","cardName":"Necromancer Unicorn"}
+{"roomId":"F9WFBO","seq":104,"t":1796418804963,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_qy86kimq","effType":"discard_two_unicorns_revive","sourceCard":"Necromancer Unicorn","queued":false}
+{"roomId":"F9WFBO","seq":105,"t":1796418804976,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":106,"t":1796418807419,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_qy86kimq","effect":"discard_two_unicorns_revive","effectOwner":"bot_qy86kimq","optional":true,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":107,"t":1796418807419,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_qy86kimq","effect":"discard_two_unicorns_revive","effectOwner":"bot_qy86kimq","optional":true,"selected":[],"skipped":true,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":108,"t":1796418807928,"cat":"sys","kind":"turn","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"beginning"}
+{"roomId":"F9WFBO","seq":109,"t":1796418807941,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":110,"t":1796418810057,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:draw_card"}
+{"roomId":"F9WFBO","seq":111,"t":1796418810057,"cat":"action","kind":"draw_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"action","deckBefore":81,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":112,"t":1796418810067,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":113,"t":1796418828640,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:play_card","d":"c427"}
+{"roomId":"F9WFBO","seq":114,"t":1796418828641,"cat":"neigh","kind":"neigh_open","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c427","cardName":"Llamacorn","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":115,"t":1796418828641,"cat":"action","kind":"play_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c427","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":116,"t":1796418828641,"cat":"neigh","kind":"neigh_close","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","result":"played_untouched","cardName":"Llamacorn"}
+{"roomId":"F9WFBO","seq":117,"t":1796418828641,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"discard_choice","sourceCard":"Llamacorn","queued":false}
+{"roomId":"F9WFBO","seq":118,"t":1796418828641,"cat":"prompt","kind":"prompt","name":"Bot","pid":"bot_45a129e1","effType":"discard_choice","sourceCard":"Llamacorn","queued":true}
+{"roomId":"F9WFBO","seq":119,"t":1796418828641,"cat":"prompt","kind":"prompt","name":"Sparkle Sam","pid":"bot_4x8jz38q","effType":"discard_choice","sourceCard":"Llamacorn","queued":true}
+{"roomId":"F9WFBO","seq":120,"t":1796418828641,"cat":"prompt","kind":"prompt","name":"Glitter Gus","pid":"bot_2x6j94d5","effType":"discard_choice","sourceCard":"Llamacorn","queued":true}
+{"roomId":"F9WFBO","seq":121,"t":1796418828641,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_qy86kimq","effType":"discard_choice","sourceCard":"Llamacorn","queued":true}
+{"roomId":"F9WFBO","seq":122,"t":1796418828663,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":123,"t":1796418841432,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":124,"t":1796418841432,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"discard_choice","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":false,"selected":["c468"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":125,"t":1796418841433,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_45a129e1","effect":"discard_choice","effectOwner":"bot_45a129e1","optional":false,"selected":["c456"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":126,"t":1796418841446,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":127,"t":1796418843047,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_4x8jz38q","effect":"discard_choice","effectOwner":"bot_4x8jz38q","optional":false,"selected":["c467"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":128,"t":1796418845610,"cat":"effect","kind":"resolve_effect","name":"Glitter Gus","pid":"bot_2x6j94d5","effect":"discard_choice","effectOwner":"bot_2x6j94d5","optional":false,"selected":["c461"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":129,"t":1796418848241,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_qy86kimq","effect":"discard_choice","effectOwner":"bot_qy86kimq","optional":false,"selected":["c491"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":130,"t":1796418848745,"cat":"sys","kind":"turn","name":"Bot","pid":"bot_45a129e1","phase":"beginning"}
+{"roomId":"F9WFBO","seq":131,"t":1796418848758,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":132,"t":1796418850323,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_45a129e1","phase":"action","deckBefore":80,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":133,"t":1796418850335,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":134,"t":1796418852282,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_45a129e1","cardId":"c405","cardName":"Basic Unicorn (Green)","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":135,"t":1796418852282,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_45a129e1","cardId":"c405","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":136,"t":1796418852282,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_45a129e1","result":"played_untouched","cardName":"Basic Unicorn (Green)"}
+{"roomId":"F9WFBO","seq":137,"t":1796418852295,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":138,"t":1796418852791,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"beginning"}
+{"roomId":"F9WFBO","seq":139,"t":1796418852804,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":140,"t":1796418854264,"cat":"action","kind":"draw_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"action","deckBefore":79,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":141,"t":1796418854278,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":142,"t":1796418856663,"cat":"neigh","kind":"neigh_open","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c401","cardName":"Basic Unicorn (Yellow)","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":143,"t":1796418856663,"cat":"action","kind":"play_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c401","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":144,"t":1796418856663,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_4x8jz38q","result":"played_untouched","cardName":"Basic Unicorn (Yellow)"}
+{"roomId":"F9WFBO","seq":145,"t":1796418856677,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":146,"t":1796418857172,"cat":"sys","kind":"turn","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"beginning"}
+{"roomId":"F9WFBO","seq":147,"t":1796418857185,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":148,"t":1796418858901,"cat":"action","kind":"draw_card","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"action","deckBefore":78,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":149,"t":1796418858914,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":150,"t":1796418860842,"cat":"neigh","kind":"neigh_open","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c469","cardName":"Unicorn Poison","ask":["bot_4x8jz38q"],"askNames":["Sparkle Sam"]}
+{"roomId":"F9WFBO","seq":151,"t":1796418860842,"cat":"action","kind":"play_card","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c469","targetPlayerId":"179d136d-a47c-459e-85c6-a07b78f8dc57","targetCardId":"c427","error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":152,"t":1796418860851,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":153,"t":1796418863357,"cat":"neigh","kind":"neigh_close","name":"Glitter Gus","pid":"bot_2x6j94d5","result":"played_untouched","cardName":"Unicorn Poison"}
+{"roomId":"F9WFBO","seq":154,"t":1796418863360,"cat":"effect","kind":"destroy","byPid":"bot_2x6j94d5","targetPid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c427","removedFromGame":false}
+{"roomId":"F9WFBO","seq":155,"t":1796418863360,"cat":"neigh","kind":"pass_neigh","name":"Sparkle Sam","pid":"bot_4x8jz38q","error":null}
+{"roomId":"F9WFBO","seq":156,"t":1796418863365,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":157,"t":1796418863868,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"beginning"}
+{"roomId":"F9WFBO","seq":158,"t":1796418863874,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":159,"t":1796418864110,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":160,"t":1796418864589,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchShatter"}
+{"roomId":"F9WFBO","seq":161,"t":1796418864813,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":162,"t":1796418865355,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"action","deckBefore":77,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":163,"t":1796418865361,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":164,"t":1796418867793,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"open-bug-report"}
+{"roomId":"F9WFBO","seq":165,"t":1796418868166,"cat":"neigh","kind":"neigh_open","name":"Rainbow Rex","pid":"bot_qy86kimq","cardId":"c475","cardName":"Claw Machine","ask":["bot_4x8jz38q"],"askNames":["Sparkle Sam"]}
+{"roomId":"F9WFBO","seq":166,"t":1796418868166,"cat":"action","kind":"play_card","name":"Rainbow Rex","pid":"bot_qy86kimq","cardId":"c475","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":167,"t":1796418870372,"cat":"neigh","kind":"neigh_close","name":"Rainbow Rex","pid":"bot_qy86kimq","result":"played_untouched","cardName":"Claw Machine"}
+{"roomId":"F9WFBO","seq":168,"t":1796418870372,"cat":"neigh","kind":"pass_neigh","name":"Sparkle Sam","pid":"bot_4x8jz38q","error":null}
+{"roomId":"F9WFBO","seq":169,"t":1796418870381,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":170,"t":1796418870687,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":171,"t":1796418870873,"cat":"sys","kind":"turn","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"beginning"}
+{"roomId":"F9WFBO","seq":172,"t":1796418873224,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"close-bug-report"}
+{"roomId":"F9WFBO","seq":173,"t":1796418874896,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:draw_card"}
+{"roomId":"F9WFBO","seq":174,"t":1796418874896,"cat":"action","kind":"draw_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"action","deckBefore":76,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":175,"t":1796418874907,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":176,"t":1796418877712,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:play_card","d":"c417"}
+{"roomId":"F9WFBO","seq":177,"t":1796418877712,"cat":"neigh","kind":"neigh_open","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c417","cardName":"Alluring Narwhal","ask":["bot_4x8jz38q"],"askNames":["Sparkle Sam"]}
+{"roomId":"F9WFBO","seq":178,"t":1796418877712,"cat":"action","kind":"play_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c417","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":179,"t":1796418877714,"cat":"neigh","kind":"neigh_close","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","result":"played_untouched","cardName":"Alluring Narwhal"}
+{"roomId":"F9WFBO","seq":180,"t":1796418877714,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"choose_steal","sourceCard":"Alluring Narwhal","queued":false}
+{"roomId":"F9WFBO","seq":181,"t":1796418877715,"cat":"neigh","kind":"pass_neigh","name":"Sparkle Sam","pid":"bot_4x8jz38q","error":null}
+{"roomId":"F9WFBO","seq":182,"t":1796418877731,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":183,"t":1796418899801,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":184,"t":1796418899801,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"choose_steal","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":true,"selected":[],"skipped":false,"targetPlayerId":"bot_qy86kimq","targetCardId":"c475","extraKeys":[]}
+{"roomId":"F9WFBO","seq":185,"t":1796418899802,"cat":"effect","kind":"steal","byPid":"179d136d-a47c-459e-85c6-a07b78f8dc57","fromPid":"bot_qy86kimq","cardId":"c475"}
+{"roomId":"F9WFBO","seq":186,"t":1796418899817,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":187,"t":1796418900311,"cat":"sys","kind":"turn","name":"Bot","pid":"bot_45a129e1","phase":"beginning"}
+{"roomId":"F9WFBO","seq":188,"t":1796418900313,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_45a129e1","phase":"action","deckBefore":75,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":189,"t":1796418900317,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":190,"t":1796418900563,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":191,"t":1796418901041,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":192,"t":1796418902443,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_45a129e1","cardId":"c439","cardName":"Shabby the Narwhal","ask":["bot_4x8jz38q"],"askNames":["Sparkle Sam"]}
+{"roomId":"F9WFBO","seq":193,"t":1796418902443,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_45a129e1","cardId":"c439","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":194,"t":1796418904943,"cat":"neigh","kind":"play_neigh","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c502","error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":195,"t":1796418904943,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_4x8jz38q","result":"blocked","cardName":"Shabby the Narwhal","chainLen":1}
+{"roomId":"F9WFBO","seq":196,"t":1796418904954,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":197,"t":1796418905459,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"beginning"}
+{"roomId":"F9WFBO","seq":198,"t":1796418905465,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":199,"t":1796418905999,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":200,"t":1796418907123,"cat":"action","kind":"draw_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"action","deckBefore":74,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":201,"t":1796418907133,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":202,"t":1796418908841,"cat":"neigh","kind":"neigh_open","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c399","cardName":"Basic Unicorn (Orange)","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":203,"t":1796418908841,"cat":"action","kind":"play_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c399","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":204,"t":1796418908841,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_4x8jz38q","result":"played_untouched","cardName":"Basic Unicorn (Orange)"}
+{"roomId":"F9WFBO","seq":205,"t":1796418908862,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":206,"t":1796418909355,"cat":"sys","kind":"turn","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"beginning"}
+{"roomId":"F9WFBO","seq":207,"t":1796418909360,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":208,"t":1796418910445,"cat":"action","kind":"draw_card","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"action","deckBefore":73,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":209,"t":1796418910465,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":210,"t":1796418912246,"cat":"neigh","kind":"neigh_open","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c418","cardName":"Americorn","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":211,"t":1796418912246,"cat":"action","kind":"play_card","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c418","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":212,"t":1796418912246,"cat":"neigh","kind":"neigh_close","name":"Glitter Gus","pid":"bot_2x6j94d5","result":"played_untouched","cardName":"Americorn"}
+{"roomId":"F9WFBO","seq":213,"t":1796418912246,"cat":"prompt","kind":"prompt","name":"Glitter Gus","pid":"bot_2x6j94d5","effType":"choose_opponent_pull_random","sourceCard":"Americorn","queued":false}
+{"roomId":"F9WFBO","seq":214,"t":1796418912266,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":215,"t":1796418915078,"cat":"effect","kind":"resolve_effect","name":"Glitter Gus","pid":"bot_2x6j94d5","effect":"choose_opponent_pull_random","effectOwner":"bot_2x6j94d5","optional":true,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":216,"t":1796418915078,"cat":"effect","kind":"resolve_effect","name":"Glitter Gus","pid":"bot_2x6j94d5","effect":"choose_opponent_pull_random","effectOwner":"bot_2x6j94d5","optional":true,"selected":[],"skipped":true,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":217,"t":1796418915594,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"beginning"}
+{"roomId":"F9WFBO","seq":218,"t":1796418915614,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":219,"t":1796418916801,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"action","deckBefore":72,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":220,"t":1796418916808,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":221,"t":1796418919208,"cat":"neigh","kind":"neigh_open","name":"Rainbow Rex","pid":"bot_qy86kimq","cardId":"c437","cardName":"Rhinocorn","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":222,"t":1796418919208,"cat":"action","kind":"play_card","name":"Rainbow Rex","pid":"bot_qy86kimq","cardId":"c437","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":223,"t":1796418919208,"cat":"neigh","kind":"neigh_close","name":"Rainbow Rex","pid":"bot_qy86kimq","result":"played_untouched","cardName":"Rhinocorn"}
+{"roomId":"F9WFBO","seq":224,"t":1796418919220,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":225,"t":1796418919723,"cat":"sys","kind":"turn","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"beginning"}
+{"roomId":"F9WFBO","seq":226,"t":1796418919724,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"beginning_optional_choices","queued":false}
+{"roomId":"F9WFBO","seq":227,"t":1796418919733,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":228,"t":1796418923257,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":229,"t":1796418923257,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"beginning_optional_choices","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":false,"selected":["c475"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":230,"t":1796418923258,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"discard_then_draw_beginning","sourceCard":"Claw Machine","queued":true}
+{"roomId":"F9WFBO","seq":231,"t":1796418923272,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":232,"t":1796418932577,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":233,"t":1796418932577,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"discard_then_draw_beginning","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":true,"selected":["c419"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":234,"t":1796418933952,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:draw_card"}
+{"roomId":"F9WFBO","seq":235,"t":1796418933952,"cat":"action","kind":"draw_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"action","deckBefore":70,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":236,"t":1796418933964,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":237,"t":1796418936289,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:play_card","d":"c443"}
+{"roomId":"F9WFBO","seq":238,"t":1796418936289,"cat":"neigh","kind":"neigh_open","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c443","cardName":"The Great Narwhal","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":239,"t":1796418936289,"cat":"action","kind":"play_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c443","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":240,"t":1796418936289,"cat":"neigh","kind":"neigh_close","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","result":"played_untouched","cardName":"The Great Narwhal"}
+{"roomId":"F9WFBO","seq":241,"t":1796418936290,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"search_deck_pick","sourceCard":"The Great Narwhal","queued":false}
+{"roomId":"F9WFBO","seq":242,"t":1796418936310,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":243,"t":1796418938793,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":244,"t":1796418938794,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"search_deck_pick","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":false,"selected":["c433"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":245,"t":1796418938810,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":246,"t":1796418939304,"cat":"sys","kind":"turn","name":"Bot","pid":"bot_45a129e1","phase":"beginning"}
+{"roomId":"F9WFBO","seq":247,"t":1796418939306,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_45a129e1","phase":"action","deckBefore":68,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":248,"t":1796418939313,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":249,"t":1796418942079,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_45a129e1","cardId":"c449","cardName":"Back Kick","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":250,"t":1796418942079,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_45a129e1","cardId":"c449","targetPlayerId":"179d136d-a47c-459e-85c6-a07b78f8dc57","targetCardId":"c417","error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":251,"t":1796418942079,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_45a129e1","result":"played_untouched","cardName":"Back Kick"}
+{"roomId":"F9WFBO","seq":252,"t":1796418942079,"cat":"effect","kind":"return_to_hand","fromPid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c417","byPid":"bot_45a129e1"}
+{"roomId":"F9WFBO","seq":253,"t":1796418942079,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"target_discard","sourceCard":"Back Kick","queued":false}
+{"roomId":"F9WFBO","seq":254,"t":1796418942090,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":255,"t":1796418942831,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":256,"t":1796418943313,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":257,"t":1796418955993,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":258,"t":1796418955993,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"target_discard","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":false,"selected":["c483"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":259,"t":1796418956500,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"beginning"}
+{"roomId":"F9WFBO","seq":260,"t":1796418956502,"cat":"action","kind":"draw_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"action","deckBefore":67,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":261,"t":1796418956506,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":262,"t":1796418959326,"cat":"neigh","kind":"neigh_open","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c479","cardName":"Rainbow Aura","ask":["bot_45a129e1"],"askNames":["Bot"]}
+{"roomId":"F9WFBO","seq":263,"t":1796418959326,"cat":"action","kind":"play_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c479","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":264,"t":1796418961387,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_4x8jz38q","result":"played_untouched","cardName":"Rainbow Aura"}
+{"roomId":"F9WFBO","seq":265,"t":1796418961387,"cat":"neigh","kind":"pass_neigh","name":"Bot","pid":"bot_45a129e1","error":null}
+{"roomId":"F9WFBO","seq":266,"t":1796418961407,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":267,"t":1796418961712,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":268,"t":1796418961896,"cat":"sys","kind":"turn","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"beginning"}
+{"roomId":"F9WFBO","seq":269,"t":1796418961914,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":270,"t":1796418964019,"cat":"action","kind":"draw_card","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"action","deckBefore":66,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":271,"t":1796418964038,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":272,"t":1796418966592,"cat":"neigh","kind":"neigh_open","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c438","cardName":"Seductive Unicorn","ask":["bot_45a129e1"],"askNames":["Bot"]}
+{"roomId":"F9WFBO","seq":273,"t":1796418966592,"cat":"action","kind":"play_card","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c438","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":274,"t":1796418968368,"cat":"neigh","kind":"play_neigh","name":"Bot","pid":"bot_45a129e1","cardId":"c497","error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":275,"t":1796418968368,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_45a129e1","result":"blocked","cardName":"Seductive Unicorn","chainLen":1}
+{"roomId":"F9WFBO","seq":276,"t":1796418968376,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":277,"t":1796418968874,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"beginning"}
+{"roomId":"F9WFBO","seq":278,"t":1796418968875,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_qy86kimq","effType":"beginning_optional_choices","queued":false}
+{"roomId":"F9WFBO","seq":279,"t":1796418968881,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":280,"t":1796418969424,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":281,"t":1796418970640,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_qy86kimq","effect":"beginning_optional_choices","effectOwner":"bot_qy86kimq","optional":false,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":282,"t":1796418973335,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"action","deckBefore":65,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":283,"t":1796418973343,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":284,"t":1796418975734,"cat":"neigh","kind":"neigh_open","name":"Rainbow Rex","pid":"bot_qy86kimq","cardId":"c435","cardName":"Queen Bee Unicorn","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":285,"t":1796418975734,"cat":"action","kind":"play_card","name":"Rainbow Rex","pid":"bot_qy86kimq","cardId":"c435","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":286,"t":1796418975734,"cat":"neigh","kind":"neigh_close","name":"Rainbow Rex","pid":"bot_qy86kimq","result":"played_untouched","cardName":"Queen Bee Unicorn"}
+{"roomId":"F9WFBO","seq":287,"t":1796418975744,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":288,"t":1796418976243,"cat":"sys","kind":"turn","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"beginning"}
+{"roomId":"F9WFBO","seq":289,"t":1796418976243,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"beginning_optional_choices","queued":false}
+{"roomId":"F9WFBO","seq":290,"t":1796418976251,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":291,"t":1796418980432,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":292,"t":1796418980432,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"beginning_optional_choices","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":false,"selected":["c475"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":293,"t":1796418980432,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"discard_then_draw_beginning","sourceCard":"Claw Machine","queued":true}
+{"roomId":"F9WFBO","seq":294,"t":1796418980446,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":295,"t":1796418991337,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":296,"t":1796418991337,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"discard_then_draw_beginning","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":true,"selected":["c402"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":297,"t":1796418995033,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:draw_card"}
+{"roomId":"F9WFBO","seq":298,"t":1796418995033,"cat":"action","kind":"draw_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"action","deckBefore":63,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":299,"t":1796418995046,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":300,"t":1796418996377,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:play_card","d":"c431"}
+{"roomId":"F9WFBO","seq":301,"t":1796418996377,"cat":"neigh","kind":"neigh_open","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c431","cardName":"Mother Goose Unicorn","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":302,"t":1796418996377,"cat":"action","kind":"play_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c431","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":303,"t":1796418996377,"cat":"neigh","kind":"neigh_close","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","result":"played_untouched","cardName":"Mother Goose Unicorn"}
+{"roomId":"F9WFBO","seq":304,"t":1796418996377,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"take_from_nursery","sourceCard":"Mother Goose Unicorn","queued":false}
+{"roomId":"F9WFBO","seq":305,"t":1796418996394,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":306,"t":1796418998057,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":307,"t":1796418998057,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"take_from_nursery","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":true,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":308,"t":1796418998058,"cat":"effect","kind":"enter_stable","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c512","cardName":"Baby Unicorn (Yellow)","cardType":"baby_unicorn","fromPlayer":null}
+{"roomId":"F9WFBO","seq":309,"t":1796418998071,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":310,"t":1796418998376,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":311,"t":1796418998562,"cat":"sys","kind":"turn","name":"Bot","pid":"bot_45a129e1","phase":"beginning"}
+{"roomId":"F9WFBO","seq":312,"t":1796418998563,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_45a129e1","phase":"action","deckBefore":62,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":313,"t":1796418998579,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":314,"t":1796419001516,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_45a129e1","cardId":"c454","cardName":"Glitter Tornado","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":315,"t":1796419001516,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_45a129e1","cardId":"c454","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":316,"t":1796419001516,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_45a129e1","result":"played_untouched","cardName":"Glitter Tornado"}
+{"roomId":"F9WFBO","seq":317,"t":1796419001516,"cat":"prompt","kind":"prompt","name":"Bot","pid":"bot_45a129e1","effType":"return_one_each_stable","sourceCard":"Glitter Tornado","queued":false}
+{"roomId":"F9WFBO","seq":318,"t":1796419001525,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":319,"t":1796419003756,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_45a129e1","effect":"return_one_each_stable","effectOwner":"bot_45a129e1","optional":false,"selected":[],"skipped":false,"targetPlayerId":"bot_qy86kimq","targetCardId":"c435","extraKeys":[]}
+{"roomId":"F9WFBO","seq":320,"t":1796419003772,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":321,"t":1796419006593,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_45a129e1","effect":"return_one_each_stable","effectOwner":"bot_45a129e1","optional":false,"selected":[],"skipped":false,"targetPlayerId":"179d136d-a47c-459e-85c6-a07b78f8dc57","targetCardId":"c443","extraKeys":[]}
+{"roomId":"F9WFBO","seq":322,"t":1796419006604,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":323,"t":1796419008224,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_45a129e1","effect":"return_one_each_stable","effectOwner":"bot_45a129e1","optional":false,"selected":[],"skipped":false,"targetPlayerId":"bot_45a129e1","targetCardId":"c428","extraKeys":[]}
+{"roomId":"F9WFBO","seq":324,"t":1796419008233,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":325,"t":1796419010072,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_45a129e1","effect":"return_one_each_stable","effectOwner":"bot_45a129e1","optional":false,"selected":[],"skipped":false,"targetPlayerId":"bot_4x8jz38q","targetCardId":"c444","extraKeys":[]}
+{"roomId":"F9WFBO","seq":326,"t":1796419010082,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":327,"t":1796419013046,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_45a129e1","effect":"return_one_each_stable","effectOwner":"bot_45a129e1","optional":false,"selected":[],"skipped":false,"targetPlayerId":"bot_2x6j94d5","targetCardId":"c418","extraKeys":[]}
+{"roomId":"F9WFBO","seq":328,"t":1796419013060,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":329,"t":1796419013556,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"beginning"}
+{"roomId":"F9WFBO","seq":330,"t":1796419013563,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":331,"t":1796419014882,"cat":"action","kind":"draw_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"action","deckBefore":61,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":332,"t":1796419014893,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":333,"t":1796419017085,"cat":"neigh","kind":"neigh_open","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c403","cardName":"Basic Unicorn (Yellow)","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":334,"t":1796419017085,"cat":"action","kind":"play_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c403","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":335,"t":1796419017085,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_4x8jz38q","result":"played_untouched","cardName":"Basic Unicorn (Yellow)"}
+{"roomId":"F9WFBO","seq":336,"t":1796419017094,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":337,"t":1796419017593,"cat":"sys","kind":"turn","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"beginning"}
+{"roomId":"F9WFBO","seq":338,"t":1796419017600,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":339,"t":1796419018808,"cat":"action","kind":"draw_card","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"action","deckBefore":60,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":340,"t":1796419018821,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":341,"t":1796419021492,"cat":"neigh","kind":"neigh_open","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c478","cardName":"Glitter Bomb","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":342,"t":1796419021492,"cat":"action","kind":"play_card","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c478","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":343,"t":1796419021492,"cat":"neigh","kind":"neigh_close","name":"Glitter Gus","pid":"bot_2x6j94d5","result":"played_untouched","cardName":"Glitter Bomb"}
+{"roomId":"F9WFBO","seq":344,"t":1796419021502,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":345,"t":1796419022008,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"beginning"}
+{"roomId":"F9WFBO","seq":346,"t":1796419022008,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_qy86kimq","effType":"beginning_optional_choices","queued":false}
+{"roomId":"F9WFBO","seq":347,"t":1796419022014,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":348,"t":1796419023553,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_qy86kimq","effect":"beginning_optional_choices","effectOwner":"bot_qy86kimq","optional":false,"selected":["c437"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":349,"t":1796419023553,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_qy86kimq","effType":"beginning_destroy_end_turn","sourceCard":"Rhinocorn","queued":true}
+{"roomId":"F9WFBO","seq":350,"t":1796419023564,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":351,"t":1796419026296,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_qy86kimq","effect":"beginning_destroy_end_turn","effectOwner":"bot_qy86kimq","optional":true,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":352,"t":1796419028315,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"action","deckBefore":59,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":353,"t":1796419028324,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":354,"t":1796419030896,"cat":"neigh","kind":"neigh_open","name":"Rainbow Rex","pid":"bot_qy86kimq","cardId":"c435","cardName":"Queen Bee Unicorn","ask":[],"askNames":[]}
+{"roomId":"F9WFBO","seq":355,"t":1796419030896,"cat":"action","kind":"play_card","name":"Rainbow Rex","pid":"bot_qy86kimq","cardId":"c435","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":356,"t":1796419030896,"cat":"neigh","kind":"neigh_close","name":"Rainbow Rex","pid":"bot_qy86kimq","result":"played_untouched","cardName":"Queen Bee Unicorn"}
+{"roomId":"F9WFBO","seq":357,"t":1796419030904,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":358,"t":1796419031402,"cat":"sys","kind":"turn","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"beginning"}
+{"roomId":"F9WFBO","seq":359,"t":1796419031402,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"beginning_optional_choices","queued":false}
+{"roomId":"F9WFBO","seq":360,"t":1796419031412,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":361,"t":1796419033688,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":362,"t":1796419033688,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"beginning_optional_choices","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":false,"selected":["c475"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":363,"t":1796419033689,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"discard_then_draw_beginning","sourceCard":"Claw Machine","queued":true}
+{"roomId":"F9WFBO","seq":364,"t":1796419033701,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":365,"t":1796419037345,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":366,"t":1796419037345,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"discard_then_draw_beginning","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":true,"selected":["c474"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":367,"t":1796419041752,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:draw_card"}
+{"roomId":"F9WFBO","seq":368,"t":1796419041752,"cat":"action","kind":"draw_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"action","deckBefore":57,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":369,"t":1796419041764,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":370,"t":1796419043056,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:play_card","d":"c408"}
+{"roomId":"F9WFBO","seq":371,"t":1796419043057,"cat":"neigh","kind":"neigh_open","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c408","cardName":"Basic Unicorn (Blue)","ask":["bot_qy86kimq"],"askNames":["Rainbow Rex"]}
+{"roomId":"F9WFBO","seq":372,"t":1796419043057,"cat":"action","kind":"play_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c408","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":373,"t":1796419043058,"cat":"neigh","kind":"neigh_close","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","result":"played_untouched","cardName":"Basic Unicorn (Blue)"}
+{"roomId":"F9WFBO","seq":374,"t":1796419043058,"cat":"neigh","kind":"pass_neigh","name":"Rainbow Rex","pid":"bot_qy86kimq","error":"Rainbow Rex's Queen Bee Unicorn blocks Basic Unicorns from entering any Stable but its own — choose a different action"}
+{"roomId":"F9WFBO","seq":375,"t":1796419078961,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_neigh"}
+{"roomId":"F9WFBO","seq":376,"t":1796419078961,"cat":"neigh","kind":"resolve_neigh","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","error":"Not your card","gameOver":false}
+{"roomId":"F9WFBO","seq":377,"t":1796419078961,"cat":"block","kind":"action_error","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","action":"resolve_neigh","error":"Not your card"}
+{"roomId":"F9WFBO","seq":378,"t":1796419078961,"cat":"net","kind":"notify","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","note":"error","text":"Not your card"}
+{"roomId":"F9WFBO","seq":379,"t":1796419078966,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:error","d":"Not your card"}
+{"roomId":"F9WFBO","seq":380,"t":1796419083032,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:play_card","d":"c408"}
+{"roomId":"F9WFBO","seq":381,"t":1796419083032,"cat":"neigh","kind":"neigh_open","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c408","cardName":"Basic Unicorn (Blue)","ask":["bot_qy86kimq"],"askNames":["Rainbow Rex"]}
+{"roomId":"F9WFBO","seq":382,"t":1796419083032,"cat":"action","kind":"play_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c408","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":383,"t":1796419083034,"cat":"neigh","kind":"neigh_close","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","result":"played_untouched","cardName":"Basic Unicorn (Blue)"}
+{"roomId":"F9WFBO","seq":384,"t":1796419083034,"cat":"neigh","kind":"pass_neigh","name":"Rainbow Rex","pid":"bot_qy86kimq","error":"Rainbow Rex's Queen Bee Unicorn blocks Basic Unicorns from entering any Stable but its own — choose a different action"}
+{"roomId":"F9WFBO","seq":385,"t":1796419098521,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"open-bug-report"}
+{"roomId":"F9WFBO","seq":386,"t":1796419102296,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"close-bug-report"}
+{"roomId":"F9WFBO","seq":387,"t":1796419137377,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"zoom:Queen Bee Unicorn"}
+{"roomId":"F9WFBO","seq":388,"t":1796419184066,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_neigh"}
+{"roomId":"F9WFBO","seq":389,"t":1796419184066,"cat":"neigh","kind":"resolve_neigh","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","error":"Not your card","gameOver":false}
+{"roomId":"F9WFBO","seq":390,"t":1796419184066,"cat":"block","kind":"action_error","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","action":"resolve_neigh","error":"Not your card"}
+{"roomId":"F9WFBO","seq":391,"t":1796419184066,"cat":"net","kind":"notify","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","note":"error","text":"Not your card"}
+{"roomId":"F9WFBO","seq":392,"t":1796419184069,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:error","d":"Not your card"}
+{"roomId":"F9WFBO","seq":393,"t":1796419187705,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:play_card","d":"c442"}
+{"roomId":"F9WFBO","seq":394,"t":1796419187705,"cat":"neigh","kind":"neigh_open","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c442","cardName":"Swift Flying Unicorn","ask":["bot_qy86kimq"],"askNames":["Rainbow Rex"]}
+{"roomId":"F9WFBO","seq":395,"t":1796419187705,"cat":"action","kind":"play_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c442","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":396,"t":1796419187707,"cat":"neigh","kind":"neigh_close","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","result":"played_untouched","cardName":"Swift Flying Unicorn"}
+{"roomId":"F9WFBO","seq":397,"t":1796419187708,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"from_discard_pick","sourceCard":"Swift Flying Unicorn","queued":false}
+{"roomId":"F9WFBO","seq":398,"t":1796419187708,"cat":"neigh","kind":"pass_neigh","name":"Rainbow Rex","pid":"bot_qy86kimq","error":null}
+{"roomId":"F9WFBO","seq":399,"t":1796419187747,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":400,"t":1796419188040,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":401,"t":1796419188310,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":402,"t":1796419190489,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":403,"t":1796419190489,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"from_discard_pick","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":false,"selected":["c502"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":404,"t":1796419191003,"cat":"sys","kind":"turn","name":"Bot","pid":"bot_45a129e1","phase":"beginning"}
+{"roomId":"F9WFBO","seq":405,"t":1796419191004,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_45a129e1","phase":"action","deckBefore":56,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":406,"t":1796419191010,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":407,"t":1796419193943,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_45a129e1","cardId":"c424","cardName":"Extremely Destructive Unicorn","ask":["179d136d-a47c-459e-85c6-a07b78f8dc57","bot_qy86kimq"],"askNames":["dsaw","Rainbow Rex"]}
+{"roomId":"F9WFBO","seq":408,"t":1796419193943,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_45a129e1","cardId":"c424","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":409,"t":1796419195803,"cat":"neigh","kind":"pass_neigh","name":"Rainbow Rex","pid":"bot_qy86kimq","error":null}
+{"roomId":"F9WFBO","seq":410,"t":1796419223948,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_45a129e1","result":"played_untouched","cardName":"Extremely Destructive Unicorn"}
+{"roomId":"F9WFBO","seq":411,"t":1796419223948,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"sacrifice_unicorn","sourceCard":"Extremely Destructive Unicorn","queued":false}
+{"roomId":"F9WFBO","seq":412,"t":1796419223948,"cat":"prompt","kind":"prompt","name":"Bot","pid":"bot_45a129e1","effType":"sacrifice_unicorn","sourceCard":"Extremely Destructive Unicorn","queued":true}
+{"roomId":"F9WFBO","seq":413,"t":1796419223948,"cat":"prompt","kind":"prompt","name":"Sparkle Sam","pid":"bot_4x8jz38q","effType":"sacrifice_unicorn","sourceCard":"Extremely Destructive Unicorn","queued":true}
+{"roomId":"F9WFBO","seq":414,"t":1796419223948,"cat":"prompt","kind":"prompt","name":"Glitter Gus","pid":"bot_2x6j94d5","effType":"sacrifice_unicorn","sourceCard":"Extremely Destructive Unicorn","queued":true}
+{"roomId":"F9WFBO","seq":415,"t":1796419223948,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_qy86kimq","effType":"sacrifice_unicorn","sourceCard":"Extremely Destructive Unicorn","queued":true}
+{"roomId":"F9WFBO","seq":416,"t":1796419223948,"cat":"neigh","kind":"resolve_neigh","name":"Bot","pid":"bot_45a129e1","error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":417,"t":1796419223966,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":418,"t":1796419224269,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":419,"t":1796419260859,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":420,"t":1796419260859,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"sacrifice_unicorn","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":false,"selected":["c406"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":421,"t":1796419260860,"cat":"effect","kind":"sacrifice","byPid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c406","redirected":false}
+{"roomId":"F9WFBO","seq":422,"t":1796419260863,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_45a129e1","effect":"sacrifice_unicorn","effectOwner":"bot_45a129e1","optional":false,"selected":["c516"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":423,"t":1796419260863,"cat":"effect","kind":"sacrifice","byPid":"bot_45a129e1","cardId":"c516","redirected":false}
+{"roomId":"F9WFBO","seq":424,"t":1796419260889,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":425,"t":1796419261631,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":426,"t":1796419262112,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchShatter"}
+{"roomId":"F9WFBO","seq":427,"t":1796419262335,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":428,"t":1796419262972,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_4x8jz38q","effect":"sacrifice_unicorn","effectOwner":"bot_4x8jz38q","optional":false,"selected":["c519"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":429,"t":1796419262972,"cat":"effect","kind":"sacrifice","byPid":"bot_4x8jz38q","cardId":"c519","redirected":false}
+{"roomId":"F9WFBO","seq":430,"t":1796419262982,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":431,"t":1796419263464,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchShatter"}
+{"roomId":"F9WFBO","seq":432,"t":1796419263689,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":433,"t":1796419264210,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchShatter"}
+{"roomId":"F9WFBO","seq":434,"t":1796419264432,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":435,"t":1796419265976,"cat":"effect","kind":"resolve_effect","name":"Glitter Gus","pid":"bot_2x6j94d5","effect":"sacrifice_unicorn","effectOwner":"bot_2x6j94d5","optional":false,"selected":["c513"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":436,"t":1796419265976,"cat":"effect","kind":"sacrifice","byPid":"bot_2x6j94d5","cardId":"c513","redirected":false}
+{"roomId":"F9WFBO","seq":437,"t":1796419265987,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":438,"t":1796419266729,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":439,"t":1796419267209,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchShatter"}
+{"roomId":"F9WFBO","seq":440,"t":1796419267432,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":441,"t":1796419267716,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_qy86kimq","effect":"sacrifice_unicorn","effectOwner":"bot_qy86kimq","optional":false,"selected":["c518"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":442,"t":1796419267716,"cat":"effect","kind":"sacrifice","byPid":"bot_qy86kimq","cardId":"c518","redirected":false}
+{"roomId":"F9WFBO","seq":443,"t":1796419267804,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":444,"t":1796419268228,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"beginning"}
+{"roomId":"F9WFBO","seq":445,"t":1796419268245,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":446,"t":1796419268549,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":447,"t":1796419269031,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchShatter"}
+{"roomId":"F9WFBO","seq":448,"t":1796419269252,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":449,"t":1796419270541,"cat":"action","kind":"draw_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"action","deckBefore":55,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":450,"t":1796419270551,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":451,"t":1796419273086,"cat":"neigh","kind":"neigh_open","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c477","cardName":"Glitter Bomb","ask":["179d136d-a47c-459e-85c6-a07b78f8dc57","bot_qy86kimq"],"askNames":["dsaw","Rainbow Rex"]}
+{"roomId":"F9WFBO","seq":452,"t":1796419273086,"cat":"action","kind":"play_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c477","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":453,"t":1796419274674,"cat":"neigh","kind":"pass_neigh","name":"Rainbow Rex","pid":"bot_qy86kimq","error":null}
+{"roomId":"F9WFBO","seq":454,"t":1796419276884,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:pass_neigh"}
+{"roomId":"F9WFBO","seq":455,"t":1796419276884,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_4x8jz38q","result":"played_untouched","cardName":"Glitter Bomb"}
+{"roomId":"F9WFBO","seq":456,"t":1796419276884,"cat":"neigh","kind":"pass_neigh","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","error":null}
+{"roomId":"F9WFBO","seq":457,"t":1796419276897,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":458,"t":1796419277198,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":459,"t":1796419277400,"cat":"sys","kind":"turn","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"beginning"}
+{"roomId":"F9WFBO","seq":460,"t":1796419277400,"cat":"prompt","kind":"prompt","name":"Glitter Gus","pid":"bot_2x6j94d5","effType":"beginning_optional_choices","queued":false}
+{"roomId":"F9WFBO","seq":461,"t":1796419277415,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":462,"t":1796419279154,"cat":"effect","kind":"resolve_effect","name":"Glitter Gus","pid":"bot_2x6j94d5","effect":"beginning_optional_choices","effectOwner":"bot_2x6j94d5","optional":false,"selected":["c478"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":463,"t":1796419279154,"cat":"prompt","kind":"prompt","name":"Glitter Gus","pid":"bot_2x6j94d5","effType":"sacrifice_then_destroy_one","sourceCard":"Glitter Bomb","queued":true}
+{"roomId":"F9WFBO","seq":464,"t":1796419279162,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":465,"t":1796419282027,"cat":"effect","kind":"resolve_effect","name":"Glitter Gus","pid":"bot_2x6j94d5","effect":"sacrifice_then_destroy_one","effectOwner":"bot_2x6j94d5","optional":true,"selected":["c478"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":466,"t":1796419282028,"cat":"effect","kind":"sacrifice","byPid":"bot_2x6j94d5","cardId":"c478","redirected":false}
+{"roomId":"F9WFBO","seq":467,"t":1796419282038,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":468,"t":1796419282784,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchShatter"}
+{"roomId":"F9WFBO","seq":469,"t":1796419283167,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":470,"t":1796419284994,"cat":"effect","kind":"resolve_effect","name":"Glitter Gus","pid":"bot_2x6j94d5","effect":"sacrifice_then_destroy_one","effectOwner":"bot_2x6j94d5","optional":true,"selected":[],"skipped":false,"targetPlayerId":"bot_qy86kimq","targetCardId":"c435","extraKeys":[]}
+{"roomId":"F9WFBO","seq":471,"t":1796419284994,"cat":"effect","kind":"destroy","byPid":"bot_2x6j94d5","targetPid":"bot_qy86kimq","cardId":"c435","removedFromGame":false}
+{"roomId":"F9WFBO","seq":472,"t":1796419285004,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":473,"t":1796419285748,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":474,"t":1796419286230,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchShatter"}
+{"roomId":"F9WFBO","seq":475,"t":1796419286452,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":476,"t":1796419287597,"cat":"action","kind":"draw_card","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"action","deckBefore":54,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":477,"t":1796419287606,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":478,"t":1796419289431,"cat":"action","kind":"action_draw","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"end","deckBefore":53,"error":null}
+{"roomId":"F9WFBO","seq":479,"t":1796419289445,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":480,"t":1796419289937,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"beginning"}
+{"roomId":"F9WFBO","seq":481,"t":1796419289937,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_qy86kimq","effType":"beginning_optional_choices","queued":false}
+{"roomId":"F9WFBO","seq":482,"t":1796419289945,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":483,"t":1796419292235,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_qy86kimq","effect":"beginning_optional_choices","effectOwner":"bot_qy86kimq","optional":false,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":484,"t":1796419295135,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"action","deckBefore":52,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":485,"t":1796419295144,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":486,"t":1796419297859,"cat":"action","kind":"action_draw","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"end","deckBefore":51,"error":null}
+{"roomId":"F9WFBO","seq":487,"t":1796419297877,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":488,"t":1796419298368,"cat":"sys","kind":"turn","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"beginning"}
+{"roomId":"F9WFBO","seq":489,"t":1796419298368,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"beginning_optional_choices","queued":false}
+{"roomId":"F9WFBO","seq":490,"t":1796419298383,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":491,"t":1796419300372,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":492,"t":1796419300372,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"beginning_optional_choices","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":false,"selected":["c475"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":493,"t":1796419300372,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"discard_then_draw_beginning","sourceCard":"Claw Machine","queued":true}
+{"roomId":"F9WFBO","seq":494,"t":1796419300392,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":495,"t":1796419302820,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":496,"t":1796419302821,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"discard_then_draw_beginning","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":true,"selected":["c398"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":497,"t":1796419304812,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:draw_card"}
+{"roomId":"F9WFBO","seq":498,"t":1796419304812,"cat":"action","kind":"draw_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"action","deckBefore":49,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":499,"t":1796419304826,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":500,"t":1796419312972,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:play_card","d":"c489"}
+{"roomId":"F9WFBO","seq":501,"t":1796419312972,"cat":"neigh","kind":"neigh_open","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c489","cardName":"Slowdown","ask":["bot_qy86kimq"],"askNames":["Rainbow Rex"]}
+{"roomId":"F9WFBO","seq":502,"t":1796419312972,"cat":"action","kind":"play_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c489","targetPlayerId":"bot_qy86kimq","targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":503,"t":1796419312974,"cat":"neigh","kind":"neigh_close","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","result":"played_untouched","cardName":"Slowdown"}
+{"roomId":"F9WFBO","seq":504,"t":1796419312975,"cat":"neigh","kind":"pass_neigh","name":"Rainbow Rex","pid":"bot_qy86kimq","error":null}
+{"roomId":"F9WFBO","seq":505,"t":1796419312990,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":506,"t":1796419313479,"cat":"sys","kind":"turn","name":"Bot","pid":"bot_45a129e1","phase":"beginning"}
+{"roomId":"F9WFBO","seq":507,"t":1796419313487,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":508,"t":1796419313737,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":509,"t":1796419314217,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"burstParticles"}
+{"roomId":"F9WFBO","seq":510,"t":1796419315886,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_45a129e1","phase":"action","deckBefore":48,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":511,"t":1796419315896,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":512,"t":1796419318044,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_45a129e1","cardId":"c428","cardName":"Magical Flying Unicorn","ask":["179d136d-a47c-459e-85c6-a07b78f8dc57","bot_qy86kimq"],"askNames":["dsaw","Rainbow Rex"]}
+{"roomId":"F9WFBO","seq":513,"t":1796419318044,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_45a129e1","cardId":"c428","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":514,"t":1796419318339,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"open-bug-report"}
+{"roomId":"F9WFBO","seq":515,"t":1796419319597,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"close-bug-report"}
+{"roomId":"F9WFBO","seq":516,"t":1796419322440,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"open-bug-report"}
+{"roomId":"F9WFBO","seq":517,"t":1796419342697,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"close-bug-report"}
+{"roomId":"F9WFBO","seq":518,"t":1796419345465,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:pass_neigh"}
+{"roomId":"F9WFBO","seq":519,"t":1796419345465,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_45a129e1","result":"played_untouched","cardName":"Magical Flying Unicorn"}
+{"roomId":"F9WFBO","seq":520,"t":1796419345466,"cat":"prompt","kind":"prompt","name":"Bot","pid":"bot_45a129e1","effType":"from_discard_pick","sourceCard":"Magical Flying Unicorn","queued":false}
+{"roomId":"F9WFBO","seq":521,"t":1796419345466,"cat":"neigh","kind":"pass_neigh","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","error":null}
+{"roomId":"F9WFBO","seq":522,"t":1796419345482,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":523,"t":1796419345763,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":524,"t":1796419345879,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_45a129e1","effect":"from_discard_pick","effectOwner":"bot_45a129e1","optional":false,"selected":["c464"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":525,"t":1796419346048,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":526,"t":1796419346326,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":527,"t":1796419346383,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"beginning"}
+{"roomId":"F9WFBO","seq":528,"t":1796419346383,"cat":"prompt","kind":"prompt","name":"Sparkle Sam","pid":"bot_4x8jz38q","effType":"beginning_optional_choices","queued":false}
+{"roomId":"F9WFBO","seq":529,"t":1796419348106,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_4x8jz38q","effect":"beginning_optional_choices","effectOwner":"bot_4x8jz38q","optional":false,"selected":["c477"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":530,"t":1796419348106,"cat":"prompt","kind":"prompt","name":"Sparkle Sam","pid":"bot_4x8jz38q","effType":"sacrifice_then_destroy_one","sourceCard":"Glitter Bomb","queued":true}
+{"roomId":"F9WFBO","seq":531,"t":1796419348115,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":532,"t":1796419351008,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_4x8jz38q","effect":"sacrifice_then_destroy_one","effectOwner":"bot_4x8jz38q","optional":true,"selected":["c477"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":533,"t":1796419351008,"cat":"effect","kind":"sacrifice","byPid":"bot_4x8jz38q","cardId":"c477","redirected":false}
+{"roomId":"F9WFBO","seq":534,"t":1796419351017,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":535,"t":1796419351762,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchShatter"}
+{"roomId":"F9WFBO","seq":536,"t":1796419352144,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":537,"t":1796419353777,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_4x8jz38q","effect":"sacrifice_then_destroy_one","effectOwner":"bot_4x8jz38q","optional":true,"selected":[],"skipped":false,"targetPlayerId":"179d136d-a47c-459e-85c6-a07b78f8dc57","targetCardId":"c431","extraKeys":[]}
+{"roomId":"F9WFBO","seq":538,"t":1796419353778,"cat":"effect","kind":"destroy","byPid":"bot_4x8jz38q","targetPid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c431","removedFromGame":false}
+{"roomId":"F9WFBO","seq":539,"t":1796419353787,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":540,"t":1796419354528,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":541,"t":1796419355013,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchShatter"}
+{"roomId":"F9WFBO","seq":542,"t":1796419355237,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":543,"t":1796419355602,"cat":"action","kind":"draw_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"action","deckBefore":47,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":544,"t":1796419355731,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":545,"t":1796419357187,"cat":"neigh","kind":"neigh_open","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c410","cardName":"Basic Unicorn (Indigo)","ask":["179d136d-a47c-459e-85c6-a07b78f8dc57","bot_qy86kimq"],"askNames":["dsaw","Rainbow Rex"]}
+{"roomId":"F9WFBO","seq":546,"t":1796419357187,"cat":"action","kind":"play_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c410","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":547,"t":1796419362473,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:play_neigh","d":"c503"}
+{"roomId":"F9WFBO","seq":548,"t":1796419362473,"cat":"neigh","kind":"play_neigh","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c503","error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":549,"t":1796419362490,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":550,"t":1796419362783,"cat":"neigh","kind":"neigh_super_open","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardName":"Neigh","neighedName":"Neigh","chain":2}
+{"roomId":"F9WFBO","seq":551,"t":1796419362783,"cat":"neigh","kind":"play_neigh","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c504","error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":552,"t":1796419362792,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":553,"t":1796419363074,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":554,"t":1796419363376,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":555,"t":1796419363924,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":556,"t":1796419366688,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:play_neigh","d":"c502"}
+{"roomId":"F9WFBO","seq":557,"t":1796419366689,"cat":"neigh","kind":"neigh_super_open","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardName":"Neigh","neighedName":"Neigh","chain":3}
+{"roomId":"F9WFBO","seq":558,"t":1796419366689,"cat":"neigh","kind":"play_neigh","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c502","error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":559,"t":1796419366689,"cat":"neigh","kind":"neigh_close","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","result":"blocked","cardName":"Basic Unicorn (Indigo)","chainLen":3}
+{"roomId":"F9WFBO","seq":560,"t":1796419366725,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":561,"t":1796419367199,"cat":"sys","kind":"turn","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"beginning"}
+{"roomId":"F9WFBO","seq":562,"t":1796419367208,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":563,"t":1796419367769,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"triggerShake"}
+{"roomId":"F9WFBO","seq":564,"t":1796419368512,"cat":"action","kind":"draw_card","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"action","deckBefore":46,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":565,"t":1796419368522,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":566,"t":1796419371346,"cat":"neigh","kind":"neigh_open","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c418","cardName":"Americorn","ask":["bot_qy86kimq"],"askNames":["Rainbow Rex"]}
+{"roomId":"F9WFBO","seq":567,"t":1796419371346,"cat":"action","kind":"play_card","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c418","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":568,"t":1796419371346,"cat":"neigh","kind":"neigh_close","name":"Glitter Gus","pid":"bot_2x6j94d5","result":"played_untouched","cardName":"Americorn"}
+{"roomId":"F9WFBO","seq":569,"t":1796419371346,"cat":"prompt","kind":"prompt","name":"Glitter Gus","pid":"bot_2x6j94d5","effType":"choose_opponent_pull_random","sourceCard":"Americorn","queued":false}
+{"roomId":"F9WFBO","seq":570,"t":1796419371389,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":571,"t":1796419373855,"cat":"effect","kind":"resolve_effect","name":"Glitter Gus","pid":"bot_2x6j94d5","effect":"choose_opponent_pull_random","effectOwner":"bot_2x6j94d5","optional":true,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":572,"t":1796419373855,"cat":"effect","kind":"resolve_effect","name":"Glitter Gus","pid":"bot_2x6j94d5","effect":"choose_opponent_pull_random","effectOwner":"bot_2x6j94d5","optional":true,"selected":[],"skipped":true,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":573,"t":1796419374359,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"beginning"}
+{"roomId":"F9WFBO","seq":574,"t":1796419374359,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_qy86kimq","effType":"beginning_optional_choices","queued":false}
+{"roomId":"F9WFBO","seq":575,"t":1796419374401,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"open-bug-report"}
+{"roomId":"F9WFBO","seq":576,"t":1796419374402,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":577,"t":1796419375501,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_qy86kimq","effect":"beginning_optional_choices","effectOwner":"bot_qy86kimq","optional":false,"selected":["c437"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":578,"t":1796419375501,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_qy86kimq","effType":"beginning_destroy_end_turn","sourceCard":"Rhinocorn","queued":true}
+{"roomId":"F9WFBO","seq":579,"t":1796419375544,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":580,"t":1796419378051,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_qy86kimq","effect":"beginning_destroy_end_turn","effectOwner":"bot_qy86kimq","optional":true,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":581,"t":1796419379672,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"action","deckBefore":45,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":582,"t":1796419379725,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":583,"t":1796419381315,"cat":"neigh","kind":"neigh_open","name":"Rainbow Rex","pid":"bot_qy86kimq","cardId":"c413","cardName":"Basic Unicorn (Purple)","ask":["bot_2x6j94d5"],"askNames":["Glitter Gus"]}
+{"roomId":"F9WFBO","seq":584,"t":1796419381315,"cat":"action","kind":"play_card","name":"Rainbow Rex","pid":"bot_qy86kimq","cardId":"c413","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":585,"t":1796419384117,"cat":"neigh","kind":"neigh_close","name":"Rainbow Rex","pid":"bot_qy86kimq","result":"played_untouched","cardName":"Basic Unicorn (Purple)"}
+{"roomId":"F9WFBO","seq":586,"t":1796419384118,"cat":"neigh","kind":"pass_neigh","name":"Glitter Gus","pid":"bot_2x6j94d5","error":null}
+{"roomId":"F9WFBO","seq":587,"t":1796419384170,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":588,"t":1796419384472,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":589,"t":1796419384624,"cat":"sys","kind":"turn","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"beginning"}
+{"roomId":"F9WFBO","seq":590,"t":1796419384624,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"beginning_optional_choices","queued":false}
+{"roomId":"F9WFBO","seq":591,"t":1796419384672,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":592,"t":1796419400017,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:bug_report"}
+{"roomId":"F9WFBO","seq":593,"t":1796419400023,"cat":"report","kind":"bug_report","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","code":"F9WFBO-20261205-042320","cards":["Baby Unicorn (Yellow)"],"tags":["Không hoạt động","Gây treo hệ thống"]}
+{"roomId":"F9WFBO","seq":594,"t":1796419400024,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:bug_report_saved","d":"F9WFBO-20261205-042320"}
+{"roomId":"F9WFBO","seq":595,"t":1796419403112,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"close-bug-report"}
+{"roomId":"F9WFBO","seq":596,"t":1796419407968,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:dev_events"}
+{"roomId":"F9WFBO","seq":597,"t":1796419407972,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:error","d":"Dev access required"}
+{"roomId":"F9WFBO","seq":598,"t":1796419422080,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:dev_events"}
+{"roomId":"F9WFBO","seq":599,"t":1796419422083,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:error","d":"Dev access required"}
+{"roomId":"F9WFBO","seq":600,"t":1796419459408,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":601,"t":1796419459408,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"beginning_optional_choices","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":false,"selected":["c475"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":602,"t":1796419459408,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"discard_then_draw_beginning","sourceCard":"Claw Machine","queued":true}
+{"roomId":"F9WFBO","seq":603,"t":1796419459429,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":604,"t":1796419467841,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":605,"t":1796419467842,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"discard_then_draw_beginning","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":true,"selected":["c411"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":606,"t":1796419469072,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:draw_card"}
+{"roomId":"F9WFBO","seq":607,"t":1796419469072,"cat":"action","kind":"draw_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"action","deckBefore":43,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":608,"t":1796419469084,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":609,"t":1796419496208,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:play_card","d":"c448"}
+{"roomId":"F9WFBO","seq":610,"t":1796419496208,"cat":"neigh","kind":"neigh_open","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c448","cardName":"Back Kick","ask":["bot_2x6j94d5","bot_qy86kimq"],"askNames":["Glitter Gus","Rainbow Rex"]}
+{"roomId":"F9WFBO","seq":611,"t":1796419496208,"cat":"action","kind":"play_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","cardId":"c448","targetPlayerId":"bot_45a129e1","targetCardId":"c424","error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":612,"t":1796419496211,"cat":"neigh","kind":"neigh_close","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","result":"played_untouched","cardName":"Back Kick"}
+{"roomId":"F9WFBO","seq":613,"t":1796419496211,"cat":"effect","kind":"return_to_hand","fromPid":"bot_45a129e1","cardId":"c424","byPid":"179d136d-a47c-459e-85c6-a07b78f8dc57"}
+{"roomId":"F9WFBO","seq":614,"t":1796419496211,"cat":"prompt","kind":"prompt","name":"Bot","pid":"bot_45a129e1","effType":"target_discard","sourceCard":"Back Kick","queued":false}
+{"roomId":"F9WFBO","seq":615,"t":1796419496211,"cat":"neigh","kind":"pass_neigh","name":"Glitter Gus","pid":"bot_2x6j94d5","error":null}
+{"roomId":"F9WFBO","seq":616,"t":1796419496232,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":617,"t":1796419496974,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":618,"t":1796419497453,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":619,"t":1796419498139,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_45a129e1","effect":"target_discard","effectOwner":"bot_45a129e1","optional":false,"selected":["c487"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":620,"t":1796419498576,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"open-bug-report"}
+{"roomId":"F9WFBO","seq":621,"t":1796419498645,"cat":"sys","kind":"turn","name":"Bot","pid":"bot_45a129e1","phase":"beginning"}
+{"roomId":"F9WFBO","seq":622,"t":1796419498657,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":623,"t":1796419500214,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_45a129e1","phase":"action","deckBefore":42,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":624,"t":1796419500232,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":625,"t":1796419502445,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_45a129e1","cardId":"c432","cardName":"Mermaid Unicorn","ask":["bot_2x6j94d5","bot_qy86kimq"],"askNames":["Glitter Gus","Rainbow Rex"]}
+{"roomId":"F9WFBO","seq":626,"t":1796419502445,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_45a129e1","cardId":"c432","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":627,"t":1796419505086,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_45a129e1","result":"played_untouched","cardName":"Mermaid Unicorn"}
+{"roomId":"F9WFBO","seq":628,"t":1796419505086,"cat":"prompt","kind":"prompt","name":"Bot","pid":"bot_45a129e1","effType":"choose_return","sourceCard":"Mermaid Unicorn","queued":false}
+{"roomId":"F9WFBO","seq":629,"t":1796419505086,"cat":"neigh","kind":"pass_neigh","name":"Glitter Gus","pid":"bot_2x6j94d5","error":null}
+{"roomId":"F9WFBO","seq":630,"t":1796419505101,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":631,"t":1796419505405,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":632,"t":1796419507324,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_45a129e1","effect":"choose_return","effectOwner":"bot_45a129e1","optional":false,"selected":[],"skipped":false,"targetPlayerId":"bot_qy86kimq","targetCardId":"c434","extraKeys":[]}
+{"roomId":"F9WFBO","seq":633,"t":1796419507324,"cat":"effect","kind":"return_to_hand","fromPid":"bot_qy86kimq","cardId":"c434","byPid":"bot_45a129e1"}
+{"roomId":"F9WFBO","seq":634,"t":1796419507334,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":635,"t":1796419508077,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchArrow"}
+{"roomId":"F9WFBO","seq":636,"t":1796419508557,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":637,"t":1796419508908,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_qy86kimq","effect":"end_discard","effectOwner":"bot_qy86kimq","optional":false,"selected":["c493"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":638,"t":1796419509414,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"beginning"}
+{"roomId":"F9WFBO","seq":639,"t":1796419509423,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":640,"t":1796419510744,"cat":"action","kind":"draw_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","phase":"action","deckBefore":41,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":641,"t":1796419510756,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":642,"t":1796419512689,"cat":"neigh","kind":"neigh_open","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c444","cardName":"Unicorn on the Cob","ask":["bot_2x6j94d5","bot_qy86kimq"],"askNames":["Glitter Gus","Rainbow Rex"]}
+{"roomId":"F9WFBO","seq":643,"t":1796419512689,"cat":"action","kind":"play_card","name":"Sparkle Sam","pid":"bot_4x8jz38q","cardId":"c444","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":644,"t":1796419513664,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"close-bug-report"}
+{"roomId":"F9WFBO","seq":645,"t":1796419514296,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"open-bug-report"}
+{"roomId":"F9WFBO","seq":646,"t":1796419515148,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_4x8jz38q","result":"played_untouched","cardName":"Unicorn on the Cob"}
+{"roomId":"F9WFBO","seq":647,"t":1796419515148,"cat":"prompt","kind":"prompt","name":"Sparkle Sam","pid":"bot_4x8jz38q","effType":"discard","sourceCard":"Unicorn on the Cob","queued":false}
+{"roomId":"F9WFBO","seq":648,"t":1796419515148,"cat":"neigh","kind":"pass_neigh","name":"Glitter Gus","pid":"bot_2x6j94d5","error":null}
+{"roomId":"F9WFBO","seq":649,"t":1796419515162,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":650,"t":1796419515468,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":651,"t":1796419517005,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_4x8jz38q","effect":"discard","effectOwner":"bot_4x8jz38q","optional":false,"selected":["c481"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":652,"t":1796419517519,"cat":"sys","kind":"turn","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"beginning"}
+{"roomId":"F9WFBO","seq":653,"t":1796419517526,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":654,"t":1796419518877,"cat":"action","kind":"draw_card","name":"Glitter Gus","pid":"bot_2x6j94d5","phase":"action","deckBefore":38,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":655,"t":1796419518893,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":656,"t":1796419521071,"cat":"neigh","kind":"neigh_open","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c472","cardName":"Caffeine Overload","ask":["bot_qy86kimq"],"askNames":["Rainbow Rex"]}
+{"roomId":"F9WFBO","seq":657,"t":1796419521071,"cat":"action","kind":"play_card","name":"Glitter Gus","pid":"bot_2x6j94d5","cardId":"c472","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":658,"t":1796419521071,"cat":"neigh","kind":"neigh_close","name":"Glitter Gus","pid":"bot_2x6j94d5","result":"played_untouched","cardName":"Caffeine Overload"}
+{"roomId":"F9WFBO","seq":659,"t":1796419521083,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"F9WFBO","seq":660,"t":1796419521576,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"beginning"}
+{"roomId":"F9WFBO","seq":661,"t":1796419521576,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_qy86kimq","effType":"beginning_optional_choices","queued":false}
+{"roomId":"F9WFBO","seq":662,"t":1796419521587,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":663,"t":1796419523122,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_qy86kimq","effect":"beginning_optional_choices","effectOwner":"bot_qy86kimq","optional":false,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":664,"t":1796419524969,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_qy86kimq","phase":"action","deckBefore":37,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":665,"t":1796419524981,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":666,"t":1796419527502,"cat":"neigh","kind":"neigh_open","name":"Rainbow Rex","pid":"bot_qy86kimq","cardId":"c423","cardName":"Dark Angel Unicorn","ask":["bot_2x6j94d5"],"askNames":["Glitter Gus"]}
+{"roomId":"F9WFBO","seq":667,"t":1796419527502,"cat":"action","kind":"play_card","name":"Rainbow Rex","pid":"bot_qy86kimq","cardId":"c423","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"F9WFBO","seq":668,"t":1796419529240,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"close-bug-report"}
+{"roomId":"F9WFBO","seq":669,"t":1796419529423,"cat":"neigh","kind":"neigh_close","name":"Rainbow Rex","pid":"bot_qy86kimq","result":"played_untouched","cardName":"Dark Angel Unicorn"}
+{"roomId":"F9WFBO","seq":670,"t":1796419529423,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_qy86kimq","effType":"sacrifice_then_revive","sourceCard":"Dark Angel Unicorn","queued":false}
+{"roomId":"F9WFBO","seq":671,"t":1796419529423,"cat":"neigh","kind":"pass_neigh","name":"Glitter Gus","pid":"bot_2x6j94d5","error":null}
+{"roomId":"F9WFBO","seq":672,"t":1796419529437,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":673,"t":1796419529738,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"F9WFBO","seq":674,"t":1796419530217,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"open-bug-report"}
+{"roomId":"F9WFBO","seq":675,"t":1796419531919,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_qy86kimq","effect":"sacrifice_then_revive","effectOwner":"bot_qy86kimq","optional":true,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":676,"t":1796419531919,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_qy86kimq","effect":"sacrifice_then_revive","effectOwner":"bot_qy86kimq","optional":true,"selected":[],"skipped":true,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":677,"t":1796419532428,"cat":"sys","kind":"turn","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"beginning"}
+{"roomId":"F9WFBO","seq":678,"t":1796419532428,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effType":"beginning_optional_choices","queued":false}
+{"roomId":"F9WFBO","seq":679,"t":1796419532440,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"F9WFBO","seq":680,"t":1796419547441,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"close-bug-report"}
+{"roomId":"F9WFBO","seq":681,"t":1796419558624,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:resolve_effect"}
+{"roomId":"F9WFBO","seq":682,"t":1796419558624,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","effect":"beginning_optional_choices","effectOwner":"179d136d-a47c-459e-85c6-a07b78f8dc57","optional":false,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"F9WFBO","seq":683,"t":1796419561200,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:draw_card"}
+{"roomId":"F9WFBO","seq":684,"t":1796419561200,"cat":"action","kind":"draw_card","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","phase":"action","deckBefore":36,"error":null,"gameOver":false}
+{"roomId":"F9WFBO","seq":685,"t":1796419561218,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"anim","d":"launchFlight"}
+{"roomId":"F9WFBO","seq":686,"t":1796419567432,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"zoom:Back Kick"}
+{"roomId":"F9WFBO","seq":687,"t":1796419579065,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"open-bug-report"}
+{"roomId":"F9WFBO","seq":688,"t":1796419608627,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"close-bug-report"}
+{"roomId":"F9WFBO","seq":689,"t":1796419612571,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"open-bug-report"}
+{"roomId":"F9WFBO","seq":690,"t":1796419617483,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"close-bug-report"}
+{"roomId":"F9WFBO","seq":691,"t":1796419618931,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"open-bug-report"}
+{"roomId":"F9WFBO","seq":692,"t":1796419626013,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"close-bug-report"}
+{"roomId":"F9WFBO","seq":693,"t":1796419626876,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:dev_events"}
+{"roomId":"F9WFBO","seq":694,"t":1796419626881,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:error","d":"Dev access required"}
+{"roomId":"F9WFBO","seq":695,"t":1796419716512,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:dev_events"}
+{"roomId":"F9WFBO","seq":696,"t":1796419716518,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:error","d":"Dev access required"}
+{"roomId":"F9WFBO","seq":697,"t":1796419717728,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"send:dev_events"}
+{"roomId":"F9WFBO","seq":698,"t":1796419717733,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"recv:error","d":"Dev access required"}
+{"roomId":"F9WFBO","seq":699,"t":1796419784241,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"open-bug-report"}
+{"roomId":"F9WFBO","seq":700,"t":1796419852151,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","ev":"ui","d":"close-bug-report"}
+{"roomId":"F9WFBO","seq":701,"t":1796419974606,"cat":"sys","kind":"player_disconnect","pid":"179d136d-a47c-459e-85c6-a07b78f8dc57","name":"dsaw"}
