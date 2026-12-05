@@ -103,7 +103,7 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
 
   ok(!!grid2() && grid2().style.gridTemplateColumns.includes('auto-fill'), 'hand is an auto-fill grid (more cards per row when wider)');
   // hand comes BEFORE Last Played / discard button, so nothing above it can change height
-  const sc2 = side().firstElementChild.nextElementSibling; // scroll container
+  const sc2 = side().querySelector('.hand-panel-scroll'); // scroll container (inside hand-panel-wrap)
   const kids = [...sc2.children];
   const iHand = kids.indexOf(grid2()), iLast = kids.findIndex(k => k.textContent.includes('Last Played')), iDisc = kids.findIndex(k => k.textContent.includes('Browse Discard Pile'));
   ok(iHand === 1, 'hand grid sits directly under its header (index 1)', 'index ' + iHand);

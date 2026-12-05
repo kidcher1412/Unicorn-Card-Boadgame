@@ -3060,6 +3060,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
   const [resizingHand, setResizingHand] = useState(false);
   const handDragRef = useRef(null);
   const sidebarRef  = useRef(null);
+  // Portal target for the prompt banners: the overlay pinned over the Last Played area in the hand sidebar.
+  const [notifyAnchor, setNotifyAnchor] = useState(null);
   const setHandView = v => {
     setHandViewState(v); setHandWidthState(null); setHandCardsState(null);
     try { localStorage.setItem('uu_hand_view', v); localStorage.removeItem('uu_hand_width'); localStorage.removeItem('uu_hand_cards'); } catch {}
@@ -5037,6 +5039,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
         {/* Board area */}
         <div className="game-board-main" onScroll={handleMainScroll} style={{ flex:1, overflowY:'auto', padding:10, display:'flex', flexDirection:'column', gap:8 }}>
 
+          {/* Prompt/notification banners (target picker, Neigh vote, Neigh-war, pending effect)
+              are portaled into the hand sidebar so they sit BELOW the hand, over the Last Played
+              area. React tree, handlers, drag & drop logic are unchanged — only DOM position moves. */}
+          {notifyAnchor && createPortal(<>
           {/* Player target picker banner — hidden in 2-player (auto-selects above) */}
           {targetMode === 'player' && opponents.length > 1 && (
             <div style={{ background:'rgba(255,224,102,0.1)', border:'2px solid rgba(255,224,102,0.4)', borderRadius:12, padding:'10px 14px' }}>
@@ -6553,6 +6559,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
               )}
             </div>
           )}
+          </>, notifyAnchor)}
 
           {/* Opponents' stables */}
           <div>
@@ -6675,6 +6682,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
             onPointerDown={onHandResizeDown} onPointerMove={onHandResizeMove}
             onPointerUp={onHandResizeUp} onPointerCancel={onHandResizeUp} onLostPointerCapture={onHandResizeUp}
             onDoubleClick={()=>setHandView('normal')} onKeyDown={onHandResizeKey} />
+          <div className="hand-panel-wrap" style={{ flex:1, minHeight:0, position:'relative', display:'flex', flexDirection:'column' }}>
           <div className={`hand-panel-scroll${drag?.glowMode === 'hand' ? ' drag-target-panel' : ''}${drag?.over?.hand ? ' drop-armed' : ''}`}
             data-hand-drop="true"
             style={{ flex:1, overflowY:'auto', scrollbarGutter:'stable', padding:10 }}>
@@ -6808,6 +6816,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
 
 
 
+          </div>
+          {/* Notification overlay — pinned to the bottom of the hand panel (the Last Played zone).
+              Banners portal in here and cover Last Played; when empty it is zero-height and inert. */}
+          <div ref={setNotifyAnchor} className="sidebar-notify-overlay" />
           </div>
 
           {/* Chat */}
