@@ -3502,7 +3502,15 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
     'discard_then_nursery','discard_then_draw_beginning','discard_then_steal','discard_remove_from_game',
     'discard_look_top_three_keep_one','discard_then_search_upgrade_into_stable','discard_search_magic_play',
     'discard_unicorn_revive_unicorn_end_turn','discard_pull_random_from_opponent','discard_then_sacrifice_downgrade',
-    'move_hand_to_bottom_deck','play_upgrade_from_hand']);
+    'move_hand_to_bottom_deck','play_upgrade_from_hand','play_basic_from_hand']);
+  // Some of those prompts NAME a card kind ("Select an UPGRADE from your hand") — the
+  // server validates it (game.js:3667), so the purple pulse and the drop must honour it
+  // too instead of lighting the whole hand. Mirrors the same guard both directions.
+  const HAND_PICK_TYPE = { play_upgrade_from_hand: 'upgrade', play_basic_from_hand: 'basic' };
+  const handPickCardOk = (c) => {
+    const tt = HAND_PICK_TYPE[pendingEffect?.type] || pendingEffect?.targetType;
+    return tt ? matchTargetType(c, tt) : true;
+  };
   const handPickPrompt = !!pendingEffect && isMyEffect && HAND_PICK_EFFECTS.has(pendingEffect.type)
     && !pendingEffect.discardDone && !pendingEffect.sacrificeDone && !pendingEffect.step1Done
     && !neighWindow && !superNeighWindow;
@@ -3712,10 +3720,13 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
         return { pid: null, cid: null, inBoard: onHand, valid: onHand, hand: onHand, overMine };
       }
       if (handPickMode) {
-        // banner card → one of YOUR hand cards = pick it for the effect (same as clicking it)
+        // banner card → one of YOUR hand cards = pick it for the effect (same as clicking it).
+        // A typed prompt ("Select an UPGRADE from your hand") accepts ONLY that kind.
         const hel = el?.closest?.('.hand-grid [data-card-id]');
         const hcid = hel?.dataset?.cardId || null;
-        return { pid: null, cid: null, inBoard: !!hcid, valid: !!hcid, handPick: hcid, overMine };
+        const hcard = hcid ? ((me?.hand || []).find((x) => x.id === hcid) || null) : null;
+        const okPick = !!hcard && handPickCardOk(hcard);
+        return { pid: null, cid: null, inBoard: !!hcid, valid: okPick, handPick: okPick ? hcid : null, overMine };
       }
       if (selectMode) {
         const onBanner = !!(el?.closest?.('[data-pending-banner]'));
@@ -3825,7 +3836,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           send({ type: 'resolve_effect', selectedCardIds: [card.id] });
         } else if (selectMode) {
           if (from === 'stable') toggleMultiSel(card.id);
-          else selectCard(card.id);   // routes: multi → toggle, single → selCardId for the confirm button
+          // An explicit banner drop is a real pick — never let the PREVIOUS drag's
+          // synthesized-click suppression window swallow it (same guard as the handPick path).
+          else if (!handPickPrompt || handPickCardOk(card)) { dragSuppressClickRef.current = 0; selectCard(card.id); }   // routes: multi → toggle, single → selCardId for the confirm button
         } else if (from === 'effect') {
           const pick = pendingPlayerPick;
           if (pick && pick.pids.has(h.pid) && (!h.cid || pick.noCards)) {
@@ -4723,6 +4736,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
     return list.length ? new Set(list.map((x) => x.card.id)) : null;
   };
   const getCastingCardFor = (pid) => {
+    // While the plain Neigh vote is still open nobody has committed anything yet — the card
+    // is NOT activating, so no gold chip. It appears (bound in red chains) only once a
+    // Neigh actually lands, and returns to gold when a counter-Neigh frees it.
+    if (state.neighWindow && !state.superNeighWindow && state.pendingCardPlayerId === pid) return null;
     if (visualHold.castCardByPid[pid]?.card) return visualHold.castCardByPid[pid].card;
     // The Activating chip survives a Neigh: the whole neigh chain keeps showing WHICH
     // card is contested, so everyone can follow the vote instead of losing the context.
@@ -6688,8 +6705,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                   data-block-reason={br || undefined}
                   className={[
                     neighDropOpen && !br && (card.effect?.type === 'neigh' || card.effect?.type === 'neigh_remove_from_game') ? 'neigh-ready' : '',
-                    handPickPrompt ? 'hand-pick-ready' : '',
-                    drag?.glowMode === 'handpick' ? 'hand-pick-drag' : '',
+                    // typed prompts pulse ONLY the matching kind; the rest stand out red and shake
+                    handPickPrompt && handPickCardOk(card) ? 'hand-pick-ready' : '',
+                    handPickPrompt && !handPickCardOk(card) ? 'hand-pick-reject' : '',
+                    drag?.glowMode === 'handpick' && handPickCardOk(card) ? 'hand-pick-drag' : '',
                     drag?.glowMode === 'handpick' && drag?.over?.handPick === card.id ? 'drop-armed' : '',
                   ].filter(Boolean).join(' ') || undefined}
                   style={{ position:'relative', display:'inline-block', touchAction:'none' }}
@@ -6699,9 +6718,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                   onPointerDown={e => beginCardDrag(e, card, 'hand')}
                 >
                   <GameCard card={card} artMap={artMap} small={handSmall}
-                    selectable={(isMyTurn || isMyEffect) && (phase==='action' || phase==='end' || !!pendingEffect) && !neighWindow && !superNeighWindow}
+                    selectable={(isMyTurn || isMyEffect) && (phase==='action' || phase==='end' || !!pendingEffect) && !neighWindow && !superNeighWindow && (!handPickPrompt || handPickCardOk(card))}
                     selected={isMultiSelEffect ? multiSelIds.includes(card.id) : selCardId === card.id}
-                    onClick={() => selectCard(card.id)}
+                    onClick={() => { if (handPickPrompt && !handPickCardOk(card)) return; selectCard(card.id); }}
                   />
                   {br && <div className="hand-block-badge" title={br}>⚠</div>}
                   {/* Zoom button — proper touch-target size, not the old ~10x10px hitbox */}

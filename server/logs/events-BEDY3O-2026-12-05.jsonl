@@ -150,3 +150,9 @@
 {"roomId":"BEDY3O","seq":150,"t":1796455173968,"cat":"prompt","kind":"prompt","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","effType":"sacrifice_any","sourceCard":"Rainbow Shitstorm","queued":true}
 {"roomId":"BEDY3O","seq":151,"t":1796455173970,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_fe9hh76e","effect":"sacrifice_any","effectOwner":"bot_fe9hh76e","optional":false,"selected":["b100107"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
 {"roomId":"BEDY3O","seq":152,"t":1796455173971,"cat":"effect","kind":"sacrifice","byPid":"bot_fe9hh76e","cardId":"b100107","redirected":false}
+{"roomId":"BEDY3O","seq":153,"t":1796455173986,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"BEDY3O","seq":154,"t":1796455174310,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchShatter"}
+{"roomId":"BEDY3O","seq":155,"t":1796455174639,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"launchShatter"}
+{"roomId":"BEDY3O","seq":156,"t":1796455175148,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"triggerShake"}
+{"roomId":"BEDY3O","seq":157,"t":1796455175496,"cat":"ui","kind":"ui_event","name":"SD","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","ev":"anim","d":"triggerShake"}
+{"roomId":"BEDY3O","seq":158,"t":1796455829526,"cat":"sys","kind":"player_disconnect","pid":"d3ce07ad-f1ff-49a7-a1da-82bcd6fc34c6","name":"SD"}
