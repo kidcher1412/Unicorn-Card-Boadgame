@@ -603,6 +603,20 @@ body::before {
   box-shadow: inset 0 0 26px rgba(79,255,160,0.22);
 }
 
+/* ─── Notification overlay: prompt banners live here, pinned over the Last Played area
+     at the bottom of the hand panel. Empty = zero-height/inert; with banners it gets an
+     opaque backdrop so the semi-transparent banner fills never show Last Played through. */
+.sidebar-notify-overlay {
+  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 40;
+  max-height: calc(100% - 16px); overflow-y: auto; scrollbar-gutter: stable;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.sidebar-notify-overlay:not(:empty) {
+  background: rgba(13,6,24,0.97);
+  border: 1px solid var(--c-border); border-radius: 14px; padding: 8px;
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.55);
+}
+
 /* ─── Neigh window: hand Neigh cards pulse PURPLE (suggestion) while you can drag them
      onto the 🙅 banner; the banner arms GREEN (drop-armed) under the pointer ── */
 /* Animates outline/box-shadow (not transform) so it can't fight the motion library's

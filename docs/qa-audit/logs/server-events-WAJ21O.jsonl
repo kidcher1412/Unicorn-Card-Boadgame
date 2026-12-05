@@ -1,0 +1,283 @@
+{"roomId":"WAJ21O","seq":1,"t":1796487542944,"cat":"sys","kind":"player_join","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","name":"QA Auditor","isBot":false}
+{"roomId":"WAJ21O","seq":2,"t":1796487542945,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"recv:joined"}
+{"roomId":"WAJ21O","seq":3,"t":1796487561751,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:update_settings"}
+{"roomId":"WAJ21O","seq":4,"t":1796487586099,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:update_settings"}
+{"roomId":"WAJ21O","seq":5,"t":1796487586722,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:add_bot"}
+{"roomId":"WAJ21O","seq":6,"t":1796487586722,"cat":"sys","kind":"player_join","pid":"bot_ow7jjpap","name":"Rainbow Rex","isBot":true,"botDifficulty":"medium"}
+{"roomId":"WAJ21O","seq":7,"t":1796487587345,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:add_bot"}
+{"roomId":"WAJ21O","seq":8,"t":1796487587345,"cat":"sys","kind":"player_join","pid":"bot_2h9448p7","name":"Sparkle Sam","isBot":true,"botDifficulty":"medium"}
+{"roomId":"WAJ21O","seq":9,"t":1796487587966,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:add_bot"}
+{"roomId":"WAJ21O","seq":10,"t":1796487587966,"cat":"sys","kind":"player_join","pid":"bot_k2nfr77o","name":"Glitter Gus","isBot":true,"botDifficulty":"medium"}
+{"roomId":"WAJ21O","seq":11,"t":1796487588584,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:add_bot"}
+{"roomId":"WAJ21O","seq":12,"t":1796487588584,"cat":"sys","kind":"player_join","pid":"bot_s7524m4b","name":"Chaos Cassie","isBot":true,"botDifficulty":"medium"}
+{"roomId":"WAJ21O","seq":13,"t":1796487603140,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:start_game"}
+{"roomId":"WAJ21O","seq":14,"t":1796487603141,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"recv:loading_started"}
+{"roomId":"WAJ21O","seq":15,"t":1796487603178,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:art_progress","d":"4"}
+{"roomId":"WAJ21O","seq":16,"t":1796487603181,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"recv:art_progress"}
+{"roomId":"WAJ21O","seq":17,"t":1796487603380,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:art_progress","d":"39"}
+{"roomId":"WAJ21O","seq":18,"t":1796487603381,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"recv:art_progress"}
+{"roomId":"WAJ21O","seq":19,"t":1796487603590,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:art_progress","d":"69"}
+{"roomId":"WAJ21O","seq":20,"t":1796487603595,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"recv:art_progress"}
+{"roomId":"WAJ21O","seq":21,"t":1796487603711,"cat":"sys","kind":"game_start","baseDecks":["2nd_edition"," nsfw_base"],"expansions":["nsfw"],"deckSize":252,"nurserySize":27,"order":["04cde86e-c527-4c21-a2e0-dd958eee4d23","bot_ow7jjpap","bot_s7524m4b","bot_2h9448p7","bot_k2nfr77o"],"engineBuild":"2026-12-04T22:52"}
+{"roomId":"WAJ21O","seq":22,"t":1796487603721,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"recv:game_started"}
+{"roomId":"WAJ21O","seq":23,"t":1796487620792,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:draw_card"}
+{"roomId":"WAJ21O","seq":24,"t":1796487620792,"cat":"action","kind":"draw_card","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","phase":"action","deckBefore":251,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":25,"t":1796487620798,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":26,"t":1796487631319,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:play_card","d":"b100347"}
+{"roomId":"WAJ21O","seq":27,"t":1796487631319,"cat":"neigh","kind":"neigh_open","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","cardId":"b100347","cardName":"Caffeine Overload","ask":["bot_ow7jjpap","bot_2h9448p7","bot_k2nfr77o"],"askNames":["Rainbow Rex","Sparkle Sam","Glitter Gus"]}
+{"roomId":"WAJ21O","seq":28,"t":1796487631319,"cat":"action","kind":"play_card","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","cardId":"b100347","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":29,"t":1796487631320,"cat":"neigh","kind":"pass_neigh","name":"Rainbow Rex","pid":"bot_ow7jjpap","error":null}
+{"roomId":"WAJ21O","seq":30,"t":1796487633603,"cat":"neigh","kind":"pass_neigh","name":"Sparkle Sam","pid":"bot_2h9448p7","error":null}
+{"roomId":"WAJ21O","seq":31,"t":1796487635229,"cat":"neigh","kind":"neigh_close","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","result":"played_untouched","cardName":"Caffeine Overload"}
+{"roomId":"WAJ21O","seq":32,"t":1796487635229,"cat":"neigh","kind":"pass_neigh","name":"Glitter Gus","pid":"bot_k2nfr77o","error":null}
+{"roomId":"WAJ21O","seq":33,"t":1796487635234,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":34,"t":1796487635743,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_ow7jjpap","phase":"beginning"}
+{"roomId":"WAJ21O","seq":35,"t":1796487635746,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":36,"t":1796487637204,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_ow7jjpap","phase":"action","deckBefore":250,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":37,"t":1796487637208,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":38,"t":1796487638764,"cat":"neigh","kind":"neigh_open","name":"Rainbow Rex","pid":"bot_ow7jjpap","cardId":"b100318","cardName":"The Great Narwhal","ask":["04cde86e-c527-4c21-a2e0-dd958eee4d23","bot_2h9448p7","bot_k2nfr77o"],"askNames":["QA Auditor","Sparkle Sam","Glitter Gus"]}
+{"roomId":"WAJ21O","seq":39,"t":1796487638764,"cat":"action","kind":"play_card","name":"Rainbow Rex","pid":"bot_ow7jjpap","cardId":"b100318","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":40,"t":1796487640352,"cat":"neigh","kind":"play_neigh","name":"Sparkle Sam","pid":"bot_2h9448p7","cardId":"e11926","error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":41,"t":1796487640371,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":42,"t":1796487640957,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchArrow"}
+{"roomId":"WAJ21O","seq":43,"t":1796487641414,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"triggerShake"}
+{"roomId":"WAJ21O","seq":44,"t":1796487642759,"cat":"neigh","kind":"neigh_super_open","name":"Rainbow Rex","pid":"bot_ow7jjpap","cardName":"Neigh, Motherfucker!","neighedName":"Hell Neigh!","chain":2}
+{"roomId":"WAJ21O","seq":45,"t":1796487642759,"cat":"neigh","kind":"play_neigh","name":"Rainbow Rex","pid":"bot_ow7jjpap","cardId":"e11930","error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":46,"t":1796487642766,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":47,"t":1796487643354,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchArrow"}
+{"roomId":"WAJ21O","seq":48,"t":1796487643811,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"triggerShake"}
+{"roomId":"WAJ21O","seq":49,"t":1796487645609,"cat":"neigh","kind":"pass_neigh","name":"Glitter Gus","pid":"bot_k2nfr77o","error":null}
+{"roomId":"WAJ21O","seq":50,"t":1796487672764,"cat":"prompt","kind":"prompt","name":"Sparkle Sam","pid":"bot_2h9448p7","effType":"discard_choice","queued":false}
+{"roomId":"WAJ21O","seq":51,"t":1796487672765,"cat":"neigh","kind":"neigh_close","name":"Rainbow Rex","pid":"bot_ow7jjpap","result":"resolved","chainLen":2}
+{"roomId":"WAJ21O","seq":52,"t":1796487672765,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_ow7jjpap","effType":"search_deck_pick","sourceCard":"The Great Narwhal","queued":true}
+{"roomId":"WAJ21O","seq":53,"t":1796487672765,"cat":"neigh","kind":"resolve_neigh","name":"Rainbow Rex","pid":"bot_ow7jjpap","error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":54,"t":1796487672771,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":55,"t":1796487673075,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":56,"t":1796487675103,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_2h9448p7","effect":"discard_choice","effectOwner":"bot_2h9448p7","optional":false,"selected":["b100465"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":57,"t":1796487675107,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchPile"}
+{"roomId":"WAJ21O","seq":58,"t":1796487677802,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_ow7jjpap","effect":"search_deck_pick","effectOwner":"bot_ow7jjpap","optional":false,"selected":["b100308"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":59,"t":1796487677806,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchPile"}
+{"roomId":"WAJ21O","seq":60,"t":1796487678314,"cat":"sys","kind":"turn","name":"Chaos Cassie","pid":"bot_s7524m4b","phase":"beginning"}
+{"roomId":"WAJ21O","seq":61,"t":1796487678317,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":62,"t":1796487680133,"cat":"action","kind":"draw_card","name":"Chaos Cassie","pid":"bot_s7524m4b","phase":"action","deckBefore":248,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":63,"t":1796487680136,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":64,"t":1796487681983,"cat":"neigh","kind":"neigh_open","name":"Chaos Cassie","pid":"bot_s7524m4b","cardId":"e11915","cardName":"Naked Narwhal","ask":["04cde86e-c527-4c21-a2e0-dd958eee4d23","bot_k2nfr77o"],"askNames":["QA Auditor","Glitter Gus"]}
+{"roomId":"WAJ21O","seq":65,"t":1796487681983,"cat":"action","kind":"play_card","name":"Chaos Cassie","pid":"bot_s7524m4b","cardId":"e11915","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":66,"t":1796487684773,"cat":"neigh","kind":"pass_neigh","name":"Glitter Gus","pid":"bot_k2nfr77o","error":null}
+{"roomId":"WAJ21O","seq":67,"t":1796487694919,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"ui","d":"toggle-log"}
+{"roomId":"WAJ21O","seq":68,"t":1796487711996,"cat":"neigh","kind":"neigh_close","name":"Chaos Cassie","pid":"bot_s7524m4b","result":"played_untouched","cardName":"Naked Narwhal"}
+{"roomId":"WAJ21O","seq":69,"t":1796487711996,"cat":"neigh","kind":"resolve_neigh","name":"Chaos Cassie","pid":"bot_s7524m4b","error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":70,"t":1796487712003,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":71,"t":1796487712306,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":72,"t":1796487712497,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_2h9448p7","phase":"beginning"}
+{"roomId":"WAJ21O","seq":73,"t":1796487713664,"cat":"action","kind":"draw_card","name":"Sparkle Sam","pid":"bot_2h9448p7","phase":"action","deckBefore":247,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":74,"t":1796487713670,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":75,"t":1796487716327,"cat":"neigh","kind":"neigh_open","name":"Sparkle Sam","pid":"bot_2h9448p7","cardId":"b100345","cardName":"Unicorn Swap","ask":["04cde86e-c527-4c21-a2e0-dd958eee4d23","bot_k2nfr77o"],"askNames":["QA Auditor","Glitter Gus"]}
+{"roomId":"WAJ21O","seq":76,"t":1796487716327,"cat":"action","kind":"play_card","name":"Sparkle Sam","pid":"bot_2h9448p7","cardId":"b100345","targetPlayerId":"bot_ow7jjpap","targetCardId":"b100318","error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":77,"t":1796487716334,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":78,"t":1796487718364,"cat":"neigh","kind":"pass_neigh","name":"Glitter Gus","pid":"bot_k2nfr77o","error":null}
+{"roomId":"WAJ21O","seq":79,"t":1796487719641,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:play_neigh","d":"b100377"}
+{"roomId":"WAJ21O","seq":80,"t":1796487719641,"cat":"neigh","kind":"play_neigh","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","cardId":"b100377","error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":81,"t":1796487719651,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":82,"t":1796487720236,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchArrow"}
+{"roomId":"WAJ21O","seq":83,"t":1796487720693,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"triggerShake"}
+{"roomId":"WAJ21O","seq":84,"t":1796487720806,"cat":"neigh","kind":"neigh_super_open","name":"Glitter Gus","pid":"bot_k2nfr77o","cardName":"Hell Neigh!","neighedName":"Neigh","chain":2}
+{"roomId":"WAJ21O","seq":85,"t":1796487720806,"cat":"neigh","kind":"play_neigh","name":"Glitter Gus","pid":"bot_k2nfr77o","cardId":"e11927","error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":86,"t":1796487720806,"cat":"neigh","kind":"neigh_close","name":"Glitter Gus","pid":"bot_k2nfr77o","result":"resolved","chainLen":2}
+{"roomId":"WAJ21O","seq":87,"t":1796487720806,"cat":"prompt","kind":"prompt","name":"Sparkle Sam","pid":"bot_2h9448p7","effType":"move_own_unicorn_steal_unicorn","sourceCard":"Unicorn Swap","queued":false}
+{"roomId":"WAJ21O","seq":88,"t":1796487721427,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchArrow"}
+{"roomId":"WAJ21O","seq":89,"t":1796487721889,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"triggerShake"}
+{"roomId":"WAJ21O","seq":90,"t":1796487723531,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_2h9448p7","effect":"move_own_unicorn_steal_unicorn","effectOwner":"bot_2h9448p7","optional":false,"selected":["b100263"],"skipped":false,"targetPlayerId":"bot_ow7jjpap","targetCardId":"b100318","extraKeys":[]}
+{"roomId":"WAJ21O","seq":91,"t":1796487723531,"cat":"effect","kind":"enter_stable","name":"Rainbow Rex","pid":"bot_ow7jjpap","cardId":"b100263","cardName":"Baby Unicorn (Purple)","cardType":"baby_unicorn","fromPlayer":null}
+{"roomId":"WAJ21O","seq":92,"t":1796487723532,"cat":"prompt","kind":"prompt","name":"Sparkle Sam","pid":"bot_2h9448p7","effType":"search_deck_pick","sourceCard":"The Great Narwhal","queued":true}
+{"roomId":"WAJ21O","seq":93,"t":1796487723532,"cat":"effect","kind":"steal","byPid":"bot_2h9448p7","fromPid":"bot_ow7jjpap","cardId":"b100318"}
+{"roomId":"WAJ21O","seq":94,"t":1796487723537,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchPile"}
+{"roomId":"WAJ21O","seq":95,"t":1796487724000,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"burstParticles"}
+{"roomId":"WAJ21O","seq":96,"t":1796487724282,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchArrow"}
+{"roomId":"WAJ21O","seq":97,"t":1796487724764,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":98,"t":1796487725426,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_2h9448p7","effect":"search_deck_pick","effectOwner":"bot_2h9448p7","optional":false,"selected":["b100314"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":99,"t":1796487725431,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchPile"}
+{"roomId":"WAJ21O","seq":100,"t":1796487725939,"cat":"sys","kind":"turn","name":"Glitter Gus","pid":"bot_k2nfr77o","phase":"beginning"}
+{"roomId":"WAJ21O","seq":101,"t":1796487725942,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":102,"t":1796487727243,"cat":"action","kind":"draw_card","name":"Glitter Gus","pid":"bot_k2nfr77o","phase":"action","deckBefore":245,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":103,"t":1796487727247,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":104,"t":1796487729366,"cat":"neigh","kind":"neigh_open","name":"Glitter Gus","pid":"bot_k2nfr77o","cardId":"b100272","cardName":"Basic Unicorn (Red)","ask":[],"askNames":[]}
+{"roomId":"WAJ21O","seq":105,"t":1796487729366,"cat":"action","kind":"play_card","name":"Glitter Gus","pid":"bot_k2nfr77o","cardId":"b100272","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":106,"t":1796487729366,"cat":"neigh","kind":"neigh_close","name":"Glitter Gus","pid":"bot_k2nfr77o","result":"played_untouched","cardName":"Basic Unicorn (Red)"}
+{"roomId":"WAJ21O","seq":107,"t":1796487729370,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"WAJ21O","seq":108,"t":1796487729877,"cat":"sys","kind":"turn","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","phase":"beginning"}
+{"roomId":"WAJ21O","seq":109,"t":1796487729877,"cat":"prompt","kind":"prompt","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","effType":"beginning_optional_choices","queued":false}
+{"roomId":"WAJ21O","seq":110,"t":1796487729886,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":111,"t":1796487752247,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:resolve_effect"}
+{"roomId":"WAJ21O","seq":112,"t":1796487752247,"cat":"effect","kind":"resolve_effect","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","effect":"beginning_optional_choices","effectOwner":"04cde86e-c527-4c21-a2e0-dd958eee4d23","optional":false,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":113,"t":1796487762172,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:draw_card"}
+{"roomId":"WAJ21O","seq":114,"t":1796487762172,"cat":"action","kind":"draw_card","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","phase":"action","deckBefore":244,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":115,"t":1796487762178,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":116,"t":1796487772543,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"ui","d":"zoom:Unicorn Swap"}
+{"roomId":"WAJ21O","seq":117,"t":1796487851814,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:chat"}
+{"roomId":"WAJ21O","seq":118,"t":1796487851817,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"recv:chat"}
+{"roomId":"WAJ21O","seq":119,"t":1796487860086,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:play_card","d":"e11914"}
+{"roomId":"WAJ21O","seq":120,"t":1796487860086,"cat":"neigh","kind":"neigh_open","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","cardId":"e11914","cardName":"Polyamorous Unicorn","ask":[],"askNames":[]}
+{"roomId":"WAJ21O","seq":121,"t":1796487860086,"cat":"action","kind":"play_card","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","cardId":"e11914","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":122,"t":1796487860086,"cat":"neigh","kind":"neigh_close","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","result":"played_untouched","cardName":"Polyamorous Unicorn"}
+{"roomId":"WAJ21O","seq":123,"t":1796487860094,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"WAJ21O","seq":124,"t":1796487860593,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_ow7jjpap","phase":"beginning"}
+{"roomId":"WAJ21O","seq":125,"t":1796487860594,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_ow7jjpap","phase":"action","deckBefore":243,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":126,"t":1796487860597,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":127,"t":1796487862576,"cat":"neigh","kind":"neigh_open","name":"Rainbow Rex","pid":"bot_ow7jjpap","cardId":"b100312","cardName":"Rhinocorn","ask":["04cde86e-c527-4c21-a2e0-dd958eee4d23"],"askNames":["QA Auditor"]}
+{"roomId":"WAJ21O","seq":128,"t":1796487862576,"cat":"action","kind":"play_card","name":"Rainbow Rex","pid":"bot_ow7jjpap","cardId":"b100312","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":129,"t":1796487871615,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:pass_neigh"}
+{"roomId":"WAJ21O","seq":130,"t":1796487871615,"cat":"neigh","kind":"neigh_close","name":"Rainbow Rex","pid":"bot_ow7jjpap","result":"played_untouched","cardName":"Rhinocorn"}
+{"roomId":"WAJ21O","seq":131,"t":1796487871615,"cat":"neigh","kind":"pass_neigh","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","error":null}
+{"roomId":"WAJ21O","seq":132,"t":1796487871620,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":133,"t":1796487871922,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":134,"t":1796487872124,"cat":"sys","kind":"turn","name":"Chaos Cassie","pid":"bot_s7524m4b","phase":"beginning"}
+{"roomId":"WAJ21O","seq":135,"t":1796487872129,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":136,"t":1796487872432,"cat":"action","kind":"draw_card","name":"Chaos Cassie","pid":"bot_s7524m4b","phase":"action","deckBefore":242,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":137,"t":1796487872436,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":138,"t":1796487875282,"cat":"neigh","kind":"neigh_open","name":"Chaos Cassie","pid":"bot_s7524m4b","cardId":"b100434","cardName":"Mother Fuckin' Flying Unicorn","ask":["04cde86e-c527-4c21-a2e0-dd958eee4d23","bot_ow7jjpap"],"askNames":["QA Auditor","Rainbow Rex"]}
+{"roomId":"WAJ21O","seq":139,"t":1796487875282,"cat":"action","kind":"play_card","name":"Chaos Cassie","pid":"bot_s7524m4b","cardId":"b100434","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":140,"t":1796487878062,"cat":"neigh","kind":"pass_neigh","name":"Rainbow Rex","pid":"bot_ow7jjpap","error":null}
+{"roomId":"WAJ21O","seq":141,"t":1796487880472,"cat":"neigh","kind":"play_neigh","name":"Rainbow Rex","pid":"bot_ow7jjpap","cardId":"b100381","error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":142,"t":1796487880483,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":143,"t":1796487881064,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchArrow"}
+{"roomId":"WAJ21O","seq":144,"t":1796487881529,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"triggerShake"}
+{"roomId":"WAJ21O","seq":145,"t":1796487910479,"cat":"neigh","kind":"neigh_close","name":"Rainbow Rex","pid":"bot_ow7jjpap","result":"blocked","cardName":"Mother Fuckin' Flying Unicorn","chainLen":1}
+{"roomId":"WAJ21O","seq":146,"t":1796487910479,"cat":"neigh","kind":"resolve_neigh","name":"Rainbow Rex","pid":"bot_ow7jjpap","error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":147,"t":1796487910993,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_2h9448p7","phase":"beginning"}
+{"roomId":"WAJ21O","seq":148,"t":1796487910997,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":149,"t":1796487913148,"cat":"action","kind":"draw_card","name":"Sparkle Sam","pid":"bot_2h9448p7","phase":"action","deckBefore":241,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":150,"t":1796487913152,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":151,"t":1796487914939,"cat":"neigh","kind":"neigh_open","name":"Sparkle Sam","pid":"bot_2h9448p7","cardId":"b100314","cardName":"Shabby the Narwhal","ask":["04cde86e-c527-4c21-a2e0-dd958eee4d23"],"askNames":["QA Auditor"]}
+{"roomId":"WAJ21O","seq":152,"t":1796487914939,"cat":"action","kind":"play_card","name":"Sparkle Sam","pid":"bot_2h9448p7","cardId":"b100314","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":153,"t":1796487944946,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_2h9448p7","result":"played_untouched","cardName":"Shabby the Narwhal"}
+{"roomId":"WAJ21O","seq":154,"t":1796487944946,"cat":"prompt","kind":"prompt","name":"Sparkle Sam","pid":"bot_2h9448p7","effType":"search_deck_pick","sourceCard":"Shabby the Narwhal","queued":false}
+{"roomId":"WAJ21O","seq":155,"t":1796487944946,"cat":"neigh","kind":"resolve_neigh","name":"Sparkle Sam","pid":"bot_2h9448p7","error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":156,"t":1796487944953,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchPile"}
+{"roomId":"WAJ21O","seq":157,"t":1796487945257,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":158,"t":1796487946653,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_2h9448p7","effect":"search_deck_pick","effectOwner":"bot_2h9448p7","optional":false,"selected":["e11937"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":159,"t":1796487946659,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchPile"}
+{"roomId":"WAJ21O","seq":160,"t":1796487947167,"cat":"sys","kind":"turn","name":"Glitter Gus","pid":"bot_k2nfr77o","phase":"beginning"}
+{"roomId":"WAJ21O","seq":161,"t":1796487947171,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":162,"t":1796487948759,"cat":"action","kind":"draw_card","name":"Glitter Gus","pid":"bot_k2nfr77o","phase":"action","deckBefore":239,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":163,"t":1796487948765,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":164,"t":1796487951126,"cat":"neigh","kind":"neigh_open","name":"Glitter Gus","pid":"bot_k2nfr77o","cardId":"b100409","cardName":"Unicorn on the Street Corner","ask":["04cde86e-c527-4c21-a2e0-dd958eee4d23"],"askNames":["QA Auditor"]}
+{"roomId":"WAJ21O","seq":165,"t":1796487951126,"cat":"action","kind":"play_card","name":"Glitter Gus","pid":"bot_k2nfr77o","cardId":"b100409","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":166,"t":1796487981130,"cat":"neigh","kind":"neigh_close","name":"Glitter Gus","pid":"bot_k2nfr77o","result":"played_untouched","cardName":"Unicorn on the Street Corner"}
+{"roomId":"WAJ21O","seq":167,"t":1796487981130,"cat":"neigh","kind":"resolve_neigh","name":"Glitter Gus","pid":"bot_k2nfr77o","error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":168,"t":1796487981136,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":169,"t":1796487981439,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":170,"t":1796487981645,"cat":"sys","kind":"turn","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","phase":"beginning"}
+{"roomId":"WAJ21O","seq":171,"t":1796487981645,"cat":"prompt","kind":"prompt","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","effType":"beginning_optional_choices","queued":false}
+{"roomId":"WAJ21O","seq":172,"t":1796487981655,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":173,"t":1796488069646,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:resolve_effect"}
+{"roomId":"WAJ21O","seq":174,"t":1796488069646,"cat":"effect","kind":"resolve_effect","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","effect":"beginning_optional_choices","effectOwner":"04cde86e-c527-4c21-a2e0-dd958eee4d23","optional":false,"selected":["e11914"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":175,"t":1796488069646,"cat":"prompt","kind":"prompt","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","effType":"move_self_steal_unicorn","sourceCard":"Polyamorous Unicorn","queued":true}
+{"roomId":"WAJ21O","seq":176,"t":1796488069661,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":177,"t":1796488103095,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:resolve_effect"}
+{"roomId":"WAJ21O","seq":178,"t":1796488103095,"cat":"effect","kind":"resolve_effect","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","effect":"move_self_steal_unicorn","effectOwner":"04cde86e-c527-4c21-a2e0-dd958eee4d23","optional":false,"selected":[],"skipped":false,"targetPlayerId":"bot_2h9448p7","targetCardId":"b100318","extraKeys":[]}
+{"roomId":"WAJ21O","seq":179,"t":1796488103095,"cat":"effect","kind":"enter_stable","name":"Sparkle Sam","pid":"bot_2h9448p7","cardId":"e11914","cardName":"Polyamorous Unicorn","cardType":"magical_unicorn","fromPlayer":null}
+{"roomId":"WAJ21O","seq":180,"t":1796488103096,"cat":"prompt","kind":"prompt","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","effType":"search_deck_pick","sourceCard":"The Great Narwhal","queued":true}
+{"roomId":"WAJ21O","seq":181,"t":1796488103096,"cat":"effect","kind":"steal","byPid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","fromPid":"bot_2h9448p7","cardId":"b100318"}
+{"roomId":"WAJ21O","seq":182,"t":1796488103111,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchPile"}
+{"roomId":"WAJ21O","seq":183,"t":1796488103574,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"burstParticles"}
+{"roomId":"WAJ21O","seq":184,"t":1796488103852,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchArrow"}
+{"roomId":"WAJ21O","seq":185,"t":1796488104332,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":186,"t":1796488135008,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:resolve_effect"}
+{"roomId":"WAJ21O","seq":187,"t":1796488135008,"cat":"effect","kind":"resolve_effect","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","effect":"search_deck_pick","effectOwner":"04cde86e-c527-4c21-a2e0-dd958eee4d23","optional":false,"selected":["b100297"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":188,"t":1796488135013,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchPile"}
+{"roomId":"WAJ21O","seq":189,"t":1796488135521,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_ow7jjpap","phase":"beginning"}
+{"roomId":"WAJ21O","seq":190,"t":1796488135521,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_ow7jjpap","effType":"beginning_optional_choices","queued":false}
+{"roomId":"WAJ21O","seq":191,"t":1796488135522,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_ow7jjpap","effect":"beginning_optional_choices","effectOwner":"bot_ow7jjpap","optional":false,"selected":["b100312"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":192,"t":1796488135522,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_ow7jjpap","effType":"beginning_destroy_end_turn","sourceCard":"Rhinocorn","queued":true}
+{"roomId":"WAJ21O","seq":193,"t":1796488135526,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":194,"t":1796488138052,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_ow7jjpap","effect":"beginning_destroy_end_turn","effectOwner":"bot_ow7jjpap","optional":true,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":195,"t":1796488139732,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_ow7jjpap","phase":"action","deckBefore":237,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":196,"t":1796488139736,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":197,"t":1796488141804,"cat":"neigh","kind":"neigh_open","name":"Rainbow Rex","pid":"bot_ow7jjpap","cardId":"b100308","cardName":"Narwhal Torpedo","ask":["04cde86e-c527-4c21-a2e0-dd958eee4d23"],"askNames":["QA Auditor"]}
+{"roomId":"WAJ21O","seq":198,"t":1796488141804,"cat":"action","kind":"play_card","name":"Rainbow Rex","pid":"bot_ow7jjpap","cardId":"b100308","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":199,"t":1796488171813,"cat":"neigh","kind":"neigh_close","name":"Rainbow Rex","pid":"bot_ow7jjpap","result":"played_untouched","cardName":"Narwhal Torpedo"}
+{"roomId":"WAJ21O","seq":200,"t":1796488171813,"cat":"neigh","kind":"resolve_neigh","name":"Rainbow Rex","pid":"bot_ow7jjpap","error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":201,"t":1796488171818,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":202,"t":1796488172123,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":203,"t":1796488172328,"cat":"sys","kind":"turn","name":"Chaos Cassie","pid":"bot_s7524m4b","phase":"beginning"}
+{"roomId":"WAJ21O","seq":204,"t":1796488172332,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":205,"t":1796488174812,"cat":"action","kind":"draw_card","name":"Chaos Cassie","pid":"bot_s7524m4b","phase":"action","deckBefore":236,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":206,"t":1796488174817,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":207,"t":1796488177805,"cat":"neigh","kind":"neigh_open","name":"Chaos Cassie","pid":"bot_s7524m4b","cardId":"e11906","cardName":"Single Unicorn","ask":["04cde86e-c527-4c21-a2e0-dd958eee4d23"],"askNames":["QA Auditor"]}
+{"roomId":"WAJ21O","seq":208,"t":1796488177805,"cat":"action","kind":"play_card","name":"Chaos Cassie","pid":"bot_s7524m4b","cardId":"e11906","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":209,"t":1796488207817,"cat":"neigh","kind":"neigh_close","name":"Chaos Cassie","pid":"bot_s7524m4b","result":"played_untouched","cardName":"Single Unicorn"}
+{"roomId":"WAJ21O","seq":210,"t":1796488207817,"cat":"neigh","kind":"resolve_neigh","name":"Chaos Cassie","pid":"bot_s7524m4b","error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":211,"t":1796488207823,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":212,"t":1796488208127,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":213,"t":1796488208329,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_2h9448p7","phase":"beginning"}
+{"roomId":"WAJ21O","seq":214,"t":1796488208329,"cat":"prompt","kind":"prompt","name":"Sparkle Sam","pid":"bot_2h9448p7","effType":"beginning_optional_choices","queued":false}
+{"roomId":"WAJ21O","seq":215,"t":1796488208333,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":216,"t":1796488209453,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_2h9448p7","effect":"beginning_optional_choices","effectOwner":"bot_2h9448p7","optional":false,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":217,"t":1796488211252,"cat":"action","kind":"draw_card","name":"Sparkle Sam","pid":"bot_2h9448p7","phase":"action","deckBefore":235,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":218,"t":1796488211256,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":219,"t":1796488213902,"cat":"neigh","kind":"neigh_open","name":"Sparkle Sam","pid":"bot_2h9448p7","cardId":"b100275","cardName":"Basic Unicorn (Orange)","ask":["04cde86e-c527-4c21-a2e0-dd958eee4d23"],"askNames":["QA Auditor"]}
+{"roomId":"WAJ21O","seq":220,"t":1796488213902,"cat":"action","kind":"play_card","name":"Sparkle Sam","pid":"bot_2h9448p7","cardId":"b100275","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":221,"t":1796488243907,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_2h9448p7","result":"played_untouched","cardName":"Basic Unicorn (Orange)"}
+{"roomId":"WAJ21O","seq":222,"t":1796488243908,"cat":"neigh","kind":"resolve_neigh","name":"Sparkle Sam","pid":"bot_2h9448p7","error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":223,"t":1796488243915,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":224,"t":1796488244218,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":225,"t":1796488244417,"cat":"sys","kind":"turn","name":"Glitter Gus","pid":"bot_k2nfr77o","phase":"beginning"}
+{"roomId":"WAJ21O","seq":226,"t":1796488244422,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":227,"t":1796488245679,"cat":"action","kind":"draw_card","name":"Glitter Gus","pid":"bot_k2nfr77o","phase":"action","deckBefore":234,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":228,"t":1796488245684,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":229,"t":1796488247884,"cat":"action","kind":"action_draw","name":"Glitter Gus","pid":"bot_k2nfr77o","phase":"end","deckBefore":233,"error":null}
+{"roomId":"WAJ21O","seq":230,"t":1796488247888,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":231,"t":1796488248397,"cat":"sys","kind":"turn","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","phase":"beginning"}
+{"roomId":"WAJ21O","seq":232,"t":1796488248397,"cat":"prompt","kind":"prompt","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","effType":"beginning_optional_choices","queued":false}
+{"roomId":"WAJ21O","seq":233,"t":1796488248403,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":234,"t":1796488261486,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"ui","d":"open-bug-report"}
+{"roomId":"WAJ21O","seq":235,"t":1796488334594,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:bug_report"}
+{"roomId":"WAJ21O","seq":236,"t":1796488334601,"cat":"report","kind":"bug_report","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","code":"WAJ21O-20261205-233214","cards":["The Great Narwhal"],"tags":["Hiệu ứng sai luật"]}
+{"roomId":"WAJ21O","seq":237,"t":1796488334604,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"recv:bug_report_saved","d":"WAJ21O-20261205-233214"}
+{"roomId":"WAJ21O","seq":238,"t":1796488345271,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"ui","d":"close-bug-report"}
+{"roomId":"WAJ21O","seq":239,"t":1796488345892,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:resolve_effect"}
+{"roomId":"WAJ21O","seq":240,"t":1796488345892,"cat":"effect","kind":"resolve_effect","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","effect":"beginning_optional_choices","effectOwner":"04cde86e-c527-4c21-a2e0-dd958eee4d23","optional":false,"selected":["b100347"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":241,"t":1796488345892,"cat":"prompt","kind":"prompt","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","effType":"sacrifice_any","sourceCard":"Caffeine Overload","queued":true}
+{"roomId":"WAJ21O","seq":242,"t":1796488345903,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":243,"t":1796488359277,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:resolve_effect"}
+{"roomId":"WAJ21O","seq":244,"t":1796488359277,"cat":"effect","kind":"resolve_effect","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","effect":"sacrifice_any","effectOwner":"04cde86e-c527-4c21-a2e0-dd958eee4d23","optional":true,"selected":["b100392"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":245,"t":1796488359277,"cat":"effect","kind":"sacrifice","byPid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","cardId":"b100392","redirected":false}
+{"roomId":"WAJ21O","seq":246,"t":1796488359287,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":247,"t":1796488360032,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchArrow"}
+{"roomId":"WAJ21O","seq":248,"t":1796488360514,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchShatter"}
+{"roomId":"WAJ21O","seq":249,"t":1796488360737,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"triggerShake"}
+{"roomId":"WAJ21O","seq":250,"t":1796488417956,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:draw_card"}
+{"roomId":"WAJ21O","seq":251,"t":1796488417956,"cat":"action","kind":"draw_card","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","phase":"action","deckBefore":230,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":252,"t":1796488417963,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":253,"t":1796488433329,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:action_draw"}
+{"roomId":"WAJ21O","seq":254,"t":1796488433329,"cat":"action","kind":"action_draw","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","phase":"end","deckBefore":229,"error":null}
+{"roomId":"WAJ21O","seq":255,"t":1796488433336,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":256,"t":1796488447663,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"send:resolve_effect"}
+{"roomId":"WAJ21O","seq":257,"t":1796488447663,"cat":"effect","kind":"resolve_effect","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","effect":"end_discard","effectOwner":"04cde86e-c527-4c21-a2e0-dd958eee4d23","optional":false,"selected":["b100341","b100405"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":258,"t":1796488447675,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchShatter"}
+{"roomId":"WAJ21O","seq":259,"t":1796488448001,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchShatter"}
+{"roomId":"WAJ21O","seq":260,"t":1796488448178,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_ow7jjpap","phase":"beginning"}
+{"roomId":"WAJ21O","seq":261,"t":1796488448178,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_ow7jjpap","effType":"beginning_optional_choices","queued":false}
+{"roomId":"WAJ21O","seq":262,"t":1796488448180,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_ow7jjpap","effect":"beginning_optional_choices","effectOwner":"bot_ow7jjpap","optional":false,"selected":["b100312"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":263,"t":1796488448180,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_ow7jjpap","effType":"beginning_destroy_end_turn","sourceCard":"Rhinocorn","queued":true}
+{"roomId":"WAJ21O","seq":264,"t":1796488448251,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":265,"t":1796488448489,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"triggerShake"}
+{"roomId":"WAJ21O","seq":266,"t":1796488449841,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_ow7jjpap","effect":"beginning_destroy_end_turn","effectOwner":"bot_ow7jjpap","optional":true,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"WAJ21O","seq":267,"t":1796488452772,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_ow7jjpap","phase":"action","deckBefore":228,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":268,"t":1796488452777,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":269,"t":1796488455225,"cat":"neigh","kind":"neigh_open","name":"Rainbow Rex","pid":"bot_ow7jjpap","cardId":"b100422","cardName":"Double Agent Unicorn","ask":["04cde86e-c527-4c21-a2e0-dd958eee4d23"],"askNames":["QA Auditor"]}
+{"roomId":"WAJ21O","seq":270,"t":1796488455225,"cat":"action","kind":"play_card","name":"Rainbow Rex","pid":"bot_ow7jjpap","cardId":"b100422","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":271,"t":1796488485238,"cat":"neigh","kind":"neigh_close","name":"Rainbow Rex","pid":"bot_ow7jjpap","result":"played_untouched","cardName":"Double Agent Unicorn"}
+{"roomId":"WAJ21O","seq":272,"t":1796488485238,"cat":"neigh","kind":"resolve_neigh","name":"Rainbow Rex","pid":"bot_ow7jjpap","error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":273,"t":1796488485247,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":274,"t":1796488485549,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"WAJ21O","seq":275,"t":1796488485751,"cat":"sys","kind":"turn","name":"Chaos Cassie","pid":"bot_s7524m4b","phase":"beginning"}
+{"roomId":"WAJ21O","seq":276,"t":1796488485758,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"WAJ21O","seq":277,"t":1796488488056,"cat":"action","kind":"draw_card","name":"Chaos Cassie","pid":"bot_s7524m4b","phase":"action","deckBefore":227,"error":null,"gameOver":false}
+{"roomId":"WAJ21O","seq":278,"t":1796488488061,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":279,"t":1796488490731,"cat":"action","kind":"play_card","name":"Chaos Cassie","pid":"bot_s7524m4b","cardId":"b100454","targetPlayerId":null,"targetCardId":null,"error":"Select a target player first","neighWindow":false,"pendingEffect":false,"gameOver":false}
+{"roomId":"WAJ21O","seq":280,"t":1796488490731,"cat":"action","kind":"action_draw","name":"Chaos Cassie","pid":"bot_s7524m4b","phase":"end","deckBefore":226,"error":null}
+{"roomId":"WAJ21O","seq":281,"t":1796488490739,"cat":"ui","kind":"ui_event","name":"QA Auditor","pid":"04cde86e-c527-4c21-a2e0-dd958eee4d23","ev":"anim","d":"launchFlight"}
+{"roomId":"WAJ21O","seq":282,"t":1796488491245,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_2h9448p7","phase":"beginning"}
+{"roomId":"WAJ21O","seq":283,"t":1796488491245,"cat":"prompt","kind":"prompt","name":"Sparkle Sam","pid":"bot_2h9448p7","effType":"beginning_optional_choices","queued":false}

@@ -1,0 +1,29 @@
+{
+  "generated": "2026-12-05T15:49:34.866Z",
+  "total": 694,
+  "hard": [],
+  "soft": [
+    {
+      "deck": "Control Base Deck",
+      "name": "Nymphicorn",
+      "ctype": "Magical Unicorn",
+      "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , force each player that does not have a Magical Unicorn card in their Stable to DISCARD a card.",
+      "problems": [],
+      "soft": [
+        "SIM NOOP: firing the card changed nothing observable — effect produced no observable change (no pending, no zone change, no flag)"
+      ],
+      "implType": "force_discard_no_magical"
+    },
+    {
+      "deck": "Chaos Base Deck",
+      "name": "Nymphicorn",
+      "ctype": "Magical Unicorn",
+      "desc": "C&C Print Second Edition : If this card is in your Stable at the beginning of your turn , force each player that does not have a Magical Unicorn card in their Stable to DISCARD a card.",
+      "problems": [],
+      "soft": [
+        "SIM NOOP: firing the card changed nothing observable — effect produced no observable change (no pending, no zone change, no flag)"
+      ],
+      "implType": "force_discard_no_magical"
+    }
+  ]
+}
