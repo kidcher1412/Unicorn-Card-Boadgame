@@ -36,11 +36,11 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
 
   // Bundle the real App.jsx, plus the three things this test needs exported.
   const srcDir = path.join(__dirname, 'src');
-  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen, Tutorial, LoadingScreen, StartIntro, preloadAllArt };\n';
+  const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen, Tutorial, LoadingScreen, StartIntro, preloadAllArt, BugReportModal, UiRlog };\n';
   const out = await esbuild.build({ stdin: { contents: src, resolveDir: srcDir, sourcefile: 'App.jsx', loader: 'jsx' },
     bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic', external: ['react', 'react-dom', 'react-dom/client'], logLevel: 'error' });
   const m = { exports: {} }; new Function('module', 'exports', 'require', out.outputFiles[0].text)(m, m.exports, require);
-  const { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen, Tutorial, LoadingScreen, StartIntro, preloadAllArt } = m.exports;
+  const { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen, Tutorial, LoadingScreen, StartIntro, preloadAllArt, BugReportModal, UiRlog, shatterBox } = m.exports;
   const React = require('react'); const { createRoot } = require('react-dom/client'); const { act } = React;
   const text = () => document.body.textContent;
   const btn = label => [...document.querySelectorAll('button')].find(b => b.textContent.includes(label));
@@ -193,7 +193,55 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     const m = sent.find(x => x.type === 'resolve_effect'); ok(m && m.selectedCardIds.length === 2 && m.selectedCardIds.includes('m1') && m.selectedCardIds.includes('m3'), 'sends exactly the two chosen ids (third click ignored): ' + JSON.stringify(m && m.selectedCardIds)); }
   { const sent = []; await prompt({ type: 'from_discard_pick', playerId: 'p1', options: [{ ...JSON.parse(JSON.stringify(state.players.p1.hand[0] || state.players.p2.stable[0])), id: 'solo' }], addToHand: true, count: 1 }, sent);
     ok([...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Skip'), 'a normal single pick keeps its Skip button');
-    ok(!text().includes('Choose exactly'), 'a normal single pick is unchanged'); }
+    ok(!text().includes('Choose exactly'), 'a normal single pick is unchanged');
+    const pileTarget = document.querySelector('[data-pick-pile-target="true"]');
+    ok(!!pileTarget, 'a discard pick row is the pile-animation landing target (bug report: pile-in instead of many cards flying)');
+    ok(!!pileTarget && pileTarget.querySelectorAll(':scope > div').length === 1, 'the pile target wraps the option cards: ' + (pileTarget && pileTarget.children.length)); }
+  { const sent = []; const base = JSON.parse(JSON.stringify(state.players.p1.hand[0] || state.players.p2.stable[0]));
+    await prompt({ type: 'search_deck_pick', playerId: 'p1', options: [{ ...base, id: 'sd1' }, { ...base, id: 'sd2' }], count: 1 }, sent);
+    ok(!!document.querySelector('[data-pick-pile-target="true"]'), 'a deck-search pick row is also the pile landing target'); }
+  console.log('\n── R37: spectator pile flight + discard tear for everyone ──');
+  {
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    const realGBR = window.Element.prototype.getBoundingClientRect;
+    window.Element.prototype.getBoundingClientRect = function () { return { left: 20, top: 30, width: 120, height: 160, right: 140, bottom: 190, x: 20, y: 30 }; };
+    try {
+      const renderSt = async (st) => { await act(async () => { root.render(React.createElement(GameBoard, { state: st, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); }); };
+      const settle = async () => { await act(async () => { await new Promise((r) => setTimeout(r, 260)); }); };
+      const anims = () => UiRlog.snapshot().filter((e) => e.name === 'anim').map((e) => e.d);
+      const s0 = JSON.parse(JSON.stringify(state)); s0.pendingEffect = null; s0.activeEffect = null;
+      await renderSt(s0);
+      const s1 = JSON.parse(JSON.stringify(s0));
+      s1.activeEffect = { type: 'from_discard_pick', playerId: 'p2', targetPlayerId: null, optionsCount: 2 };
+      UiRlog.buf.length = 0; UiRlog._last = {};
+      await renderSt(s1);
+      ok(anims().includes('launchPile'), "a spectator sees the pile fly to whoever's picking (activeEffect, not pendingEffect)");
+      const s2 = JSON.parse(JSON.stringify(s1)); s2.activeEffect = null;
+      UiRlog.buf.length = 0; UiRlog._last = {};
+      await renderSt(s2);
+      ok(anims().includes('launchPile'), 'the spectator also sees the pile fly back to the deck/discard corner when the pick closes');
+      const s3 = JSON.parse(JSON.stringify(s2));
+      s3.players.p2.handCount = (s3.players.p2.handCount || 2) - 1;
+      s3.discardPile = [{ id: 'torn1', name: 'Torn Card', emoji: '🃏', type: 'unicorn' }, ...(s3.discardPile || [])];
+      s3.discardCount = s3.discardPile.length; s3.discardTop = s3.discardPile[0];
+      UiRlog.buf.length = 0; UiRlog._last = {};
+      await renderSt(s3); await settle(); await settle();
+      ok(anims().includes('launchShatter'), "an opponent's discard tears visibly for everyone instead of silently vanishing");
+      // the overlay itself is intentionally disabled under jsdom, so the tear box
+      // geometry is verified through the pure helper the overlay renders with
+      const zone = shatterBox({ left: 100, top: 100, width: 420, height: 300 });
+      ok(zone.width === 96 && zone.height === 134 && zone.left === 310 - 48 && zone.top === 250 - 67, `a zone anchor becomes one portrait card at its centre: ${JSON.stringify(zone)}`);
+      const small = shatterBox({ left: 0, top: 0, width: 40, height: 40 });
+      ok(small.width === 56 && small.height === 78, `tiny anchors are scaled up to readable card size: ${JSON.stringify(small)}`);
+      const overlaySrc = fs.readFileSync(path.join(srcDir, 'animations', 'AnimationOverlay.jsx'), 'utf8');
+      ok(overlaySrc.includes('blinkRef') && /rgba\(255,45,45/.test(overlaySrc), 'the tear animation carries a red flicker-light layer');
+    } finally {
+      window.Element.prototype.getBoundingClientRect = realGBR;
+      await act(async () => { root.unmount(); });
+      document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    }
+  }
   { const sent = []; await prompt({ type: 'choose_players_force_sacrifice', playerId: 'p1', maxPlayers: 1, candidates: ['p2'], source: 'Prismatic Bray' }, sent);
     ok(text().includes('Prismatic Bray') && text().includes('up to 1 player'), 'Prismatic Bray prompt names the limit');
     const boxes = [...document.querySelectorAll('input[type=checkbox]')]; ok(boxes.length === 1, 'only players who can sacrifice are listed: ' + boxes.length);
@@ -1544,6 +1592,139 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     await act(async () => { await new Promise(r => setTimeout(r, 2400)); });
     ok(spoken.includes('Start!'), 'the voice finishes with "Start!"');
     ok(introDone === 1, 'onDone fires once the animation is over');
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>';
+    root = createRoot(document.getElementById('root'));
+    localStorage.clear();
+  }
+
+  console.log('\n── Hand restriction badges (client mirror of playBlockReason) ──');
+  {
+    localStorage.clear();
+    const g = new Game('RSTR'); g.addPlayer('p1', 'Ann'); g.addPlayer('p2', 'Bob');
+    g.updateSettings({ expansions: [], winCondition: 7 }); g.startGame();
+    const st = JSON.parse(JSON.stringify(g.stateFor('p1')));
+    const mk = (id, type, effect = null) => ({ id, type, name: id, emoji: '🦄', effect, description: '', expansion: null });
+    st.players['p2'].stable.push(mk('qb', 'magical_unicorn', { trigger: 'passive', type: 'block_basic_to_others' }));
+    // Humbug uses the NESTED passive shape — the mirror must read it too.
+    st.players['p1'].stable.push(mk('hb', 'magical_unicorn', { trigger: 'enter', type: 'sacrifice_other_downgrades', passive: { trigger: 'passive', type: 'block_magical_unicorns' } }));
+    st.players['p1'].hand = [mk('blk1', 'basic_unicorn'), mk('blk2', 'magical_unicorn'), mk('ok1', 'upgrade')];
+    st.phase = 'action'; st.currentPlayer = 'p1';
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(GameBoard, { state: st, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    const shell = id => document.querySelector(`[data-card-id="${id}"]`)?.closest('[data-block-reason]');
+    const reason = id => shell(id)?.getAttribute('data-block-reason');
+    ok(/Queen Bee/.test(reason('blk1') || ''), 'a Basic Unicorn is marked while an opponent holds Queen Bee', reason('blk1'));
+    ok(!!shell('blk1').querySelector('.hand-block-badge'), 'the blocked Basic shows the ⚠ badge element');
+    ok(/Humbug/.test(reason('blk2') || ''), "the nested effect.passive shape (Humbug) badges the player's own Magical plays", reason('blk2'));
+    ok(!document.querySelector('[data-card-id="ok1"]').closest('[data-block-reason]'), 'an unrestricted Upgrade card carries no badge marker');
+    ok(!reason('ok1'), 'the clean card has no block reason at all');
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>';
+    root = createRoot(document.getElementById('root'));
+    localStorage.clear();
+  }
+
+  console.log('\n── 🐛 Bug report wizard + dev Reports tab ──');
+  {
+    localStorage.clear();
+    const g = new Game('REP'); g.addPlayer('p1', 'Ann'); g.addPlayer('p2', 'Bob');
+    g.updateSettings({ expansions: [], winCondition: 7 }); g.startGame();
+    const st = JSON.parse(JSON.stringify(g.stateFor('p1')));
+    st.players.p1.stable.push({ id: 'u1', type: 'basic_unicorn', name: 'Basic Unicorn', emoji: '🦄', effect: null, description: '', expansion: null });
+    st.players.p2.stable.push({ id: 'qb', type: 'magical_unicorn', name: 'Queen Bee', emoji: '👑', effect: { trigger: 'passive', type: 'block_basic_to_others' }, description: '', expansion: null });
+    // R32 fixtures: a just-played (blocked → back in hand) card + a discard pile entry.
+    st.lastPlayed = st.players.p1.hand[0];
+    st.discardPile = [{ id: 'dp1', type: 'magic', name: 'Unicorn Slam', emoji: '', effect: null, description: '', expansion: null }, ...(st.discardPile || [])];
+    const sent = [];
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(GameBoard, { state: st, playerId: 'p1', send: m => sent.push(m), onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    const bugBtn = () => document.querySelector('[data-bug-report-open]');
+    ok(!!bugBtn(), 'a 🐛 Report button sits right beside the 📜 game log button');
+    await act(async () => { bugBtn().click(); });
+    ok(!!document.querySelector('[data-report-modal]'), 'the report wizard opens');
+    const rows = () => [...document.querySelectorAll('[data-report-card]')];
+    ok(rows().length >= 2 && rows().some(r => r.textContent.includes('Queen Bee')), 'cards played/active in the match are listed for selection');
+    // R32: the list must ALSO cover the reporter's own hand (a just-played card that got
+    // blocked bounces back here) and the discard pile — not only stables.
+    ok(rows().some(r => /trên tay/.test(r.textContent)), 'the Basic that just bounced back to my hand is listed (hand cards)');
+    ok(rows().some(r => r.textContent.includes('Unicorn Slam') && /Bộ bài bỏ/.test(r.textContent)), 'discard-pile cards are listed');
+    // multi-select two cards
+    const pick = name => { const r = rows().find(x => x.textContent.includes(name)); r.querySelector('input[type=checkbox]').click(); };
+    await act(async () => { pick('Queen Bee'); });
+    await act(async () => { pick('Basic Unicorn'); });
+    const next = document.querySelector('[data-report-next]');
+    ok(next && !next.disabled, 'Next is always reachable (selecting cards is optional)');
+    // R32: with ZERO cards selected, step 2 is still allowed.
+    await act(async () => { document.querySelectorAll('[data-report-card] input[type=checkbox]').forEach(c => { if (c.checked) c.click(); }); });
+    await act(async () => { document.querySelector('[data-report-next]').click(); });
+    ok(!!document.querySelector('[data-report-submit]'), 'can advance to the form WITHOUT selecting any card');
+    await act(async () => { document.querySelector('[data-report-submit]').click(); });
+    ok(sent.some(m => m.type === 'bug_report' && Array.isArray(m.cards) && m.cards.length === 0), 'a card-less report submits an empty cards array');
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(GameBoard, { state: st, playerId: 'p1', send: m => sent.push(m), onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    await act(async () => { document.querySelector('[data-bug-report-open]').click(); });
+    const pick2 = name => { const r = [...document.querySelectorAll('[data-report-card]')].find(x => x.textContent.includes(name)); r.querySelector('input[type=checkbox]').click(); };
+    await act(async () => { pick2('Queen Bee'); });
+    await act(async () => { pick2('Basic Unicorn'); });
+    await act(async () => { document.querySelector('[data-report-next]').click(); });
+    const tagEls = [...document.querySelectorAll('[data-report-tag]')];
+    ok(tagEls.some(t => t.textContent.includes('Không hoạt động')) && tagEls.some(t => t.textContent.includes('Gây treo hệ thống')) && tagEls.some(t => t.textContent.includes('Mất hình ảnh')), 'the form offers failure-case tags');
+    await act(async () => { tagEls.find(t => t.textContent.includes('Không hoạt động')).click(); });
+    const ta = document.querySelector('[data-report-desc]');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set.call(ta, 'queen bee not blocking basics');
+      ta.dispatchEvent(new window.Event('input', { bubbles: true }));
+    });
+    await act(async () => { document.querySelector('[data-report-submit]').click(); });
+    const rep = sent.filter(m => m.type === 'bug_report').pop();
+    ok(rep && rep.cards.some(c => c.name === 'Queen Bee') && rep.cards.some(c => c.name === 'Basic Unicorn'), 'the report names the selected cards', JSON.stringify(rep && rep.cards));
+    ok(rep && rep.tags.includes('Không hoạt động') && /not blocking/.test(rep.desc), 'tags + description are sent');
+    ok(rep && Array.isArray(rep.clientEvents), 'the client UI trail is attached for the server to merge');
+    await act(async () => { root.unmount(); });
+
+    // Success view (server already returned a code)
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    const sent2 = [];
+    await act(async () => { root.render(React.createElement(BugReportModal, { state: { players: { p1: { name: 'Ann', stable: [{ id: 'x', name: 'X', type: 'basic_unicorn' }] } }, playerOrder: ['p1'] }, send: m => sent2.push(m), savedCode: 'REP-20261205-214500', onClearCode() {}, onClose() {} })); });
+    await act(async () => { document.querySelector('[data-report-card] input[type=checkbox]').click(); });
+    await act(async () => { document.querySelector('[data-report-next]').click(); });
+    await act(async () => { document.querySelector('[data-report-submit]').click(); });
+    const codeEl = document.querySelector('[data-report-code]');
+    ok(codeEl && codeEl.textContent === 'REP-20261205-214500', 'after sending, the report code (ROOM-time) is shown for later lookup');
+    await act(async () => { root.unmount(); });
+
+    // Dev console Reports tab
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    const sent3 = [];
+    let closedDetail = false;
+    const reports = [{ code: 'R-1', ts: Date.now(), roomId: 'R', tags: ['Không hoạt động'], cards: ['Queen Bee'], desc: 'x', reporter: 'Ann', resolved: false, logLines: 10, clientLines: 3 }];
+    const detail = { code: 'R-1', ts: Date.now(), roomId: 'R', reporter: { name: 'Ann' }, cards: [{ name: 'Queen Bee' }], tags: ['Không hoạt động'], desc: 'queen not working', meta: { phase: 'action', stables: ['Ann: 1🦄/0✋'] }, events: [{ t: Date.now(), seq: 1, cat: 'block', kind: 'action_error', error: 'Queen Bee blocks' }], clientEvents: [{ t: Date.now(), name: 'ui', d: 'open-bug-report' }], resolved: false };
+    await act(async () => { root.render(React.createElement(DevConsole, { send: m => sent3.push(m), state: null, devEvents: [], reports, reportsOpen: 1, reportDetail: detail, onCloseDetail: () => { closedDetail = true; } })); });
+    const badge = document.querySelector('[data-report-badge]');
+    ok(badge && badge.textContent === '1', 'the dev button shows an unhandled-report badge');
+    await act(async () => { document.querySelectorAll('button')[0].click(); });
+    await act(async () => { document.querySelector('[data-dev-tab="reports"]').click(); });
+    const row = document.querySelector('[data-report-row="R-1"]');
+    ok(!!row && row.textContent.includes('Queen Bee'), 'the report list shows code, cards and status');
+    ok(sent3.some(m => m.type === 'reports_list'), 'opening the tab refreshes the store');
+    await act(async () => { row.click(); });
+    ok(sent3.some(m => m.type === 'reports_get' && m.code === 'R-1'), 'clicking a row fetches the full report');
+    const det = document.querySelector('[data-report-detail]');
+    ok(det && det.textContent.includes('Queen Bee') && det.textContent.includes('block:action_error'), 'the detail view renders the report with its match log');
+    ok(det && det.textContent.includes('open-bug-report'), 'the detail view includes the reporter client trail');
+    await act(async () => { row.querySelector('input[type=checkbox]').click(); });
+    ok(sent3.some(m => m.type === 'reports_resolve' && m.code === 'R-1' && m.resolved === true), 'the checkbox marks the report handled');
+    const copyBtn = det.querySelector('[data-report-copy]');
+    ok(copyBtn && /Copy/.test(copyBtn.textContent), 'the detail header offers a Copy button for the full report + log');
+    await act(async () => { copyBtn.click(); });
+    ok(det.querySelector('[data-report-copy]'), 'clicking Copy must not crash without a clipboard (jsdom)');
+    ok(!!det.querySelector('[data-report-download]'), 'the detail header offers a .txt download button');
+    const closeBtn = det.querySelector('[data-report-close]');
+    ok(!!closeBtn, 'the detail header has a close ✕');
+    await act(async () => { closeBtn.click(); });
+    ok(closedDetail, 'clicking ✕ asks the app to close the detail view');
     await act(async () => { root.unmount(); });
     document.body.innerHTML = '<div id="root"></div>';
     root = createRoot(document.getElementById('root'));

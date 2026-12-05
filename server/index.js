@@ -5,9 +5,10 @@ const { v4: uuidv4 } = require('uuid');
 const cors   = require('cors');
 const path   = require('path');
 const fs     = require('fs');
-const { Game, MIN_NEIGH_WAIT_MS } = require('./game');
+const { Game, MIN_NEIGH_WAIT_MS, ENGINE_BUILD } = require('./game');
 const { createDeck } = require('./cards');
 const { buildManifest } = require('./art');
+const { addReport, listReports, getReport, setResolved, openCount } = require('./reports');
 const { EXPANSIONS } = require('./expansions');
 const { BASE_DECK_META, getAllBaseDeckCardEntries } = require('./baseDecks');
 const { runBotStep } = require('./bot');
@@ -246,15 +247,31 @@ function botTickLoop(roomId, iterations) {
   const botIds = game.playerOrder.filter(pid => game.players[pid]?.isBot);
   if (!botIds.length) { room.botTicking = false; return; }
 
-  let kind = null, didAct = false, waitMs = null;
+  let kind = null, didAct = false, waitMs = null, stateChanged = false;
+  const neighSig = (gm) => `${gm.phase}|${gm.currentPlayer}|${gm.neighWindow ? 1 : 0}|${gm.superNeighWindow ? 1 : 0}|${gm.pendingCard?.card?.id || ''}|${gm.pendingEffect?.type || ''}|${gm.winner ? 1 : 0}`;
   for (const pid of botIds) {
+    const neighOwner = game.pendingCard?.playerId || game.superNeighPendingCard?.playerId;
+    const sig0 = neighSig(game);
     let res;
     try { res = runBotStep(game, pid, game.players[pid].botDifficulty); }
     catch (err) { console.error(`[UU] Bot step threw for room ${roomId}, player ${pid} (ignored):`, err); continue; }
+    // A bot's neigh-window answer can settle the window with the original card being
+    // REFUSED on entry (e.g. Queen Bee). runBotStep surfaces that as res.note so the
+    // affected player gets the same toast the human-initiated settleNeigh path sends.
+    if (res?.acted && res.note && neighOwner) {
+      const wso = room.clients[neighOwner];
+      try { game.recordEvent('action_error', { pid: neighOwner, action: 'bot_neigh_settle', error: String(res.note).slice(0, 200) }); } catch { /* ignore */ }
+      try { game.recordEvent('notify', { pid: neighOwner, note: 'error', text: String(res.note).slice(0, 200), via: 'botTick' }); } catch { /* ignore */ }
+      if (wso?.readyState === WebSocket.OPEN) wso.send(JSON.stringify({ type: 'error', error: String(res.note) }));
+    }
     if (res?.acted) { kind = res.kind; waitMs = res.waitMs ?? null; didAct = true; break; } // one action per tick
+    // Safety net: a step that reports "not acted" but demonstrably changed the board
+    // (window closed, effect queued…) still needs its result broadcast — otherwise a
+    // misreported acted flag strands every client on stale state, i.e. a "Waiting on…" hang.
+    if (neighSig(game) !== sig0) stateChanged = true;
   }
 
-  if (!didAct) { room.botTicking = false; return; } // nothing to do right now
+  if (!didAct) { room.botTicking = false; if (stateChanged) broadcastState(roomId); return; } // nothing to do right now
 
   // 'neigh_wait' means nothing actually changed (a bot is deliberately holding
   // off on closing its own neigh window so a human has time to react) — skip
@@ -298,6 +315,10 @@ function settleNeigh(roomId) {
   // e.g. a Queen Bee-blocked play: tell the player whose card it was, as resolve_neigh used to.
   if (r.error && owner) {
     const ws = room.clients[owner];
+    // A card that opened the window but was refused on ENTRY (Queen Bee…) — the
+    // handle() wrapper never sees this path, so log the block + the toast here.
+    try { g.recordEvent('action_error', { pid: owner, action: 'neigh_settle_entry', error: String(r.error).slice(0, 200) }); } catch { /* ignore */ }
+    try { g.recordEvent('notify', { pid: owner, note: 'error', text: String(r.error).slice(0, 200), via: 'settleNeigh' }); } catch { /* ignore */ }
     if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type:'error', error:r.error }));
   }
   if (r.gameOver) broadcast(roomId, { type:'game_over', winner:r.winner, name:g.players[r.winner]?.name });
@@ -574,7 +595,11 @@ wss.on('connection', ws => {
       }
 
       if (type === 'dev_events') {
-        if (!isDev) { ws.send(JSON.stringify({ type: 'error', error: 'Dev access required' })); return; }
+        // Room-level dev unlock counts too: after a silent reconnect the new socket's
+        // per-connection isDev flag is gone until the client re-auths — the room keeps
+        // the flag, so dev reads don't dead-end (the client still pops a renew form on
+        // a real rejection).
+        if (!isDev && !(roomId && rooms[roomId]?.devUnlocked)) { ws.send(JSON.stringify({ type: 'error', error: 'Dev access required' })); return; }
         const r = roomId && rooms[roomId];
         ws.send(JSON.stringify({
           type: 'dev_events',
@@ -641,11 +666,30 @@ wss.on('connection', ws => {
         broadcastState(roomId); syncLoading(roomId); return;
       }
 
+      // ── R30 dev report store — readable before joining a room (menu screens too) ──
+      if (type === 'reports_list' || type === 'reports_get' || type === 'reports_resolve') {
+        // Same room-level fallback as dev_events: a socket whose dev session was lost on
+        // a silent reconnect can still refresh reports while a dev is present in its room.
+        if (!isDev && !(roomId && rooms[roomId]?.devUnlocked)) { ws.send(JSON.stringify({ type:'error', error:'Dev access required' })); return; }
+        if (type === 'reports_list') ws.send(JSON.stringify({ type: 'reports_list', reports: listReports(), open: openCount() }));
+        else if (type === 'reports_get') ws.send(JSON.stringify({ type: 'reports_get', report: isNonEmptyString(msg.code, 64) ? getReport(msg.code) : null }));
+        else {
+          const up = isNonEmptyString(msg.code, 64) ? setResolved(msg.code, !!msg.resolved) : null;
+          ws.send(JSON.stringify({ type: 'reports_resolve_done', ...(up || { code: String(msg.code||'').slice(0,64), error: 'not found' }), open: openCount() }));
+        }
+        return;
+      }
+
       if (!playerId || !roomId) { ws.send(JSON.stringify({type:'error',error:'Not in a game'})); return; }
       const room_obj = rooms[roomId]; if (!room_obj) return;
       const game = room_obj.game;
 
-      const send_err = e => ws.send(JSON.stringify({type:'error',error:e}));
+      const send_err = e => {
+        // The user-visible toast is itself a logged event: reports can show what a
+        // player was told, not just what they did.
+        try { game.recordEvent('notify', { pid: playerId, note: 'error', text: String(e).slice(0, 200) }); } catch { /* ignore */ }
+        ws.send(JSON.stringify({ type:'error', error:e }));
+      };
       const handle = (fn, ...args) => {
         const r = fn(...args);
         if (r?.error) {
@@ -690,6 +734,46 @@ wss.on('connection', ws => {
           L.tracked = true;
           broadcast(roomId, { type: 'art_progress', playerId, pct });
           if (loadingReady(game, L)) finishLoading(roomId);
+          break;
+        }
+        // ── R30: client UI trail + bug reports ──────────────────────────────
+        case 'ui_event': {
+          // One on-screen interaction (click, modal open, animation…) folded into
+          // the global match log so reports carry the user's side of the story.
+          if (!isNonEmptyString(msg.ev, 48)) break;
+          try { game.recordEvent('ui_event', { pid: playerId, ev: msg.ev, d: msg.d == null ? undefined : String(msg.d).slice(0, 160) }); } catch { /* ignore */ }
+          break;
+        }
+        case 'bug_report': {
+          if (room_obj._lastReportTs && Date.now() - room_obj._lastReportTs < 5000) { send_err('Slow down — one report every 5 seconds'); break; }
+          room_obj._lastReportTs = Date.now();
+          const cards = (Array.isArray(msg.cards) ? msg.cards : []).slice(0, 60)
+            .map(c => ({ id: String(c?.id ?? '').slice(0, 48), name: String(c?.name ?? '').slice(0, 80), owner: String(c?.owner ?? '').slice(0, 40) }));
+          const tags = (Array.isArray(msg.tags) ? msg.tags : []).slice(0, 12).map(t => String(t).slice(0, 40));
+          const p = game.players[playerId];
+          const rep = addReport({
+            roomId,
+            reporter: { pid: playerId, name: p?.name || '?', isBot: !!p?.isBot },
+            cards, tags,
+            desc: String(msg.desc || '').slice(0, 4000),
+            clientEvents: Array.isArray(msg.clientEvents) ? msg.clientEvents.slice(-600) : [],
+            meta: {
+              phase: game.phase,
+              currentPlayer: game.playerOrder[game.currentPlayerIndex] ? game.players[game.playerOrder[game.currentPlayerIndex]]?.name : null,
+              winCondition: game.settings?.winCondition, winner: game.winner || null,
+              expansions: game.settings?.expansions || [],
+              stables: game.playerOrder.map(pid => `${game.players[pid]?.name}: ${game.players[pid]?.stable.length || 0}🦄/${game.players[pid]?.hand.length || 0}✋`),
+              pendingEffect: game.pendingEffect?.type || null,
+              pendingEffectSource: game.pendingEffect?.sourceName || game.pendingEffect?.sourceCard?.name || null,
+              pendingCard: game.pendingCard?.card?.name || null,
+              neighWindow: !!game.neighWindow, superNeighWindow: !!game.superNeighWindow,
+              log: (game.log || []).slice(-40).map(l => l.msg),
+            },
+            events: game.events.slice(-1500),
+          });
+          game.recordEvent('bug_report', { pid: playerId, code: rep.code, cards: cards.map(c => c.name).slice(0, 10), tags });
+          ws.send(JSON.stringify({ type: 'bug_report_saved', code: rep.code }));
+          broadcastState(roomId);
           break;
         }
         case 'draw_card':        handle(game.drawCard.bind(game), playerId); break;
@@ -750,6 +834,6 @@ wss.on('connection', ws => {
 // Started directly (`node index.js`) → listen. Required by test_server_layer.js → the test picks the port.
 if (require.main === module) {
   const PORT = process.env.PORT || 3001;
-  server.listen(PORT, () => console.log(`🦄 Unstable Unicorns on port ${PORT}`));
+  server.listen(PORT, () => console.log(`🦄 Unstable Unicorns on port ${PORT} (engine build ${ENGINE_BUILD.slice(0, 16)})`));
 }
 module.exports = { server, wss, rooms, broadcastState };

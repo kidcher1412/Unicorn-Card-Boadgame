@@ -68,6 +68,9 @@ function bestStableTarget(game, pid, { targetType, playerPool } = {}) {
       if (targetType === 'unicorn' && !IS_UNICORN(c.type)) continue;
       if (targetType === 'upgrade' && c.type !== 'upgrade') continue;
       if (targetType === 'downgrade' && c.type !== 'downgrade') continue;
+      // Kittencorn / Naked Narwhal-style shields: the engine rejects picks on these,
+      // so never offer them as a destroy/steal target either.
+      if (IS_UNICORN(c.type) && !game._isTargetableUnicorn(opid, c)) continue;
       const v = cardValue(c);
       if (v > bestScore) { bestScore = v; best = c; bestPid = opid; }
     }
@@ -146,8 +149,11 @@ function takeTurnAction(game, pid, difficulty) {
   const player = game.players[pid];
   const candidates = [];
   for (const card of player.hand) {
+    // Never even plan a play the rules would refuse (Queen Bee vs Basics, Humbug,
+    // Broken Stable vs Upgrades, Brain Freeze, Anti-Magic Bubble, Sigil-protected
+    // targets …) — see game.js playBlockReason().
     const play = planCardPlay(game, pid, card, cfg);
-    if (play) candidates.push(play);
+    if (play && !game.playBlockReason(pid, play.card, play.targetPlayerId || null)) candidates.push(play);
   }
 
   // Occasionally (more often on Easy) just draw instead of playing, to avoid
@@ -189,8 +195,9 @@ function planCardPlay(game, pid, card, cfg) {
   }
 
   if (type === 'downgrade') {
-    // Downgrades always need a target player (mustHavePlayer in game.js).
-    const opp = opponentsByThreat(game, pid)[0];
+    // Downgrades always need a target player (mustHavePlayer in game.js) — and the
+    // target must actually accept one (Saved by the Sigil / Dragon's Blessing refuse).
+    const opp = opponentsByThreat(game, pid).find(o => !game._cardEntryBlocker(card, o));
     if (!opp) return null;
     return { card, score: 3 + cfg.aggression * 3, targetPlayerId: opp, targetCardId: null };
   }
@@ -245,6 +252,7 @@ function maybeNeigh(game, pid, difficulty) {
   const hand = game.players[pid].hand;
   const neighCard = hand.find(c => c.effect?.type === 'neigh' || c.effect?.type === 'neigh_remove_from_game');
   if (!neighCard) return false;
+  if (game.playBlockReason(pid, neighCard)) return false; // Brain Freeze / Elusive Oceloticorn: can't answer at all
   const played = game.pendingCard?.card;
   if (!played) return false;
   // Only bother countering things that actually hurt us or help an opponent a lot.
@@ -257,13 +265,20 @@ function maybeNeigh(game, pid, difficulty) {
   return !!r?.ok;
 }
 
-// Declines to Neigh the open window ("Let it play"). Returns true if that was a real action
-// (the bot is a pending responder who hadn't answered yet), false if there's nothing to do.
+// Declines to Neigh the open window ("Let it play"). Returns the engine result object
+// when this was a real state change (the bot stopped being a pending responder, possibly
+// closing the whole window), or null when there was nothing for it to do.
+// NOTE: game.passNeigh may return {error} even on a successful pass — that error belongs
+// to resolving the ORIGINAL card (e.g. a Queen Bee-blocked play), not to the pass. If we
+// treated any r.error as "no action", the last responder bot's pass would close the window
+// WITHOUT botTickLoop broadcasting, leaving every client stuck on a stale open Neigh window
+// ("Waiting on…") forever. So we key off whether the pending-responder set actually shrank.
 function botPassNeigh(game, pid) {
-  if (game.neighPassed?.has(pid)) return false;
-  if (!game.neighPendingResponders().includes(pid)) return false;   // no Neigh in hand → nothing to answer
+  if (game.neighPassed?.has(pid)) return null;
+  if (!game.neighPendingResponders().includes(pid)) return null;   // no Neigh in hand → nothing to answer
+  const pendingBefore = game.neighPendingResponders().length;
   const r = game.passNeigh(pid);
-  return !!(r && !r.error);
+  return game.neighPendingResponders().length < pendingBefore ? (r || {}) : null;
 }
 
 function maybeSuperNeigh(game, pid, difficulty) {
@@ -271,6 +286,7 @@ function maybeSuperNeigh(game, pid, difficulty) {
   const hand = game.players[pid].hand;
   const neighCard = hand.find(c => c.effect?.type === 'neigh' || c.effect?.type === 'neigh_remove_from_game');
   if (!neighCard) return false;
+  if (game.playBlockReason(pid, neighCard)) return false; // same restrictions as a normal Neigh answer
   // Super Neigh un-does the Neigh, letting the original card go through — so it's
   // most attractive when the original card was OUR play, or otherwise good for us.
   const originalPlayerId = game.pendingCard?.playerId;
@@ -667,7 +683,9 @@ const TIER1_HANDLERS = {
     return { extra: { skip: true } };
   },
   choice_draw_two_or_play_basic: (game, pid) => {
-    const basic = game.players[pid].hand.find(c => c.type === 'basic_unicorn');
+    // "play a Basic Unicorn from hand" is only worth choosing if the rules actually
+    // let it enter a Stable right now (Queen Bee / Extreme Adventurer / Eunuchorn).
+    const basic = game.players[pid].hand.find(c => c.type === 'basic_unicorn' && !game.playBlockReason(pid, c));
     if (basic) return { sel: [basic.id], extra: { choice: 'b' } };
     return { extra: { choice: 'a' } };
   },
@@ -796,11 +814,13 @@ function runBotStep(game, pid, difficulty) {
   //    so a bot that just stays silent would stall it until the fallback timer.
   if (game.neighWindow && game.pendingCard && game.pendingCard.playerId !== pid) {
     if (maybeNeigh(game, pid, difficulty)) return { acted: true, kind: 'neigh_decision' };
-    return { acted: botPassNeigh(game, pid), kind: 'neigh_decision' };
+    const pr = botPassNeigh(game, pid);
+    return { acted: !!pr, kind: 'neigh_decision', note: pr?.error || null };
   }
   if (game.superNeighWindow && game.superNeighPendingCard && game.superNeighPendingCard.playerId !== pid) {
     if (maybeSuperNeigh(game, pid, difficulty)) return { acted: true, kind: 'superneigh_decision' };
-    return { acted: botPassNeigh(game, pid), kind: 'superneigh_decision' };
+    const pr = botPassNeigh(game, pid);
+    return { acted: !!pr, kind: 'superneigh_decision', note: pr?.error || null };
   }
   // 3. We're the one who must eventually close the window — but not before a
   //    human opponent has had a real chance to react. Without this, a bot
@@ -821,7 +841,12 @@ function runBotStep(game, pid, difficulty) {
         return { acted: true, kind: 'neigh_wait', waitMs: MIN_HUMAN_NEIGH_WAIT_MS - elapsed };
       }
     }
-    return { acted: !!game.resolveNeigh(pid)?.ok, kind: isSuper ? 'superneigh_resolve' : 'neigh_resolve' };
+    const rn = game.resolveNeigh(pid);
+    // Same rule as botPassNeigh: if the window is now gone, the resolve changed state and
+    // MUST be broadcast even when resolving the card returned {error} (e.g. a play blocked
+    // at the settle step) — otherwise clients stay stuck on a stale open window.
+    const windowClosed = !game.neighWindow && !game.superNeighWindow;
+    return { acted: !!(rn?.ok || windowClosed), note: rn?.error || null, kind: isSuper ? 'superneigh_resolve' : 'neigh_resolve' };
   }
 
   // 4. Our turn.

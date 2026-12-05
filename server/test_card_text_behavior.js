@@ -1156,3 +1156,66 @@ T('Sticky Situation: skipping the Action phase blocks playing cards', () => {
   A(g.skippedActionPlayers.has('p1'), 'action not marked skipped');
   A(hasErr(g.playCard('p1', 'x')), 'played a card despite the skipped Action phase');
 });
+
+console.log('\n── NSFW base deck: Unicorn Cuckold — reactive theft trigger (bug report 88UC2C) ──');
+// "Each time a Unicorn card in your Stable is stolen, you may add a card from the discard pile to your hand."
+// The old description heuristic derived a trigger-less from_discard effect, so PLAYING the card
+// immediately opened a discard pick — the printed text makes it fire ONLY on a theft.
+const cuckold = (id) => ({ id, type: 'magical_unicorn', name: 'Unicorn Cuckold', emoji: '🦄',
+  description: 'Each time a Unicorn card in your Stable is stolen, you may add a card from the discard pile to your hand.',
+  effect: { type: 'from_discard', addToHand: true, trigger: 'on_stolen', optional: true } });
+T('Unicorn Cuckold: the CSV text infers an on_stolen trigger (not a play-time pickup)', () => {
+  const { buildBaseDeckCards } = require(S + 'baseDecks');
+  const ck = buildBaseDeckCards(['nsfw_base']).deckCards.find(c => c.name === 'Unicorn Cuckold');
+  A(ck, 'Cuckold missing from the NSFW base deck');
+  A(ck.effect && ck.effect.trigger === 'on_stolen', 'inferred effect: ' + JSON.stringify(ck.effect));
+  A(ck.effect.optional === true, 'MAY not inferred: ' + JSON.stringify(ck.effect));
+});
+T('Unicorn Cuckold: playing it prompts NOTHING', () => {
+  const g = world(); g.discard.push(bu('dd'));
+  putH(g, 'p1', cuckold('CK')); play(g, 'p1', 'CK');
+  A(inS(g, 'p1', 'CK'), 'Cuckold did not enter the Stable');
+  A(pt(g) !== 'from_discard_pick', 'a discard pick fired on play: ' + pt(g));
+});
+T('Unicorn Cuckold: another Unicorn stolen from its Stable offers its owner the pick (MAY)', () => {
+  const g = world(); putS(g, 'p1', cuckold('CK')); putS(g, 'p1', bu('v')); g.discard.push(mu('dp'));
+  g._stealCard('p2', 'p1', 'v');
+  A(inS(g, 'p2', 'v'), 'the steal itself did not happen');
+  A(pt(g) === 'from_discard_pick' && g.pendingEffect.playerId === 'p1', 'no pick offered to the victim: ' + pt(g));
+  A(g.pendingEffect.optional === true, 'a MAY pick must be skippable');
+  R(g, 'p1', ['dp']);
+  A(inH(g, 'p1', 'dp'), 'discard card not taken to hand');
+});
+T('Unicorn Cuckold: declining the pick returns the offered cards to the discard pile', () => {
+  const g = world(); putS(g, 'p1', cuckold('CK')); putS(g, 'p1', bu('v')); g.discard.push(mu('dp'));
+  g._stealCard('p2', 'p1', 'v'); A(pt(g) === 'from_discard_pick');
+  R(g, 'p1', [], { skip: true });
+  A(!inH(g, 'p1', 'dp') && inD(g, 'dp'), 'declined pick lost the discard card');
+  A(!pe(g), 'a prompt lingered after the decline');
+});
+T('Unicorn Cuckold: stealing Cuckold ITSELF still triggers for its victim', () => {
+  const g = world(); putS(g, 'p1', cuckold('CK')); g.discard.push(bu('dd'));
+  g._stealCard('p2', 'p1', 'CK');
+  A(inS(g, 'p2', 'CK'), 'Cuckold not stolen');
+  A(pt(g) === 'from_discard_pick' && g.pendingEffect.playerId === 'p1', 'self-theft did not trigger: ' + pt(g));
+});
+T('Unicorn Cuckold: an empty discard pile still offers the skippable prompt', () => {
+  const g = world(); putS(g, 'p1', cuckold('CK')); putS(g, 'p1', bu('v'));
+  g._stealCard('p2', 'p1', 'v');
+  A(pt(g) === 'from_discard_pick' && (g.pendingEffect.options || []).length === 0, 'no MAY prompt on an empty discard: ' + pt(g));
+  R(g, 'p1', [], { skip: true }); A(!pe(g), 'declining the empty prompt left it open');
+});
+T('Unicorn Cuckold: only UNICORN thefts react — stealing an Upgrade prompts nothing', () => {
+  const g = world(); putS(g, 'p1', cuckold('CK')); putS(g, 'p1', upg('u2'));
+  g._stealCard('p2', 'p1', 'u2');
+  A(inS(g, 'p2', 'u2'), 'upgrade not stolen');
+  A(pt(g) !== 'from_discard_pick', 'the Upgrade theft fired a discard pick');
+});
+T('Unicorn Cuckold: fires through a REAL steal effect (Seductive Unicorn takes a Unicorn)', () => {
+  const g = world(); putS(g, 'p1', cuckold('CK')); putS(g, 'p1', bu('v')); g.discard.push(mu('dp')); putH(g, 'p2', bu('x2'));
+  g.currentPlayerIndex = g.playerOrder.indexOf('p2');
+  give(g, 'p2', 'Seductive Unicorn', 'S'); play(g, 'p2', 'S');
+  R(g, 'p2', ['x2']); if (pt(g) === 'discard_then_steal') R(g, 'p2', [], { targetPlayerId: 'p1', targetCardId: 'v' });
+  A(inS(g, 'p2', 'v'), 'Seductive did not take the Unicorn');
+  A(pt(g) === 'from_discard_pick' && g.pendingEffect.playerId === 'p1', 'real steal did not trigger Cuckold: ' + pt(g));
+});

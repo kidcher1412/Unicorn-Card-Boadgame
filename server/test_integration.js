@@ -318,6 +318,18 @@ async function run() {
     ok(qbState, 'Queen Bee block: state_update still broadcast, hand correctly shows the card restored');
     ok(g2.phase==='action', 'Queen Bee block: turn/phase not consumed by the blocked play', `phase=${g2.phase}`);
 
+    // ── R37: activeEffect.optionsCount lets OTHER screens replay the pile-pick animation ──
+    console.log('\n── activeEffect optionsCount (spectator pile animation) ──');
+    g2.pendingEffect = { type: 'from_discard_pick', playerId: curPid2, options: [{ id: 'opt_a' }, { id: 'opt_b' }], count: 1 };
+    const ownView = g2.stateFor(curPid2);
+    const specView = g2.stateFor(otherPid2);
+    ok(ownView.pendingEffect && ownView.pendingEffect.options.length===2, 'the picker still gets the full pendingEffect options');
+    ok(!specView.pendingEffect, 'a spectator never receives the full pendingEffect');
+    ok(!!specView.activeEffect && specView.activeEffect.type==='from_discard_pick' && specView.activeEffect.optionsCount===2, 'spectator activeEffect carries type + optionsCount for the pile animation', JSON.stringify(specView.activeEffect));
+    g2.pendingEffect = { type: 'sacrifice_unicorn', playerId: curPid2 };
+    ok(g2.stateFor(otherPid2).activeEffect.optionsCount===null, 'effects without an options list report optionsCount:null');
+    g2.pendingEffect = null;
+
   } catch(e) {
     fail('Unexpected error',e.message); console.error(e.stack);
   }

@@ -704,3 +704,14 @@ body::before {
   60%  { transform: scale(1.12); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
 }
+
+/* ─── Restricted-play warning badge on hand cards ─── */
+/* Mirrors game.js playBlockReason: a ⚠ corner tag (never dims or disables the card —
+   you can still try, the engine answers) on hand cards a passive restriction forbids. */
+.hand-block-badge {
+  position: absolute; top: -5px; right: -5px; z-index: 5;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(30, 16, 53, 0.95); border: 1.5px solid #ffb84f;
+  color: #ffb84f; font-size: 11px; line-height: 16px; text-align: center;
+  pointer-events: none; user-select: none;
+}

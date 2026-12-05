@@ -1,0 +1,669 @@
+{"roomId":"88UC2C","seq":1,"t":1796420560321,"cat":"sys","kind":"player_join","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","name":"dsaw","isBot":false}
+{"roomId":"88UC2C","seq":2,"t":1796420560324,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":3,"t":1796420560324,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":4,"t":1796420560324,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:add_bot"}
+{"roomId":"88UC2C","seq":5,"t":1796420560324,"cat":"sys","kind":"player_join","pid":"bot_ubsf3jyz","name":"Bot","isBot":true,"botDifficulty":"medium"}
+{"roomId":"88UC2C","seq":6,"t":1796420562816,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:add_bot"}
+{"roomId":"88UC2C","seq":7,"t":1796420562816,"cat":"sys","kind":"player_join","pid":"bot_15guslgr","name":"Rainbow Rex","isBot":true,"botDifficulty":"medium"}
+{"roomId":"88UC2C","seq":8,"t":1796420563480,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:add_bot"}
+{"roomId":"88UC2C","seq":9,"t":1796420563480,"cat":"sys","kind":"player_join","pid":"bot_8oxkzzjn","name":"Sparkle Sam","isBot":true,"botDifficulty":"medium"}
+{"roomId":"88UC2C","seq":10,"t":1796420563872,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:add_bot"}
+{"roomId":"88UC2C","seq":11,"t":1796420563872,"cat":"sys","kind":"player_join","pid":"bot_cx7xb7n7","name":"Glitter Gus","isBot":true,"botDifficulty":"medium"}
+{"roomId":"88UC2C","seq":12,"t":1796420564367,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:add_bot"}
+{"roomId":"88UC2C","seq":13,"t":1796420564368,"cat":"sys","kind":"player_join","pid":"bot_otggk4q3","name":"Chaos Cassie","isBot":true,"botDifficulty":"medium"}
+{"roomId":"88UC2C","seq":14,"t":1796420565232,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:update_settings"}
+{"roomId":"88UC2C","seq":15,"t":1796420567225,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:update_settings"}
+{"roomId":"88UC2C","seq":16,"t":1796420567744,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:start_game"}
+{"roomId":"88UC2C","seq":17,"t":1796420567745,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:loading_started"}
+{"roomId":"88UC2C","seq":18,"t":1796420567768,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:art_progress","d":"4"}
+{"roomId":"88UC2C","seq":19,"t":1796420567770,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:art_progress"}
+{"roomId":"88UC2C","seq":20,"t":1796420567979,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:art_progress","d":"49"}
+{"roomId":"88UC2C","seq":21,"t":1796420567983,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:art_progress"}
+{"roomId":"88UC2C","seq":22,"t":1796420568188,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:art_progress","d":"99"}
+{"roomId":"88UC2C","seq":23,"t":1796420568190,"cat":"sys","kind":"game_start","baseDecks":["2nd_edition"," nsfw_base"],"expansions":["nsfw"],"deckSize":247,"nurserySize":26,"order":["d3cc920f-5590-43b1-9f06-5b90b70984bc","bot_cx7xb7n7","bot_otggk4q3","bot_8oxkzzjn","bot_ubsf3jyz","bot_15guslgr"]}
+{"roomId":"88UC2C","seq":24,"t":1796420568191,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:art_progress"}
+{"roomId":"88UC2C","seq":25,"t":1796420568202,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:game_started"}
+{"roomId":"88UC2C","seq":26,"t":1796420574120,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:draw_card"}
+{"roomId":"88UC2C","seq":27,"t":1796420574120,"cat":"action","kind":"draw_card","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","phase":"action","deckBefore":246,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":28,"t":1796420574131,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":29,"t":1796420575360,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:play_card","d":"b100248"}
+{"roomId":"88UC2C","seq":30,"t":1796420575361,"cat":"neigh","kind":"neigh_open","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","cardId":"b100248","cardName":"Unicorn Vibrator","ask":["bot_8oxkzzjn","bot_ubsf3jyz"],"askNames":["Sparkle Sam","Bot"]}
+{"roomId":"88UC2C","seq":31,"t":1796420575361,"cat":"action","kind":"play_card","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","cardId":"b100248","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":32,"t":1796420575362,"cat":"neigh","kind":"pass_neigh","name":"Sparkle Sam","pid":"bot_8oxkzzjn","error":null}
+{"roomId":"88UC2C","seq":33,"t":1796420577201,"cat":"neigh","kind":"neigh_close","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","result":"played_untouched","cardName":"Unicorn Vibrator"}
+{"roomId":"88UC2C","seq":34,"t":1796420577203,"cat":"neigh","kind":"pass_neigh","name":"Bot","pid":"bot_ubsf3jyz","error":null}
+{"roomId":"88UC2C","seq":35,"t":1796420577208,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":36,"t":1796420577709,"cat":"sys","kind":"turn","name":"Glitter Gus","pid":"bot_cx7xb7n7","phase":"beginning"}
+{"roomId":"88UC2C","seq":37,"t":1796420577713,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":38,"t":1796420579313,"cat":"action","kind":"draw_card","name":"Glitter Gus","pid":"bot_cx7xb7n7","phase":"action","deckBefore":245,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":39,"t":1796420579317,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":40,"t":1796420581905,"cat":"neigh","kind":"neigh_open","name":"Glitter Gus","pid":"bot_cx7xb7n7","cardId":"b100024","cardName":"Basic Unicorn (Green)","ask":["bot_8oxkzzjn","bot_ubsf3jyz"],"askNames":["Sparkle Sam","Bot"]}
+{"roomId":"88UC2C","seq":41,"t":1796420581905,"cat":"action","kind":"play_card","name":"Glitter Gus","pid":"bot_cx7xb7n7","cardId":"b100024","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":42,"t":1796420584133,"cat":"neigh","kind":"pass_neigh","name":"Sparkle Sam","pid":"bot_8oxkzzjn","error":null}
+{"roomId":"88UC2C","seq":43,"t":1796420586632,"cat":"neigh","kind":"neigh_close","name":"Glitter Gus","pid":"bot_cx7xb7n7","result":"played_untouched","cardName":"Basic Unicorn (Green)"}
+{"roomId":"88UC2C","seq":44,"t":1796420586632,"cat":"neigh","kind":"pass_neigh","name":"Bot","pid":"bot_ubsf3jyz","error":null}
+{"roomId":"88UC2C","seq":45,"t":1796420586637,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":46,"t":1796420586938,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":47,"t":1796420587133,"cat":"sys","kind":"turn","name":"Chaos Cassie","pid":"bot_otggk4q3","phase":"beginning"}
+{"roomId":"88UC2C","seq":48,"t":1796420589319,"cat":"action","kind":"draw_card","name":"Chaos Cassie","pid":"bot_otggk4q3","phase":"action","deckBefore":244,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":49,"t":1796420589323,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":50,"t":1796420591032,"cat":"neigh","kind":"neigh_open","name":"Chaos Cassie","pid":"bot_otggk4q3","cardId":"b100148","cardName":"Single Unicorn","ask":["bot_8oxkzzjn","bot_ubsf3jyz"],"askNames":["Sparkle Sam","Bot"]}
+{"roomId":"88UC2C","seq":51,"t":1796420591032,"cat":"action","kind":"play_card","name":"Chaos Cassie","pid":"bot_otggk4q3","cardId":"b100148","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":52,"t":1796420593511,"cat":"neigh","kind":"pass_neigh","name":"Sparkle Sam","pid":"bot_8oxkzzjn","error":null}
+{"roomId":"88UC2C","seq":53,"t":1796420595161,"cat":"neigh","kind":"neigh_close","name":"Chaos Cassie","pid":"bot_otggk4q3","result":"played_untouched","cardName":"Single Unicorn"}
+{"roomId":"88UC2C","seq":54,"t":1796420595161,"cat":"neigh","kind":"pass_neigh","name":"Bot","pid":"bot_ubsf3jyz","error":null}
+{"roomId":"88UC2C","seq":55,"t":1796420595165,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":56,"t":1796420595467,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":57,"t":1796420595668,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_8oxkzzjn","phase":"beginning"}
+{"roomId":"88UC2C","seq":58,"t":1796420595671,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":59,"t":1796420597697,"cat":"action","kind":"draw_card","name":"Sparkle Sam","pid":"bot_8oxkzzjn","phase":"action","deckBefore":243,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":60,"t":1796420597701,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":61,"t":1796420600445,"cat":"neigh","kind":"neigh_open","name":"Sparkle Sam","pid":"bot_8oxkzzjn","cardId":"b100164","cardName":"Cult Leader Unicorn","ask":["bot_ubsf3jyz"],"askNames":["Bot"]}
+{"roomId":"88UC2C","seq":62,"t":1796420600445,"cat":"action","kind":"play_card","name":"Sparkle Sam","pid":"bot_8oxkzzjn","cardId":"b100164","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":63,"t":1796420603286,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_8oxkzzjn","result":"played_untouched","cardName":"Cult Leader Unicorn"}
+{"roomId":"88UC2C","seq":64,"t":1796420603287,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","effType":"sacrifice_unicorn","sourceCard":"Cult Leader Unicorn","queued":false}
+{"roomId":"88UC2C","seq":65,"t":1796420603287,"cat":"prompt","kind":"prompt","name":"Glitter Gus","pid":"bot_cx7xb7n7","effType":"sacrifice_unicorn","sourceCard":"Cult Leader Unicorn","queued":true}
+{"roomId":"88UC2C","seq":66,"t":1796420603287,"cat":"prompt","kind":"prompt","name":"Chaos Cassie","pid":"bot_otggk4q3","effType":"sacrifice_unicorn","sourceCard":"Cult Leader Unicorn","queued":true}
+{"roomId":"88UC2C","seq":67,"t":1796420603287,"cat":"prompt","kind":"prompt","name":"Sparkle Sam","pid":"bot_8oxkzzjn","effType":"sacrifice_unicorn","sourceCard":"Cult Leader Unicorn","queued":true}
+{"roomId":"88UC2C","seq":68,"t":1796420603287,"cat":"prompt","kind":"prompt","name":"Bot","pid":"bot_ubsf3jyz","effType":"sacrifice_unicorn","sourceCard":"Cult Leader Unicorn","queued":true}
+{"roomId":"88UC2C","seq":69,"t":1796420603287,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_15guslgr","effType":"sacrifice_unicorn","sourceCard":"Cult Leader Unicorn","queued":true}
+{"roomId":"88UC2C","seq":70,"t":1796420603287,"cat":"neigh","kind":"pass_neigh","name":"Bot","pid":"bot_ubsf3jyz","error":null}
+{"roomId":"88UC2C","seq":71,"t":1796420603295,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":72,"t":1796420603599,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":73,"t":1796420610760,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:resolve_effect"}
+{"roomId":"88UC2C","seq":74,"t":1796420610760,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","effect":"sacrifice_unicorn","effectOwner":"d3cc920f-5590-43b1-9f06-5b90b70984bc","optional":false,"selected":["b100132"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"88UC2C","seq":75,"t":1796420610769,"cat":"effect","kind":"sacrifice","byPid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","cardId":"b100132","redirected":false}
+{"roomId":"88UC2C","seq":76,"t":1796420610770,"cat":"effect","kind":"resolve_effect","name":"Glitter Gus","pid":"bot_cx7xb7n7","effect":"sacrifice_unicorn","effectOwner":"bot_cx7xb7n7","optional":false,"selected":["b100134"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"88UC2C","seq":77,"t":1796420610770,"cat":"effect","kind":"sacrifice","byPid":"bot_cx7xb7n7","cardId":"b100134","redirected":false}
+{"roomId":"88UC2C","seq":78,"t":1796420610778,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":79,"t":1796420611523,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchArrow"}
+{"roomId":"88UC2C","seq":80,"t":1796420612001,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchShatter"}
+{"roomId":"88UC2C","seq":81,"t":1796420612224,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"triggerShake"}
+{"roomId":"88UC2C","seq":82,"t":1796420612953,"cat":"effect","kind":"resolve_effect","name":"Chaos Cassie","pid":"bot_otggk4q3","effect":"sacrifice_unicorn","effectOwner":"bot_otggk4q3","optional":false,"selected":["b100009"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"88UC2C","seq":83,"t":1796420612953,"cat":"effect","kind":"sacrifice","byPid":"bot_otggk4q3","cardId":"b100009","redirected":false}
+{"roomId":"88UC2C","seq":84,"t":1796420612957,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":85,"t":1796420613703,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchArrow"}
+{"roomId":"88UC2C","seq":86,"t":1796420614182,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchShatter"}
+{"roomId":"88UC2C","seq":87,"t":1796420614406,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"triggerShake"}
+{"roomId":"88UC2C","seq":88,"t":1796420614609,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_8oxkzzjn","effect":"sacrifice_unicorn","effectOwner":"bot_8oxkzzjn","optional":false,"selected":["b100135"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"88UC2C","seq":89,"t":1796420614609,"cat":"effect","kind":"sacrifice","byPid":"bot_8oxkzzjn","cardId":"b100135","redirected":false}
+{"roomId":"88UC2C","seq":90,"t":1796420614689,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":91,"t":1796420615432,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchArrow"}
+{"roomId":"88UC2C","seq":92,"t":1796420615911,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchShatter"}
+{"roomId":"88UC2C","seq":93,"t":1796420616163,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"triggerShake"}
+{"roomId":"88UC2C","seq":94,"t":1796420616737,"cat":"effect","kind":"resolve_effect","name":"Bot","pid":"bot_ubsf3jyz","effect":"sacrifice_unicorn","effectOwner":"bot_ubsf3jyz","optional":false,"selected":["b100136"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"88UC2C","seq":95,"t":1796420616738,"cat":"effect","kind":"sacrifice","byPid":"bot_ubsf3jyz","cardId":"b100136","redirected":false}
+{"roomId":"88UC2C","seq":96,"t":1796420616742,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":97,"t":1796420617488,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchArrow"}
+{"roomId":"88UC2C","seq":98,"t":1796420617967,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchShatter"}
+{"roomId":"88UC2C","seq":99,"t":1796420618190,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"triggerShake"}
+{"roomId":"88UC2C","seq":100,"t":1796420618899,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_15guslgr","effect":"sacrifice_unicorn","effectOwner":"bot_15guslgr","optional":false,"selected":["b100138"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"88UC2C","seq":101,"t":1796420618899,"cat":"effect","kind":"sacrifice","byPid":"bot_15guslgr","cardId":"b100138","redirected":false}
+{"roomId":"88UC2C","seq":102,"t":1796420618904,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":103,"t":1796420619404,"cat":"sys","kind":"turn","name":"Bot","pid":"bot_ubsf3jyz","phase":"beginning"}
+{"roomId":"88UC2C","seq":104,"t":1796420619408,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":105,"t":1796420619647,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchArrow"}
+{"roomId":"88UC2C","seq":106,"t":1796420620127,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchShatter"}
+{"roomId":"88UC2C","seq":107,"t":1796420620350,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"triggerShake"}
+{"roomId":"88UC2C","seq":108,"t":1796420621415,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_ubsf3jyz","phase":"action","deckBefore":242,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":109,"t":1796420621419,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":110,"t":1796420623916,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_ubsf3jyz","cardId":"b100181","cardName":"Sadomasocorn","ask":["bot_8oxkzzjn"],"askNames":["Sparkle Sam"]}
+{"roomId":"88UC2C","seq":111,"t":1796420623916,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_ubsf3jyz","cardId":"b100181","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":112,"t":1796420625726,"cat":"neigh","kind":"play_neigh","name":"Sparkle Sam","pid":"bot_8oxkzzjn","cardId":"b100219","error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":113,"t":1796420625733,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":114,"t":1796420626315,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchArrow"}
+{"roomId":"88UC2C","seq":115,"t":1796420626780,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"triggerShake"}
+{"roomId":"88UC2C","seq":116,"t":1796420627878,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_8oxkzzjn","result":"blocked","cardName":"Sadomasocorn","chainLen":1}
+{"roomId":"88UC2C","seq":117,"t":1796420627878,"cat":"neigh","kind":"pass_neigh","name":"Bot","pid":"bot_ubsf3jyz","error":null}
+{"roomId":"88UC2C","seq":118,"t":1796420628388,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_15guslgr","phase":"beginning"}
+{"roomId":"88UC2C","seq":119,"t":1796420628391,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":120,"t":1796420629587,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_15guslgr","phase":"action","deckBefore":241,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":121,"t":1796420629590,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":122,"t":1796420631414,"cat":"neigh","kind":"neigh_open","name":"Rainbow Rex","pid":"bot_15guslgr","cardId":"b100183","cardName":"Sextra-Terrestrial Unicorn","ask":["bot_ubsf3jyz"],"askNames":["Bot"]}
+{"roomId":"88UC2C","seq":123,"t":1796420631414,"cat":"action","kind":"play_card","name":"Rainbow Rex","pid":"bot_15guslgr","cardId":"b100183","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":124,"t":1796420633665,"cat":"neigh","kind":"neigh_close","name":"Rainbow Rex","pid":"bot_15guslgr","result":"played_untouched","cardName":"Sextra-Terrestrial Unicorn"}
+{"roomId":"88UC2C","seq":125,"t":1796420633665,"cat":"prompt","kind":"prompt","name":"Rainbow Rex","pid":"bot_15guslgr","effType":"choose_return","sourceCard":"Sextra-Terrestrial Unicorn","queued":false}
+{"roomId":"88UC2C","seq":126,"t":1796420633665,"cat":"neigh","kind":"pass_neigh","name":"Bot","pid":"bot_ubsf3jyz","error":null}
+{"roomId":"88UC2C","seq":127,"t":1796420633670,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":128,"t":1796420633975,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":129,"t":1796420636593,"cat":"effect","kind":"resolve_effect","name":"Rainbow Rex","pid":"bot_15guslgr","effect":"choose_return","effectOwner":"bot_15guslgr","optional":true,"selected":[],"skipped":false,"targetPlayerId":"bot_8oxkzzjn","targetCardId":"b100164","extraKeys":[]}
+{"roomId":"88UC2C","seq":130,"t":1796420636593,"cat":"effect","kind":"return_to_hand","fromPid":"bot_8oxkzzjn","cardId":"b100164","byPid":"bot_15guslgr"}
+{"roomId":"88UC2C","seq":131,"t":1796420636597,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":132,"t":1796420637099,"cat":"sys","kind":"turn","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","phase":"beginning"}
+{"roomId":"88UC2C","seq":133,"t":1796420637099,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","effType":"beginning_optional_choices","queued":false}
+{"roomId":"88UC2C","seq":134,"t":1796420637106,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":135,"t":1796420637342,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchArrow"}
+{"roomId":"88UC2C","seq":136,"t":1796420637821,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":137,"t":1796420642511,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:resolve_effect"}
+{"roomId":"88UC2C","seq":138,"t":1796420642511,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","effect":"beginning_optional_choices","effectOwner":"d3cc920f-5590-43b1-9f06-5b90b70984bc","optional":false,"selected":["b100248"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"88UC2C","seq":139,"t":1796420642512,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","effType":"draw_n_optional","sourceCard":"Unicorn Vibrator","queued":true}
+{"roomId":"88UC2C","seq":140,"t":1796420642522,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":141,"t":1796420644063,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:resolve_effect"}
+{"roomId":"88UC2C","seq":142,"t":1796420644063,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","effect":"draw_n_optional","effectOwner":"d3cc920f-5590-43b1-9f06-5b90b70984bc","optional":true,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"88UC2C","seq":143,"t":1796420644070,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":144,"t":1796420646839,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:draw_card"}
+{"roomId":"88UC2C","seq":145,"t":1796420646839,"cat":"action","kind":"draw_card","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","phase":"action","deckBefore":239,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":146,"t":1796420646846,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":147,"t":1796420649999,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:play_card","d":"b100098"}
+{"roomId":"88UC2C","seq":148,"t":1796420649999,"cat":"neigh","kind":"neigh_open","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","cardId":"b100098","cardName":"Rainbow Lasso","ask":["bot_ubsf3jyz"],"askNames":["Bot"]}
+{"roomId":"88UC2C","seq":149,"t":1796420649999,"cat":"action","kind":"play_card","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","cardId":"b100098","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":150,"t":1796420650000,"cat":"neigh","kind":"neigh_close","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","result":"played_untouched","cardName":"Rainbow Lasso"}
+{"roomId":"88UC2C","seq":151,"t":1796420650000,"cat":"neigh","kind":"pass_neigh","name":"Bot","pid":"bot_ubsf3jyz","error":null}
+{"roomId":"88UC2C","seq":152,"t":1796420650007,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"88UC2C","seq":153,"t":1796420650501,"cat":"sys","kind":"turn","name":"Glitter Gus","pid":"bot_cx7xb7n7","phase":"beginning"}
+{"roomId":"88UC2C","seq":154,"t":1796420650505,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":155,"t":1796420652996,"cat":"action","kind":"draw_card","name":"Glitter Gus","pid":"bot_cx7xb7n7","phase":"action","deckBefore":238,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":156,"t":1796420652999,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":157,"t":1796420655304,"cat":"neigh","kind":"neigh_open","name":"Glitter Gus","pid":"bot_cx7xb7n7","cardId":"b100067","cardName":"Back Kick","ask":["bot_ubsf3jyz"],"askNames":["Bot"]}
+{"roomId":"88UC2C","seq":158,"t":1796420655304,"cat":"action","kind":"play_card","name":"Glitter Gus","pid":"bot_cx7xb7n7","cardId":"b100067","targetPlayerId":"bot_15guslgr","targetCardId":"b100183","error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":159,"t":1796420655310,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":160,"t":1796420656859,"cat":"neigh","kind":"play_neigh","name":"Bot","pid":"bot_ubsf3jyz","cardId":"b100224","error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":161,"t":1796420656859,"cat":"prompt","kind":"prompt","name":"Glitter Gus","pid":"bot_cx7xb7n7","effType":"discard_choice","queued":false}
+{"roomId":"88UC2C","seq":162,"t":1796420656859,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_ubsf3jyz","result":"blocked","cardName":"Back Kick","chainLen":1}
+{"roomId":"88UC2C","seq":163,"t":1796420656863,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":164,"t":1796420657447,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchArrow"}
+{"roomId":"88UC2C","seq":165,"t":1796420657906,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"triggerShake"}
+{"roomId":"88UC2C","seq":166,"t":1796420659235,"cat":"effect","kind":"resolve_effect","name":"Glitter Gus","pid":"bot_cx7xb7n7","effect":"discard_choice","effectOwner":"bot_cx7xb7n7","optional":false,"selected":["b100252"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"88UC2C","seq":167,"t":1796420659745,"cat":"sys","kind":"turn","name":"Chaos Cassie","pid":"bot_otggk4q3","phase":"beginning"}
+{"roomId":"88UC2C","seq":168,"t":1796420659749,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":169,"t":1796420662194,"cat":"action","kind":"draw_card","name":"Chaos Cassie","pid":"bot_otggk4q3","phase":"action","deckBefore":237,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":170,"t":1796420662197,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":171,"t":1796420664470,"cat":"action","kind":"action_draw","name":"Chaos Cassie","pid":"bot_otggk4q3","phase":"end","deckBefore":236,"error":null}
+{"roomId":"88UC2C","seq":172,"t":1796420664473,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":173,"t":1796420664976,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_8oxkzzjn","phase":"beginning"}
+{"roomId":"88UC2C","seq":174,"t":1796420664979,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":175,"t":1796420666736,"cat":"action","kind":"draw_card","name":"Sparkle Sam","pid":"bot_8oxkzzjn","phase":"action","deckBefore":235,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":176,"t":1796420666740,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":177,"t":1796420669607,"cat":"neigh","kind":"neigh_open","name":"Sparkle Sam","pid":"bot_8oxkzzjn","cardId":"b100178","cardName":"Officer Hornie","ask":[],"askNames":[]}
+{"roomId":"88UC2C","seq":178,"t":1796420669607,"cat":"action","kind":"play_card","name":"Sparkle Sam","pid":"bot_8oxkzzjn","cardId":"b100178","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":179,"t":1796420669607,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_8oxkzzjn","result":"played_untouched","cardName":"Officer Hornie"}
+{"roomId":"88UC2C","seq":180,"t":1796420669607,"cat":"prompt","kind":"prompt","name":"Sparkle Sam","pid":"bot_8oxkzzjn","effType":"choose_opponent_pull_random","sourceCard":"Officer Hornie","queued":false}
+{"roomId":"88UC2C","seq":181,"t":1796420669611,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"88UC2C","seq":182,"t":1796420672329,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_8oxkzzjn","effect":"choose_opponent_pull_random","effectOwner":"bot_8oxkzzjn","optional":false,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"88UC2C","seq":183,"t":1796420672329,"cat":"effect","kind":"resolve_effect","name":"Sparkle Sam","pid":"bot_8oxkzzjn","effect":"choose_opponent_pull_random","effectOwner":"bot_8oxkzzjn","optional":false,"selected":[],"skipped":true,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"88UC2C","seq":184,"t":1796420672842,"cat":"sys","kind":"turn","name":"Bot","pid":"bot_ubsf3jyz","phase":"beginning"}
+{"roomId":"88UC2C","seq":185,"t":1796420672846,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":186,"t":1796420675031,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_ubsf3jyz","phase":"action","deckBefore":234,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":187,"t":1796420675035,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":188,"t":1796420676952,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_ubsf3jyz","cardId":"b100235","cardName":"Blow Up Unicorn","ask":["bot_8oxkzzjn"],"askNames":["Sparkle Sam"]}
+{"roomId":"88UC2C","seq":189,"t":1796420676952,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_ubsf3jyz","cardId":"b100235","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":190,"t":1796420679516,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_ubsf3jyz","result":"played_untouched","cardName":"Blow Up Unicorn"}
+{"roomId":"88UC2C","seq":191,"t":1796420679516,"cat":"neigh","kind":"pass_neigh","name":"Sparkle Sam","pid":"bot_8oxkzzjn","error":null}
+{"roomId":"88UC2C","seq":192,"t":1796420679523,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":193,"t":1796420679829,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":194,"t":1796420680023,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_15guslgr","phase":"beginning"}
+{"roomId":"88UC2C","seq":195,"t":1796420682036,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_15guslgr","phase":"action","deckBefore":233,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":196,"t":1796420682040,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":197,"t":1796420684222,"cat":"neigh","kind":"neigh_open","name":"Rainbow Rex","pid":"bot_15guslgr","cardId":"b100061","cardName":"The Great Narwhal","ask":["bot_8oxkzzjn"],"askNames":["Sparkle Sam"]}
+{"roomId":"88UC2C","seq":198,"t":1796420684222,"cat":"action","kind":"play_card","name":"Rainbow Rex","pid":"bot_15guslgr","cardId":"b100061","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":199,"t":1796420686089,"cat":"neigh","kind":"play_neigh","name":"Sparkle Sam","pid":"bot_8oxkzzjn","cardId":"b100229","error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":200,"t":1796420686089,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_8oxkzzjn","result":"blocked","cardName":"The Great Narwhal","chainLen":1}
+{"roomId":"88UC2C","seq":201,"t":1796420686094,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFieldSpin"}
+{"roomId":"88UC2C","seq":202,"t":1796420686592,"cat":"sys","kind":"turn","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","phase":"beginning"}
+{"roomId":"88UC2C","seq":203,"t":1796420686592,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","effType":"beginning_optional_choices","queued":false}
+{"roomId":"88UC2C","seq":204,"t":1796420686599,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":205,"t":1796420687135,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"triggerShake"}
+{"roomId":"88UC2C","seq":206,"t":1796420694712,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:resolve_effect"}
+{"roomId":"88UC2C","seq":207,"t":1796420694712,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","effect":"beginning_optional_choices","effectOwner":"d3cc920f-5590-43b1-9f06-5b90b70984bc","optional":false,"selected":[],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"88UC2C","seq":208,"t":1796420702591,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:draw_card"}
+{"roomId":"88UC2C","seq":209,"t":1796420702591,"cat":"action","kind":"draw_card","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","phase":"action","deckBefore":232,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":210,"t":1796420702598,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":211,"t":1796420703888,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:play_card","d":"b100190"}
+{"roomId":"88UC2C","seq":212,"t":1796420703888,"cat":"neigh","kind":"neigh_open","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","cardId":"b100190","cardName":"Unicorn Cuckold","ask":[],"askNames":[]}
+{"roomId":"88UC2C","seq":213,"t":1796420703888,"cat":"action","kind":"play_card","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","cardId":"b100190","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":214,"t":1796420703888,"cat":"neigh","kind":"neigh_close","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","result":"played_untouched","cardName":"Unicorn Cuckold"}
+{"roomId":"88UC2C","seq":215,"t":1796420703888,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","effType":"from_discard_pick","sourceCard":"Unicorn Cuckold","queued":false}
+{"roomId":"88UC2C","seq":216,"t":1796420703905,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"88UC2C","seq":217,"t":1796420704197,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":218,"t":1796420704469,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":219,"t":1796420704747,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":220,"t":1796420705032,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":221,"t":1796420705309,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":222,"t":1796420705587,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":223,"t":1796420726560,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"ui","d":"open-bug-report"}
+{"roomId":"88UC2C","seq":224,"t":1796420821023,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:bug_report"}
+{"roomId":"88UC2C","seq":225,"t":1796420821030,"cat":"report","kind":"bug_report","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","code":"88UC2C-20261205-044701","cards":["Unicorn Cuckold"],"tags":["Hiệu ứng sai luật","Khác"]}
+{"roomId":"88UC2C","seq":226,"t":1796420821031,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:bug_report_saved","d":"88UC2C-20261205-044701"}
+{"roomId":"88UC2C","seq":227,"t":1796420823231,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"ui","d":"close-bug-report"}
+{"roomId":"88UC2C","seq":228,"t":1796420830879,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:resolve_effect"}
+{"roomId":"88UC2C","seq":229,"t":1796420830880,"cat":"effect","kind":"resolve_effect","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","effect":"from_discard_pick","effectOwner":"d3cc920f-5590-43b1-9f06-5b90b70984bc","optional":false,"selected":["b100181"],"skipped":false,"targetPlayerId":null,"targetCardId":null,"extraKeys":[]}
+{"roomId":"88UC2C","seq":230,"t":1796420831394,"cat":"sys","kind":"turn","name":"Glitter Gus","pid":"bot_cx7xb7n7","phase":"beginning"}
+{"roomId":"88UC2C","seq":231,"t":1796420831394,"cat":"action","kind":"draw_card","name":"Glitter Gus","pid":"bot_cx7xb7n7","phase":"action","deckBefore":231,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":232,"t":1796420831399,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":233,"t":1796420833204,"cat":"action","kind":"action_draw","name":"Glitter Gus","pid":"bot_cx7xb7n7","phase":"end","deckBefore":230,"error":null}
+{"roomId":"88UC2C","seq":234,"t":1796420833208,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":235,"t":1796420833709,"cat":"sys","kind":"turn","name":"Chaos Cassie","pid":"bot_otggk4q3","phase":"beginning"}
+{"roomId":"88UC2C","seq":236,"t":1796420833713,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":237,"t":1796420835119,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"ui","d":"open-bug-report"}
+{"roomId":"88UC2C","seq":238,"t":1796420835845,"cat":"action","kind":"draw_card","name":"Chaos Cassie","pid":"bot_otggk4q3","phase":"action","deckBefore":229,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":239,"t":1796420835849,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":240,"t":1796420837657,"cat":"neigh","kind":"neigh_open","name":"Chaos Cassie","pid":"bot_otggk4q3","cardId":"e10730","cardName":"Stoner Unicorn","ask":[],"askNames":[]}
+{"roomId":"88UC2C","seq":241,"t":1796420837657,"cat":"action","kind":"play_card","name":"Chaos Cassie","pid":"bot_otggk4q3","cardId":"e10730","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":242,"t":1796420837657,"cat":"neigh","kind":"neigh_close","name":"Chaos Cassie","pid":"bot_otggk4q3","result":"played_untouched","cardName":"Stoner Unicorn"}
+{"roomId":"88UC2C","seq":243,"t":1796420837663,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"88UC2C","seq":244,"t":1796420838170,"cat":"sys","kind":"turn","name":"Sparkle Sam","pid":"bot_8oxkzzjn","phase":"beginning"}
+{"roomId":"88UC2C","seq":245,"t":1796420838174,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":246,"t":1796420840459,"cat":"action","kind":"draw_card","name":"Sparkle Sam","pid":"bot_8oxkzzjn","phase":"action","deckBefore":228,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":247,"t":1796420840464,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":248,"t":1796420842150,"cat":"neigh","kind":"neigh_open","name":"Sparkle Sam","pid":"bot_8oxkzzjn","cardId":"b100191","cardName":"Unicorn Dancer","ask":[],"askNames":[]}
+{"roomId":"88UC2C","seq":249,"t":1796420842150,"cat":"action","kind":"play_card","name":"Sparkle Sam","pid":"bot_8oxkzzjn","cardId":"b100191","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":250,"t":1796420842150,"cat":"neigh","kind":"neigh_close","name":"Sparkle Sam","pid":"bot_8oxkzzjn","result":"played_untouched","cardName":"Unicorn Dancer"}
+{"roomId":"88UC2C","seq":251,"t":1796420842154,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"88UC2C","seq":252,"t":1796420842656,"cat":"sys","kind":"turn","name":"Bot","pid":"bot_ubsf3jyz","phase":"beginning"}
+{"roomId":"88UC2C","seq":253,"t":1796420842660,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":254,"t":1796420845026,"cat":"action","kind":"draw_card","name":"Bot","pid":"bot_ubsf3jyz","phase":"action","deckBefore":227,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":255,"t":1796420845030,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":256,"t":1796420846850,"cat":"neigh","kind":"neigh_open","name":"Bot","pid":"bot_ubsf3jyz","cardId":"b100140","cardName":"Fuckboi Unicorn","ask":[],"askNames":[]}
+{"roomId":"88UC2C","seq":257,"t":1796420846850,"cat":"action","kind":"play_card","name":"Bot","pid":"bot_ubsf3jyz","cardId":"b100140","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":258,"t":1796420846850,"cat":"neigh","kind":"neigh_close","name":"Bot","pid":"bot_ubsf3jyz","result":"played_untouched","cardName":"Fuckboi Unicorn"}
+{"roomId":"88UC2C","seq":259,"t":1796420846856,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"88UC2C","seq":260,"t":1796420847361,"cat":"sys","kind":"turn","name":"Rainbow Rex","pid":"bot_15guslgr","phase":"beginning"}
+{"roomId":"88UC2C","seq":261,"t":1796420847365,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":262,"t":1796420849147,"cat":"action","kind":"draw_card","name":"Rainbow Rex","pid":"bot_15guslgr","phase":"action","deckBefore":226,"error":null,"gameOver":false}
+{"roomId":"88UC2C","seq":263,"t":1796420849152,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchFlight"}
+{"roomId":"88UC2C","seq":264,"t":1796420851533,"cat":"neigh","kind":"neigh_open","name":"Rainbow Rex","pid":"bot_15guslgr","cardId":"e10726","cardName":"Horse With A Dildo","ask":[],"askNames":[]}
+{"roomId":"88UC2C","seq":265,"t":1796420851533,"cat":"action","kind":"play_card","name":"Rainbow Rex","pid":"bot_15guslgr","cardId":"e10726","targetPlayerId":null,"targetCardId":null,"error":null,"neighWindow":true,"pendingEffect":false,"gameOver":false}
+{"roomId":"88UC2C","seq":266,"t":1796420851533,"cat":"neigh","kind":"neigh_close","name":"Rainbow Rex","pid":"bot_15guslgr","result":"played_untouched","cardName":"Horse With A Dildo"}
+{"roomId":"88UC2C","seq":267,"t":1796420851537,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchCardSpotlight"}
+{"roomId":"88UC2C","seq":268,"t":1796420852038,"cat":"sys","kind":"turn","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","phase":"beginning"}
+{"roomId":"88UC2C","seq":269,"t":1796420852039,"cat":"prompt","kind":"prompt","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","effType":"beginning_optional_choices","queued":false}
+{"roomId":"88UC2C","seq":270,"t":1796420852045,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"anim","d":"launchTurnBanner"}
+{"roomId":"88UC2C","seq":271,"t":1796420935935,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:bug_report"}
+{"roomId":"88UC2C","seq":272,"t":1796420935942,"cat":"report","kind":"bug_report","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","code":"88UC2C-20261205-044855","cards":["Unicorn Cuckold"],"tags":["Hiệu ứng sai luật"]}
+{"roomId":"88UC2C","seq":273,"t":1796420935942,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:bug_report_saved","d":"88UC2C-20261205-044855"}
+{"roomId":"88UC2C","seq":274,"t":1796420938639,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"ui","d":"close-bug-report"}
+{"roomId":"88UC2C","seq":275,"t":1796420942041,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":276,"t":1796420942044,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Dev access required"}
+{"roomId":"88UC2C","seq":277,"t":1796420946968,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:dev_auth"}
+{"roomId":"88UC2C","seq":278,"t":1796420946973,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":279,"t":1796420946973,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":280,"t":1796420946974,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":281,"t":1796420950831,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_get"}
+{"roomId":"88UC2C","seq":282,"t":1796420950833,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_get"}
+{"roomId":"88UC2C","seq":283,"t":1796420952215,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":284,"t":1796420952221,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":285,"t":1796420953423,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":286,"t":1796420953430,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":287,"t":1796420955263,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":288,"t":1796420955264,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":289,"t":1796420956944,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":290,"t":1796420956944,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":291,"t":1796420961719,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":292,"t":1796420961721,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":293,"t":1796420963367,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"ui","d":"open-bug-report"}
+{"roomId":"88UC2C","seq":294,"t":1796420964367,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"ui","d":"close-bug-report"}
+{"roomId":"88UC2C","seq":295,"t":1796420965153,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":296,"t":1796420965166,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":297,"t":1796420967746,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":298,"t":1796420967761,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":299,"t":1796420969488,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":300,"t":1796420969492,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":301,"t":1796420970391,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":302,"t":1796420970395,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":303,"t":1796420970768,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":304,"t":1796420970770,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":305,"t":1796421007710,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":306,"t":1796421007715,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":307,"t":1796421008967,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":308,"t":1796421008972,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":309,"t":1796421106223,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_get"}
+{"roomId":"88UC2C","seq":310,"t":1796421106224,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_get"}
+{"roomId":"88UC2C","seq":311,"t":1796421107151,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_get"}
+{"roomId":"88UC2C","seq":312,"t":1796421107155,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_get"}
+{"roomId":"88UC2C","seq":313,"t":1796421108111,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_resolve"}
+{"roomId":"88UC2C","seq":314,"t":1796421108118,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_resolve_done","d":"88UC2C-20261205-044855"}
+{"roomId":"88UC2C","seq":315,"t":1796421108799,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_resolve"}
+{"roomId":"88UC2C","seq":316,"t":1796421108804,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_resolve_done","d":"88UC2C-20261205-044855"}
+{"roomId":"88UC2C","seq":317,"t":1796421110935,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_get"}
+{"roomId":"88UC2C","seq":318,"t":1796421110940,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_get"}
+{"roomId":"88UC2C","seq":319,"t":1796421112359,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_get"}
+{"roomId":"88UC2C","seq":320,"t":1796421112363,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_get"}
+{"roomId":"88UC2C","seq":321,"t":1796421112791,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_get"}
+{"roomId":"88UC2C","seq":322,"t":1796421112794,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_get"}
+{"roomId":"88UC2C","seq":323,"t":1796421167585,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":324,"t":1796421167603,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":325,"t":1796421171263,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":326,"t":1796421171266,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":327,"t":1796421290153,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":328,"t":1796421290172,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":329,"t":1796421994578,"cat":"sys","kind":"player_disconnect","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","name":"dsaw"}
+{"roomId":"88UC2C","seq":330,"t":1796421994685,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":331,"t":1796421994685,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":332,"t":1796421994686,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":333,"t":1796421994697,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":334,"t":1796422005066,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":335,"t":1796422005067,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":336,"t":1796422005067,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":337,"t":1796422005079,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":338,"t":1796422007047,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":339,"t":1796422009057,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":340,"t":1796422009059,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":341,"t":1796422009059,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":342,"t":1796422009060,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":343,"t":1796422009071,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":344,"t":1796422011072,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":345,"t":1796422011124,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":346,"t":1796422011124,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":347,"t":1796422011133,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":348,"t":1796422013083,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":349,"t":1796422014975,"cat":"sys","kind":"player_disconnect","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","name":"dsaw"}
+{"roomId":"88UC2C","seq":350,"t":1796422015006,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":351,"t":1796422015011,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":352,"t":1796422015011,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":353,"t":1796422015011,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":354,"t":1796422015019,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":355,"t":1796422030263,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":356,"t":1796422030263,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":357,"t":1796422030263,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":358,"t":1796422030276,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":359,"t":1796422032247,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":360,"t":1796422034259,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":361,"t":1796422034261,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":362,"t":1796422034261,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":363,"t":1796422034261,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":364,"t":1796422034267,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":365,"t":1796422036273,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":366,"t":1796422036356,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":367,"t":1796422036356,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":368,"t":1796422036361,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":369,"t":1796422038285,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":370,"t":1796422040299,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":371,"t":1796422040299,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":372,"t":1796422040299,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":373,"t":1796422040304,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":374,"t":1796422040305,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":375,"t":1796422042315,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":376,"t":1796422042398,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":377,"t":1796422042398,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":378,"t":1796422042404,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":379,"t":1796422044326,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":380,"t":1796422046340,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":381,"t":1796422046343,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":382,"t":1796422046343,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":383,"t":1796422046344,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":384,"t":1796422046348,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":385,"t":1796422048357,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":386,"t":1796422048439,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":387,"t":1796422048439,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":388,"t":1796422048444,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":389,"t":1796422050369,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":390,"t":1796422052384,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":391,"t":1796422052387,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":392,"t":1796422052387,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":393,"t":1796422052387,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":394,"t":1796422052393,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":395,"t":1796422054396,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":396,"t":1796422054475,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":397,"t":1796422054475,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":398,"t":1796422054480,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":399,"t":1796422056417,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":400,"t":1796422058435,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":401,"t":1796422058435,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":402,"t":1796422058435,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":403,"t":1796422058439,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":404,"t":1796422058447,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":405,"t":1796422060449,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":406,"t":1796422060531,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":407,"t":1796422060532,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":408,"t":1796422060537,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":409,"t":1796422062458,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":410,"t":1796422064472,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":411,"t":1796422064472,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":412,"t":1796422064472,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":413,"t":1796422064477,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":414,"t":1796422064477,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":415,"t":1796422066486,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":416,"t":1796422066566,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":417,"t":1796422066566,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":418,"t":1796422066572,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":419,"t":1796422068500,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":420,"t":1796422070516,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":421,"t":1796422070519,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":422,"t":1796422070519,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":423,"t":1796422070520,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":424,"t":1796422070527,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":425,"t":1796422072529,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":426,"t":1796422072607,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":427,"t":1796422072607,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":428,"t":1796422072611,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":429,"t":1796422074553,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":430,"t":1796422076577,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":431,"t":1796422076577,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":432,"t":1796422076577,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":433,"t":1796422076588,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":434,"t":1796422076589,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":435,"t":1796422078603,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":436,"t":1796422078656,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":437,"t":1796422078657,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":438,"t":1796422078668,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":439,"t":1796422080612,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":440,"t":1796422082626,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":441,"t":1796422082626,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":442,"t":1796422082626,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":443,"t":1796422082630,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":444,"t":1796422082631,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":445,"t":1796422084639,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":446,"t":1796422084693,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":447,"t":1796422084693,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":448,"t":1796422084702,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":449,"t":1796422086655,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":450,"t":1796422088667,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":451,"t":1796422088667,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":452,"t":1796422088667,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":453,"t":1796422088672,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":454,"t":1796422088672,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":455,"t":1796422090683,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":456,"t":1796422090747,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":457,"t":1796422090747,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":458,"t":1796422090758,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":459,"t":1796422092707,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":460,"t":1796422094723,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":461,"t":1796422094727,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":462,"t":1796422094727,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":463,"t":1796422094728,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":464,"t":1796422094734,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":465,"t":1796422096743,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":466,"t":1796422096788,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":467,"t":1796422096788,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":468,"t":1796422096794,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":469,"t":1796422098753,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":470,"t":1796422100765,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":471,"t":1796422100768,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":472,"t":1796422100768,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":473,"t":1796422100769,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":474,"t":1796422100776,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":475,"t":1796422102778,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":476,"t":1796422102843,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":477,"t":1796422102843,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":478,"t":1796422102849,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":479,"t":1796422104795,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":480,"t":1796422106807,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":481,"t":1796422106807,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":482,"t":1796422106807,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":483,"t":1796422106811,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":484,"t":1796422106812,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":485,"t":1796422108825,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":486,"t":1796422108883,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":487,"t":1796422108883,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":488,"t":1796422108894,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":489,"t":1796422110837,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":490,"t":1796422112849,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":491,"t":1796422112852,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":492,"t":1796422112852,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":493,"t":1796422112853,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":494,"t":1796422112858,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":495,"t":1796422114864,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":496,"t":1796422114927,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":497,"t":1796422114928,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":498,"t":1796422114933,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":499,"t":1796422116874,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":500,"t":1796422118890,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":501,"t":1796422118892,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":502,"t":1796422118892,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":503,"t":1796422118892,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":504,"t":1796422118899,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":505,"t":1796422120905,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":506,"t":1796422120963,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":507,"t":1796422120963,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":508,"t":1796422120972,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":509,"t":1796422122915,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":510,"t":1796422124936,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":511,"t":1796422124940,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":512,"t":1796422124940,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":513,"t":1796422124940,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":514,"t":1796422124957,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":515,"t":1796422125741,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"ui","d":"open-bug-report"}
+{"roomId":"88UC2C","seq":516,"t":1796422126950,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":517,"t":1796422127030,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":518,"t":1796422127030,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":519,"t":1796422127038,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":520,"t":1796422128968,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":521,"t":1796422130998,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":522,"t":1796422131021,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":523,"t":1796422131021,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":524,"t":1796422131022,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":525,"t":1796422131068,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":526,"t":1796422131426,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":527,"t":1796422133044,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":528,"t":1796422133148,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":529,"t":1796422133148,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":530,"t":1796422133163,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":531,"t":1796422135069,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":532,"t":1796422137089,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":533,"t":1796422137097,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":534,"t":1796422137097,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":535,"t":1796422137100,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":536,"t":1796422137110,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":537,"t":1796422139114,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":538,"t":1796422139213,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":539,"t":1796422139214,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":540,"t":1796422139236,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":541,"t":1796422141146,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":542,"t":1796422143163,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":543,"t":1796422143171,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":544,"t":1796422143171,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":545,"t":1796422143174,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":546,"t":1796422143183,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":547,"t":1796422145196,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":548,"t":1796422145282,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":549,"t":1796422145282,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":550,"t":1796422145302,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":551,"t":1796422147242,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":552,"t":1796422149261,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":553,"t":1796422149268,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":554,"t":1796422149268,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":555,"t":1796422149272,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":556,"t":1796422149282,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":557,"t":1796422151286,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":558,"t":1796422151355,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":559,"t":1796422151355,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":560,"t":1796422151378,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":561,"t":1796422153324,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":562,"t":1796422155338,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":563,"t":1796422155346,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":564,"t":1796422155346,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":565,"t":1796422155346,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":566,"t":1796422155369,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":567,"t":1796422157371,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":568,"t":1796422157448,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":569,"t":1796422157448,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":570,"t":1796422157467,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":571,"t":1796422159401,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":572,"t":1796422161415,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":573,"t":1796422161422,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":574,"t":1796422161422,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":575,"t":1796422161426,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":576,"t":1796422161435,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":577,"t":1796422163447,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":578,"t":1796422163541,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":579,"t":1796422163542,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":580,"t":1796422163564,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":581,"t":1796422165465,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":582,"t":1796422167501,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":583,"t":1796422167507,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":584,"t":1796422167507,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":585,"t":1796422167508,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":586,"t":1796422167524,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":587,"t":1796422169532,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":588,"t":1796422169638,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":589,"t":1796422169639,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":590,"t":1796422169655,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":591,"t":1796422171564,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":592,"t":1796422173582,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":593,"t":1796422173594,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":594,"t":1796422173594,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":595,"t":1796422173594,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":596,"t":1796422173614,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":597,"t":1796422175618,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":598,"t":1796422175732,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":599,"t":1796422175732,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":600,"t":1796422175754,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":601,"t":1796422177666,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":602,"t":1796422179697,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":603,"t":1796422179707,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":604,"t":1796422179707,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":605,"t":1796422179707,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":606,"t":1796422179725,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":607,"t":1796422181741,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":608,"t":1796422181814,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":609,"t":1796422181814,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":610,"t":1796422181842,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":611,"t":1796422183780,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":612,"t":1796422185804,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":613,"t":1796422185815,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":614,"t":1796422185815,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":615,"t":1796422185816,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":616,"t":1796422185837,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":617,"t":1796422187847,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":618,"t":1796422187940,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":619,"t":1796422187940,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":620,"t":1796422187967,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":621,"t":1796422189871,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":622,"t":1796422191904,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":623,"t":1796422191914,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":624,"t":1796422191914,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":625,"t":1796422191914,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":626,"t":1796422191931,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":627,"t":1796422193947,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":628,"t":1796422194065,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":629,"t":1796422194081,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":630,"t":1796422194096,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":631,"t":1796422195987,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":632,"t":1796422198038,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":633,"t":1796422198059,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":634,"t":1796422198059,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":635,"t":1796422198073,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":636,"t":1796422198083,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":637,"t":1796422200094,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":638,"t":1796422200204,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":639,"t":1796422200204,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":640,"t":1796422200232,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":641,"t":1796422202121,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":642,"t":1796422204139,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":643,"t":1796422204139,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":644,"t":1796422204139,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":645,"t":1796422204150,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":646,"t":1796422204169,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":647,"t":1796422206188,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":648,"t":1796422206277,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":649,"t":1796422206278,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":650,"t":1796422206303,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":651,"t":1796422208229,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":652,"t":1796422210239,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":653,"t":1796422210250,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":654,"t":1796422210250,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":655,"t":1796422210250,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":656,"t":1796422210270,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":657,"t":1796422212252,"cat":"sys","kind":"player_disconnect","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","name":"dsaw"}
+{"roomId":"88UC2C","seq":658,"t":1796422214329,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":659,"t":1796422214333,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":660,"t":1796422214333,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":661,"t":1796422214333,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":662,"t":1796422214372,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":663,"t":1796422215059,"cat":"sys","kind":"player_disconnect","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","name":"dsaw"}
+{"roomId":"88UC2C","seq":664,"t":1796422215160,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:error","d":"Not in a game"}
+{"roomId":"88UC2C","seq":665,"t":1796422215160,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:dev_ready"}
+{"roomId":"88UC2C","seq":666,"t":1796422215160,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"send:reports_list"}
+{"roomId":"88UC2C","seq":667,"t":1796422215161,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:joined"}
+{"roomId":"88UC2C","seq":668,"t":1796422215163,"cat":"ui","kind":"ui_event","name":"dsaw","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","ev":"recv:reports_list"}
+{"roomId":"88UC2C","seq":669,"t":1796422393515,"cat":"sys","kind":"player_disconnect","pid":"d3cc920f-5590-43b1-9f06-5b90b70984bc","name":"dsaw"}

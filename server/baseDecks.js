@@ -142,6 +142,11 @@ function inferEffectFromDescription(type, name, rawDesc) {
   if (low.includes('from the nursery into your stable')) {
     return wrap({ type: EFFECTS.NURSERY });
   }
+  // Unicorn Cuckold: "Each time a Unicorn card in your Stable is stolen, you MAY add a card
+  // from the discard pile to your hand." — a REACTIVE theft trigger, not a play-time pickup.
+  if (low.includes('each time') && low.includes('stolen') && low.includes('from the discard pile')) {
+    return wrap({ type: EFFECTS.FROM_DISCARD, addToHand: true, trigger: 'on_stolen' });
+  }
   if (low.includes('from the discard pile into your stable')) {
     return wrap({ type: EFFECTS.FROM_DISCARD, intoStable: true, addToHand: false });
   }

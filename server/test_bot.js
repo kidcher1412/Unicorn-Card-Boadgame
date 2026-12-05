@@ -170,6 +170,166 @@ function simulate(g, ids, maxSteps = 3000) {
     : fail('_placeCard win transition', `winner=${g.winner} phase=${g.phase}`);
 }
 
+// ─── Restricted plays: the bot never tries what the rules forbid ────────────
+{
+  const g = setup(2);
+  g.startGame();
+  const mk = (id, type, effect = null) => ({ id, type, name: id, emoji: '', effect, description: '', expansion: null });
+  const P = (type) => ({ trigger: 'passive', type });
+  g.players['p2'].stable.push(mk('qb', 'magical_unicorn', P('block_basic_to_others')));
+  g.playBlockReason('p1', mk('b1', 'basic_unicorn'))
+    ? pass('Queen Bee: Basic Unicorn plays report a block reason')
+    : fail('Queen Bee basic', 'not blocked');
+  g.playBlockReason('p1', mk('m1', 'magical_unicorn')) === null
+    ? pass('Queen Bee does NOT block Magical Unicorns')
+    : fail('Queen Bee scope', g.playBlockReason('p1', mk('m1', 'magical_unicorn')));
+  g.players['p1'].stable.push(mk('hb', 'magical_unicorn', { trigger: 'enter', type: 'sacrifice_other_downgrades', passive: P('block_magical_unicorns') }));
+  g.playBlockReason('p1', mk('m2', 'magical_unicorn'))
+    ? pass('Humbug (nested passive shape) blocks own Magical plays')
+    : fail('Humbug', 'not blocked');
+  g.players['p1'].stable.push(mk('ea', 'basic_unicorn', P('block_basic_unicorns_own_stable')));
+  g.playBlockReason('p1', mk('b2', 'basic_unicorn'))
+    ? pass('Extreme Adventurer blocks own Basic plays')
+    : fail('Extreme Adventurer', 'not blocked');
+  g.players['p1'].stable.push(mk('bs', 'downgrade', P('cannot_play_upgrades')));
+  g.playBlockReason('p1', mk('u1', 'upgrade'))
+    ? pass('Broken Stable blocks Upgrade plays')
+    : fail('Broken Stable', 'not blocked');
+  g.players['p1'].stable.push(mk('am', 'downgrade', P('cannot_play_magic')));
+  g.playBlockReason('p1', mk('mg', 'magic', { type: 'destroy' }))
+    ? pass('Anti-Magic Bubble blocks Magic plays')
+    : fail('Anti-Magic Bubble', 'not blocked');
+  g.players['p2'].stable.push(mk('oc', 'magical_unicorn', P('others_cannot_play_neigh')));
+  g.playBlockReason('p1', mk('n1', 'instant', { type: 'neigh' }))
+    ? pass("Elusive Oceloticorn (opponent's) blocks Neigh plays")
+    : fail('Oceloticorn', 'not blocked');
+  g.players['p1'].stable.push(mk('bf', 'downgrade', P('cannot_play_instants')));
+  g.playBlockReason('p1', mk('n2', 'instant', { type: 'neigh' }))
+    ? pass('Brain Freeze blocks Neigh plays too')
+    : fail('Brain Freeze', 'not blocked');
+  g.players['p1'].stable = g.players['p1'].stable.filter(c => !['hb','ea','bs','am','bf'].includes(c.id));
+  g.players['p2'].stable.push(mk('sg', 'upgrade', P('block_downgrades_self_protected')));
+  g.playBlockReason('p1', mk('d1', 'downgrade'), 'p2')
+    ? pass('Saved by the Sigil: Downgrade onto that player is blocked')
+    : fail('Sigil', 'not blocked');
+  g.playBlockReason('p1', mk('d1', 'downgrade'), 'p1') === null
+    ? pass('…but a Downgrade onto yourself is still allowed')
+    : fail('Sigil scope', g.playBlockReason('p1', mk('d1', 'downgrade'), 'p1'));
+  // The real card uses the nested effect.passive shape and is a Magical Unicorn,
+  // so Queen Bee on p2 must not interfere with this check.
+  const rbCard = () => mk('rb', 'magical_unicorn', { trigger: 'beginning', type: 'play_basic_from_hand', optional: true, passive: P('requires_basic_in_stable') });
+  g.playBlockReason('p1', rbCard())
+    ? pass('requires_basic_in_stable: blocked while the Stable holds no Basic Unicorn')
+    : fail('requires_basic blocked case', 'not blocked');
+  g.players['p1'].stable.push(mk('bu', 'basic_unicorn'));
+  g.playBlockReason('p1', rbCard()) === null
+    ? pass('requires_basic_in_stable: allowed once a Basic sits in the Stable')
+    : fail('requires_basic allowed case', g.playBlockReason('p1', rbCard()));
+}
+{
+  // Behavior: with Queen Bee on the table, the bot must not even ATTEMPT a Basic —
+  // no fake play, no Neigh window churn — it draws instead and keeps the card.
+  const g = setup(1);
+  const botId = g.addBot('Rex', 'hard').playerId;
+  g.startGame();
+  const mk = (id, type, effect = null) => ({ id, type, name: id, emoji: '', effect, description: '', expansion: null });
+  g.pendingEffect = null; g.pendingCard = null;
+  g.phase = 'action';
+  g.currentPlayerIndex = g.playerOrder.indexOf(botId);
+  g.players[botId].hand = [mk('keepme', 'basic_unicorn')];
+  const human = g.playerOrder.find(p => p !== botId);
+  g.players[human].stable.push(mk('qb', 'magical_unicorn', { trigger: 'passive', type: 'block_basic_to_others' }));
+  runBotStep(g, botId, 'hard');
+  (g.players[botId].hand.some(c => c.id === 'keepme') && !g.pendingCard && !g.neighWindow)
+    ? pass('bot never attempts a Queen-Bee-blocked Basic (card stays in hand, no window opens)')
+    : fail('bot Queen Bee behavior', JSON.stringify({ hand: g.players[botId].hand.map(c => c.id), pc: !!g.pendingCard }));
+}
+{
+  // Behavior: the only opponent is Sigil-protected → the bot must not throw its Downgrade at them.
+  const g = setup(1);
+  const botId = g.addBot('Ned', 'hard').playerId;
+  g.startGame();
+  const mk = (id, type, effect = null) => ({ id, type, name: id, emoji: '', effect, description: '', expansion: null });
+  g.pendingEffect = null; g.pendingCard = null;
+  g.phase = 'action';
+  g.currentPlayerIndex = g.playerOrder.indexOf(botId);
+  g.players[botId].hand = [mk('dg', 'downgrade')];
+  const human = g.playerOrder.find(p => p !== botId);
+  g.players[human].stable.push(mk('sg', 'upgrade', { trigger: 'passive', type: 'block_downgrades_self_protected' }));
+  runBotStep(g, botId, 'hard');
+  (g.players[botId].hand.some(c => c.id === 'dg') && !g.pendingCard)
+    ? pass('bot never attempts a Downgrade onto a Sigil-protected player')
+    : fail('bot Sigil behavior', JSON.stringify({ hand: g.players[botId].hand.map(c => c.id), pc: !!g.pendingCard }));
+}
+
+// ─── Neigh-window stall: a bot pass that CLOSES the window is always an action ──
+// Bug (play-tested 2026-12-05): human dsaw played a Basic Unicorn into their own
+// stable while bot Rainbow Rex held Queen Bee + a Neigh. The bot's pass settled the
+// window, and the Queen Bee refusal came back as {error} — old botPassNeigh read
+// that as "not acted", so botTickLoop exited WITHOUT broadcasting the closed window.
+// Every client stayed frozen on "Waiting on Rainbow Rex…" forever.
+{
+  const g = setup(1);
+  const rex = g.addBot('Rainbow Rex', 'medium').playerId;
+  const sam = g.addBot('Sparkle Sam', 'medium').playerId;
+  g.startGame();
+  const mk = (id, type, effect = null, name = id) => ({ id, type, name, emoji: '', effect, description: '', expansion: null });
+  g.pendingEffect = null; g.pendingCard = null; g.neighWindow = false;
+  g.phase = 'action';
+  g.currentPlayerIndex = g.playerOrder.indexOf('p1');
+  g.players[rex].stable.push(mk('qb', 'magical_unicorn', { trigger: 'passive', type: 'block_basic_to_others' }, 'Queen Bee Unicorn'));
+  g.players[rex].hand = [mk('n1', 'instant', { type: 'neigh' }, 'Neigh')];
+  g.players[sam].hand = [];
+  g.players['p1'].hand = [mk('c408', 'basic_unicorn', null, 'Basic Unicorn (Blue)')];
+  const pr = g.playCard('p1', 'c408');
+  (pr.ok && g.neighWindow) ? pass('stall setup: the play opens a Neigh window with Rainbow Rex as sole responder')
+    : fail('stall setup', JSON.stringify(pr));
+  // A bot with no Neigh has nothing to answer → must report NOT acted.
+  // Determinism: medium difficulty would play its Neigh ~30% of the time (chance
+  // (cfg.neighChance)); this section tests the PASS path, so pin the RNG high.
+  const _rnd = Math.random; Math.random = () => 0.99;
+  let rs, rr;
+  try {
+    rs = runBotStep(g, sam, 'medium');
+    rr = runBotStep(g, rex, 'medium');
+  } finally { Math.random = _rnd; }
+  (!rs.acted) ? pass('non-responder bot: reports not-acted for someone else\u2019s window')
+    : fail('non-responder acted', JSON.stringify(rs));
+  (rr.acted) ? pass('bot pass that closes a Queen-Bee-blocked window reports acted=true (state MUST be broadcast)')
+    : fail('bot pass acted', JSON.stringify(rr));
+  (!g.neighWindow && !g.pendingCard) ? pass('window actually closed after the bot pass') : fail('window state', `${g.neighWindow} ${!!g.pendingCard}`);
+  (rr.note && /Queen Bee/.test(rr.note)) ? pass('the block reason rides along as res.note so the human gets a toast')
+    : fail('res.note', JSON.stringify(rr));
+  (g.players['p1'].hand.some(c => c.id === 'c408')) ? pass('the refused Basic Unicorn went back to the human hand')
+    : fail('card return', JSON.stringify(g.players['p1'].hand.map(c => c.id)));
+}
+{
+  // Route 3 (the bot closing its OWN window): a resolve that settles with an entry
+  // error must still count as an action (window closed → broadcast), with the error
+  // as note. Reachable when the board changes between play and settle (Queen Bee
+  // appeared mid-window), so it bypasses the play-time block preview.
+  const g = setup(0);
+  const owner = g.addBot('Owner Ollie', 'medium').playerId;
+  const rex = g.addBot('Rainbow Rex', 'medium').playerId;
+  g.startGame();
+  const mk = (id, type, effect = null, name = id) => ({ id, type, name, emoji: '', effect, description: '', expansion: null });
+  g.phase = 'action';
+  g.currentPlayerIndex = g.playerOrder.indexOf(owner);
+  g.players[owner].hand = [mk('c7', 'basic_unicorn', null, 'Basic Unicorn (Green)')];
+  g.players[rex].hand = []; // holds no Neigh → never a pending responder
+  g.pendingEffect = null; g.pendingCard = null; g.neighWindow = false;
+  // Queen Bee lands on Rex DURING the window (after the play passed the pre-check).
+  const pr = g.playCard(owner, 'c7');
+  g.players[rex].stable.push(mk('qb', 'magical_unicorn', { trigger: 'passive', type: 'block_basic_to_others' }, 'Queen Bee Unicorn'));
+  (pr.ok && g.neighWindow) ? pass('own-window setup: bot play opens its own Neigh window')
+    : fail('own-window setup', JSON.stringify(pr));
+  const ro = runBotStep(g, owner, 'medium');
+  (ro.acted && !g.neighWindow) ? pass('bot closing its own window with a blocked resolve still reports acted=true')
+    : fail('own-window acted', JSON.stringify(ro) + ` open=${g.neighWindow}`);
+  (ro.note && /Queen Bee/.test(ro.note)) ? pass('own-window blocked resolve surfaces the reason as note')
+    : fail('own-window note', JSON.stringify(ro));
+}
+
 // ─── Results ──────────────────────────────────────────────────────────────────
 console.log(`\n── Results: ${passed} passed, ${failed} failed ──`);
 if (failed > 0) process.exitCode = 1;

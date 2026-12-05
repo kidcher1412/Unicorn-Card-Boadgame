@@ -261,11 +261,22 @@ function SpellArrowItem({ item, onDone }) {
   );
 }
 
+// Anchors can be whole zones (opponent stable panel etc.) — the tear must
+// always read as ONE card: portrait 5:7, card-sized, centered on the anchor.
+export function shatterBox(rect) {
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const w = Math.min(Math.max(rect.width, 56), 96);
+  const h = Math.round(w * 1.4);
+  return { left: cx - w / 2, top: cy - h / 2, width: w, height: h };
+}
+
 function ShatterItem({ item, artMap, onDone }) {
   const wholeRef = useRef(null);
   const leftRef = useRef(null);
   const rightRef = useRef(null);
   const flashRef = useRef(null);
+  const blinkRef = useRef(null);
 
   const windupMs = item.windupMs ?? 480;
 
@@ -274,6 +285,7 @@ function ShatterItem({ item, artMap, onDone }) {
     const l = leftRef.current;
     const r = rightRef.current;
     const f = flashRef.current;
+    const b = blinkRef.current;
     if (!l || !r) {
       onDone(item.id);
       return;
@@ -295,6 +307,14 @@ function ShatterItem({ item, artMap, onDone }) {
         ease: 'inOutQuad',
       });
     }
+    // Red warning light flickers over the card while it "tears open"
+    if (b) {
+      animate(b, {
+        opacity: [0.15, 0.95, 0.2, 1, 0.25, 0.95, 0.3],
+        duration: Math.max(160, windupMs - 20),
+        ease: 'linear',
+      });
+    }
 
     // Phase 2 (after windupMs): tear & shatter
     const shatterTimer = setTimeout(() => {
@@ -308,6 +328,13 @@ function ShatterItem({ item, artMap, onDone }) {
           opacity: [1, 0],
           duration: 380,
           ease: 'outExpo',
+        });
+      }
+      if (b) {
+        animate(b, {
+          opacity: [1, 0.2, 0.9, 0],
+          duration: 460,
+          ease: 'linear',
         });
       }
 
@@ -337,16 +364,18 @@ function ShatterItem({ item, artMap, onDone }) {
   }, [item.id, windupMs, onDone]);
 
   const { rect, card, mode } = item;
-  const glowColor = mode === 'sacrifice' ? '#b44fff' : '#ff5555';
+  const glowColor = mode === 'sacrifice' ? '#b44fff' : mode === 'discard' ? '#ff9f43' : '#ff5555';
+  const box = shatterBox(rect);
 
   return (
     <div
+      data-shatter-card={mode}
       style={{
         position: 'fixed',
-        left: rect.left,
-        top: rect.top,
-        width: rect.width,
-        height: rect.height,
+        left: box.left,
+        top: box.top,
+        width: box.width,
+        height: box.height,
         pointerEvents: 'none',
         zIndex: 9992,
       }}
@@ -361,6 +390,19 @@ function ShatterItem({ item, artMap, onDone }) {
           border: `3px solid ${glowColor}`,
           background: `radial-gradient(circle, ${glowColor}55 0%, transparent 72%)`,
           boxShadow: `0 0 28px ${glowColor}, 0 0 48px ${glowColor}88`,
+        }}
+      />
+      {/* Red warning flicker bleeding through the tear line */}
+      <div
+        ref={blinkRef}
+        style={{
+          position: 'absolute',
+          inset: -8,
+          borderRadius: 14,
+          opacity: 0,
+          background:
+            'radial-gradient(ellipse 60% 45% at 50% 50%, rgba(255,45,45,0.9) 0%, rgba(255,45,45,0.35) 45%, transparent 75%)',
+          boxShadow: '0 0 22px rgba(255,40,40,0.8), inset 0 0 18px rgba(255,60,60,0.6)',
         }}
       />
       {/* Intact card pulsing during 0.5s wind-up */}
@@ -442,6 +484,70 @@ function FlyCardItem({ item, artMap, onDone }) {
       }}
     >
       <CardGhostFace card={item.card} artMap={artMap} />
+    </div>
+  );
+}
+
+// A CARDS-PILE flight: one isometric stack (a "cube" seen from the side) instead of
+// many individual cards, used when a pile asks the player to pick from it
+// (discard / deck search). `back` flies it home and shrinks it away.
+function PileFlightItem({ item, onDone }) {
+  const elRef = useRef(null);
+
+  useEffect(() => {
+    const el = elRef.current;
+    if (!el) {
+      onDone(item.id);
+      return;
+    }
+    const dx = item.to.x - item.from.x;
+    const dy = item.to.y - item.from.y;
+    animate(el, {
+      translateX: [0, dx],
+      translateY: [0, dy],
+      scale: item.back ? [1, 0.3] : [0.5, 1.05, 0.96],
+      rotate: item.back ? [0, -10] : [-6, 0],
+      opacity: item.back ? [1, 0.85, 0] : [0.3, 1, 1],
+      duration: item.back ? 520 : 460,
+      ease: 'outCubic',
+      onComplete: () => onDone(item.id),
+    });
+  }, [item, onDone]);
+
+  const layers = item.back ? 5 : 4;
+  return (
+    <div
+      ref={elRef}
+      style={{
+        position: 'fixed',
+        left: item.from.x - 37,
+        top: item.from.y - 50,
+        width: 74,
+        height: 100,
+        pointerEvents: 'none',
+        zIndex: 9991,
+        filter: 'drop-shadow(0 6px 14px rgba(0,0,0,0.55))',
+      }}
+    >
+      {Array.from({ length: layers }).map((_, i) => (
+        <div key={i} style={{
+          position: 'absolute', left: 0, top: 0, width: 62, height: 86,
+          transform: `translate(${i * 2.6}px, ${-i * 3.2}px) skewY(-7deg)`,
+          borderRadius: 8,
+          background: i === layers - 1
+            ? 'linear-gradient(150deg,#c9a1ff 0%,#8a5ce0 55%,#6d3fc4 100%)'
+            : 'linear-gradient(160deg,#fdf9ff,#e9e2f5)',
+          border: '1.5px solid rgba(40,16,70,0.5)',
+          boxShadow: i === layers - 1 ? 'inset 0 0 10px rgba(255,255,255,0.45)' : 'none',
+        }} />
+      ))}
+      {!!item.count && !item.back && (
+        <div style={{
+          position: 'absolute', right: -4, top: -10, minWidth: 22, padding: '1px 5px',
+          borderRadius: 10, background: '#ff9a3c', color: '#2a1040', fontWeight: 800,
+          fontSize: 11, textAlign: 'center', border: '1.5px solid #2a1040',
+        }}>{item.count > 99 ? '99+' : item.count}</div>
+      )}
     </div>
   );
 }
@@ -823,6 +929,7 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
   const [arrows, setArrows] = useState([]);
   const [shatters, setShatters] = useState([]);
   const [flights, setFlights] = useState([]);
+  const [piles, setPiles] = useState([]);
   const [spotlights, setSpotlights] = useState([]);
   const [fieldSpins, setFieldSpins] = useState([]);
   const [turnBanners, setTurnBanners] = useState([]);
@@ -836,6 +943,9 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
   }, []);
   const removeFlight = useCallback((id) => {
     setFlights((prev) => prev.filter((x) => x.id !== id));
+  }, []);
+  const removePile = useCallback((id) => {
+    setPiles((prev) => prev.filter((x) => x.id !== id));
   }, []);
   const removeSpotlight = useCallback((id) => {
     setSpotlights((prev) => prev.filter((x) => x.id !== id));
@@ -913,7 +1023,7 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
       setTimeout(() => {
-        burstParticles(cx, cy, mode === 'sacrifice' ? 'sacrifice' : 'destroy', 26);
+        burstParticles(cx, cy, mode === 'sacrifice' ? 'sacrifice' : mode === 'discard' ? 'magic' : 'destroy', mode === 'discard' ? 18 : 26);
       }, windupMs);
     },
     [settings, burstParticles]
@@ -925,6 +1035,17 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
       if (!from || !to) return;
       const id = idSeq.current++;
       setFlights((prev) => [...prev.slice(-10), { id, from, to, card, kind }]);
+    },
+    [settings]
+  );
+
+  // One stack flies instead of N loose cards (pile-pick prompts).
+  const launchPile = useCallback(
+    (from, to, opts = {}) => {
+      if (!isBrowserEnv || !isAnimEnabled(settings, 'cardPlayDraw')) return;
+      if (!from || !to) return;
+      const id = idSeq.current++;
+      setPiles((prev) => [...prev.slice(-4), { id, from, to, count: opts.count, back: !!opts.back }]);
     },
     [settings]
   );
@@ -981,11 +1102,12 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
       launchArrow,
       launchShatter,
       launchFlight,
+      launchPile,
       launchCardSpotlight,
       launchFieldSpin,
       launchTurnBanner,
     }),
-    [burstParticles, triggerShake, launchArrow, launchShatter, launchFlight, launchCardSpotlight, launchFieldSpin, launchTurnBanner]
+    [burstParticles, triggerShake, launchArrow, launchShatter, launchFlight, launchPile, launchCardSpotlight, launchFieldSpin, launchTurnBanner]
   );
 
   const initParticles = useCallback(async (engine) => {
@@ -1062,6 +1184,11 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
       {/* Flying draw / return-to-hand cards */}
       {flights.map((item) => (
         <FlyCardItem key={item.id} item={item} artMap={artMap} onDone={removeFlight} />
+      ))}
+
+      {/* One pile-stack flies to the pick prompt and back */}
+      {piles.map((item) => (
+        <PileFlightItem key={item.id} item={item} onDone={removePile} />
       ))}
 
       {/* Field / stable card activation spin + glow */}
