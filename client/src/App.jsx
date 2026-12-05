@@ -909,7 +909,7 @@ function ArtManager({ onClose }) {
 }
 
 // ─── Stable component ─────────────────────────────────────────────────────────
-function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, selectedCardId, selectedCardIds, highlight, winCondition, artMap, onHover, onZoom, allowOwnClick, castingCard, heldCardIds, dragKind, dragValidIds, dragDim, dragArmedCid, dragArmedPanel, onZoomBoard, multiDrag, onCardDrag }) {
+function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, selectedCardId, selectedCardIds, highlight, winCondition, artMap, onHover, onZoom, allowOwnClick, castingCard, castBlocked, castUnchain, heldCardIds, dragKind, dragValidIds, dragDim, dragArmedCid, dragArmedPanel, suggestIds, suggestDim, onZoomBoard, multiDrag, onCardDrag }) {
   const count = player.unicornCount || 0;
   const close = count >= (winCondition || 7) - 1;
 
@@ -918,11 +918,14 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
 
   const renderCard = (card) => {
     const isHeld = !!heldCardIds?.has(card.id);
+    // Purple pulse = legal target (suggestion layer: live drag OR an open pick prompt);
+    // drop-armed flips the hovered one to green. Non-targets dim out.
     const glow = (dragKind === 'card' || dragKind === 'any') && !!dragValidIds?.has(card.id);
-    const dim = !!dragDim && !glow;
+    const suggest = !glow && !!suggestIds?.has(card.id);
+    const dim = (!!dragDim || !!suggestDim) && !glow && !suggest;
     return (
       <LongPressShell key={card.id} onLongPress={() => onZoom && onZoom(card)}
-        className={`stable-card-shell${glow ? ' drag-target-card' : ''}${glow && dragArmedCid === card.id ? ' drop-armed' : ''}${dim ? ' drag-dim' : ''}`}
+        className={`stable-card-shell${(glow || suggest) ? ' drag-target-card' : ''}${glow && dragArmedCid === card.id ? ' drop-armed' : ''}${dim ? ' drag-dim' : ''}`}
         style={{ position:'relative', display:'inline-block', opacity: isHeld ? 0.96 : 1, touchAction: (glow || multiDrag) ? 'none' : undefined }}
         onPointerDown={multiDrag ? (ev => onCardDrag?.(ev, card)) : undefined}
         onMouseEnter={()=>onHover&&onHover(card)}
@@ -940,10 +943,10 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
 
   return (
     <div data-stable-pid={player.id} className={`stable-panel${highlight ? ' stable-target-highlight' : ''}${dragKind === 'panel' ? ' drag-target-panel' : ''}${dragKind === 'panel' && dragArmedPanel ? ' drop-armed' : ''}`} style={{
-      border:`2px solid ${highlight ? 'rgba(79,255,160,0.8)' : isCurrentTurn ? '#ffe066' : isMe ? 'rgba(180,79,255,0.7)' : 'rgba(255,255,255,0.07)'}`,
+      border:`2px solid ${highlight ? 'rgba(180,79,255,0.8)' : isCurrentTurn ? '#ffe066' : isMe ? 'rgba(180,79,255,0.7)' : 'rgba(255,255,255,0.07)'}`,
       borderRadius:12, padding:'8px 10px',
       background: isMe ? 'rgba(180,79,255,0.05)' : isCurrentTurn ? 'rgba(255,224,102,0.04)' : 'rgba(255,255,255,0.015)',
-      boxShadow: highlight ? '0 0 20px rgba(79,255,160,0.25)' : isCurrentTurn ? '0 0 18px rgba(255,224,102,0.35)' : 'none', transition:'all 0.2s',
+      boxShadow: highlight ? '0 0 20px rgba(180,79,255,0.25)' : isCurrentTurn ? '0 0 18px rgba(255,224,102,0.35)' : 'none', transition:'all 0.2s',
     }}>
       <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6, flexWrap:'wrap' }}>
         <span style={{ fontWeight:800, fontSize:13, color: isCurrentTurn ? 'var(--c-yellow)' : isMe ? 'var(--c-purple)' : 'var(--c-text)' }}>
@@ -979,24 +982,37 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
         )}
       </div>
 
-      {/* Activating / casting card displayed directly in this player's area */}
+      {/* Activating / casting card displayed directly in this player's area.
+          While a Neigh against it is up for votes the chip stays, bound in red chains. */}
       {castingCard && (
         <div
           data-cast-for={player.id}
+          className={`cast-chip${castBlocked ? ' cast-blocked' : ''}`}
           onMouseEnter={()=>onHover&&onHover(castingCard)}
           onMouseLeave={()=>onHover&&onHover(null)}
           onContextMenu={e=>{ e.preventDefault(); onZoom&&onZoom(castingCard); }}
           style={{
             display:'inline-flex', alignItems:'center', gap:8, padding:'4px 10px', marginBottom:6,
-            borderRadius:10, background:'rgba(255,224,102,0.14)', border:'1.5px solid rgba(255,224,102,0.78)',
-            boxShadow:'0 0 18px rgba(255,224,102,0.35)',
+            borderRadius:10,
+            background: castBlocked ? 'rgba(255,45,45,0.13)' : 'rgba(255,224,102,0.14)',
+            border: castBlocked ? '1.5px solid rgba(255,45,45,0.85)' : '1.5px solid rgba(255,224,102,0.78)',
+            boxShadow: castBlocked ? '0 0 18px rgba(255,45,45,0.45)' : '0 0 18px rgba(255,224,102,0.35)',
           }}
         >
           <GameCard card={castingCard} small artMap={artMap} />
           <div style={{ fontSize:10, lineHeight:1.35 }}>
-            <div style={{ fontWeight:900, color:'#ffe066', textTransform:'uppercase', letterSpacing:0.5 }}>✨ Activating</div>
+            <div style={{ fontWeight:900, color: castBlocked ? '#ff5555' : '#ffe066', textTransform:'uppercase', letterSpacing:0.5 }}>
+              {castBlocked ? '🚫 Neighed!' : '✨ Activating'}
+            </div>
             <div style={{ fontWeight:800, color:'#fff' }}>{castingCard.emoji} {castingCard.name}</div>
+            {castBlocked && <div style={{ color:'var(--c-muted)' }}>waiting for a counter-Neigh…</div>}
           </div>
+          {castBlocked && <div className="cast-chains" aria-hidden="true">⛓️⛓️⛓️</div>}
+          {castUnchain && (
+            <div className="cast-unchain-fx" aria-hidden="true">
+              <span className="cu-l">⛓️</span><span className="cu-b">💥</span><span className="cu-r">⛓️</span>
+            </div>
+          )}
         </div>
       )}
 
@@ -3002,7 +3018,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
   );
   // ── Play restrictions — client mirror of game.js playBlockReason(). Keep the two in
   // sync: a new play-restricting passive belongs in BOTH. Powers the ⚠ badge on hand
-  // cards and keeps the green Neigh pulse off cards the engine would refuse.
+  // cards and keeps the purple Neigh pulse off cards the engine would refuse.
   const passiveAt = (pid, type) => (((state.players || {})[pid]?.stable) || []).some(c =>
     (c.effect?.trigger === 'passive' && c.effect?.type === type) || c.effect?.passive?.type === type);
   const someoneElseHas = type => (state.playerOrder || []).some(p => p !== effectivePid && passiveAt(p, type));
@@ -3446,7 +3462,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
   };
 
   // ─── Per-CARD drop validity for the current drag ──────────────────────────────────
-  // So the green pulse matches the cards you may actually pick (a unicorn sacrifice
+  // So the purple pulse matches the cards you may actually pick (a unicorn sacrifice
   // doesn't light up Upgrades; a Downgrade payment doesn't light up the whole stable;
   // player-only targets pulse the panel, never the cards).
   const isUnicornCard = (c) => ['baby_unicorn','basic_unicorn','magical_unicorn'].includes(c.type);
@@ -3743,7 +3759,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           : h.valid && h.banner ? { pid: null, cid: null, banner: true }
           : h.valid && h.pid ? { pid: h.pid, cid: null } : null,
         inBoard: h.inBoard, overMine: h.overMine, validPids });
-      setLiveTargetArrow({ from: srcCenter, to: { x, y }, color: '#4fffa0' });
+      // Purple arrow = "still looking"; the instant the pointer sits on a legal target
+      // it (and the target) go green — the standard's confirm color.
+      setLiveTargetArrow({ from: srcCenter, to: { x, y }, color: h.valid ? '#4fffa0' : '#b44fff' });
     };
     const scrollStep = () => {
       if (!scrollSpeed) { scrollRaf = null; return; }
@@ -3872,10 +3890,16 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
     if (!srcEl) srcEl = document.querySelector(`[data-stable-pid="${effectivePid}"]`) || sidebarRef.current;
     if (!srcEl) return;
     const r = srcEl.getBoundingClientRect();
+    // Same purple→green arming rule as the drag arrow: green only over a legal target
+    const overEl = (typeof document.elementFromPoint === 'function') ? document.elementFromPoint(e.clientX, e.clientY) : null;
+    const overCid = overEl?.closest?.('[data-card-id]')?.dataset?.cardId || null;
+    const overPid = overEl?.closest?.('[data-stable-pid]')?.dataset?.stablePid || null;
+    const overValid = (!!overCid && !!suggestIds?.has(overCid)) ||
+      (targetMode === 'player' && !!overPid && overPid !== effectivePid);
     setLiveTargetArrow({
       from: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
       to: { x: e.clientX, y: e.clientY },
-      color: '#4fffa0',
+      color: overValid ? '#4fffa0' : '#b44fff',
     });
   };
 
@@ -4700,11 +4724,28 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
   };
   const getCastingCardFor = (pid) => {
     if (visualHold.castCardByPid[pid]?.card) return visualHold.castCardByPid[pid].card;
-    if (state.neighWindow && state.pendingCardPlayerId === pid && state.pendingCard && !isNeighCardDisplay(state.pendingCard)) {
+    // The Activating chip survives a Neigh: the whole neigh chain keeps showing WHICH
+    // card is contested, so everyone can follow the vote instead of losing the context.
+    if ((state.neighWindow || state.superNeighWindow) && state.pendingCardPlayerId === pid && state.pendingCard && !isNeighCardDisplay(state.pendingCard)) {
       return state.pendingCard;
     }
     return null;
   };
+  // Odd chain length = the top Neigh is pointed AT the pending card → it sits bound in
+  // red chains; a counter-Neigh (even) frees it, and the chains visibly snap off once.
+  const castBlocked = !!(state.superNeighWindow && ((state.neighChainLength || 1) % 2) === 1);
+  const castBlockedPrevRef = useRef(false);
+  const [unchainFxPid, setUnchainFxPid] = useState(null);
+  useEffect(() => {
+    const was = castBlockedPrevRef.current;
+    castBlockedPrevRef.current = castBlocked;
+    if (was && !castBlocked && (state.neighWindow || state.superNeighWindow) && state.pendingCardPlayerId) {
+      setUnchainFxPid(state.pendingCardPlayerId);
+      SoundEngine.playSfx('activate');
+      const t = setTimeout(() => setUnchainFxPid(null), 1100);
+      return () => clearTimeout(t);
+    }
+  }, [castBlocked, state.neighWindow, state.superNeighWindow, state.pendingCardPlayerId]);
 
   const runTestEffects = () => {
     const ov = animOverlayRef.current;
@@ -4719,7 +4760,60 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
     }, 320);
   };
 
-  // Which stable CARDS light up green during the current drag (per-card validity,
+  // Which stable PANEL the current prompt suggests for pid (purple pulse). Shared by
+  // the Stable `highlight` prop and the idle per-card suggestion layer below, so a
+  // panel can never glow without its cards being evaluated and vice versa.
+  const panelSuggested = (pid) => pid === effectivePid ? (
+    needsSacrifice || (!!pendingPlayerPick && pendingPlayerPick.pids.has(effectivePid)) || ((pendingEffect?.type==='destroy_upgrade_or_sacrifice_downgrade' || pendingEffect?.type==='move_unicorn_to_deck_draw') && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='beginning_destroy_end_turn' && pendingEffect?.playerId===effectivePid && panelTypeOk(effectivePid)) || (pendingEffect?.type==='move_upgrade_or_downgrade_between_stables' && !moveUpgState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_own_unicorn_steal_unicorn' && !swapState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_unicorn_any_stable_not_own' && !dominatrixState && pendingEffect?.playerId===effectivePid) || (['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player','move_own_unicorn_to_opponent'].includes(pendingEffect?.type) && !downgradeMoveState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_upgrade_steal_upgrade' && !swapState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='mafia_sac_or_destroy' && choiceStep && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='return_one_each_stable' && pendingEffect?.remaining?.includes(effectivePid))
+  ) : (
+    targetMode==='stable' || (needsStableClick && pendingEffect?.type!=='move_unicorn_to_deck_draw' && panelTypeOk(pid)) || (needsDestroyStep && panelTypeOk(pid)) ||
+    (['steal_downgrade','steal_baby','beginning_destroy_end_turn','may_destroy_optional',
+     'all_may_destroy_unicorn','choose_destroy','choose_steal',
+     'destroy_upgrade_or_sacrifice_downgrade',
+     'move_self_steal_and_draw'].includes(pendingEffect?.type) && panelTypeOk(pid)) ||
+    (pendingEffect?.type==='move_upgrade_or_downgrade_between_stables' && !moveUpgState) ||
+    (pendingEffect?.type==='move_self_steal_and_draw' && pid===tgtPid) ||
+    (pendingEffect?.type==='move_self_steal_unicorn' && pid===tgtPid) ||
+    (pendingEffect?.type==='move_self_steal_unicorn' && pendingEffect.playerId===effectivePid && !tgtPid && (getDisplayPlayer(pid).stable||[]).some(c=>isUnicornCard(c))) ||
+    (!!pendingPlayerPick && pendingPlayerPick.pids.has(pid)) ||
+    (pendingEffect?.type==='move_downgrade_steal_upgrade' && pid===downgradeMoveState?.targetPlayerId) ||
+    (pendingEffect?.type==='move_own_unicorn_steal_unicorn' && !!swapState) ||
+    (pendingEffect?.type==='move_unicorn_any_stable_not_own' && !dominatrixState) ||
+    (pendingEffect?.type==='return_one_each_stable' && pendingEffect?.remaining?.includes(pid))
+  );
+
+  // ─── R39 standard: the suggestion layer is LIVE whenever a target prompt is open,
+  // not only mid-drag. Same per-card validity rules as the drop path (dragCardOk), so
+  // the cards that pulse purple are EXACTLY the ones a drop would accept; the rest dim.
+  const suggestIds = (() => {
+    if (drag) return null;
+    let d = null;
+    if (!pendingEffect && targetMode === 'stable' && selCardId) {
+      // Click-to-target a card from hand: the selected card's own target rules
+      const hc = (me?.hand || []).find(c => c.id === selCardId);
+      if (hc) d = { from:'hand', card:hc, validPids:new Set(state.playerOrder.filter(p => p!==effectivePid)), pickNoCards:false };
+    } else if (pendingEffect && isMyEffect) {
+      const pids = new Set(state.playerOrder.filter(p => panelSuggested(p)));
+      if (!pids.size) return null;
+      d = { from:'effect', card:null, validPids:pids,
+        pickNoCards: !!(pendingPlayerPick && pendingPlayerPick.noCards && !needsStableClick && !needsSacrifice && !needsDestroyStep) };
+    }
+    if (!d) return null;
+    const dd = { ...d, glowMode:'card' };
+    const ids = state.playerOrder.flatMap(pid =>
+      ((getDisplayPlayer(pid) || {}).stable || []).filter(c => dragCardOk(dd, pid, c)).map(c => c.id));
+    return ids.length ? new Set(ids) : null;
+  })();
+  // While the card-suggestion layer is live, non-matching cards fade back — same as mid-drag.
+  const suggestDim = !!suggestIds;
+  // Player-pick step (the PLAYER is the target, no cards pulse): idle screens fade the
+  // non-target panels exactly like a live panel drag does.
+  const suggestPanelPick = !drag && !suggestIds && (
+    targetMode === 'player' ||
+    (!!pendingEffect && isMyEffect && !!(pendingPlayerPick && pendingPlayerPick.noCards && !needsStableClick && !needsSacrifice && !needsDestroyStep))
+  );
+
+  // Which stable CARDS light up during the current drag (per-card validity,
   // not the whole panel), and which panels glow instead (player-only targets).
   const dragCardSet = drag ? new Set(state.playerOrder.flatMap(pid =>
     ((getDisplayPlayer(pid) || {}).stable || []).filter(c => dragCardOk(drag, pid, c)).map(c => c.id))) : null;
@@ -4804,6 +4898,11 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                 isCurrentTurn={state.currentPlayer === boardZoomPid}
                 statusBadge={null} artMap={artMap} winCondition={winCondition}
                 castingCard={getCastingCardFor(boardZoomPid)} heldCardIds={getHeldCardIdsFor(boardZoomPid)}
+                castBlocked={castBlocked && state.pendingCardPlayerId === boardZoomPid}
+                castUnchain={unchainFxPid === boardZoomPid}
+                highlight={panelSuggested(boardZoomPid)}
+                suggestIds={suggestIds}
+                suggestDim={suggestDim || (suggestPanelPick && !panelSuggested(boardZoomPid))}
                 onHover={setHoverCard} onZoom={setZoomedCard}
               />
             </div>
@@ -6456,25 +6555,16 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                 return (
                 <Stable key={pid} player={getDisplayPlayer(pid)} isMe={false} isCurrentTurn={isTurn} statusBadge={statusBadge} artMap={artMap}
                   castingCard={getCastingCardFor(pid)}
+                  castBlocked={castBlocked && state.pendingCardPlayerId === pid}
+                  castUnchain={unchainFxPid === pid}
                   heldCardIds={getHeldCardIdsFor(pid)}
-                  highlight={targetMode==='stable' || (needsStableClick && pendingEffect?.type!=='move_unicorn_to_deck_draw' && panelTypeOk(pid)) || (needsDestroyStep && panelTypeOk(pid)) ||
-                    (['steal_downgrade','steal_baby','beginning_destroy_end_turn','may_destroy_optional',
-                     'all_may_destroy_unicorn','choose_destroy','choose_steal',
-                     'destroy_upgrade_or_sacrifice_downgrade',
-                     'move_self_steal_and_draw'].includes(pendingEffect?.type) && panelTypeOk(pid)) ||
-                    (pendingEffect?.type==='move_upgrade_or_downgrade_between_stables' && !moveUpgState) ||
-                    (pendingEffect?.type==='move_self_steal_and_draw' && pid===tgtPid) ||
-                    (pendingEffect?.type==='move_self_steal_unicorn' && pid===tgtPid) ||
-                    (pendingEffect?.type==='move_self_steal_unicorn' && pendingEffect.playerId===effectivePid && !tgtPid && (getDisplayPlayer(pid).stable||[]).some(c=>isUnicornCard(c))) ||
-                    (!!pendingPlayerPick && pendingPlayerPick.pids.has(pid)) ||
-                    (pendingEffect?.type==='move_downgrade_steal_upgrade' && pid===downgradeMoveState?.targetPlayerId) ||
-                    (pendingEffect?.type==='move_own_unicorn_steal_unicorn' && !!swapState) ||
-                    (pendingEffect?.type==='move_unicorn_any_stable_not_own' && !dominatrixState) ||
-                    (pendingEffect?.type==='return_one_each_stable' && pendingEffect?.remaining?.includes(pid))}
+                  highlight={panelSuggested(pid)}
                   onCardSelect={handleStableClick} selectedCardId={tgtCid}
                   dragKind={dragKindFor(pid)}
                   dragValidIds={dragCardSet}
                   dragDim={dragDimFor(pid)}
+                  suggestIds={drag ? null : suggestIds}
+                  suggestDim={suggestDim || (suggestPanelPick && !panelSuggested(pid))}
                   dragArmedCid={drag?.over?.pid === pid && dragCardSet?.has(drag.over.cid) ? drag.over.cid : null}
                   dragArmedPanel={!!(drag?.over && drag.over.pid === pid && !drag.over.cid)}
                   onZoomBoard={()=>{ setBoardZoomPid(pid); }}
@@ -6521,6 +6611,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                 style={!stableCollapsed && stableH ? { height: stableH, overflowY: 'auto', transition: resizingStable ? 'none' : undefined } : undefined}>
               <Stable player={getDisplayPlayer(effectivePid)} isMe={true}
                 castingCard={getCastingCardFor(effectivePid)}
+                castBlocked={castBlocked && state.pendingCardPlayerId === effectivePid}
+                castUnchain={unchainFxPid === effectivePid}
                 heldCardIds={getHeldCardIdsFor(effectivePid)}
                 isCurrentTurn={state.currentPlayer === effectivePid}
                 statusBadge={
@@ -6533,12 +6625,14 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                     : null
                 }
                 artMap={artMap} winCondition={winCondition}
-                highlight={needsSacrifice || (!!pendingPlayerPick && pendingPlayerPick.pids.has(effectivePid)) || ((pendingEffect?.type==='destroy_upgrade_or_sacrifice_downgrade' || pendingEffect?.type==='move_unicorn_to_deck_draw') && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='beginning_destroy_end_turn' && pendingEffect?.playerId===effectivePid && panelTypeOk(effectivePid)) || (pendingEffect?.type==='move_upgrade_or_downgrade_between_stables' && !moveUpgState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_own_unicorn_steal_unicorn' && !swapState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_unicorn_any_stable_not_own' && !dominatrixState && pendingEffect?.playerId===effectivePid) || (['move_downgrade_to_opponent','move_downgrade_steal_upgrade','move_own_card_pull_from_that_player','move_own_unicorn_to_opponent'].includes(pendingEffect?.type) && !downgradeMoveState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='move_upgrade_steal_upgrade' && !swapState && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='mafia_sac_or_destroy' && choiceStep && pendingEffect?.playerId===effectivePid) || (pendingEffect?.type==='return_one_each_stable' && pendingEffect?.remaining?.includes(effectivePid))}
+                highlight={panelSuggested(effectivePid)}
                 onCardSelect={handleStableClick}
                 selectedCardId={tgtCid}
                 dragKind={dragKindFor(effectivePid)}
                 dragValidIds={dragCardSet}
                 dragDim={dragDimFor(effectivePid)}
+                suggestIds={drag ? null : suggestIds}
+                suggestDim={suggestDim || (suggestPanelPick && !panelSuggested(effectivePid))}
                 dragArmedCid={drag?.over?.pid === effectivePid && dragCardSet?.has(drag.over.cid) ? drag.over.cid : null}
                 dragArmedPanel={!!(drag?.over && drag.over.pid === effectivePid && !drag.over.cid)}
                 onZoomBoard={()=>{ setBoardZoomPid(effectivePid); }}

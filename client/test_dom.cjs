@@ -571,7 +571,7 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     document.elementFromPoint = () => unicornEl();
     await act(async () => { srcEl.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 500 })); });
     await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 140, clientY: 120 })); });
-    ok(shell(unicornEl()) && shell(unicornEl()).className.includes('drag-target-card'), 'while dragging: only the stealable Unicorn pulses green');
+    ok(shell(unicornEl()) && shell(unicornEl()).className.includes('drag-target-card'), 'while dragging: only the stealable Unicorn pulses (purple suggestion)');
     ok(shell(upgradeEl()) && shell(upgradeEl()).className.includes('drag-dim'), 'the Upgrade dims — not a legal steal');
     await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 120 })); });
     const msg = sentP.find(m => m.type === 'resolve_effect');
@@ -949,11 +949,79 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 320, clientY: 150 })); });
     const shell = id => document.querySelector(`[data-card-id="${id}"]`);
     const wrap = id => shell(id) ? shell(id).closest('.stable-card-shell') : null;
-    ok(!!wrap('pv1') && wrap('pv1').className.includes('drag-target-card'), 'sacrifice-a-unicorn: ONLY the unicorn pulses green');
+    ok(!!wrap('pv1') && wrap('pv1').className.includes('drag-target-card'), 'sacrifice-a-unicorn: ONLY the unicorn pulses (purple suggestion)');
     ok(!!wrap('pv2') && wrap('pv2').className.includes('drag-dim'), 'the Upgrade dims (not a legal sacrifice)');
     ok(!!wrap('pv3') && wrap('pv3').className.includes('drag-dim'), 'the Downgrade dims (not a legal sacrifice)');
     await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 320, clientY: 150 })); });
-    ok(!document.querySelector('.drag-target-card') && !document.querySelector('.drag-dim'), 'glow and dim clear after release');
+    // R39 standard: the PURPLE suggestion layer belongs to the open prompt, not to the
+    // drag — releasing only clears the green armed state.
+    ok(wrap('pv1').className.includes('drag-target-card') && !wrap('pv1').className.includes('drop-armed'), 'after release: purple suggestion stays (prompt is still open), green armed clears');
+    ok(wrap('pv2').className.includes('drag-dim') && wrap('pv3').className.includes('drag-dim'), 'non-legal cards stay dimmed while the prompt is open');
+  }
+
+  console.log('\n── R39: purple suggestion layer is live BEFORE any dragging ──');
+  {
+    const st = JSON.parse(JSON.stringify(state));
+    st.phase = 'action'; st.currentPlayer = 'p1';
+    st.players.p2.stable = [
+      { id: 'r9u', name: 'Legal Targetcorn', type: 'basic_unicorn', emoji: '🦄' },
+      { id: 'r9g', name: 'Wrong Typeorn', type: 'upgrade', emoji: '⬆️' },
+    ];
+    st.pendingEffect = { type: 'choose_destroy', playerId: 'p1', targetType: 'unicorn', sourceCardId: 'r9s', sourceName: 'Some Destroyer', sourceType: 'magic' };
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(GameBoard, { state: st, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    const shell9 = id => { const e = document.querySelector(`[data-card-id="${id}"]`); return e ? e.closest('.stable-card-shell') : null; };
+    ok(!!shell9('r9u') && shell9('r9u').className.includes('drag-target-card'), 'the moment the DESTROY-A-UNICORN prompt opens, the legal card already pulses (purple suggestion) — no drag needed');
+    ok(!!shell9('r9g') && shell9('r9g').className.includes('drag-dim'), 'non-matching cards are dimmed while the prompt is open');
+    ok(!shell9('r9u').className.includes('drop-armed'), 'nothing is green-armed until the pointer actually reaches a target');
+    const src9 = document.querySelector('[data-pending-src]');
+    document.elementFromPoint = () => document.querySelector('[data-card-id="r9u"]');
+    await act(async () => { src9.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 500 })); });
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true, clientX: 140, clientY: 120 })); });
+    ok(!!shell9('r9u') && shell9('r9u').className.includes('drag-target-card') && shell9('r9u').className.includes('drop-armed'), 'dragged onto the legal target: it arms GREEN');
+    await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 120 })); });
+    document.elementFromPoint = () => null;
+    const appSrc = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8');
+    ok(appSrc.includes("h.valid ? '#4fffa0' : '#b44fff'"), 'the drag arrow is PURPLE until it lands on a legal target, then green');
+    ok(appSrc.includes("overValid ? '#4fffa0' : '#b44fff'"), 'the click-to-target arrow follows the same purple→green rule');
+    const css9 = fs.readFileSync(path.join(srcDir, 'index.css'), 'utf8');
+    ok(/\.drag-target-card\s*\{[^}]*rgba\(180,79,255/.test(css9), 'the suggestion pulse color is purple in the stylesheet');
+    ok(/\.drag-target-card\.drop-armed\s*\{[^}]*#4fffa0/.test(css9), 'the armed (hovered) card turns green in the stylesheet');
+  }
+
+  console.log('\n── R39: the Activating chip survives a Neigh — red chains, counter-Neigh breaks free ──');
+  {
+    const playCard = { id: 'r9p', name: 'Rex Me Unicorn', type: 'magical_unicorn', emoji: '👑', effect: { type: 'destroy' } };
+    const neigh1 = { id: 'r9n1', name: 'Neigh', type: 'magic', emoji: '🙅', effect: { type: 'neigh' } };
+    const neigh2 = { id: 'r9n2', name: 'Neigh', type: 'magic', emoji: '🙅', effect: { type: 'neigh' } };
+    const mkNeigh = (o) => {
+      const st = JSON.parse(JSON.stringify(state));
+      st.phase = 'action'; st.currentPlayer = 'p2';
+      st.neighWindow = !!o.neighWindow; st.superNeighWindow = !!o.superNeighWindow;
+      st.pendingCard = playCard; st.pendingCardPlayerId = 'p2';
+      st.neighChainLength = o.len || 0;
+      st.superNeighCard = o.top || null; st.superNeighPlayerId = o.topBy || null;
+      st.lastNeigh = o.lastNeigh || null;
+      return st;
+    };
+    const chip = () => document.querySelector('[data-cast-for="p2"]');
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    // A: plain neigh vote — gold Activating chip as before
+    await act(async () => { root.render(React.createElement(GameBoard, { state: mkNeigh({ neighWindow: true }), playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    ok(!!chip() && chip().textContent.includes('Activating') && !chip().className.includes('cast-blocked'), 'awaiting the Neigh vote: the gold Activating chip shows');
+    // B: someone Neighs — SAME tree, chip must NOT vanish: red pulse + chains
+    await act(async () => { root.render(React.createElement(GameBoard, { state: mkNeigh({ superNeighWindow: true, len: 1, top: neigh1, topBy: 'p2', lastNeigh: { playerId: 'p2', playerName: 'Bob', cardName: 'Neigh', card: neigh1, targetPlayerId: 'p2', targetCardName: playCard.name, ts: Date.now() } }), playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    ok(!!chip(), 'after a Neigh the chip stays — everyone can still see WHICH card is contested');
+    ok(!!chip() && chip().className.includes('cast-blocked') && !!chip().querySelector('.cast-chains'), 'the blocked card is bound in chains and pulses red');
+    ok(!!chip() && chip().textContent.includes('Neighed'), 'the chip now says NEIGHED instead of Activating');
+    // C: counter-Neigh lands (chain 2) — chains snap off, back to the normal gold chip
+    await act(async () => { root.render(React.createElement(GameBoard, { state: mkNeigh({ superNeighWindow: true, len: 2, top: neigh2, topBy: 'p1', lastNeigh: { playerId: 'p1', playerName: 'Ann', cardName: 'Neigh', card: neigh2, targetPlayerId: 'p2', targetCardName: neigh1.name, ts: Date.now() + 1 } }), playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    ok(!!chip() && !chip().className.includes('cast-blocked') && chip().textContent.includes('Activating'), 'a counter-Neigh frees the card — the chip returns to normal gold Activating');
+    ok(!!chip() && !!chip().querySelector('.cast-unchain-fx'), 'the chains break off with a one-shot snap animation');
+    await act(async () => { await new Promise(r => setTimeout(r, 1300)); });
+    ok(!!chip() && !chip().querySelector('.cast-unchain-fx'), 'the snap animation cleans itself up');
   }
 
   console.log('\n── Pending banner shows the source card\'s description under the prompt ──');
