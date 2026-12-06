@@ -909,7 +909,7 @@ function ArtManager({ onClose }) {
 }
 
 // ─── Stable component ─────────────────────────────────────────────────────────
-function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, selectedCardId, selectedCardIds, highlight, winCondition, artMap, onHover, onZoom, allowOwnClick, castingCard, castBlocked, castUnchain, heldCardIds, dragKind, dragValidIds, dragDim, dragArmedCid, dragArmedPanel, suggestIds, suggestDim, onZoomBoard, multiDrag, onCardDrag }) {
+function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, selectedCardId, selectedCardIds, highlight, winCondition, artMap, onHover, onZoom, allowOwnClick, castingCard, castBlocked, castUnchain, castExploding, castTearing, heldCardIds, dragKind, dragValidIds, dragDim, dragArmedCid, dragArmedPanel, suggestIds, suggestDim, onZoomBoard, multiDrag, onCardDrag }) {
   const count = player.unicornCount || 0;
   const close = count >= (winCondition || 7) - 1;
 
@@ -950,7 +950,13 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
     }}>
       <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6, flexWrap:'wrap' }}>
         <span style={{ fontWeight:800, fontSize:13, color: isCurrentTurn ? 'var(--c-yellow)' : isMe ? 'var(--c-purple)' : 'var(--c-text)' }}>
-          {player.isBot ? '🤖 ' : ''}{player.name}{isMe ? ' (you)' : ''}
+          {player.isBot && (
+            <span
+              className={`bot-icon${isCurrentTurn ? ' bot-icon-turn' : ''}`}
+              title={player.autoBot ? 'Player left — a bot is playing this seat' : 'Bot'}
+              aria-label={player.autoBot ? 'Bot taking over a disconnected player' : 'Bot'}
+            >🤖</span>
+          )}{player.name}{isMe ? ' (you)' : ''}
         </span>
         {statusBadge && (
           <span style={{
@@ -971,7 +977,9 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
             🃏{player.handCount}
           </span>
         )}
-        {!player.connected && <span style={{ fontSize:10, color:'var(--c-red)' }}>● offline</span>}
+        {!player.connected && (player.autoBot
+          ? <span style={{ fontSize:10, color:'var(--c-purple)' }}>● left · bot playing</span>
+          : <span style={{ fontSize:10, color:'var(--c-red)' }}>● offline</span>)}
         {(player.handLimit || 7) < 7 && <span style={{ fontSize:10, color:'var(--c-red)', background:'rgba(255,85,85,0.15)', borderRadius:4, padding:'1px 5px' }}>hand≤{player.handLimit}</span>}
         {onZoomBoard && (
           <button title="Zoom this board (big cards, pinch-friendly)" aria-label="Zoom this player's board"
@@ -987,27 +995,35 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
       {castingCard && (
         <div
           data-cast-for={player.id}
-          className={`cast-chip${castBlocked ? ' cast-blocked' : ''}`}
+          className={`cast-chip${castBlocked ? ' cast-blocked' : ''}${castExploding ? ' cast-exploding' : ''}${castTearing ? ' cast-tearing' : ''}`}
           onMouseEnter={()=>onHover&&onHover(castingCard)}
           onMouseLeave={()=>onHover&&onHover(null)}
+          onClick={()=>onZoom&&onZoom(castingCard)}
           onContextMenu={e=>{ e.preventDefault(); onZoom&&onZoom(castingCard); }}
+          title="Click to view card detail"
           style={{
             display:'inline-flex', alignItems:'center', gap:8, padding:'4px 10px', marginBottom:6,
-            borderRadius:10,
-            background: castBlocked ? 'rgba(255,45,45,0.13)' : 'rgba(255,224,102,0.14)',
-            border: castBlocked ? '1.5px solid rgba(255,45,45,0.85)' : '1.5px solid rgba(255,224,102,0.78)',
-            boxShadow: castBlocked ? '0 0 18px rgba(255,45,45,0.45)' : '0 0 18px rgba(255,224,102,0.35)',
+            borderRadius:10, cursor: onZoom ? 'zoom-in' : 'default',
+            background: (castBlocked || castExploding) ? 'rgba(255,45,45,0.13)' : 'rgba(255,224,102,0.14)',
+            border: (castBlocked || castExploding) ? '1.5px solid rgba(255,45,45,0.85)' : '1.5px solid rgba(255,224,102,0.78)',
+            boxShadow: (castBlocked || castExploding) ? '0 0 18px rgba(255,45,45,0.45)' : '0 0 18px rgba(255,224,102,0.35)',
           }}
         >
-          <GameCard card={castingCard} small artMap={artMap} />
+          <LongPressShell onLongPress={()=>onZoom&&onZoom(castingCard)}
+            className="cast-card-face"
+            style={{ position:'relative', display:'inline-block' }}>
+            <GameCard card={castingCard} small artMap={artMap} />
+            <ZoomButton card={castingCard} onZoom={onZoom} small />
+          </LongPressShell>
           <div style={{ fontSize:10, lineHeight:1.35 }}>
-            <div style={{ fontWeight:900, color: castBlocked ? '#ff5555' : '#ffe066', textTransform:'uppercase', letterSpacing:0.5 }}>
-              {castBlocked ? '🚫 Neighed!' : '✨ Activating'}
+            <div style={{ fontWeight:900, color: (castBlocked || castExploding) ? '#ff5555' : '#ffe066', textTransform:'uppercase', letterSpacing:0.5 }}>
+              {castExploding ? '💥 Neighed!' : castBlocked ? '🚫 Neighed!' : '✨ Activating'}
             </div>
             <div style={{ fontWeight:800, color:'#fff' }}>{castingCard.emoji} {castingCard.name}</div>
-            {castBlocked && <div style={{ color:'var(--c-muted)' }}>waiting for a counter-Neigh…</div>}
+            {castBlocked && !castExploding && <div style={{ color:'var(--c-muted)' }}>waiting for a counter-Neigh…</div>}
+            {castExploding && <div style={{ color:'#ffb3b3' }}>Neigh succeeded!</div>}
           </div>
-          {castBlocked && <div className="cast-chains" aria-hidden="true">⛓️⛓️⛓️</div>}
+          {castBlocked && !castExploding && <div className="cast-chains" aria-hidden="true">⛓️⛓️⛓️</div>}
           {castUnchain && (
             <div className="cast-unchain-fx" aria-hidden="true">
               <span className="cu-l">⛓️</span><span className="cu-b">💥</span><span className="cu-r">⛓️</span>
@@ -1604,6 +1620,194 @@ function DevConsole({ send, state, devEvents, reports, reportsOpen, reportDetail
   );
 }
 
+// ─── Room browser (main menu) ─────────────────────────────────────────────────
+// Lists every live room so people don't need a code pasted from the host: host
+// name, chosen base decks/expansions, win condition, player count and whether the
+// room is still open. Join is only offered while the room is waiting; a game in
+// progress can still be watched.
+function RoomBrowserModal({ initialName, onJoin, onWatch, onClose }) {
+  const [rooms, setRooms]   = useState(null);
+  const [err, setErr]       = useState('');
+  const [name, setName]     = useState(initialName || '');
+  const [busyId, setBusyId] = useState(null);
+
+  const load = () => {
+    fetch(`${API_BASE}/api/rooms`)
+      .then(r => r.ok ? r.json() : Promise.reject(new Error('server')))
+      .then(d => { setRooms(Array.isArray(d) ? d : []); setErr(''); })
+      .catch(() => setErr('Could not load rooms — is the server running?'));
+  };
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 5000);
+    return () => clearInterval(t);
+  }, []);
+
+  const doJoin = (room) => {
+    if (!name.trim()) { setErr('Enter your name first'); return; }
+    setBusyId(room.roomId);
+    localStorage.setItem('uu_name', name.trim());
+    onJoin(name.trim(), room.roomId);
+  };
+
+  const statusMeta = (r) => r.status === 'waiting'
+    ? { text: '🟢 Open — waiting for players', color: '#4fffa0', border: 'rgba(79,255,160,0.45)', bg: 'rgba(79,255,160,0.08)' }
+    : r.status === 'playing'
+      ? { text: '🎮 In progress', color: '#ff9a3c', border: 'rgba(255,154,60,0.45)', bg: 'rgba(255,154,60,0.08)' }
+      : { text: '🏁 Finished', color: '#b44fff', border: 'rgba(180,79,255,0.45)', bg: 'rgba(180,79,255,0.08)' };
+
+  const overlay = { position:'fixed', inset:0, zIndex:1500, background:'rgba(8,4,16,0.86)', display:'flex', alignItems:'center', justifyContent:'center', padding:12 };
+  const panel   = { width:'min(680px, 96vw)', maxHeight:'88vh', display:'flex', flexDirection:'column', background:'#171025', border:'2px solid rgba(180,79,255,0.5)', borderRadius:16, padding:16, color:'#e8e0f5' };
+
+  return (
+    <div style={overlay} data-room-browser onClick={e=>{ if (e.target === e.currentTarget) onClose(); }}>
+      <div style={panel}>
+        <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:12 }}>
+          <div style={{ flex:1 }}>
+            <div className="font-title" style={{ fontSize:20, color:'var(--c-purple)' }}>🌐 Open Rooms</div>
+            <div style={{ fontSize:11, color:'var(--c-muted)' }}>Join a table without a code, or watch one already in progress.</div>
+          </div>
+          <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={load}>↻ Refresh</button>
+          <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={onClose}>✕</button>
+        </div>
+
+        <div style={{ display:'flex', gap:8, marginBottom:12 }}>
+          <input className="input" placeholder="Your name…" value={name} maxLength={20}
+            onChange={e=>setName(e.target.value)} style={{ flex:1 }} />
+        </div>
+
+        {err && <div style={{ color:'var(--c-red)', fontSize:12, marginBottom:10 }}>⚠ {err}</div>}
+
+        <div style={{ overflowY:'auto', display:'flex', flexDirection:'column', gap:8, minHeight:60 }}>
+          {rooms === null && <div style={{ padding:18, textAlign:'center', color:'var(--c-muted)' }}>Loading rooms…</div>}
+          {rooms && rooms.length === 0 && (
+            <div style={{ padding:24, textAlign:'center', color:'var(--c-muted)', fontSize:13 }}>
+              No open rooms right now. Create one from the main menu!
+            </div>
+          )}
+          {(rooms || []).map(r => {
+            const sm = statusMeta(r);
+            const exps = (r.expansions || []).map(id => EXP_META[id]?.name || id);
+            const bases = (r.baseDecks || []).map(id => (BASE_DECK_BY_ID[id]?.name || id).replace(/^\S+\s/, ''));
+            const canJoin = r.status === 'waiting' && r.playerCount < r.maxPlayers;
+            return (
+              <div key={r.roomId} data-room-row={r.roomId}
+                style={{ border:`1.5px solid ${sm.border}`, background:sm.bg, borderRadius:12, padding:'10px 12px' }}>
+                <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
+                  <span className="font-title" style={{ fontSize:18, letterSpacing:3, color:'var(--c-yellow)' }}>{r.roomId}</span>
+                  <span style={{ fontSize:10, fontWeight:800, color:sm.color, border:`1px solid ${sm.border}`, borderRadius:999, padding:'1px 8px' }}>{sm.text}</span>
+                  <span style={{ marginLeft:'auto', fontSize:11, color:'var(--c-muted)' }}>
+                    👑 {r.host || '—'} · 👥 {r.playerCount}/{r.maxPlayers}{r.spectators ? ` · 👀 ${r.spectators}` : ''}
+                  </span>
+                </div>
+                <div style={{ marginTop:6, fontSize:11, color:'var(--c-muted)', lineHeight:1.6 }}>
+                  🃏 {bases.join(' + ') || 'Base deck'}{exps.length ? ` · ${exps.join(', ')}` : ''} · ~{r.totalCards || 0} cards · first to {r.winCondition} 🦄
+                </div>
+                <div style={{ display:'flex', gap:6, marginTop:8, justifyContent:'flex-end' }}>
+                  <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 10px' }}
+                    onClick={() => onWatch(r.roomId)}>👀 Watch</button>
+                  <button className="btn btn-primary" style={{ fontSize:11, padding:'4px 12px' }}
+                    disabled={!canJoin || busyId === r.roomId}
+                    title={canJoin ? 'Join this room' : (r.status !== 'waiting' ? 'Game already started — watch instead' : 'Room is full')}
+                    onClick={() => doJoin(r)}>
+                    {busyId === r.roomId ? '⏳ Joining…' : 'Join →'}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Match history (main menu) ────────────────────────────────────────────────
+// Reads the server's finished-match log so players can look back at who won, with
+// which decks and how long the match lasted. "Only mine" filters by the stored name.
+function MatchHistoryModal({ onClose }) {
+  const myName = (typeof localStorage !== 'undefined' && localStorage.getItem('uu_name')) || '';
+  const [onlyMine, setOnlyMine] = useState(false);
+  const [rows, setRows] = useState(null);
+  const [err, setErr]   = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    setRows(null);
+    const q = onlyMine && myName ? `&player=${encodeURIComponent(myName)}` : '';
+    fetch(`${API_BASE}/api/history?limit=100${q}`)
+      .then(r => r.ok ? r.json() : Promise.reject(new Error('server')))
+      .then(d => { if (!cancelled) setRows(Array.isArray(d) ? d : []); })
+      .catch(() => { if (!cancelled) setErr('Could not load match history.'); });
+    return () => { cancelled = true; };
+  }, [onlyMine]); // eslint-disable-line
+
+  const overlay = { position:'fixed', inset:0, zIndex:1500, background:'rgba(8,4,16,0.86)', display:'flex', alignItems:'center', justifyContent:'center', padding:12 };
+  const panel   = { width:'min(680px, 96vw)', maxHeight:'88vh', display:'flex', flexDirection:'column', background:'#171025', border:'2px solid rgba(255,224,102,0.45)', borderRadius:16, padding:16, color:'#e8e0f5' };
+
+  return (
+    <div style={overlay} data-match-history onClick={e=>{ if (e.target === e.currentTarget) onClose(); }}>
+      <div style={panel}>
+        <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:12 }}>
+          <div style={{ flex:1 }}>
+            <div className="font-title" style={{ fontSize:20, color:'var(--c-yellow)' }}>🏆 Match History</div>
+            <div style={{ fontSize:11, color:'var(--c-muted)' }}>Finished games, newest first{myName ? ` · you are “${myName}”` : ''}.</div>
+          </div>
+          {myName && (
+            <button className={`btn ${onlyMine ? 'btn-primary' : 'btn-secondary'}`} style={{ fontSize:11 }}
+              aria-pressed={onlyMine} onClick={()=>setOnlyMine(v=>!v)}>
+              {onlyMine ? '👤 Only mine' : '👥 Everyone'}
+            </button>
+          )}
+          <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={onClose}>✕</button>
+        </div>
+
+        {err && <div style={{ color:'var(--c-red)', fontSize:12, marginBottom:10 }}>⚠ {err}</div>}
+
+        <div style={{ overflowY:'auto', display:'flex', flexDirection:'column', gap:8, minHeight:60 }}>
+          {rows === null && !err && <div style={{ padding:18, textAlign:'center', color:'var(--c-muted)' }}>Loading history…</div>}
+          {rows && rows.length === 0 && (
+            <div style={{ padding:24, textAlign:'center', color:'var(--c-muted)', fontSize:13 }}>
+              No finished matches yet{onlyMine ? ' for you' : ''}. Play a game to fill this in!
+            </div>
+          )}
+          {(rows || []).map(m => {
+            const winnerName = m.winner?.name || 'Unknown';
+            const mine = myName && (m.winner?.name === myName || (m.players || []).some(p => p.name === myName));
+            const date = m.ts ? new Date(m.ts) : null;
+            const durMin = m.durationMs ? Math.max(1, Math.round(m.durationMs / 60000)) : null;
+            return (
+              <div key={m.id} style={{ border:`1.5px solid ${mine ? 'rgba(255,224,102,0.5)' : 'rgba(255,255,255,0.1)'}`, background: mine ? 'rgba(255,224,102,0.06)' : 'rgba(255,255,255,0.02)', borderRadius:12, padding:'10px 12px' }}>
+                <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
+                  <span style={{ fontSize:20 }}>🏆</span>
+                  <span style={{ fontWeight:800, fontSize:14, color:'var(--c-yellow)' }}>{winnerName}{m.winner?.isBot ? ' 🤖' : ''}</span>
+                  <span style={{ fontSize:11, color:'var(--c-muted)' }}>won · first to {m.winCondition} 🦄</span>
+                  <span style={{ marginLeft:'auto', fontSize:10, color:'var(--c-muted)' }}>
+                    {date ? date.toLocaleString([], { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }) : ''}
+                    {durMin ? ` · ~${durMin} phút` : ''}
+                  </span>
+                </div>
+                <div style={{ marginTop:6, display:'flex', flexWrap:'wrap', gap:6 }}>
+                  {(m.players || []).slice().sort((a,b)=>(b.unicorns||0)-(a.unicorns||0)).map((p, i) => (
+                    <span key={i} style={{ fontSize:10, color:'var(--c-text)', background:'rgba(255,255,255,0.06)', borderRadius:999, padding:'2px 8px', opacity: p.name === winnerName ? 1 : 0.8 }}>
+                      {p.name}{p.isBot ? ' 🤖' : ''} · {p.unicorns || 0}🦄
+                    </span>
+                  ))}
+                </div>
+                <div style={{ marginTop:5, fontSize:10, color:'var(--c-muted)' }}>
+                  🃏 {(m.baseDecks || []).map(id => (BASE_DECK_BY_ID[id]?.name || id).replace(/^\S+\s/, '')).join(' + ') || 'Base'}
+                  {(m.expansions || []).length ? ` · ${(m.expansions || []).map(id => EXP_META[id]?.name || id).join(', ')}` : ''}
+                  {m.roomId ? ` · room ${m.roomId}` : ''}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManager, cardScale, setCardScale,
                       devUnlocked, onDevAuth, onDevCreate, onDevLock, devBusy }) {
   const [name, setName]       = useState(() => localStorage.getItem('uu_name') || '');
@@ -1614,6 +1818,8 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
   const [error, setError]     = useState('');
   const [showDevLogin, setShowDevLogin] = useState(false);
   const [showTut, setShowTut] = useState(false);
+  const [showRooms, setShowRooms] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
 
   const doCreate = async () => {
     if (!name.trim()) { setError('Enter your name first'); return; }
@@ -1666,9 +1872,15 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
           <label style={{ fontSize:11, color:'var(--c-muted)', display:'block', marginBottom:5, textTransform:'uppercase', letterSpacing:1 }}>Your Name</label>
           <input className="input" placeholder="Unicorn Lord…" value={name} onChange={e=>setName(e.target.value)} maxLength={20} onKeyDown={e=>e.key==='Enter'&&doCreate()} autoFocus />
         </div>
-        <button className="btn btn-primary" style={{ width:'100%', justifyContent:'center', marginBottom:10 }} onClick={doCreate} disabled={creating}>
-          {creating ? '⏳ Creating…' : '✨ Create New Game'}
-        </button>
+        <div style={{ display:'flex', gap:8, marginBottom:10 }}>
+          <button className="btn btn-primary" style={{ flex:1, justifyContent:'center' }} onClick={doCreate} disabled={creating}>
+            {creating ? '⏳ Creating…' : '✨ Create New Game'}
+          </button>
+          <button className="btn btn-secondary" style={{ whiteSpace:'nowrap' }} onClick={()=>setShowRooms(true)}
+            title="Browse open rooms and join without a code">
+            🌐 Rooms
+          </button>
+        </div>
 
         {/* Play vs Bot quick-start */}
         <div style={{ border:'1.5px solid rgba(180,79,255,0.25)', background:'rgba(180,79,255,0.06)', borderRadius:12, padding:12, marginBottom:14 }}>
@@ -1718,6 +1930,9 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
         <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={onOpenArtManager}>
           🖼 Manage Card Artwork
         </button>
+        <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={() => setShowHistory(true)}>
+          🏆 Match History
+        </button>
         {!devUnlocked && (
           <button className="btn btn-secondary" style={{ fontSize:12, opacity:0.45 }} title="Dev access"
             onClick={()=>setShowDevLogin(true)}>🛠</button>
@@ -1730,6 +1945,11 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
       {showDevLogin && <DevLoginModal onClose={()=>setShowDevLogin(false)}
         onSubmit={(u,p)=>{ setShowDevLogin(false); onDevAuth(u,p); }} />}
       {showTut && <Tutorial onClose={()=>setShowTut(false)} />}
+      {showRooms && <RoomBrowserModal initialName={name}
+        onJoin={(n,r)=>{ setShowRooms(false); onJoin(n,r); }}
+        onWatch={(r)=>{ setShowRooms(false); onWatch(r); }}
+        onClose={()=>setShowRooms(false)} />}
+      {showHistory && <MatchHistoryModal onClose={()=>setShowHistory(false)} />}
 
       {/* Card size preference — applies everywhere (hand, stable, in-game header) */}
       <div style={{ marginTop:12, display:'flex', alignItems:'center', justifyContent:'center', gap:10 }}>
@@ -2607,7 +2827,7 @@ function Confetti({ active }) {
   );
 }
 
-function GameOverScreen({ winner, players, winCondition, playerId, onBackToMenu }) {
+function GameOverScreen({ winner, players, winCondition, playerId, onBackToMenu, onBackToLobby, roomId }) {
   const isWinner   = playerId && playerId === winner;
   const winnerName = players?.[winner]?.name ?? 'Someone';
   const sorted     = Object.values(players ?? {}).sort((a, b) => (b.unicornCount || 0) - (a.unicornCount || 0));
@@ -2684,10 +2904,22 @@ function GameOverScreen({ winner, players, winCondition, playerId, onBackToMenu 
           ))}
         </div>
 
-        <button className="btn btn-primary" style={{ width: '100%', justifyContent: 'center', fontSize: 15 }}
+        {onBackToLobby && (
+          <button className="btn btn-primary" style={{ width: '100%', justifyContent: 'center', fontSize: 15, marginBottom: 10 }}
+            onClick={onBackToLobby}>
+            🔁 Play Again — Back to Lobby
+          </button>
+        )}
+        <button className="btn btn-secondary" style={{ width: '100%', justifyContent: 'center', fontSize: 13 }}
           onClick={onBackToMenu}>
-          ← Back to Menu
+          ← Leave Room
         </button>
+        {roomId && (
+          <div style={{ marginTop: 12, fontSize: 11, color: 'var(--c-muted)', lineHeight: 1.6 }}>
+            Room <b style={{ color: 'var(--c-yellow)', letterSpacing: 2 }}>{roomId}</b> stays open while players remain —
+            “Play Again” keeps everyone together on this same code.
+          </div>
+        )}
       </div>
     </>
   );
@@ -4733,18 +4965,27 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
     const existingIds = new Set(baseStable.map((c) => c.id));
     return { ...p, stable: [...baseStable, ...heldList.filter((c) => !existingIds.has(c.id))] };
   };
+  // Transient "the Neigh won" state: keeps the Activating chip on the caster's board
+  // while its card face tears apart, instead of silently deleting it. Set from the
+  // server's `lastNeighSuccess` cue, because an unanswered Neigh can open and close
+  // between two broadcasts (no counter-Neigh to react, Yay, Elusive Oceloticorn…).
+  const [castBoom, setCastBoom] = useState(null);
+  const [castTearingPid, setCastTearingPid] = useState(null);
+  const castBoomTimerRef = useRef(null);
   const getHeldCardIdsFor = (pid) => {
     const list = visualHold.heldInStable[pid] || [];
     return list.length ? new Set(list.map((x) => x.card.id)) : null;
   };
   const getCastingCardFor = (pid) => {
-    // While the plain Neigh vote is still open nobody has committed anything yet — the card
-    // is NOT activating, so no gold chip. It appears (bound in red chains) only once a
-    // Neigh actually lands, and returns to gold when a counter-Neigh frees it.
-    if (state.neighWindow && !state.superNeighWindow && state.pendingCardPlayerId === pid) return null;
+    // When a Neigh succeeds the pending card is already gone from `state`, but the
+    // Activating chip stays mounted for one last beat so it can visibly explode.
+    if (castBoom && castBoom.pid === pid) return castBoom.card;
     if (visualHold.castCardByPid[pid]?.card) return visualHold.castCardByPid[pid].card;
-    // The Activating chip survives a Neigh: the whole neigh chain keeps showing WHICH
-    // card is contested, so everyone can follow the vote instead of losing the context.
+    // A played card is "activating" from the moment it hits the table until the Neigh
+    // window settles — including the very first plain Neigh vote. Show the gold chip on
+    // the caster's own board for EVERYONE (not just the caster), so the whole table can
+    // see who played what and that it is still waiting to be Neighed. Once a Neigh lands
+    // the same chip turns red and is bound in chains; a counter-Neigh frees it again.
     if ((state.neighWindow || state.superNeighWindow) && state.pendingCardPlayerId === pid && state.pendingCard && !isNeighCardDisplay(state.pendingCard)) {
       return state.pendingCard;
     }
@@ -4765,6 +5006,58 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
       return () => clearTimeout(t);
     }
   }, [castBlocked, state.neighWindow, state.superNeighWindow, state.pendingCardPlayerId]);
+
+  // The server announces every Neigh that actually STOOD (odd chain) via
+  // `lastNeighSuccess`. A Neigh can open and close between two broadcasts — nobody
+  // holds a counter-Neigh, or the neigher is protected by Yay / Elusive Oceloticorn —
+  // so diffing the Neigh-window flags would miss exactly those cases. The seq is the
+  // reliable signal: the first state a client ever sees sets the baseline (so an old
+  // cue never replays after a reconnect/refresh), and only a NEW seq fires. Do not
+  // compare wall-clock timestamps here — a device whose clock is ahead of the server
+  // would reject every fresh cue.
+  const lastNeighSuccessSeenRef = useRef(undefined);
+  useLayoutEffect(() => {
+    const ev = state.lastNeighSuccess;
+    const seq = ev?.seq || null;
+    if (lastNeighSuccessSeenRef.current === undefined) { lastNeighSuccessSeenRef.current = seq; return; }
+    if (!seq || seq === lastNeighSuccessSeenRef.current) return;
+    lastNeighSuccessSeenRef.current = seq;
+    if (!ev.card || !ev.ownerPid) return;
+    if (state.phase === 'waiting' || state.winner) return;
+    setCastBoom({ pid: ev.ownerPid, card: ev.card, key: seq });
+  }, [state.lastNeighSuccess?.seq]);
+
+  // The chip is back in the DOM — puff the card face up, then tear it in half with
+  // the exact same wind-up + shatter effect used by discards/destroys.
+  useLayoutEffect(() => {
+    if (!castBoom) return;
+    const ov = animOverlayRef.current;
+    const faceEl = typeof document !== 'undefined'
+      ? document.querySelector(`[data-cast-for="${castBoom.pid}"] .cast-card-face`)
+      : null;
+    const rect = faceEl?.getBoundingClientRect() || cardRectsRef.current[castBoom.card?.id] || null;
+    const windupMs = 480;
+    if (ov && rect) {
+      // Only hide the chip's own card face once the shatter overlay actually took
+      // over — if the user turned the tear effect off, the card face stays visible.
+      const started = ov.launchShatter(rect, castBoom.card, 'destroy', { windupMs });
+      if (started) {
+        setCastTearingPid(castBoom.pid);
+        const shakeT = setTimeout(() => {
+          ov.triggerShake(1.15);
+          SoundEngine.playSfx('destroy');
+        }, windupMs);
+        clearTimeout(castBoomTimerRef.current);
+        castBoomTimerRef.current = setTimeout(() => { setCastBoom(null); setCastTearingPid(null); }, windupMs + 1100);
+        return () => { clearTimeout(shakeT); clearTimeout(castBoomTimerRef.current); };
+      }
+    }
+    // No overlay/rect or effects switched off — still retire the chip.
+    clearTimeout(castBoomTimerRef.current);
+    castBoomTimerRef.current = setTimeout(() => { setCastBoom(null); setCastTearingPid(null); }, 1500);
+    return () => clearTimeout(castBoomTimerRef.current);
+  }, [castBoom?.key]);
+  useEffect(() => () => clearTimeout(castBoomTimerRef.current), []);
 
   const runTestEffects = () => {
     const ov = animOverlayRef.current;
@@ -4898,7 +5191,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           <div onClick={e => e.stopPropagation()} style={{ display:'flex', flexDirection:'column', width:'100%', maxWidth:980, gap:10 }}>
             <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap' }}>
               <span style={{ fontWeight:900, fontSize:15 }}>
-                {state.players[boardZoomPid].isBot ? '🤖 ' : ''}{state.players[boardZoomPid].name}&apos;s Stable
+                {state.players[boardZoomPid].isBot && (
+                  <span className={`bot-icon${state.currentPlayer === boardZoomPid ? ' bot-icon-turn' : ''}`}
+                    title={state.players[boardZoomPid].autoBot ? 'Player left — a bot is playing this seat' : 'Bot'}>🤖</span>
+                )}{state.players[boardZoomPid].name}&apos;s Stable
                 <span style={{ marginLeft:6, fontSize:12, color:'var(--c-muted)' }}>
                   {state.players[boardZoomPid].unicornCount || 0}/{winCondition || 7} 🦄 · 🃏{state.players[boardZoomPid].handCount ?? state.players[boardZoomPid].hand?.length ?? 0}
                 </span>
@@ -4918,6 +5214,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                 statusBadge={null} artMap={artMap} winCondition={winCondition}
                 castingCard={getCastingCardFor(boardZoomPid)} heldCardIds={getHeldCardIdsFor(boardZoomPid)}
                 castBlocked={castBlocked && state.pendingCardPlayerId === boardZoomPid}
+                castExploding={castBoom?.pid === boardZoomPid}
+                castTearing={castTearingPid === boardZoomPid}
                 castUnchain={unchainFxPid === boardZoomPid}
                 highlight={panelSuggested(boardZoomPid)}
                 suggestIds={suggestIds}
@@ -5174,7 +5472,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                   const src = pendingSrcCard;
                   if (!src) return null;
                   const canDrag = isMyEffect && (needsStableClick || needsDestroyStep || needsSacrifice || !!pendingPlayerPick || handPickPrompt ||
-                    ['move_self_steal_unicorn','move_self_steal_and_draw'].includes(pendingEffect?.type));
+                    ['move_self_steal_unicorn','move_self_steal_and_draw'].includes(pendingEffect?.type) || pendingEffect?.type === 'move_unicorn_any_stable_not_own');
                   return (
                     <LongPressShell onLongPress={() => setZoomedCard(src)}
                       data-pending-src="true"
@@ -5254,7 +5552,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                   pendingEffect.type==='destroy_upgrade_or_sacrifice_downgrade' ? `Click any Upgrade to DESTROY or any Downgrade to SACRIFICE${pendingEffect.optional?' (or skip)':''}:` :
                   pendingEffect.type==='move_upgrade_or_downgrade_between_stables' ? (moveUpgState ? `Step 2: Choose whose Stable to move ${moveUpgState.sourceName||'it'} to:` : 'Step 1: Click an Upgrade or Downgrade in ANY stable (yours too) to pick it up:') :
                   pendingEffect.type==='move_own_unicorn_steal_unicorn' ? (!swapState ? 'Unicorn Swap — Step 1: Click a Unicorn in YOUR stable to move away:' : 'Unicorn Swap — Step 2: Click a Unicorn in the TARGET stable to STEAL:') :
-                  pendingEffect.type==='move_unicorn_any_stable_not_own' ? (!dominatrixState ? `Dominatrix Whip — Step 1: Click a Unicorn in ANY stable to move${pendingEffect.optional?' (or skip below)':''}:` : 'Dominatrix Whip — Step 2: Choose which player receives it:') :
+                  pendingEffect.type==='move_unicorn_any_stable_not_own' ? (!dominatrixState ? `Dominatrix Whip — Step 1: Drag this card onto a Unicorn in ANY stable to move${pendingEffect.optional?' (or skip below)':''}:` : 'Dominatrix Whip — Step 2: Drag this card onto the player who receives it:') :
                   pendingEffect.type==='steal_downgrade'              ? 'Click a Downgrade in any stable to STEAL it:' :
                   pendingEffect.type==='steal_baby'                   ? 'Click a Baby Unicorn in any stable to STEAL it:' :
                   pendingEffect.type==='move_hand_to_bottom_deck'     ? 'Select a card from your hand to move to bottom of deck:' :
@@ -6580,6 +6878,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                 <Stable key={pid} player={getDisplayPlayer(pid)} isMe={false} isCurrentTurn={isTurn} statusBadge={statusBadge} artMap={artMap}
                   castingCard={getCastingCardFor(pid)}
                   castBlocked={castBlocked && state.pendingCardPlayerId === pid}
+                  castExploding={castBoom?.pid === pid}
+                  castTearing={castTearingPid === pid}
                   castUnchain={unchainFxPid === pid}
                   heldCardIds={getHeldCardIdsFor(pid)}
                   highlight={panelSuggested(pid)}
@@ -6636,6 +6936,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
               <Stable player={getDisplayPlayer(effectivePid)} isMe={true}
                 castingCard={getCastingCardFor(effectivePid)}
                 castBlocked={castBlocked && state.pendingCardPlayerId === effectivePid}
+                castExploding={castBoom?.pid === effectivePid}
+                castTearing={castTearingPid === effectivePid}
                 castUnchain={unchainFxPid === effectivePid}
                 heldCardIds={getHeldCardIdsFor(effectivePid)}
                 isCurrentTurn={state.currentPlayer === effectivePid}
@@ -6912,7 +7214,10 @@ function SpectatorBoard({ state, onLeave, cardScale, setCardScale }) {
           return (
             <div key={pid} className="panel" style={{ padding:12, border: isTurn ? '2px solid var(--c-purple)' : undefined }}>
               <div style={{ fontWeight:800, marginBottom:8, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-                <span>{p.name}{isTurn ? ' 🎯' : ''}</span>
+                <span>
+                  {p.isBot && <span className={`bot-icon${isTurn ? ' bot-icon-turn' : ''}`} title="Bot">🤖</span>}
+                  {p.name}{isTurn ? ' 🎯' : ''}
+                </span>
                 <span style={{ fontSize:11, color:'var(--c-muted)' }}>{p.unicornCount}/{winCondition} 🦄</span>
               </div>
               <div style={{ fontSize:10, color:'var(--c-muted)', marginBottom:4, letterSpacing:0.5 }}>STABLE</div>
@@ -7011,6 +7316,7 @@ export default function App() {
   const roomIdRef    = useRef(roomId);
   const pendingBotDifficulty = useRef(null); // set by "Play vs Bot" quick-start
   const pendingDevPlan = useRef(null);  // dev quick-table plan, applied after 'joined'
+  const winHoldRef     = useRef(null);  // pending delayed switch to the game-over screen
   const devCredsTry    = useRef(null);  // creds awaiting a dev_ready ok from the server
   const [loadingPlayers, setLoadingPlayers] = useState(null); // roster during the pre-game art-loading gate (null = not loading)
   const [ownPct, setOwnPct] = useState(0);
@@ -7019,6 +7325,23 @@ export default function App() {
   useEffect(() => { screenRef.current   = screen;    }, [screen]);
   useEffect(() => { playerIdRef.current = playerId;  }, [playerId]);
   useEffect(() => { roomIdRef.current   = roomId;    }, [roomId]);
+
+  // Wait for the winning unicorn to finish its "enter stable" flight / spotlight
+  // (and the victory fireworks) before covering the board with the game-over
+  // panel. Without this every other player got the result screen while the winner
+  // was still watching their 7th unicorn land, which looked like a skipped turn.
+  const WIN_ANIM_HOLD_MS = 3200;
+  const enterGameOver = () => {
+    if (winHoldRef.current) return;
+    if (screenRef.current !== 'game') { setScreen('gameover'); return; }
+    winHoldRef.current = setTimeout(() => {
+      winHoldRef.current = null;
+      setScreen('gameover');
+    }, WIN_ANIM_HOLD_MS);
+  };
+  const cancelWinHold = () => {
+    if (winHoldRef.current) { clearTimeout(winHoldRef.current); winHoldRef.current = null; }
+  };
 
   const initialRoom = new URLSearchParams(window.location.search).get('room');
 
@@ -7092,8 +7415,8 @@ export default function App() {
     setGameState(msg.state);
     if (isSpectating) return; // spectator screen doesn't change based on phase
     const p = msg.state.phase;
-    if      (p === 'waiting')   setScreen(loadingPlayers ? 'loading' : 'lobby'); // a roster refresh must not eject us from the loading gate
-    else if (p === 'game_over' || msg.state.winner) setScreen('gameover');
+    if      (p === 'waiting')   { cancelWinHold(); setScreen(loadingPlayers ? 'loading' : 'lobby'); } // a roster refresh must not eject us from the loading gate
+    else if (p === 'game_over' || msg.state.winner) enterGameOver();
     else                        setScreen('game');
   });
 
@@ -7123,8 +7446,8 @@ export default function App() {
     setTimeout(() => setError(''), 6000);
   });
 
-  on('game_started', () => { setLoadingPlayers(null); setJustStarted(true); setScreen('game'); });
-  on('game_over',    () => setScreen('gameover'));
+  on('game_started', () => { cancelWinHold(); setLoadingPlayers(null); setJustStarted(true); setScreen('game'); });
+  on('game_over',    () => enterGameOver());
   on('error', (msg) => {
     // Dev session dropped (per-socket flag lost on a silent reconnect, or the token
     // expired) → bring back the login form so the user can renew, don't just toast it.
@@ -7177,7 +7500,17 @@ export default function App() {
     }
   }, [connected]); // eslint-disable-line
 
-  const handleJoin     = (name, room) => send({ type:'join', name, room });
+  const handleBackToLobby = () => {
+    cancelWinHold();
+    setJustStarted(false);
+    send({ type: 'back_to_lobby' });
+  };
+
+  // Pass the stored playerId so re-joining a room we already had a seat in
+  // reclaims THAT seat (and its host flag) instead of minting a fresh player —
+  // without it the rejoining human lands on a brand-new, non-host seat and the
+  // server refuses to start the game ("Only host can start").
+  const handleJoin     = (name, room) => send({ type:'join', name, room, playerId: playerId || localStorage.getItem('uu_pid') || null });
   const handleWatch    = (room) => send({ type:'join_spectator', room });
   const handlePlayVsBot = async (name, difficulty) => {
     localStorage.setItem('uu_name', name);
@@ -7229,6 +7562,11 @@ export default function App() {
   const handleAddBot   = (name, difficulty) => send({ type:'add_bot', name, difficulty });
   const handleRemoveBot = (botId) => send({ type:'remove_bot', botId });
   const handleLeave    = () => {
+    cancelWinHold();
+    // Release the seat immediately — otherwise the socket stays registered and a
+    // mid-game table would keep waiting on a player who already left the screen.
+    // The server turns the abandoned seat into a bot when another human remains.
+    if (!isSpectating && playerId) send({ type: 'leave_room' });
     // Clear session
     localStorage.removeItem('uu_pid');
     localStorage.removeItem('uu_room');
@@ -7330,6 +7668,8 @@ export default function App() {
           winCondition={gameState.winCondition}
           playerId={playerId}
           onBackToMenu={handleLeave}
+          onBackToLobby={handleBackToLobby}
+          roomId={roomId}
         />
       )}
 

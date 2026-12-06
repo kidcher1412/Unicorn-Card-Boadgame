@@ -707,6 +707,36 @@ body::before {
   30% { transform: translate(-50%,-50%) scale(1.3); opacity: 1; }
   100% { transform: translate(-50%,-50%) scale(1.9); opacity: 0; } }
 
+/* A seat taken over by a bot after its player left. It wiggles while that seat is
+   taking its turn so the table can see the bot is active, not frozen. */
+.bot-icon { display: inline-block; margin-right: 3px; transform-origin: 50% 60%; }
+@keyframes bot-icon-wiggle {
+  0%, 100% { transform: rotate(-14deg) scale(1); }
+  50%      { transform: rotate(14deg) scale(1.18); }
+}
+.bot-icon-turn { animation: bot-icon-wiggle 0.72s ease-in-out infinite; }
+
+/* ─── Neigh SUCCEEDED: the "Activating" chip stays put while its card face puffs up
+   and tears apart — reusing the same wind-up + torn-card shatter overlay as every
+   discard/destroy. The face is hidden the moment the overlay copy takes over, so
+   only one card is ever on screen. The label lingers briefly, then fades out. */
+.cast-exploding { pointer-events: none; animation: cast-chip-out 1.55s ease-out forwards; }
+/* Fallback puff on the chip's own face: if the shatter overlay is switched off
+   (or can't take over), the card still visibly inflates before the chip fades.
+   When the overlay DOES run, the face is hidden in the same commit so only one
+   card — the overlay copy — is ever visible. */
+.cast-exploding .cast-card-face { transform-origin: 50% 60%; animation: cast-card-puff 0.48s ease-out forwards; }
+.cast-exploding.cast-tearing .cast-card-face { visibility: hidden; animation: none; }
+@keyframes cast-card-puff {
+  0%   { transform: scale(1) rotate(0); filter: brightness(1); }
+  55%  { transform: scale(1.24) rotate(-1.5deg); filter: brightness(1.55) saturate(1.35); }
+  100% { transform: scale(1.06) rotate(0); filter: brightness(1.2); }
+}
+@keyframes cast-chip-out {
+  0%, 62% { opacity: 1; }
+  100%    { opacity: 0; }
+}
+
 
 /* ─── Pre-game loading screen ─── */
 .loading-wrap {

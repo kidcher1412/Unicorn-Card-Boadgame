@@ -9,6 +9,7 @@ const { Game, MIN_NEIGH_WAIT_MS, ENGINE_BUILD } = require('./game');
 const { createDeck } = require('./cards');
 const { buildManifest } = require('./art');
 const { addReport, listReports, getReport, setResolved, openCount } = require('./reports');
+const { addMatch, listMatches } = require('./history');
 const { EXPANSIONS } = require('./expansions');
 const { BASE_DECK_META, getAllBaseDeckCardEntries } = require('./baseDecks');
 const { runBotStep } = require('./bot');
@@ -103,6 +104,9 @@ function persistRooms() {
         phase:      g.phase,
         settings:   g.settings,
         players:    g.players,
+        winner:     g.winner || null,
+        startedAt:  g.startedAt || null,
+        endedAt:    g.endedAt || null,
         deck:       g.deck,
         discard:    g.discard,
         nursery:    g.nursery,
@@ -169,6 +173,30 @@ function sweepAbandonedRooms() {
 }
 setInterval(sweepAbandonedRooms, ABANDONED_SWEEP_INTERVAL_MS);
 
+// ── Room cancellation: delete immediately when nobody is left in the room ──────
+// The abandoned sweep above used to be the ONLY way a room ever disappeared — it
+// only fires two hours after the last seat went quiet, so a room whose last player
+// left kept its code reserved (and could even be handed out by createRoom) long
+// after the table was empty. Rooms are now torn down the moment a leave/disconnect
+// leaves nobody alive in the room (and no spectator watching), which is exactly the
+// "room code is cancelled when no players remain" contract.
+function maybeDiscardRoom(rid) {
+  const room = rooms[rid];
+  if (!room) return;
+  const g = room.game;
+  // Bots sit in playerOrder with connected=false while they drive a seat — those
+  // still count as "alive", so a finished-but-bots-left table is kept together.
+  const live = Object.values(g.players || {}).some(p => p && (p.isBot || p.connected));
+  const hasSpectators = !!(room.spectators && Object.keys(room.spectators).length > 0);
+  if (!live && !hasSpectators) {
+    try { if (room.turnAdvanceTimer) { clearTimeout(room.turnAdvanceTimer); room.turnAdvanceTimer = null; } } catch { /* ignore */ }
+    try { loadingRooms.delete(rid); } catch { /* ignore */ }
+    delete rooms[rid];
+    scheduleSave();
+    try { console.log(`[UU] Room ${rid} closed — nobody left in the room`); } catch { /* ignore */ }
+  }
+}
+
 
 function loadPersistedRooms() {
   if (!fs.existsSync(SAVE_FILE)) return;
@@ -184,6 +212,9 @@ function loadPersistedRooms() {
       g.phase          = data.phase;
       g.settings       = data.settings || {};
       g.players        = data.players;
+      g.winner         = data.winner || null;
+      g.startedAt      = data.startedAt || null;
+      g.endedAt        = data.endedAt || null;
       g.deck           = data.deck;
       g.discard        = data.discard;
       g.nursery        = data.nursery;
@@ -206,7 +237,7 @@ function loadPersistedRooms() {
       g.actionsUsedThisTurn = data.actionsUsedThisTurn || 0;
       // Mark all players as disconnected — they'll reconnect via WS
       for (const p of Object.values(g.players)) p.connected = false;
-      rooms[rid] = { game: g, clients: {} };
+      rooms[rid] = { game: g, clients: {}, createdAt: data.startedAt || Date.now() };
       n++;
     }
     if (n > 0) console.log(`[UU] Restored ${n} room(s) from snapshot`);
@@ -324,10 +355,45 @@ function settleNeigh(roomId) {
   if (r.gameOver) broadcast(roomId, { type:'game_over', winner:r.winner, name:g.players[r.winner]?.name });
 }
 
+function recordMatchIfNeeded(roomId) {
+  const room = rooms[roomId];
+  if (!room) return;
+  const g = room.game;
+  if (!g.winner || g.phase !== 'game_over') return;
+  // One record per finished match. `startedAt` changes when the same room starts
+  // a new game, so the signature naturally allows a rematch to be recorded too.
+  const sig = `${g.startedAt || 0}:${g.winner}`;
+  if (room._matchRecordedFor === sig) return;
+  room._matchRecordedFor = sig;
+  if (!g.endedAt) g.endedAt = Date.now();
+  try {
+    addMatch({
+      id: `${roomId}-${g.endedAt}`,
+      ts: g.endedAt,
+      roomId,
+      winner: g.players[g.winner] ? {
+        pid: g.winner,
+        name: g.players[g.winner].name,
+        isBot: !!g.players[g.winner].isBot,
+      } : { pid: g.winner, name: 'Unknown', isBot: false },
+      players: g.playerOrder.map(pid => {
+        const p = g.players[pid] || {};
+        return { name: p.name || '?', isBot: !!p.isBot, unicorns: g._unicornCount ? g._unicornCount(pid) : 0 };
+      }),
+      winCondition: g.settings?.winCondition || 7,
+      baseDecks: g.settings?.baseDecks || [],
+      expansions: g.settings?.expansions || [],
+      startedAt: g.startedAt || null,
+      durationMs: g.startedAt ? Math.max(0, g.endedAt - g.startedAt) : null,
+    });
+  } catch (e) { console.warn('[UU] history: could not record match', roomId, e.message); }
+}
+
 function broadcastState(roomId) {
   const room = rooms[roomId];
   if (!room) return;
   settleNeigh(roomId);
+  recordMatchIfNeeded(roomId);
   flushEventLog(roomId);
   const spectatorCount = Object.keys(room.spectators || {}).length;
   for (const pid of Object.keys(room.clients)) {
@@ -466,7 +532,7 @@ app.post('/api/rooms', (req, res) => {
   do { roomId = Math.random().toString(36).substr(2,6).toUpperCase(); } while (rooms[roomId]);
   const g = new Game(roomId);
   g.deferAdvanceTurn = true;
-  rooms[roomId] = { game: g, clients: {} };
+  rooms[roomId] = { game: g, clients: {}, createdAt: Date.now() };
 
   // Dev Toolkit preset: {"dev":{pass,botCount,difficulty,baseDecks,expansions,winCondition,human}}.
   // Only honoured with the dev password; `human:false` means an all-bot table the
@@ -495,10 +561,53 @@ app.post('/api/rooms', (req, res) => {
   res.json({ roomId });
 });
 
+app.get('/api/rooms', (req, res) => {
+  // Public room browser for the main menu: who is hosting, what is selected and
+  // whether the room is still open for players. Never exposes hands/cards.
+  const baseCount = new Map(BASE_DECK_META.map(b => [b.id, Number(b.cardCount) || 0]));
+  const list = Object.entries(rooms).map(([rid, room]) => {
+    const g = room.game;
+    const players = Object.values(g.players || {}).filter(Boolean);
+    const host = players.find(p => p.isHost);
+    const baseDecks = Array.isArray(g.settings?.baseDecks) ? g.settings.baseDecks : [];
+    const expansions = Array.isArray(g.settings?.expansions) ? g.settings.expansions : [];
+    const totalCards =
+      baseDecks.reduce((a, id) => a + (baseCount.get(id) || 0), 0) +
+      expansions.reduce((a, id) => a + (Number(EXPANSIONS[id]?.cardCount) || 0), 0);
+    return {
+      roomId: rid,
+      phase: g.phase,
+      status: g.phase === 'waiting' ? 'waiting' : (g.winner ? 'finished' : 'playing'),
+      host: host?.name || null,
+      hostIsBot: !!host?.isBot,
+      playerCount: players.length,
+      humanCount: players.filter(p => !p.isBot).length,
+      maxPlayers: g.maxPlayers || 8,
+      spectators: room.spectators ? Object.keys(room.spectators).length : 0,
+      winCondition: g.settings?.winCondition || 7,
+      baseDecks,
+      expansions,
+      totalCards,
+      createdAt: room.createdAt || g.startedAt || null,
+      startedAt: g.startedAt || null,
+      cardCount: totalCards,
+    };
+  }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  res.set('Cache-Control', 'no-store');
+  res.json(list);
+});
+
 app.get('/api/rooms/:roomId', (req, res) => {
   const room = rooms[req.params.roomId];
   if (!room) return res.status(404).json({ error:'Room not found' });
   res.json({ roomId: req.params.roomId, phase: room.game.phase, playerCount: Object.keys(room.game.players).length });
+});
+
+app.get('/api/history', (req, res) => {
+  const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
+  const player = typeof req.query.player === 'string' ? req.query.player.slice(0, 40) : '';
+  res.set('Cache-Control', 'no-store');
+  res.json(listMatches({ player, limit }));
 });
 
 app.get('/api/expansions', (req, res) => {
@@ -660,10 +769,55 @@ wss.on('connection', ws => {
         playerId = uuidv4(); roomId = rid;
         const result = r.game.addPlayer(playerId, name);
         if (result.error) { ws.send(JSON.stringify({type:'error',error:result.error})); return; }
+        // Host continuity: in a WAITING room the host seat can drift onto a bot (their
+        // human left earlier, the seat moved on via removePlayer's hand-off). If a human
+        // comes back through the room browser / join screen in that situation, they take
+        // the host flag — otherwise they sit in the lobby forever with "Waiting for the
+        // host to start the game…".
+        if (r.game.phase === 'waiting') {
+          const hostSeat = Object.keys(r.game.players).map(id => r.game.players[id]).find(p => p && p.isHost) || null;
+          const hostIsHuman = !!hostSeat && !hostSeat.isBot && !!hostSeat.connected;
+          if (!hostIsHuman) {
+            const joiner = r.game.players[playerId];
+            joiner.isHost = true;
+            if (hostSeat) hostSeat.isHost = false;
+            try { r.game.recordEvent('host_transfer', { from: hostSeat?.id || null, to: playerId }); } catch { /* ignore */ }
+          }
+        }
         r.clients[playerId] = ws;
         if (isDev) { r.devUnlocked = true; (r.devPids = r.devPids || new Set()).add(playerId); }
         ws.send(JSON.stringify({type:'joined',playerId,roomId,isHost:r.game.players[playerId].isHost}));
         broadcastState(roomId); syncLoading(roomId); return;
+      }
+
+      // Explicit "Leave Game" from the in-game menu. The socket stays open so the
+      // player can create/join another room, but the old seat is released at once:
+      // a mid-game seat is handed to a bot (see Game.removePlayer) so the remaining
+      // table never freezes waiting for a player who already walked away.
+      // Once the board is empty the room code is cancelled — same contract as a
+      // disconnect, so leaving the LAST seat always frees the code right away.
+      if (type === 'leave_room') {
+        const rid = roomId;
+        const r = rid && rooms[rid];
+        if (r && playerId) {
+          const phaseAtLeave = r.game.phase;
+          r.game.removePlayer(playerId);
+          delete r.clients[playerId];
+          if (r.devPids) r.devPids.delete(playerId);
+          // Lobby seats are ephemeral: wipe the leaving player's seat outright (after
+          // removePlayer's host hand-off ran) so the room never keeps ghost/disconnected
+          // seats around — and a later rejoin into this room starts from a clean roster.
+          if (phaseAtLeave === 'waiting') {
+            delete r.game.players[playerId];
+            r.game.playerOrder = (r.game.playerOrder || []).filter(id => id !== playerId);
+          }
+          maybeDiscardRoom(rid);
+          broadcastState(rid);
+          syncLoading(rid);
+        }
+        playerId = null; roomId = null;
+        ws.send(JSON.stringify({ type: 'left_room' }));
+        return;
       }
 
       // ── R30 dev report store — readable before joining a room (menu screens too) ──
@@ -725,6 +879,21 @@ wss.on('connection', ws => {
           if (game.phase !== 'waiting') { send_err('Game already started'); return; }
           beginLoading(roomId, game);
           break;
+        case 'back_to_lobby': {
+          // "Play again": keep the room code and its seats alive, but return the
+          // whole table to the lobby to start another match with the same settings.
+          if (game.phase === 'waiting') { broadcastState(roomId); return; }
+          const r = game.resetToLobby();
+          if (r?.error) { send_err(r.error); return; }
+          for (const pid of Object.keys(room_obj.clients)) {
+            if (!game.players[pid]) delete room_obj.clients[pid];
+          }
+          if (room_obj.devPids) {
+            for (const pid of [...room_obj.devPids]) if (!game.players[pid]) room_obj.devPids.delete(pid);
+          }
+          broadcastState(roomId);
+          break;
+        }
         case 'art_progress': {
           const L = loadingRooms.get(roomId);
           if (!L || game.players[playerId]?.isBot) break;
@@ -820,8 +989,11 @@ wss.on('connection', ws => {
     // as offline and, worse, delete the NEW working socket's registration,
     // silently cutting the player off again until another refresh.
     if (playerId && roomId && rooms[roomId] && rooms[roomId].clients[playerId] === ws) {
-      rooms[roomId].game.removePlayer(playerId);
-      delete rooms[roomId].clients[playerId];
+      const room_obj = rooms[roomId];
+      room_obj.game.removePlayer(playerId);
+      delete room_obj.clients[playerId];
+      // Nobody left the table → the room code is free again (see maybeDiscardRoom).
+      maybeDiscardRoom(roomId);
       broadcastState(roomId);
       syncLoading(roomId);
     }

@@ -1015,8 +1015,8 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
 
   const launchShatter = useCallback(
     (rect, card, mode = 'destroy', opts = {}) => {
-      if (!isBrowserEnv || !isAnimEnabled(settings, 'destroyShatter')) return;
-      if (!rect) return;
+      if (!isBrowserEnv || !isAnimEnabled(settings, 'destroyShatter')) return false;
+      if (!rect) return false;
       const windupMs = opts.windupMs ?? 480;
       const id = idSeq.current++;
       setShatters((prev) => [...prev.slice(-8), { id, rect, card, mode, windupMs }]);
@@ -1025,6 +1025,7 @@ export const AnimationOverlay = forwardRef(function AnimationOverlay(
       setTimeout(() => {
         burstParticles(cx, cy, mode === 'sacrifice' ? 'sacrifice' : mode === 'discard' ? 'magic' : 'destroy', mode === 'discard' ? 18 : 26);
       }, windupMs);
+      return true;
     },
     [settings, burstParticles]
   );

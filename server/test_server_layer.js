@@ -109,6 +109,14 @@ const inStable = (g, c, id) => g.players[c.id].stable.some(x => x.id === id);
     b.send({ type:'play_neigh', cardId:'n2' });
     const ok = await a.waitFor(() => !g.neighWindow && !g.superNeighWindow && g.discard.some(c => c.id === 'c1'));
     check('Neigh counters the card; the chain closes itself (Ann holds no Neigh)', ok && !inStable(g, a, 'c1'), JSON.stringify({ nw:g.neighWindow, sw:g.superNeighWindow }));
+    const ev = g.lastNeighSuccess;
+    check('a standing Neigh is announced as an animation cue (the window may open+close in one broadcast)',
+      !!ev && ev.cardId === 'c1' && ev.ownerPid === a.id && ev.neigherPid === b.id && ev.card?.name,
+      JSON.stringify({ ev, nw:g.neighWindow, sw:g.superNeighWindow }));
+    await a.waitFor(() => a.state?.lastNeighSuccess?.seq === ev?.seq, 1500);
+    check('...the cue is included in the broadcast state clients actually receive',
+      a.state?.lastNeighSuccess?.seq === ev?.seq && a.state?.lastNeighSuccess?.card?.id === 'c1',
+      JSON.stringify(a.state?.lastNeighSuccess));
   }
   { // 4. AFK holder → fallback after the grace period
     const { a, b, g } = await newTable();
@@ -120,14 +128,18 @@ const inStable = (g, c, id) => g.players[c.id].stable.some(x => x.id === id);
     const ok = await a.waitFor(() => inStable(g, a, 'c1'));
     check('stalled opponent: after the grace period Ann can stop waiting', ok, a.errors.join('|'));
   }
-  { // 5. the only holder drops → nobody left to wait for
+  { // 5. the only holder drops → their seat becomes a bot and answers (never hangs)
     const { a, b, g } = await newTable();
+    const bobId = b.id;
     g.players[a.id].hand = [uni('c1')]; g.players[b.id].hand = [neighCard('n2')];
     a.send({ type:'play_card', cardId:'c1' });
     await b.waitFor(() => b.state?.neighWindow);
     b.ws.close();
-    const ok = await a.waitFor(() => inStable(g, a, 'c1'));
-    check('Neigh-holder disconnects → window closes by itself, card plays', ok, 'still waiting');
+    const settled = await a.waitFor(() => !g.neighWindow && !g.superNeighWindow, 6000);
+    check('Neigh-holder disconnects → their seat becomes a bot and the window settles itself',
+      settled && g.players[bobId].isBot && g.players[bobId].autoBot, JSON.stringify({ settled, isBot:g.players[bobId].isBot, autoBot:g.players[bobId].autoBot, nw:g.neighWindow, sw:g.superNeighWindow }));
+    check('...the play is fully resolved (card either entered the Stable or was Neighed)',
+      inStable(g, a, 'c1') || g.discard.some(c => c.id === 'c1'), JSON.stringify({ stable:inStable(g, a, 'c1'), discard:g.discard.map(c=>c.id) }));
   }
   { // 6. a blocked play reports its error to the player whose card it was
     const { a, b, g } = await newTable();
@@ -162,6 +174,82 @@ const inStable = (g, c, id) => g.players[c.id].stable.some(x => x.id === id);
     await d.waitFor(() => d.errors.length);
     check('acting before joining is refused', /not in a game/i.test(d.errors[0] || ''), d.errors[0]);
     for (const x of [a2, b, c, d]) x.ws.close();
+  }
+
+  console.log('\n── Disconnected seat → bot takes over (never freeze the table) ──');
+  { // the abandoned seat keeps playing its own turns under the same name
+    const { roomId, a, b, g } = await newTable();
+    g.players[b.id].hand = [uni('bt1')];
+    g.phase = 'action';
+    g.currentPlayerIndex = g.playerOrder.indexOf(b.id);
+    const evBefore = g.events.length;
+    b.ws.close();
+    const acted = await a.waitFor(() => g.events.slice(evBefore).some(e => e.pid === b.id && (e.kind === 'play_card' || e.kind === 'draw_card')), 6000);
+    check('a player who drops on their own turn is played by a bot — the turn does not hang',
+      acted && g.players[b.id].isBot && g.players[b.id].autoBot, JSON.stringify({ acted, isBot:g.players[b.id].isBot, autoBot:g.players[b.id].autoBot }));
+    check('...the seat keeps the original name and is marked as a bot-controlled seat',
+      g.players[b.id].name === 'Bob' && !!a.state?.players?.[b.id]?.autoBot, JSON.stringify(a.state?.players?.[b.id]));
+    const b2 = await new Client('Bob').connect();
+    await b2.join(roomId, { playerId: b.id });
+    check('reconnecting reclaims the seat from the bot immediately',
+      g.players[b.id].connected && !g.players[b.id].isBot && !g.players[b.id].autoBot, JSON.stringify({ c:g.players[b.id].connected, isBot:g.players[b.id].isBot, autoBot:g.players[b.id].autoBot }));
+    b2.ws.close();
+  }
+  { // explicit "Leave Game" releases the seat at once (socket stays usable)
+    const { roomId, a, b, g } = await newTable();
+    const bobId = b.id;
+    b.send({ type: 'leave_room' });
+    const ok = await a.waitFor(() => g.players[bobId]?.autoBot && !rooms[roomId]?.clients?.[bobId], 1500);
+    check('Leave Game hands the mid-game seat to a bot and unregisters the old socket',
+      ok && g.players[bobId].isBot, JSON.stringify({ ok, isBot:g.players[bobId]?.isBot, clients:Object.keys(rooms[roomId]?.clients || {}) }));
+    const { roomId: room2 } = await (await fetch(`${base}/api/rooms`, { method:'POST' })).json();
+    b.send({ type: 'join', name: 'Bob', room: room2 });
+    check('...and the same socket can immediately join another room',
+      await b.waitFor(() => b.msgs.some(m => m.type === 'joined' && m.roomId === room2)), 'no new joined message');
+    b.ws.close();
+  }
+  { // never turn an empty room into an all-bot loop
+    const { a, b, g } = await newTable();
+    const annId = a.id, bobId = b.id;
+    a.ws.close();
+    await sleep(200);
+    check('the first leaver becomes a bot while another human is still connected', g.players[annId].autoBot === true);
+    b.ws.close();
+    await sleep(200);
+    check('the LAST human leaving is not converted — the room is left to the abandoned-room sweep',
+      g.players[bobId].isBot === false && g.players[bobId].autoBot !== true, JSON.stringify({ isBot:g.players[bobId].isBot, autoBot:g.players[bobId].autoBot }));
+  }
+
+  console.log('\n── Room lifecycle: the room code is cancelled when nobody is left ──');
+  { const { roomId } = await (await fetch(`${base}/api/rooms`, { method:'POST' })).json();
+    const a = await new Client('Ann').connect(), b = await new Client('Bob').connect();
+    await a.join(roomId); await b.join(roomId);
+    check('a fresh waiting room exists while players are seated', !!rooms[roomId]);
+    b.ws.close(); await sleep(300);
+    check('the room survives while another human is still in it', !!rooms[roomId]);
+    a.ws.close(); await sleep(700);
+    check('the room is cancelled immediately once the LAST player has left (not after the 2h sweep)',
+      !rooms[roomId], 'the room object is still alive after everyone left'); }
+
+  console.log('\n── Host continuity: a returning human takes over a bot-held host seat ──');
+  { const { roomId } = await (await fetch(`${base}/api/rooms`, { method:'POST' })).json();
+    const a = await new Client('Ann').connect(), b = await new Client('Bob').connect();
+    await a.join(roomId); await b.join(roomId);
+    a.send({ type:'add_bot', difficulty:'medium' });
+    await a.waitFor(() => Object.values(a.state?.players || {}).some(p => p.isBot));
+    a.send({ type:'leave_room' });
+    await sleep(400);
+    check('the host left a waiting room — the host flag moves to the next connected seat (Bob, a human)',
+      Object.values(rooms[roomId].game.players).some(p => p.isHost && p.name === 'Bob'), JSON.stringify(Object.values(rooms[roomId].game.players).map(p => ({ n:p.name, h:p.isHost, b:p.isBot }))));
+    b.send({ type:'leave_room' });
+    await sleep(500);
+    check('with the second human gone too, the bot is the host of the waiting room',
+      !!rooms[roomId] && Object.values(rooms[roomId].game.players).some(p => p.isHost && p.isBot));
+    const c = await new Client('Cleo').connect();
+    await c.join(roomId);
+    check('a human who joins that room now owns the host seat — they can start the game',
+      c.state?.players?.[c.id]?.isHost === true, JSON.stringify(Object.values(c.state?.players || {}).map(p => ({ n:p.name, h:p.isHost, b:p.isBot }))));
+    for (const x of [a, b, c]) x.ws.close();
   }
 
   console.log('\n── Loading gate (start waits for every players art preload) ──');
