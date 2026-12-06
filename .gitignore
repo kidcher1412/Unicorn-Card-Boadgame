@@ -18,6 +18,9 @@ build/
 # Logs
 *.log
 npm-debug.log*
+server/logs/*
+server/rooms_snapshot.json
+server/match_history.json
 
 # OS files
 .DS_Store

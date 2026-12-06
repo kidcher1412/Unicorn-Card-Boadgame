@@ -671,6 +671,32 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 120 })); });
   }
 
+  console.log('\n── Dominatrix Whip: drag the banner card to choose source, then recipient ──');
+  {
+    const sentD = [];
+    const st = JSON.parse(JSON.stringify(state));
+    st.phase = 'beginning'; st.currentPlayer = 'p1';
+    st.players.p2.stable = [{ id: 'u2', name: 'Some Unitcorn', type: 'basic_unicorn', emoji: '🦄' }];
+    st.players.p3 = { id: 'p3', name: 'Carol', stable: [], hand: [], connected: true, unicornCount: 0 };
+    st.pendingEffect = { type: 'move_unicorn_any_stable_not_own', playerId: 'p1', optional: true, fromBeginning: true };
+    await remount(st, sentD);
+    ok(!!document.querySelector('[data-pending-src]'), 'Dominatrix Whip: the pending card is the drag handle in step 1');
+    ok(document.querySelector('[data-stable-pid="p2"]').className.includes('stable-target-highlight'), 'Dominatrix Whip: source stable is suggested');
+    ok(text().includes('Drag this card onto a Unicorn'), 'the step-1 prompt tells the player to drag the card onto the source Unicorn');
+    const srcCard = document.querySelector('[data-card-id="u2"]');
+    ok(!!srcCard, 'Dominatrix Whip: the source Unicorn card sits in the suggested stable');
+    await dragTo(document.querySelector('[data-pending-src]'), srcCard);
+    ok(sentD.length === 0, 'Dominatrix Whip step 1: dragging to choose sends nothing yet (source is local state)');
+    ok(text().includes('Drag this card onto the player who receives it'), 'Dominatrix Whip step 2: now the prompt asks who receives it');
+    const btns = [...document.querySelectorAll('button')].map(b => b.textContent).filter(t => t.includes('Move to'));
+    ok(btns.length >= 1, 'Dominatrix Whip step 2: recipient buttons are offered (' + btns.join(' | ') + ')');
+    const src3 = document.querySelector('[data-pending-src]');
+    await dragTo(src3, document.querySelector('[data-stable-pid="p3"]'));
+    const m = sentD.find(x => x.type === 'resolve_effect');
+    ok(!!m && m.selectedCardIds?.[0] === 'u2' && m.extra?.sourcePlayerId === 'p2' && m.extra?.targetPlayerId === 'p3',
+      'Dominatrix Whip: dragging the banner onto the recipient sends source+target (got ' + JSON.stringify(m && m.extra) + ')');
+  }
+
   console.log('\n── targetType-aware suggestions: STEAL an Upgrade means ONLY Upgrades ──');
   {
     const mkTT = (pe, stable3) => {
@@ -1080,9 +1106,14 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     const chip = () => document.querySelector('[data-cast-for="p2"]');
     await act(async () => { root.unmount(); });
     document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
-    // A: plain neigh vote — no chip yet (the card is NOT activating while votes are open)
+    // A: plain neigh vote — the chip is already up on the caster's board for everyone,
+    // so the table sees the card that is waiting to be Neighed.
     await act(async () => { root.render(React.createElement(GameBoard, { state: mkNeigh({ neighWindow: true }), playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
-    ok(!chip(), 'while the plain Neigh vote is open the gold Activating chip stays hidden');
+    ok(!!chip() && !chip().className.includes('cast-blocked') && chip().textContent.includes('Activating'), 'while the plain Neigh vote is open the gold Activating chip shows on the caster\'s board for everyone');
+    const zoomBtn = chip() && chip().querySelector('.zoom-btn');
+    ok(!!zoomBtn, 'the Activating card carries a 🔍 magnifier like every other card');
+    await act(async () => { zoomBtn.click(); });
+    ok(text().includes('Rex Me Unicorn') && text().includes('No description'), 'clicking the magnifier opens the same card-detail modal used outside the chip');
     // B: someone Neighs — SAME tree, the chip APPEARS bound in red chains
     await act(async () => { root.render(React.createElement(GameBoard, { state: mkNeigh({ superNeighWindow: true, len: 1, top: neigh1, topBy: 'p2', lastNeigh: { playerId: 'p2', playerName: 'Bob', cardName: 'Neigh', card: neigh1, targetPlayerId: 'p2', targetCardName: playCard.name, ts: Date.now() } }), playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
     ok(!!chip(), 'when a Neigh lands the chip shows up — everyone can see WHICH card is contested');
@@ -1094,6 +1125,55 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     ok(!!chip() && !!chip().querySelector('.cast-unchain-fx'), 'the chains break off with a one-shot snap animation');
     await act(async () => { await new Promise(r => setTimeout(r, 1300)); });
     ok(!!chip() && !chip().querySelector('.cast-unchain-fx'), 'the snap animation cleans itself up');
+    // D: a Neigh wins (nobody counters it) — the blocked chip explodes instead of
+    // silently disappearing. `pendingCard` is cleared and the card hits the discard.
+    await act(async () => { root.render(React.createElement(GameBoard, { state: mkNeigh({ superNeighWindow: true, len: 1, top: neigh1, topBy: 'p2' }), playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    const resolved = mkNeigh({});
+    resolved.pendingCard = null; resolved.pendingCardPlayerId = null;
+    resolved.discardPile = [{ ...playCard }, ...(resolved.discardPile || [])];
+    resolved.discardTop = playCard;
+    resolved.lastNeighSuccess = { seq: 1, ts: Date.now(), card: playCard, cardId: playCard.id, cardName: playCard.name, ownerPid: 'p2', neigherPid: 'p1', neigherName: 'Ann', chainLen: 1 };
+    await act(async () => { root.render(React.createElement(GameBoard, { state: resolved, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    ok(!!chip() && chip().className.includes('cast-exploding') && chip().textContent.includes('Neighed') && chip().textContent.includes('Neigh succeeded'), 'when the Neigh succeeds the Activating chip bursts apart in place');
+    await act(async () => { await new Promise(r => setTimeout(r, 1700)); });
+    ok(!chip(), 'the tear animation cleans itself up and the chip is gone');
+  }
+
+  console.log('\n── A Neigh that opens AND closes in one broadcast still tears the card ──');
+  {
+    // Exactly the reported case: nobody can answer the Neigh (no Neigh cards / Yay),
+    // so the server settles the window before the client ever renders it. The only
+    // signal is the `lastNeighSuccess` cue in the state — no window flag to diff.
+    const playCard = { id: 'one1', name: 'Rex Me Unicorn', type: 'magical_unicorn', emoji: '👑', effect: { type: 'destroy' } };
+    const st = JSON.parse(JSON.stringify(state));
+    st.phase = 'action'; st.currentPlayer = 'p2';
+    st.neighWindow = false; st.superNeighWindow = false;
+    st.pendingCard = null; st.pendingCardPlayerId = null;
+    st.discardPile = [{ ...playCard }, ...(st.discardPile || [])];
+    st.discardTop = playCard;
+    st.lastNeighSuccess = { seq: 7, ts: Date.now(), card: playCard, cardId: playCard.id, cardName: playCard.name, ownerPid: 'p2', neigherPid: 'p1', chainLen: 1 };
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(GameBoard, { state: { ...st, lastNeighSuccess: null }, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    await act(async () => { root.render(React.createElement(GameBoard, { state: st, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    const chip = document.querySelector('[data-cast-for="p2"]');
+    ok(!!chip && chip.className.includes('cast-exploding'), 'an instantly-settled Neigh still shows the chip tearing apart (state cue, not window diff)');
+    await act(async () => { await new Promise(r => setTimeout(r, 1700)); });
+    ok(!document.querySelector('[data-cast-for="p2"]'), '...and it cleans itself up');
+  }
+
+  console.log('\n── Disconnected seat: 🤖 icon rides along with the name and animates on its turn ──');
+  {
+    const st = JSON.parse(JSON.stringify(state));
+    st.phase = 'action'; st.currentPlayer = 'p2';
+    st.players.p2.isBot = true; st.players.p2.autoBot = true;
+    await act(async () => { root.unmount(); });
+    document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
+    await act(async () => { root.render(React.createElement(GameBoard, { state: st, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
+    const icon = document.querySelector('[data-stable-pid="p2"] .bot-icon');
+    ok(!!icon && icon.textContent.includes('🤖'), 'the bot-controlled seat shows a 🤖 right beside the original player name');
+    ok(!!icon && icon.className.includes('bot-icon-turn'), 'the 🤖 wiggles while that seat is taking its turn');
+    ok((document.querySelector('[data-stable-pid="p2"]')?.textContent || '').includes('Bob'), 'the seat still shows the player\'s name');
   }
 
   console.log('\n── Pending banner shows the source card\'s description under the prompt ──');

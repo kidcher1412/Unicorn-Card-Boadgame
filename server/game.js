@@ -62,7 +62,7 @@ const EV_CATEGORIES = {
   player_join: 'sys', player_disconnect: 'sys', bot_removed: 'sys',
   game_start: 'sys', game_over: 'sys', turn: 'sys',
   play_card: 'action', draw_card: 'action', action_draw: 'action', play_neigh: 'neigh', pass_neigh: 'neigh', resolve_neigh: 'neigh',
-  neigh_open: 'neigh', neigh_super_open: 'neigh', neigh_close: 'neigh',
+  neigh_open: 'neigh', neigh_super_open: 'neigh', neigh_close: 'neigh', neigh_success: 'neigh',
   action_error: 'block', place_blocked: 'block',
   prompt: 'prompt', prompt_answer: 'prompt',
   resolve_effect: 'effect', enter_stable: 'effect', destroy: 'effect', steal: 'effect',
@@ -81,7 +81,15 @@ class Game {
     this.discard = [];
     this.nursery = [];
     this.winner = null;
+    this.startedAt = null;
+    this.endedAt = null;
     this.lastNeigh = null;
+    // Last Neigh that actually BLOCKED a card (odd chain) — a one-shot animation
+    // cue for clients. `seq` increments on every success so a client can tell a new
+    // blast from the previous one even when a window opened and closed between two
+    // broadcasts (nobody had a Neigh, or Yay/Elusive Oceloticorn answered for them).
+    this.lastNeighSuccess = null;
+    this._neighSuccessSeq = 0;
     this._effectSeq = 0;
     this.effectEvents = [];
     this._srcCard = null;
@@ -212,10 +220,35 @@ class Game {
         p.isHost = false;
         this.players[next].isHost = true;
         this.addLog(`${this.players[next].name} is now the host`);
+        this.recordEvent('host_transfer', { from: pid, to: next, toName: this.players[next].name });
       }
     }
+    // Mid-game hand-over: a seat nobody can drive would freeze the table on its
+    // turn (or while a Neigh decision is pending). If at least one human is still
+    // connected to watch/play, keep the seat and let a bot play it under the same
+    // name — exactly like the normal "play vs bot" opponents. Reconnecting later
+    // (reconnectPlayer) hands the seat straight back to the human.
+    const otherHumanOnline = this.playerOrder.some(id => id !== pid && this.players[id]?.connected && !this.players[id]?.isBot);
+    if (this.phase !== PHASES.WAITING && otherHumanOnline && !p.isBot) {
+      p.isBot = true;
+      p.autoBot = true;
+      p.botDifficulty = p.botDifficulty || 'medium';
+      this.addLog(`🤖 A bot takes over ${p.name}'s seat`);
+      this.recordEvent('bot_takeover', { pid, name: p.name, reason: 'disconnect' });
+    }
   }
-  reconnectPlayer(pid) { if (this.players[pid]) this.players[pid].connected=true; }
+  reconnectPlayer(pid) {
+    const p = this.players[pid];
+    if (!p) return;
+    p.connected = true;
+    if (p.autoBot) {
+      p.autoBot = false;
+      p.isBot = false;
+      delete p.botDifficulty;
+      this.addLog(`${p.name} reconnected — back in control`);
+      this.recordEvent('bot_takeover_released', { pid, name: p.name });
+    }
+  }
   updateSettings(s) {
     if (this.phase !== PHASES.WAITING) return { error:'Already started' };
     if (s.expansions !== undefined) {
@@ -244,6 +277,11 @@ class Game {
 
   startGame() {
     if (Object.keys(this.players).length < this.minPlayers) return { error:`Need at least ${this.minPlayers} players` };
+    this.winner = null;
+    this.endedAt = null;
+    this.startedAt = Date.now();
+    this.lastNeigh = null;
+    this.lastNeighSuccess = null;
     const { deckCards: baseCards, babyCards: baseBabies, usedHardcoded } = buildBaseDeckCards(this.settings.baseDecks);
     const expCards  = getExpansionCards(this.settings.expansions).filter(c => c.type !== CARD_TYPES.BABY_UNICORN);
     this.deck = shuffle([...baseCards, ...expCards]);
@@ -263,6 +301,73 @@ class Game {
     if (this.settings.debugMode) this.addLog('DEBUG MODE: enabled');
     this.addLog('Turn order: ' + this.playerOrder.map(p=>this.players[p]?.name).join(' → '));
     this._beginningPhase();
+    return { ok:true };
+  }
+
+  // ── "Play again" without losing the room ──────────────────────────────────
+  // After a game ends the room code and its seats stay alive so the table can go
+  // back to the lobby and start another match on the SAME code. This clears every
+  // match-scoped field (hands, stables, deck, pending effects, winner…) but keeps
+  // the roster, host and settings. Seats whose human left (autoBot, disconnected)
+  // are dropped — they walked away, and a new game shouldn't wait on them.
+  resetToLobby() {
+    if (this.phase !== PHASES.GAME_OVER && !this.winner) return { error:'Game has not finished' };
+
+    for (const pid of [...this.playerOrder]) {
+      const p = this.players[pid];
+      if (!p) continue;
+      const abandoned = p.connected === false && p.autoBot;
+      if (abandoned) {
+        delete this.players[pid];
+        this.playerOrder = this.playerOrder.filter(x => x !== pid);
+      }
+    }
+    // Keep at least one host if the old host walked away.
+    if (!this.playerOrder.some(pid => this.players[pid]?.isHost) && this.playerOrder.length) {
+      this.players[this.playerOrder[0]].isHost = true;
+    }
+
+    this.phase = PHASES.WAITING;
+    this.winner = null;
+    this.startedAt = null;
+    this.endedAt = null;
+    this.deck = [];
+    this.discard = [];
+    this.nursery = [];
+    this.removedFromGame = [];
+    this.log = [];
+    this.pendingEffect = null;
+    this.pendingEffectQueue = [];
+    this.pendingCard = null;
+    this.neighWindow = false;
+    this.neighWindowOpenedAt = null;
+    this.neighPassed = new Set();
+    this.superNeighWindow = false;
+    this.superNeighPendingCard = null;
+    this.neighChain = [];
+    this.skippedPlayers = new Set();
+    this.skippedActionPlayers = new Set();
+    this.actionsUsedThisTurn = 0;
+    this.extraActionsThisTurn = 0;
+    this.currentPlayerIndex = 0;
+    this.lastNeigh = null;
+    this.lastNeighSuccess = null;
+    this.lastPlayed = null;
+    this._effectSeq = 0;
+    this.effectEvents = [];
+    this._pendingTurnAdvance = false;
+
+    for (const pid of this.playerOrder) {
+      const p = this.players[pid];
+      if (!p) continue;
+      p.hand = [];
+      p.stable = [];
+      p.unicornCount = 0;
+      if (p.autoBot) { p.autoBot = false; p.isBot = false; delete p.botDifficulty; }
+    }
+
+    this.addLog('Game over — back to the lobby. Start a new match whenever you\'re ready!');
+    this.recordEvent('return_to_lobby', { players: this.playerOrder.map(pid => this.players[pid]?.name) });
     return { ok:true };
   }
 
@@ -1287,11 +1392,13 @@ class Game {
   // Every other connected player currently holding a card that could actually
   // Neigh this — the only players whose response is meaningful. A player with
   // no Neigh card in hand has no decision to make, so they don't block anything.
+  // A disconnected seat that a bot took over counts as present: the bot scheduler
+  // gives it its turn/Neigh decision like any other bot instead of silently skipping it.
   _eligibleNeighResponders(actorId) {
     return this.playerOrder.filter(otherId => {
       if (otherId === actorId) return false;
       const p = this.players[otherId];
-      if (!p || p.connected === false) return false;
+      if (!p || (p.connected === false && !p.isBot)) return false;
       if (this._hasPassive(otherId,'cannot_play_neigh')) return false;
       return p.hand.some(c => c.effect?.type==='neigh' || c.effect?.type==='neigh_remove_from_game');
     });
@@ -1451,6 +1558,24 @@ class Game {
     const pendingCardIndex = this.pendingCard?.cardIndex;
     const pendingName = blockedCard?.name || 'card';
     const removeOriginalFromGame = isRemovedFromGame && chain.length === 1;
+    // Animation cue: this Neigh stood, so every client can tear the blocked card
+    // apart at the caster's board. Recorded BEFORE the state is mutated below so the
+    // full card face (id/name/emoji) is available; clients ignore stale timestamps.
+    if (blockedCard) {
+      this.lastNeighSuccess = {
+        seq: ++this._neighSuccessSeq,
+        ts: Date.now(),
+        card: this._compactCard(blockedCard),
+        cardId: blockedCard.id,
+        cardName: blockedCard.name,
+        ownerPid: targetPid || null,
+        neigherPid,
+        neigherName: this.players[neigherPid]?.name || null,
+        neighCard: this._compactCard(card),
+        chainLen: chain.length,
+      };
+      this.recordEvent('neigh_success', { pid: targetPid, cardName: blockedCard.name, neigherPid, chainLen: chain.length });
+    }
     // The blocked card was "played" — it leaves the player's hand either way: discarded
     // normally, or removed from game entirely for Hex Neigh (never both).
     if (targetPid && blockedCard) {
@@ -5567,6 +5692,7 @@ class Game {
       superNeighCard:this.superNeighWindow?this.superNeighPendingCard?.card:null,
       superNeighPlayerId:this.superNeighWindow?this.superNeighPendingCard?.playerId:null,
       lastNeigh:this.lastNeigh,
+      lastNeighSuccess:this.lastNeighSuccess || null,
       lastPlayed:this.lastPlayed || null,
       // Full audit trail for the Dev Toolkit — exposed while the in-game debug
       // switch is on (or a dev-authenticated socket asks via opts.dev).
@@ -5611,7 +5737,7 @@ class Game {
           stable:p.stable, unicornCount:this._unicornCount(pid2),
           handLimit:this._handLimit(pid2),
           handVisible:pid2!==playerId&&(pid2HasNannyCam||revealAll),
-          isBot:!!p.isBot, botDifficulty:p.isBot?p.botDifficulty:undefined}];
+          isBot:!!p.isBot, autoBot:!!p.autoBot, botDifficulty:p.isBot?p.botDifficulty:undefined}];
       })),
     };
   }
