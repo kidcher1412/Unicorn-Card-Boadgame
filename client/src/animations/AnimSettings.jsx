@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { AudioSettingsStore, SoundEngine } from '../audio/SoundEngine';
+import { MusicManager, useMusic } from '../audio/MusicManager';
 
 export const DEFAULT_ANIM_SETTINGS = {
   master: true,
@@ -149,6 +150,111 @@ function ToggleSwitch({ checked, onChange, disabled }) {
   );
 }
 
+function ThemeMusicPanel({ audio, setAudioVal }) {
+  const music = useMusic();
+  const [listOpen, setListOpen] = useState(false);
+  const cur = music.current;
+  const fmt = (s) => {
+    if (!s || !isFinite(s)) return '0:00';
+    const m = Math.floor(s / 60);
+    const ss = Math.floor(s % 60).toString().padStart(2, '0');
+    return `${m}:${ss}`;
+  };
+  if (!music.count) {
+    return (
+      <div style={{ fontSize: 11, color: 'var(--c-muted)', padding: '8px 12px' }}>
+        No theme music found. Drop .mp3 files into <code>client/src/audio/musics</code>.
+      </div>
+    );
+  }
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {/* Now playing + transport */}
+      <div style={{ padding: '10px 12px', borderRadius: 10, background: 'rgba(180,79,255,0.08)', border: '1px solid rgba(180,79,255,0.28)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ fontSize: 22, flexShrink: 0 }}>{music.playing ? '🎶' : '🎵'}</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 800, fontSize: 12, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {cur ? cur.title : '—'}
+            </div>
+            <div style={{ fontSize: 10, color: 'var(--c-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {cur?.artist ? `${cur.artist} · ` : ''}Track {music.index + 1} / {music.count}
+            </div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
+          <button className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: 13 }} title="Previous track"
+            onClick={() => { MusicManager.unlock(); MusicManager.prev(); }}>⏮</button>
+          <button className="btn btn-primary" style={{ padding: '4px 14px', fontSize: 13, minWidth: 64 }} title={music.playing ? 'Pause' : 'Play current track'}
+            onClick={() => { MusicManager.unlock(); MusicManager.togglePlay(); }}>
+            {music.playing ? '⏸ Pause' : '▶ Play'}
+          </button>
+          <button className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: 13 }} title="Next track"
+            onClick={() => { MusicManager.unlock(); MusicManager.next(); }}>⏭</button>
+          <div style={{ flex: 1 }} />
+          <button
+            className="btn"
+            style={{
+              padding: '4px 10px', fontSize: 11,
+              borderColor: music.random ? 'rgba(255,79,163,0.6)' : 'rgba(255,255,255,0.12)',
+              color: music.random ? 'var(--c-yellow)' : 'var(--c-muted)',
+              background: music.random ? 'rgba(255,79,163,0.12)' : 'transparent',
+            }}
+            title="Toggle random order"
+            onClick={() => { MusicManager.unlock(); MusicManager.setRandom(!music.random); }}>
+            🔀 Random {music.random ? 'ON' : 'OFF'}
+          </button>
+          <button
+            className="btn"
+            style={{
+              padding: '4px 10px', fontSize: 11,
+              borderColor: music.repeatOne ? 'rgba(255,224,102,0.6)' : 'rgba(255,255,255,0.12)',
+              color: music.repeatOne ? 'var(--c-yellow)' : 'var(--c-muted)',
+              background: music.repeatOne ? 'rgba(255,224,102,0.12)' : 'transparent',
+            }}
+            title="Repeat only the current track"
+            onClick={() => { MusicManager.unlock(); MusicManager.setRepeatOne(!music.repeatOne); }}>
+            🔂 Repeat {music.repeatOne ? 'ON' : 'OFF'}
+          </button>
+        </div>
+      </div>
+
+      {/* Playlist toggle */}
+      <button className="btn btn-secondary" style={{ fontSize: 11, padding: '6px 12px', justifyContent: 'space-between' }}
+        onClick={() => setListOpen((v) => !v)}>
+        <span>📜 Playlist ({music.count} tracks)</span>
+        <span>{listOpen ? '▲' : '▼'}</span>
+      </button>
+      {listOpen && (
+        <div style={{ maxHeight: 240, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4, padding: 2 }}>
+          {music.tracks.map((t, i) => {
+            const active = i === music.index;
+            return (
+              <button
+                key={t.id}
+                onClick={() => { MusicManager.unlock(); MusicManager.playTrackById(t.id); }}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left',
+                  padding: '7px 10px', borderRadius: 8, cursor: 'pointer',
+                  background: active ? 'rgba(255,224,102,0.14)' : 'rgba(255,255,255,0.03)',
+                  border: `1px solid ${active ? 'rgba(255,224,102,0.5)' : 'rgba(255,255,255,0.07)'}`,
+                }}>
+                <span style={{ fontSize: 12, width: 16, flexShrink: 0 }}>{active && music.playing ? '🔊' : active ? '🎵' : '•'}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: 'block', fontWeight: 700, fontSize: 11, color: active ? 'var(--c-yellow)' : 'var(--c-text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {t.title}
+                  </span>
+                  {t.artist && <span style={{ display: 'block', fontSize: 9, color: 'var(--c-muted)' }}>{t.artist}</span>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function AnimSettingsModal({ onClose, onTestBurst }) {
   const { settings, toggle, reset } = useAnimSettings();
   const [audio, setAudio] = useState(() => AudioSettingsStore.load());
@@ -274,20 +380,23 @@ export function AnimSettingsModal({ onClose, onTestBurst }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', borderRadius: 10, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 700, fontSize: 12, color: 'var(--c-text)' }}>🎶 8-Bit Background Music</div>
-                  <div style={{ fontSize: 10, color: 'var(--c-muted)', marginTop: 2 }}>Gentle chiptune melody loop</div>
+                  <div style={{ fontWeight: 700, fontSize: 12, color: 'var(--c-text)' }}>🎶 Theme Background Music</div>
+                  <div style={{ fontSize: 10, color: 'var(--c-muted)', marginTop: 2 }}>Lo-fi / chiptune themes from the musics folder</div>
                 </div>
                 <ToggleSwitch checked={!!audio.bgmEnabled} onChange={() => setAudioVal('bgmEnabled', !audio.bgmEnabled)} />
               </div>
 
               {audio.bgmEnabled && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 12px' }}>
-                  <span style={{ fontSize: 11, color: 'var(--c-muted)', minWidth: 85 }}>Music Volume</span>
-                  <input type="range" min="0" max="1" step="0.05" value={audio.bgmVolume}
-                    onChange={(e) => setAudioVal('bgmVolume', parseFloat(e.target.value))}
-                    style={{ flex: 1, accentColor: '#ff4fa3' }} />
-                  <span style={{ fontSize: 11, color: 'var(--c-text)', minWidth: 34, textAlign: 'right' }}>{Math.round(audio.bgmVolume * 100)}%</span>
-                </div>
+                <>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 12px' }}>
+                    <span style={{ fontSize: 11, color: 'var(--c-muted)', minWidth: 85 }}>Music Volume</span>
+                    <input type="range" min="0" max="1" step="0.05" value={audio.bgmVolume}
+                      onChange={(e) => setAudioVal('bgmVolume', parseFloat(e.target.value))}
+                      style={{ flex: 1, accentColor: '#ff4fa3' }} />
+                    <span style={{ fontSize: 11, color: 'var(--c-text)', minWidth: 34, textAlign: 'right' }}>{Math.round(audio.bgmVolume * 100)}%</span>
+                  </div>
+                  <ThemeMusicPanel audio={audio} setAudioVal={setAudioVal} />
+                </>
               )}
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', borderRadius: 10, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>

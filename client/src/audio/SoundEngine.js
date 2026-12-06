@@ -1,4 +1,7 @@
 // ─── 8-Bit Chiptune Web Audio Engine (Zero external assets) ───────────────────
+// Nintendo-style BGM: composed melodies with varied rhythm, a harmony/arpeggio
+// channel, a triangle bass, and light noise percussion. Multiple ~1-minute
+// themes are chosen at random and cycled so the music never feels repetitive.
 
 export const DEFAULT_AUDIO_SETTINGS = {
   bgmEnabled: true,
@@ -6,6 +9,9 @@ export const DEFAULT_AUDIO_SETTINGS = {
   sfxEnabled: true,
   sfxVolume: 0.6,
   uiClick: true,
+  musicRandom: false,
+  musicRepeatOne: false,
+  musicTrackId: null,
 };
 
 export const AudioSettingsStore = {
@@ -44,21 +50,171 @@ export const AudioSettingsStore = {
   },
 };
 
-// Gentle whimsical 8-bit melody (frequencies in Hz, 0 = rest)
-// 16-bar loop in C major / A minor pentatonic at ~112 BPM (eighth note ~ 268ms)
-const BGM_MELODY = [
-  523.25, 0, 659.25, 783.99, 659.25, 0, 587.33, 523.25,
-  440.00, 0, 523.25, 659.25, 587.33, 0, 392.00, 0,
-  523.25, 0, 659.25, 783.99, 880.00, 0, 783.99, 659.25,
-  587.33, 659.25, 523.25, 0, 392.00, 0, 523.25, 0,
+// ─── Note name → frequency ────────────────────────────────────────────────────
+const NOTE_INDEX = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+function noteFreq(name) {
+  if (!name || name === '-' || name === '.') return 0; // rest / hold
+  const m = /^([A-G]#?)(-?\d)$/.exec(name);
+  if (!m) return 0;
+  const semis = NOTE_INDEX[m[1]] + (parseInt(m[2], 10) + 1) * 12;
+  return 440 * Math.pow(2, (semis - 69) / 12);
+}
+
+// Parse a space-separated score into [freq, steps] pairs.
+// Token grammar: NOTE[:duration]  e.g. "C5:2 E5:2 G5:4 -:2"  (default duration 2)
+function parseScore(str) {
+  const out = [];
+  for (const tok of str.trim().split(/\s+/)) {
+    const [n, d] = tok.split(':');
+    out.push([noteFreq(n), d ? parseInt(d, 10) : 2]);
+  }
+  return out;
+}
+
+// Expand [freq,steps] pairs into a flat per-step frequency array (0 = nothing new).
+function expandPairs(pairs) {
+  const arr = [];
+  for (const [f, d] of pairs) {
+    arr.push(f);
+    for (let i = 1; i < d; i++) arr.push(0); // sustain handled by gain envelope
+  }
+  return arr;
+}
+
+// ─── Composed Nintendo-style themes ───────────────────────────────────────────
+// Each theme provides melody / harmony / bass scores (same total length) plus a
+// noise pattern and tempo. ~1 minute is achieved by looping the composed phrase.
+const THEMES = [
+  {
+    name: 'Meadow Parade',
+    tickMs: 135,
+    melody: parseScore(`
+      E5:2 G5:2 C6:2 G5:2 E5:2 C5:2 D5:2 E5:2
+      F5:2 A5:2 C6:2 A5:2 F5:2 D5:2 E5:4
+      E5:2 G5:2 C6:2 E6:2 D6:2 C6:2 G5:2 E5:2
+      F5:2 E5:2 D5:2 C5:2 D5:2 E5:2 C5:4`),
+    harmony: parseScore(`
+      C5:2 E5:2 G5:2 E5:2 C5:2 E5:2 G5:2 E5:2
+      A4:2 C5:2 F5:2 C5:2 A4:2 C5:2 F5:2 C5:2
+      C5:2 E5:2 G5:2 C6:2 G5:2 E5:2 C5:2 E5:2
+      A4:2 C5:2 F5:2 A5:2 G5:2 F5:2 E5:4`),
+    bass: parseScore(`
+      C3:4 G3:4 C3:4 G3:4
+      F2:4 C3:4 F2:4 C3:4
+      C3:4 G3:4 C3:4 G3:4
+      F2:4 G2:4 C3:4 C3:4`),
+    noise: 'x.x.x.x.',
+  },
+  {
+    name: 'Starlight Woods',
+    tickMs: 150,
+    melody: parseScore(`
+      A4:2 C5:2 E5:4 D5:2 C5:2 B4:4
+      A4:2 C5:2 E5:4 G5:2 E5:2 D5:4
+      C5:2 E5:2 A5:4 G5:2 E5:2 D5:4
+      E5:2 D5:2 C5:2 B4:2 A4:6 -:2`),
+    harmony: parseScore(`
+      E4:2 A4:2 C5:4 B4:2 A4:2 G4:4
+      E4:2 A4:2 C5:4 E5:2 C5:2 B4:4
+      A4:2 C5:2 E5:4 D5:2 C5:2 B4:4
+      C5:2 B4:2 A4:2 G4:2 A4:6 -:2`),
+    bass: parseScore(`
+      A2:4 E3:4 A2:4 E3:4
+      F2:4 C3:4 F2:4 C3:4
+      C3:4 G3:4 C3:4 G3:4
+      A2:4 E3:4 A2:4 A2:4`),
+    noise: '..x...x.',
+  },
+  {
+    name: 'Cozy Cottage',
+    tickMs: 160,
+    melody: parseScore(`
+      C5:2 E5:2 G5:2 E5:2 F5:2 A5:2 G5:4
+      E5:2 G5:2 C6:2 G5:2 A5:2 F5:2 E5:4
+      D5:2 F5:2 A5:2 F5:2 G5:2 B5:2 A5:4
+      G5:2 E5:2 C5:2 D5:2 C5:6 -:2`),
+    harmony: parseScore(`
+      E5:2 G5:2 C6:2 G5:2 A5:2 C6:2 B5:4
+      C6:2 G5:2 E5:2 G5:2 A5:2 C6:2 G5:4
+      F5:2 A5:2 D6:2 A5:2 G5:2 B5:2 D6:4
+      B5:2 G5:2 E5:2 F5:2 E5:6 -:2`),
+    bass: parseScore(`
+      C3:4 G3:4 F2:4 C3:4
+      C3:4 G3:4 F2:4 C3:4
+      D3:4 A3:4 G2:4 D3:4
+      C3:4 G2:4 C3:4 C3:4`),
+    noise: 'x..x..x.',
+  },
+  {
+    name: 'Petal Breeze',
+    tickMs: 145,
+    melody: parseScore(`
+      G5:2 E5:2 C5:2 E5:2 G5:4 A5:2 G5:2
+      E5:4 D5:2 C5:2 D5:4 -:2 E5:2
+      G5:2 A5:2 C6:2 A5:2 G5:2 E5:2 D5:4
+      E5:2 G5:2 E5:2 D5:2 C5:6 -:2`),
+    harmony: parseScore(`
+      C5:2 G4:2 E4:2 G4:2 C5:4 E5:2 D5:2
+      C5:4 B4:2 A4:2 B4:4 -:2 C5:2
+      E5:2 F5:2 A5:2 F5:2 E5:2 C5:2 B4:4
+      C5:2 E5:2 C5:2 B4:2 A4:6 -:2`),
+    bass: parseScore(`
+      C3:4 G2:4 A2:4 E2:4
+      F2:4 G2:4 C3:4 C3:4
+      C3:4 G2:4 A2:4 E2:4
+      F2:4 G2:4 C3:4 C3:4`),
+    noise: '..x..x..',
+  },
+  {
+    name: 'Twilight Lake',
+    tickMs: 170,
+    melody: parseScore(`
+      D5:4 F5:2 A5:2 G5:4 F5:2 E5:2
+      D5:4 F5:2 A5:2 C6:4 A5:2 F5:2
+      E5:4 G5:2 Bb5:2 A5:4 G5:2 F5:2
+      E5:2 D5:2 C5:2 D5:2 A4:6 -:2`),
+    harmony: parseScore(`
+      A4:4 D5:2 F5:2 E5:4 D5:2 C#5:2
+      A4:4 D5:2 F5:2 A5:4 F5:2 D5:2
+      C5:4 E5:2 G5:2 F5:4 E5:2 D5:2
+      C#5:2 D5:2 E5:2 D5:2 A4:6 -:2`),
+    bass: parseScore(`
+      D3:4 A3:4 D3:4 A3:4
+      Bb2:4 F3:4 Bb2:4 F3:4
+      C3:4 G3:4 C3:4 G3:4
+      A2:4 E3:4 D3:4 D3:4`),
+    noise: 'x...x...',
+  },
+  {
+    name: 'Sunrise Festival',
+    tickMs: 130,
+    melody: parseScore(`
+      C5:2 C5:2 G5:2 G5:2 A5:2 A5:2 G5:4
+      F5:2 F5:2 E5:2 E5:2 D5:2 D5:2 C5:4
+      G5:2 G5:2 F5:2 F5:2 E5:2 E5:2 D5:4
+      G5:2 G5:2 F5:2 F5:2 E5:2 E5:2 D5:4`),
+    harmony: parseScore(`
+      E5:2 E5:2 C5:2 C5:2 F5:2 F5:2 E5:4
+      D5:2 D5:2 C5:2 C5:2 B4:2 B4:2 C5:4
+      E5:2 E5:2 D5:2 D5:2 C5:2 C5:2 B4:4
+      E5:2 E5:2 D5:2 D5:2 C5:2 C5:2 B4:4`),
+    bass: parseScore(`
+      C3:4 C3:4 F2:4 G2:4
+      C3:4 C3:4 G2:4 C3:4
+      C3:4 G2:4 A2:4 E2:4
+      C3:4 G2:4 A2:4 G2:4`),
+    noise: 'x.x.xx..',
+  },
 ];
 
-const BGM_BASS = [
-  130.81, 196.00, 130.81, 196.00, 130.81, 196.00, 130.81, 196.00,
-  110.00, 164.81, 110.00, 164.81, 196.00, 146.83, 196.00, 146.83,
-  174.61, 220.00, 174.61, 220.00, 130.81, 196.00, 130.81, 196.00,
-  196.00, 146.83, 130.81, 196.00, 130.81, 0, 130.81, 0,
-];
+// Pre-expand each theme into per-step channel arrays + total length.
+const BGM_TRACKS = THEMES.map((t) => {
+  const melody = expandPairs(t.melody);
+  const harmony = expandPairs(t.harmony);
+  const bass = expandPairs(t.bass);
+  const len = Math.max(melody.length, harmony.length, bass.length);
+  return { name: t.name, tickMs: t.tickMs, melody, harmony, bass, noise: t.noise, len };
+});
 
 class ChiptuneEngine {
   constructor() {
@@ -70,6 +226,9 @@ class ChiptuneEngine {
     this.step = 0;
     this.bgmRunning = false;
     this.unlocked = false;
+    this.trackIndex = Math.floor(Math.random() * BGM_TRACKS.length);
+    this._noiseBuf = null;
+    this.useChiptuneBgm = false; // MP3 ThemeMusicManager owns background music now
   }
 
   _ensureCtx() {
@@ -80,7 +239,7 @@ class ChiptuneEngine {
       this.ctx = new AC();
       this.bgmFilter = this.ctx.createBiquadFilter();
       this.bgmFilter.type = 'lowpass';
-      this.bgmFilter.frequency.value = 1800; // keep 8-bit BGM warm and gentle
+      this.bgmFilter.frequency.value = 2600; // warm but bright enough for chiptune sparkle
 
       this.bgmGain = this.ctx.createGain();
       this.sfxGain = this.ctx.createGain();
@@ -146,6 +305,36 @@ class ChiptuneEngine {
     osc.stop(now + duration + 0.02);
   }
 
+  _getNoiseBuffer(ctx) {
+    if (this._noiseBuf) return this._noiseBuf;
+    const len = Math.floor(ctx.sampleRate * 0.5);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this._noiseBuf = buf;
+    return buf;
+  }
+
+  // Short noise burst for BGM percussion (hi-hat-ish), routed through bgmGain.
+  _playHat(gain = 0.05, delay = 0) {
+    const ctx = this._ensureCtx();
+    if (!ctx || !this.bgmGain) return;
+    const src = ctx.createBufferSource();
+    src.buffer = this._getNoiseBuffer(ctx);
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 6000;
+    const g = ctx.createGain();
+    const now = ctx.currentTime + delay;
+    g.gain.setValueAtTime(gain, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    src.connect(hp);
+    hp.connect(g);
+    g.connect(this.bgmGain);
+    src.start(now);
+    src.stop(now + 0.06);
+  }
+
   _playNoise(duration, { gain = 0.25, delay = 0 } = {}) {
     const ctx = this._ensureCtx();
     if (!ctx || !this.sfxGain) return;
@@ -172,6 +361,7 @@ class ChiptuneEngine {
   }
 
   startBgm() {
+    if (!this.useChiptuneBgm) return; // MP3 manager handles BGM
     if (this.bgmRunning) return;
     const s = AudioSettingsStore.load();
     if (!s.bgmEnabled) return;
@@ -179,7 +369,8 @@ class ChiptuneEngine {
     if (!ctx) return;
 
     this.bgmRunning = true;
-    const tickMs = 265;
+    this.step = 0;
+
     const tick = () => {
       if (!this.bgmRunning) return;
       const cur = AudioSettingsStore.load();
@@ -187,19 +378,44 @@ class ChiptuneEngine {
         this.stopBgm();
         return;
       }
-      const idx = this.step % BGM_MELODY.length;
-      const mel = BGM_MELODY[idx];
-      const bass = BGM_BASS[idx];
-      if (mel) {
-        this._playTone(mel, 0.19, { type: 'square', gain: 0.11, dest: 'bgm' });
-      }
-      if (bass) {
-        this._playTone(bass, 0.22, { type: 'triangle', gain: 0.18, dest: 'bgm' });
-      }
+      const track = BGM_TRACKS[this.trackIndex];
+      const i = this.step;
+      const mel = track.melody[i];
+      const har = track.harmony[i];
+      const bas = track.bass[i];
+      const stepDur = track.tickMs / 1000;
+
+      if (mel) this._playTone(mel, stepDur * 1.6, { type: 'square', gain: 0.10, dest: 'bgm' });
+      if (har) this._playTone(har, stepDur * 1.3, { type: 'square', gain: 0.045, dest: 'bgm' });
+      if (bas) this._playTone(bas, stepDur * 1.8, { type: 'triangle', gain: 0.16, dest: 'bgm' });
+
+      // Percussion: light hat on the pattern's 'x' hits.
+      const pat = track.noise;
+      if (pat && pat[i % pat.length] === 'x') this._playHat(0.05);
+
       this.step++;
+      if (this.step >= track.len) {
+        this.step = 0;
+        // Cycle to a different random theme so it never feels repetitive.
+        let next = this.trackIndex;
+        while (next === this.trackIndex && BGM_TRACKS.length > 1) {
+          next = Math.floor(Math.random() * BGM_TRACKS.length);
+        }
+        this.trackIndex = next;
+        this._restartTimer();
+        return;
+      }
     };
+
+    this._tickRef = tick;
+    this._restartTimer();
     tick();
-    this.bgmTimer = setInterval(tick, tickMs);
+  }
+
+  _restartTimer() {
+    if (this.bgmTimer) clearInterval(this.bgmTimer);
+    const track = BGM_TRACKS[this.trackIndex];
+    this.bgmTimer = setInterval(() => this._tickRef && this._tickRef(), track.tickMs);
   }
 
   stopBgm() {
@@ -297,4 +513,3 @@ class ChiptuneEngine {
 }
 
 export const SoundEngine = new ChiptuneEngine();
-

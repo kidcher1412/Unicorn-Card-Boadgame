@@ -5,6 +5,7 @@ import { AnimSettingsStore, AnimSettingsModal, useAnimSettings, isAnimEnabled } 
 import { AnimationOverlay } from './animations/AnimationOverlay';
 export { shatterBox } from './animations/AnimationOverlay'; // re-exported for the DOM test harness
 import { AudioSettingsStore, SoundEngine } from './audio/SoundEngine';
+import { MusicManager } from './audio/MusicManager';
 
 const API_BASE = (import.meta.env?.VITE_SERVER_URL || 'http://localhost:3001').replace(/\/$/, '');
 const APP_VERSION = import.meta.env?.VITE_APP_VERSION || import.meta.env?.VITE_VERSION || 'GUI:2.2.1+API:2.3.1alpha';
@@ -913,6 +914,13 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
   const count = player.unicornCount || 0;
   const close = count >= (winCondition || 7) - 1;
 
+  const castRef = useRef(null);
+  useEffect(() => {
+    if (castingCard && castRef.current) {
+      castRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [castingCard]);
+
   const unicorns   = player.stable.filter(c => ['baby_unicorn','basic_unicorn','magical_unicorn'].includes(c.type));
   const modifiers  = player.stable.filter(c => c.type === 'upgrade' || c.type === 'downgrade');
 
@@ -994,6 +1002,7 @@ function Stable({ player, isMe, isCurrentTurn, statusBadge, onCardSelect, select
           While a Neigh against it is up for votes the chip stays, bound in red chains. */}
       {castingCard && (
         <div
+          ref={castRef}
           data-cast-for={player.id}
           className={`cast-chip${castBlocked ? ' cast-blocked' : ''}${castExploding ? ' cast-exploding' : ''}${castTearing ? ' cast-tearing' : ''}`}
           onMouseEnter={()=>onHover&&onHover(castingCard)}
@@ -4374,6 +4383,21 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
       }, delay);
       animTimersRef.current.push(t);
     };
+    const scheduleScrollTo = (rect, delay) => {
+      if (!rect) return;
+      const t = setTimeout(() => {
+        animTimersRef.current = animTimersRef.current.filter((x) => x !== t);
+        const el = document.querySelector('.game-board-main');
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const targetX = rect.left + rect.width / 2;
+        const targetY = rect.top + rect.height / 2;
+        const scrollLeft = targetX - r.left - el.clientWidth / 2;
+        const scrollTop = targetY - r.top - el.clientHeight / 2;
+        el.scrollBy({ left: scrollLeft, top: scrollTop, behavior: 'smooth' });
+      }, delay);
+      animTimersRef.current.push(t);
+    };
     const releaseHoldToken = (token) => {
       if (!token) return;
       setVisualHold((vh) => {
@@ -4648,6 +4672,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
               const tgtCenter = (tgtCid ? getRectCenter(getLiveCardRect(tgtCid, tgtPid)) : null) || getStableCenter(tgtPid);
               if (srcCenter && tgtCenter && (Math.hypot(tgtCenter.x - srcCenter.x, tgtCenter.y - srcCenter.y) > 12 || tgtPid !== srcPid)) {
                 ov.launchArrow(srcCenter, tgtCenter, color, label);
+                scheduleScrollTo(getLiveCardRect(tgtCid, tgtPid) || getStableEl(tgtPid)?.getBoundingClientRect(), 460);
               }
             }, arrowDelay);
           }
@@ -4753,6 +4778,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           const to = getStableCenter(cur.pid);
           if (from && to) {
             ov.launchArrow(from, to, '#4fffa0', '🦄');
+            scheduleScrollTo(getStableEl(cur.pid)?.getBoundingClientRect(), 460);
             scheduleAnim(() => {
               ov.burstParticles(to.x, to.y, 'steal', 18);
               SoundEngine.playSfx('steal');
@@ -4829,6 +4855,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           const arrowDelay = showSpin ? 580 : 0;
           scheduleAnim(() => {
             ov.launchArrow(from, to, '#ff9a3c', '🙅 NEIGH!');
+            scheduleScrollTo(getStableEl(state.lastNeigh?.targetPlayerId || state.pendingCardPlayerId || state.currentPlayer)?.getBoundingClientRect(), 460);
           }, arrowDelay);
           scheduleAnim(() => {
             ov.triggerShake(1.15);
@@ -4887,6 +4914,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
             const arrowDelay = (shouldSpin || magicPlayed) && isAnimEnabled(animSettings, 'cardActivateSpotlight') ? 740 : 0;
             scheduleAnim(() => {
               ov.launchArrow(from, to, '#ffe066', '✨');
+              scheduleScrollTo(getStableEl(tgt)?.getBoundingClientRect(), 460);
             }, arrowDelay);
             scheduleAnim(() => {
               ov.triggerShake(0.75);
@@ -7282,16 +7310,19 @@ export default function App() {
   // Unlock 8-bit Web Audio on first user interaction + play soft UI click blips
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    const onUnlock = () => SoundEngine.unlock();
+    const onUnlock = () => { SoundEngine.unlock(); MusicManager.unlock(); };
     const onClick = (e) => {
       SoundEngine.unlock();
+      MusicManager.unlock();
       const target = e.target?.closest?.('button, .btn, .game-card-selectable');
       if (target && !target.disabled) SoundEngine.playSfx('click');
     };
     document.addEventListener('pointerdown', onUnlock, { passive: true });
     document.addEventListener('keydown', onUnlock, { passive: true });
     document.addEventListener('click', onClick, { passive: true });
+    const unsubMusic = AudioSettingsStore.subscribe(() => MusicManager.sync());
     return () => {
+      unsubMusic();
       document.removeEventListener('pointerdown', onUnlock);
       document.removeEventListener('keydown', onUnlock);
       document.removeEventListener('click', onClick);
