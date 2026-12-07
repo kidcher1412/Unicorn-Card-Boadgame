@@ -53,6 +53,34 @@ const ArtStore = {
   },
   subscribe(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); },
   _notify() { this.listeners.forEach(f => { try { f(); } catch {} }); },
+  _preloaded: new Set(),
+  preloadUrls(urls, onProgress) {
+    if (typeof Image === 'undefined') { onProgress?.(1, 1); return Promise.resolve(); }
+    const unique = [...new Set((urls || []).filter(u => u && !this._preloaded.has(u)))];
+    if (unique.length === 0) { onProgress?.(1, 1); return Promise.resolve(); }
+    let done = 0;
+    const total = unique.length;
+    onProgress?.(0, total);
+    return new Promise((resolve) => {
+      const safety = setTimeout(resolve, 6000);
+      const finishOne = (u) => {
+        this._preloaded.add(u);
+        done++;
+        onProgress?.(done, total);
+        if (done >= total) { clearTimeout(safety); resolve(); }
+      };
+      unique.forEach((u) => {
+        try {
+          const img = new Image();
+          img.onload = () => finishOne(u);
+          img.onerror = () => finishOne(u);
+          img.src = u;
+        } catch {
+          finishOne(u);
+        }
+      });
+    });
+  },
 };
 // The card art map every board renders with — re-renders when the folder art arrives or you upload.
 function useArtMap() {
@@ -721,41 +749,55 @@ function ArtManager({ onClose }) {
           superNeighWindow ||
           (pendingEffect && (isMyEffect || pendingEffect.revealToPlayerId === effectivePid))
         );
+        const notifyLeft = (sidebarOpen && (typeof window === 'undefined' || window.innerWidth > 700 || window.innerHeight <= 520))
+          ? `calc((100vw - ${handPx}px) / 2)`
+          : '50%';
+        const notifyWidth = (sidebarOpen && (typeof window === 'undefined' || window.innerWidth > 700 || window.innerHeight <= 520))
+          ? `min(540px, calc(100vw - ${handPx}px - 16px))`
+          : 'min(540px, 94vw)';
         return (
-          <div
-            data-testid="top-push-notify"
-            style={{
-              position: 'fixed',
-              top: 8,
-              left: '50%',
-              transform: hasNotify
-                ? (notifyCollapsed ? 'translate(-50%, 0)' : 'translate(-50%, 0)')
-                : 'translate(-50%, -140%)',
-              opacity: hasNotify ? 1 : 0,
-              pointerEvents: hasNotify ? 'auto' : 'none',
-              zIndex: 9700,
-              width: 'min(540px, 94vw)',
-              transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease',
-            }}
-          >
-            {hasNotify && notifyCollapsed ? (
-              <div style={{ display: 'flex', justifyContent: 'center' }}>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  data-testid="notify-expand-pill"
-                  onClick={() => setNotifyCollapsed(false)}
-                  style={{
-                    borderRadius: 999,
-                    padding: '6px 16px',
-                    fontSize: 12,
-                    boxShadow: '0 8px 24px rgba(0,0,0,0.65), 0 0 18px rgba(180,79,255,0.45)',
-                  }}
-                >
-                  🔔 Có thông báo / thao tác — Bấm để mở ▼
-                </button>
-              </div>
-            ) : (
+          <>
+            <div
+              data-testid="notify-expand-pill"
+              style={{
+                position: 'fixed',
+                top: 8,
+                left: notifyLeft,
+                transform: (hasNotify && notifyCollapsed) ? 'translate(-50%, 0)' : 'translate(-50%, -140%)',
+                opacity: (hasNotify && notifyCollapsed) ? 1 : 0,
+                pointerEvents: (hasNotify && notifyCollapsed) ? 'auto' : 'none',
+                zIndex: 9701,
+                transition: 'left 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease',
+              }}
+            >
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setNotifyCollapsed(false)}
+                style={{
+                  borderRadius: 999,
+                  padding: '6px 16px',
+                  fontSize: 12,
+                  boxShadow: '0 8px 24px rgba(0,0,0,0.65), 0 0 18px rgba(180,79,255,0.45)',
+                }}
+              >
+                🔔 Có thông báo / thao tác — Bấm để mở ▼
+              </button>
+            </div>
+            <div
+              data-testid="top-push-notify"
+              style={{
+                position: 'fixed',
+                top: 8,
+                left: notifyLeft,
+                transform: (hasNotify && !notifyCollapsed) ? 'translate(-50%, 0)' : 'translate(-50%, -125%)',
+                opacity: (hasNotify && !notifyCollapsed) ? 1 : 0,
+                pointerEvents: (hasNotify && !notifyCollapsed) ? 'auto' : 'none',
+                zIndex: 9700,
+                width: notifyWidth,
+                transition: 'left 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease',
+              }}
+            >
               <div
                 style={{
                   background: 'rgba(18, 9, 36, 0.94)',
@@ -808,15 +850,16 @@ function ArtManager({ onClose }) {
                 <div
                   ref={setNotifyAnchor}
                   style={{
-                    maxHeight: notifyExpanded ? '62dvh' : '38dvh',
+                    maxHeight: notifyExpanded ? '82dvh' : '64dvh',
                     overflowY: 'auto',
+                    overscrollBehavior: 'contain',
                     padding: hasNotify ? '8px 10px' : 0,
-                    transition: 'max-height 0.22s ease',
+                    transition: 'max-height 0.24s ease',
                   }}
                 />
               </div>
-            )}
-          </div>
+            </div>
+          </>
         );
       })()}
 
@@ -2168,6 +2211,20 @@ const TUT_CHAP_STEPS = { play: TUT_PLAY_STEPS, neigh: TUT_NEIGH_STEPS, ui: TUT_U
 
 function Tutorial({ onClose }) {
   const artMap = useArtMap();
+  const [artPreload, setArtPreload] = useState({ ready: true, done: 0, total: 0 });
+  const preloadedOnceRef = useRef(false);
+  useEffect(() => {
+    if (preloadedOnceRef.current) return;
+    const urls = Object.values(artMap || {});
+    if (urls.length === 0) return;
+    preloadedOnceRef.current = true;
+    const missing = urls.filter(u => u && !ArtStore._preloaded.has(u));
+    if (missing.length === 0) { setArtPreload({ ready: true, done: 1, total: 1 }); return; }
+    setArtPreload({ ready: false, done: 0, total: missing.length });
+    ArtStore.preloadUrls(missing, (done, total) => {
+      setArtPreload(prev => ({ ready: prev.ready || done >= total, done, total }));
+    }).then(() => setArtPreload(prev => ({ ...prev, ready: true })));
+  }, [artMap]);
   const [chap, setChap]   = useState(null);           // null = chapter menu
   const [step, setStep]   = useState(0);
   const [mode, setModeState] = useState(() => { try { return localStorage.getItem('uu_tut_mode') === 'drag' ? 'drag' : 'click'; } catch { return 'click'; } });
@@ -3242,6 +3299,20 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
   const [localViewPid, setLocalViewPid] = useState(playerId);
   const chatRef = useRef(null);
   const artMap = useArtMap();
+  const [artPreload, setArtPreload] = useState({ ready: true, done: 0, total: 0 });
+  const preloadedOnceRef = useRef(false);
+  useEffect(() => {
+    if (preloadedOnceRef.current) return;
+    const urls = Object.values(artMap || {});
+    if (urls.length === 0) return;
+    preloadedOnceRef.current = true;
+    const missing = urls.filter(u => u && !ArtStore._preloaded.has(u));
+    if (missing.length === 0) { setArtPreload({ ready: true, done: 1, total: 1 }); return; }
+    setArtPreload({ ready: false, done: 0, total: missing.length });
+    ArtStore.preloadUrls(missing, (done, total) => {
+      setArtPreload(prev => ({ ready: prev.ready || done >= total, done, total }));
+    }).then(() => setArtPreload(prev => ({ ...prev, ready: true })));
+  }, [artMap]);
 
   // In local mode, we view from localViewPid's perspective; otherwise always our own
   const localMode = state.settings?.localMode;
@@ -4536,11 +4607,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
         const el = document.querySelector('.game-board-main');
         if (!el) return;
         const r = el.getBoundingClientRect();
-        const targetX = rect.left + rect.width / 2;
         const targetY = rect.top + rect.height / 2;
-        const scrollLeft = targetX - r.left - el.clientWidth / 2;
+        if (targetY >= r.top + 32 && targetY <= r.bottom - 32) return;
         const scrollTop = targetY - r.top - el.clientHeight / 2;
-        el.scrollBy({ left: scrollLeft, top: scrollTop, behavior: 'smooth' });
+        el.scrollBy({ left: 0, top: scrollTop, behavior: 'smooth' });
       }, delay);
       animTimersRef.current.push(t);
     };
@@ -5334,6 +5404,18 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
       onAnimationEnd={(e) => { if (e.target === e.currentTarget) setShakeKey(0); }}
       style={{ display:'flex', height:'100%', overflow:'hidden', flexDirection:'column' }}>
       <AnimationOverlay ref={animOverlayRef} settings={animSettings} boardRef={boardRef} artMap={artMap} liveTargetArrow={liveTargetArrow} />
+      {!artPreload.ready && artPreload.total > 0 && (
+        <div style={{ position:'fixed', inset:0, zIndex:9998, background:'rgba(13,6,24,0.9)', backdropFilter:'blur(6px)', display:'flex', alignItems:'center', justifyContent:'center', padding:16 }}>
+          <div className="panel" style={{ padding:'20px 24px', maxWidth:320, width:'100%', textAlign:'center', border:'1.5px solid rgba(180,79,255,0.5)' }}>
+            <div style={{ fontSize:28, marginBottom:8 }}>🦄</div>
+            <div style={{ fontWeight:800, fontSize:14, marginBottom:6 }}>Đang tải hình ảnh lá bài…</div>
+            <div style={{ fontSize:12, color:'var(--c-muted)', marginBottom:10 }}>{artPreload.done} / {artPreload.total}</div>
+            <div style={{ height:6, borderRadius:999, background:'rgba(255,255,255,0.1)', overflow:'hidden' }}>
+              <div style={{ height:'100%', width:`${Math.round((artPreload.done / Math.max(1, artPreload.total)) * 100)}%`, background:'linear-gradient(90deg,#b44fff,#ff4fa3)', transition:'width 0.12s' }} />
+            </div>
+          </div>
+        </div>
+      )}
       {justStarted && <StartIntro winCondition={state.winCondition} onDone={onIntroDone} />}
       {showAnimSettings && <AnimSettingsModal onClose={()=>setShowAnimSettings(false)} onTestBurst={runTestEffects} />}
       {recentNeigh && !superNeighWindow && (
@@ -5431,41 +5513,55 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           superNeighWindow ||
           (pendingEffect && (isMyEffect || pendingEffect.revealToPlayerId === effectivePid))
         );
+        const notifyLeft = (sidebarOpen && (typeof window === 'undefined' || window.innerWidth > 700 || window.innerHeight <= 520))
+          ? `calc((100vw - ${handPx}px) / 2)`
+          : '50%';
+        const notifyWidth = (sidebarOpen && (typeof window === 'undefined' || window.innerWidth > 700 || window.innerHeight <= 520))
+          ? `min(540px, calc(100vw - ${handPx}px - 16px))`
+          : 'min(540px, 94vw)';
         return (
-          <div
-            data-testid="top-push-notify"
-            style={{
-              position: 'fixed',
-              top: 8,
-              left: '50%',
-              transform: hasNotify
-                ? (notifyCollapsed ? 'translate(-50%, 0)' : 'translate(-50%, 0)')
-                : 'translate(-50%, -140%)',
-              opacity: hasNotify ? 1 : 0,
-              pointerEvents: hasNotify ? 'auto' : 'none',
-              zIndex: 9700,
-              width: 'min(540px, 94vw)',
-              transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease',
-            }}
-          >
-            {hasNotify && notifyCollapsed ? (
-              <div style={{ display: 'flex', justifyContent: 'center' }}>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  data-testid="notify-expand-pill"
-                  onClick={() => setNotifyCollapsed(false)}
-                  style={{
-                    borderRadius: 999,
-                    padding: '6px 16px',
-                    fontSize: 12,
-                    boxShadow: '0 8px 24px rgba(0,0,0,0.65), 0 0 18px rgba(180,79,255,0.45)',
-                  }}
-                >
-                  🔔 Có thông báo / thao tác — Bấm để mở ▼
-                </button>
-              </div>
-            ) : (
+          <>
+            <div
+              data-testid="notify-expand-pill"
+              style={{
+                position: 'fixed',
+                top: 8,
+                left: notifyLeft,
+                transform: (hasNotify && notifyCollapsed) ? 'translate(-50%, 0)' : 'translate(-50%, -140%)',
+                opacity: (hasNotify && notifyCollapsed) ? 1 : 0,
+                pointerEvents: (hasNotify && notifyCollapsed) ? 'auto' : 'none',
+                zIndex: 9701,
+                transition: 'left 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease',
+              }}
+            >
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setNotifyCollapsed(false)}
+                style={{
+                  borderRadius: 999,
+                  padding: '6px 16px',
+                  fontSize: 12,
+                  boxShadow: '0 8px 24px rgba(0,0,0,0.65), 0 0 18px rgba(180,79,255,0.45)',
+                }}
+              >
+                🔔 Có thông báo / thao tác — Bấm để mở ▼
+              </button>
+            </div>
+            <div
+              data-testid="top-push-notify"
+              style={{
+                position: 'fixed',
+                top: 8,
+                left: notifyLeft,
+                transform: (hasNotify && !notifyCollapsed) ? 'translate(-50%, 0)' : 'translate(-50%, -125%)',
+                opacity: (hasNotify && !notifyCollapsed) ? 1 : 0,
+                pointerEvents: (hasNotify && !notifyCollapsed) ? 'auto' : 'none',
+                zIndex: 9700,
+                width: notifyWidth,
+                transition: 'left 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease',
+              }}
+            >
               <div
                 style={{
                   background: 'rgba(18, 9, 36, 0.94)',
@@ -5518,15 +5614,16 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                 <div
                   ref={setNotifyAnchor}
                   style={{
-                    maxHeight: notifyExpanded ? '62dvh' : '38dvh',
+                    maxHeight: notifyExpanded ? '82dvh' : '64dvh',
                     overflowY: 'auto',
+                    overscrollBehavior: 'contain',
                     padding: hasNotify ? '8px 10px' : 0,
-                    transition: 'max-height 0.22s ease',
+                    transition: 'max-height 0.24s ease',
                   }}
                 />
               </div>
-            )}
-          </div>
+            </div>
+          </>
         );
       })()}
 
@@ -5654,7 +5751,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                 </div>
                 {state.pendingCard && (
                   <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                    <GameCard card={state.pendingCard} small artMap={artMap} />
+                    <div style={{ position:'relative', display:'inline-block', flexShrink:0 }} onContextMenu={e=>{ e.preventDefault(); setZoomedCard(state.pendingCard); }}>
+                      <GameCard card={state.pendingCard} small artMap={artMap} />
+                      <ZoomButton card={state.pendingCard} onZoom={setZoomedCard} small />
+                    </div>
                     <div>
                       <div style={{ fontWeight:700, fontSize:12 }}>{state.pendingCard.emoji} {state.pendingCard.name}</div>
                       <div style={{ fontSize:10, color:'var(--c-muted)', marginTop:2, maxWidth:240 }}>{state.pendingCard.description}</div>
@@ -5707,7 +5807,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                 </div>
                 {state.superNeighCard && (
                   <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                    <GameCard card={state.superNeighCard} small artMap={artMap} />
+                    <div style={{ position:'relative', display:'inline-block', flexShrink:0 }} onContextMenu={e=>{ e.preventDefault(); setZoomedCard(state.superNeighCard); }}>
+                      <GameCard card={state.superNeighCard} small artMap={artMap} />
+                      <ZoomButton card={state.superNeighCard} onZoom={setZoomedCard} small />
+                    </div>
                     <div>
                       <div style={{ fontWeight:700, fontSize:12 }}>{state.superNeighCard.emoji} {state.superNeighCard.name}</div>
                       <div style={{ fontSize:10, color:'var(--c-muted)', marginTop:2, maxWidth:220 }}>Can this Neigh itself be Neighed?</div>
@@ -7290,14 +7393,15 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
         {/* Right sidebar — hand + actions + chat (collapsible & pinnable) */}
         <div
           ref={sidebarRef}
-          className={`game-board-sidebar hand-view-${handView}`}
+          className={`game-board-sidebar hand-view-${handView}${sidebarOpen ? '' : ' sidebar-collapsed'}`}
           style={{
             position: 'relative',
             width: sidebarOpen ? handPx : 0,
             minWidth: sidebarOpen ? undefined : 0,
+            transform: sidebarOpen ? 'translateX(0)' : 'translateX(100%)',
             opacity: sidebarOpen ? 1 : 0,
             pointerEvents: sidebarOpen ? 'auto' : 'none',
-            transition: resizingHand ? 'none' : 'width 0.22s ease, opacity 0.18s ease',
+            transition: resizingHand ? 'none' : 'width 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease',
             flexShrink: 0,
             borderLeft: sidebarOpen ? '1px solid var(--c-border)' : 'none',
             display: 'flex',
@@ -7507,6 +7611,20 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
 // ─── Spectator view (read-only, full hand reveal) ────────────────────────────
 function SpectatorBoard({ state, onLeave, cardScale, setCardScale }) {
   const artMap = useArtMap();
+  const [artPreload, setArtPreload] = useState({ ready: true, done: 0, total: 0 });
+  const preloadedOnceRef = useRef(false);
+  useEffect(() => {
+    if (preloadedOnceRef.current) return;
+    const urls = Object.values(artMap || {});
+    if (urls.length === 0) return;
+    preloadedOnceRef.current = true;
+    const missing = urls.filter(u => u && !ArtStore._preloaded.has(u));
+    if (missing.length === 0) { setArtPreload({ ready: true, done: 1, total: 1 }); return; }
+    setArtPreload({ ready: false, done: 0, total: missing.length });
+    ArtStore.preloadUrls(missing, (done, total) => {
+      setArtPreload(prev => ({ ready: prev.ready || done >= total, done, total }));
+    }).then(() => setArtPreload(prev => ({ ...prev, ready: true })));
+  }, [artMap]);
   const { players, playerOrder, currentPlayer, phase, log, discardTop, discardCount, deckCount,
           spectatorCount, winner, winCondition, pendingEffect, neighWindow, superNeighWindow,
           pendingCard, pendingCardPlayerId, superNeighCard, superNeighPlayerId, neighChainLength } = state;

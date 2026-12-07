@@ -139,6 +139,9 @@ function inferEffectFromDescription(type, name, rawDesc) {
   if (low.includes('skip') && low.includes('next turn')) return wrap({ type: EFFECTS.SKIP_TURN });
   if (low.includes('take another turn') || low.includes('extra turn')) return wrap({ type: EFFECTS.EXTRA_TURN });
 
+  if (low.includes('discard') && low.includes('baby unicorn') && low.includes('nursery into your stable')) {
+    return wrap({ type: 'discard_then_nursery', amount: 1 });
+  }
   if (low.includes('from the nursery into your stable')) {
     return wrap({ type: EFFECTS.NURSERY });
   }
