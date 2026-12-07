@@ -121,6 +121,7 @@ class Game {
     this.removedFromGame = [];
     this.extraActionsThisTurn = 0;
     this.actionsUsedThisTurn = 0;
+    this.artReadyPlayers = new Set();
     this.settings = { expansions:[], baseDecks:['2nd_edition'], winCondition:7, localMode:false, debugMode:false };
     // Tracks whether the card-effect chain CURRENTLY resolving originated from a
     // MAGIC card (true) or anything else - a Unicorn, Upgrade or Downgrade (false).
@@ -293,6 +294,7 @@ class Game {
     }
     this.playerOrder = shuffle(this.playerOrder);
     this.currentPlayerIndex = 0;
+    this.artReadyPlayers = new Set();
     this.phase = PHASES.BEGINNING;
     const baseLabel = usedHardcoded ? 'base' : (this.settings.baseDecks || []).join(', ');
     this.recordEvent('game_start', { baseDecks: baseLabel.split(','), expansions: [...this.settings.expansions], deckSize: this.deck.length, nurserySize: this.nursery.length, order: [...this.playerOrder], engineBuild: ENGINE_BUILD.slice(0, 16) });
@@ -5722,6 +5724,9 @@ class Game {
       neighWaitRemainingMs:((this.neighWindow||this.superNeighWindow) && this.neighPendingResponders().length>0)?this._neighWaitRemaining():0,
       neighBlocked:playerId?this._hasPassive(playerId,'cannot_play_neigh'):false,
       pendingEffect:myEff, settings:this.settings, winCondition:this.settings.winCondition||7,
+      allPlayersArtReady:this.playerOrder.every(id => this.players[id]?.isBot || !this.players[id]?.connected || this.artReadyPlayers.has(id)),
+      artReadyCount:this.playerOrder.filter(id => this.players[id]?.isBot || !this.players[id]?.connected || this.artReadyPlayers.has(id)).length,
+      artTotalCount:this.playerOrder.length,
       debugInfo:debug?{deckTop:this.deck.slice(0,10),fullDeck:[...this.deck],fullDiscard:this.discard,removedFromGame:this.removedFromGame}:null,
       isSpectator:spectator,
       players:Object.fromEntries(this.playerOrder.map(pid2=>{

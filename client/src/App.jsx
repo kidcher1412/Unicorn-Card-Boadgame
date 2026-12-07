@@ -2213,6 +2213,7 @@ function Tutorial({ onClose }) {
   const artMap = useArtMap();
   const [artPreload, setArtPreload] = useState({ ready: false, done: 0, total: 0 });
   const preloadedOnceRef = useRef(false);
+  const artReadySentRef = useRef(false);
   useEffect(() => {
     if (preloadedOnceRef.current) return;
     const gameCardNames = new Set();
@@ -2237,6 +2238,12 @@ function Tutorial({ onClose }) {
       setArtPreload(prev => ({ ready: prev.ready || done >= total, done, total }));
     }).then(() => setArtPreload(prev => ({ ...prev, ready: true })));
   }, [artMap, state.deckPile, state.discardPile, state.players]);
+  useEffect(() => {
+    if (artPreload.ready && !artReadySentRef.current) {
+      artReadySentRef.current = true;
+      send({ type: 'art_ready' });
+    }
+  }, [artPreload.ready, send]);
   const [chap, setChap]   = useState(null);           // null = chapter menu
   const [step, setStep]   = useState(0);
   const [mode, setModeState] = useState(() => { try { return localStorage.getItem('uu_tut_mode') === 'drag' ? 'drag' : 'click'; } catch { return 'click'; } });
@@ -3313,6 +3320,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
   const artMap = useArtMap();
   const [artPreload, setArtPreload] = useState({ ready: false, done: 0, total: 0 });
   const preloadedOnceRef = useRef(false);
+  const artReadySentRef = useRef(false);
   useEffect(() => {
     if (preloadedOnceRef.current) return;
     const gameCardNames = new Set();
@@ -3337,6 +3345,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
       setArtPreload(prev => ({ ready: prev.ready || done >= total, done, total }));
     }).then(() => setArtPreload(prev => ({ ...prev, ready: true })));
   }, [artMap, state.deckPile, state.discardPile, state.players]);
+  useEffect(() => {
+    if (artPreload.ready && !artReadySentRef.current) {
+      artReadySentRef.current = true;
+      send({ type: 'art_ready' });
+    }
+  }, [artPreload.ready, send]);
 
   // In local mode, we view from localViewPid's perspective; otherwise always our own
   const localMode = state.settings?.localMode;
@@ -5428,14 +5442,27 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
       onAnimationEnd={(e) => { if (e.target === e.currentTarget) setShakeKey(0); }}
       style={{ display:'flex', height:'100%', overflow:'hidden', flexDirection:'column' }}>
       <AnimationOverlay ref={animOverlayRef} settings={animSettings} boardRef={boardRef} artMap={artMap} liveTargetArrow={liveTargetArrow} />
-      {!artPreload.ready && artPreload.total > 0 && (
-        <div style={{ position:'fixed', inset:0, zIndex:9998, background:'rgba(13,6,24,0.9)', backdropFilter:'blur(6px)', display:'flex', alignItems:'center', justifyContent:'center', padding:16 }}>
-          <div className="panel" style={{ padding:'20px 24px', maxWidth:320, width:'100%', textAlign:'center', border:'1.5px solid rgba(180,79,255,0.5)' }}>
+      {(!artPreload.ready || state.allPlayersArtReady === false) && (
+        <div style={{ position:'fixed', inset:0, zIndex:9998, background:'rgba(13,6,24,0.92)', backdropFilter:'blur(6px)', display:'flex', alignItems:'center', justifyContent:'center', padding:16 }}>
+          <div className="panel" style={{ padding:'20px 24px', maxWidth:340, width:'100%', textAlign:'center', border:'1.5px solid rgba(180,79,255,0.5)' }}>
             <div style={{ fontSize:28, marginBottom:8 }}>🦄</div>
-            <div style={{ fontWeight:800, fontSize:14, marginBottom:6 }}>Đang tải hình ảnh lá bài…</div>
-            <div style={{ fontSize:12, color:'var(--c-muted)', marginBottom:10 }}>{artPreload.done} / {artPreload.total}</div>
+            <div style={{ fontWeight:800, fontSize:14, marginBottom:6 }}>
+              {!artPreload.ready ? 'Đang tải hình ảnh lá bài…' : 'Đang chờ người chơi khác tải hình…'}
+            </div>
+            <div style={{ fontSize:12, color:'var(--c-muted)', marginBottom:10 }}>
+              {!artPreload.ready
+                ? `${artPreload.done} / ${artPreload.total}`
+                : `${state.artReadyCount || 1} / ${state.artTotalCount || 1} người chơi sẵn sàng`}
+            </div>
             <div style={{ height:6, borderRadius:999, background:'rgba(255,255,255,0.1)', overflow:'hidden' }}>
-              <div style={{ height:'100%', width:`${Math.round((artPreload.done / Math.max(1, artPreload.total)) * 100)}%`, background:'linear-gradient(90deg,#b44fff,#ff4fa3)', transition:'width 0.12s' }} />
+              <div style={{
+                height:'100%',
+                width: !artPreload.ready
+                  ? `${Math.round((artPreload.done / Math.max(1, artPreload.total)) * 100)}%`
+                  : `${Math.round(((state.artReadyCount || 1) / Math.max(1, state.artTotalCount || 1)) * 100)}%`,
+                background:'linear-gradient(90deg,#b44fff,#ff4fa3)',
+                transition:'width 0.15s',
+              }} />
             </div>
           </div>
         </div>
@@ -7637,6 +7664,7 @@ function SpectatorBoard({ state, onLeave, cardScale, setCardScale }) {
   const artMap = useArtMap();
   const [artPreload, setArtPreload] = useState({ ready: false, done: 0, total: 0 });
   const preloadedOnceRef = useRef(false);
+  const artReadySentRef = useRef(false);
   useEffect(() => {
     if (preloadedOnceRef.current) return;
     const gameCardNames = new Set();
@@ -7661,6 +7689,12 @@ function SpectatorBoard({ state, onLeave, cardScale, setCardScale }) {
       setArtPreload(prev => ({ ready: prev.ready || done >= total, done, total }));
     }).then(() => setArtPreload(prev => ({ ...prev, ready: true })));
   }, [artMap, state.deckPile, state.discardPile, state.players]);
+  useEffect(() => {
+    if (artPreload.ready && !artReadySentRef.current) {
+      artReadySentRef.current = true;
+      send({ type: 'art_ready' });
+    }
+  }, [artPreload.ready, send]);
   const { players, playerOrder, currentPlayer, phase, log, discardTop, discardCount, deckCount,
           spectatorCount, winner, winCondition, pendingEffect, neighWindow, superNeighWindow,
           pendingCard, pendingCardPlayerId, superNeighCard, superNeighPlayerId, neighChainLength } = state;
