@@ -423,9 +423,6 @@ function broadcastState(roomId) {
     }
     return;
   }
-  if (!room.game.playerOrder.every(id => room.game.players[id]?.isBot || !room.game.players[id]?.connected || room.game.artReadyPlayers?.has(id))) {
-    return;
-  }
   scheduleBotTick(roomId);
 }
 
@@ -970,11 +967,6 @@ wss.on('connection', ws => {
         }
         case 'pass_neigh': handle(game.passNeigh.bind(game), playerId); break;
         case 'resolve_effect':   handle(game.resolvePendingEffect.bind(game), playerId, msg.selectedCardIds, msg.extra); break;
-        case 'art_ready': {
-          if (game.artReadyPlayers) game.artReadyPlayers.add(playerId);
-          broadcastState(roomId);
-          break;
-        }
         case 'debug_action':     handle(game.debugAction.bind(game), playerId, msg.action, msg.payload||{}); break;
         case 'chat': {
           if (!isNonEmptyString(msg.text, MAX_CHAT_LEN)) return;
