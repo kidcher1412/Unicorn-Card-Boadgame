@@ -523,51 +523,64 @@ body::before {
 
 /* ─── Tutorial (📖 from the main menu): dark backdrop, spotlighted subject, live practice board ── */
 .tut-overlay {
-  position: fixed; inset: 0; z-index: 200; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  background: rgba(6, 3, 12, 0.97); color: var(--c-text); padding: 12px;
+  position: fixed; inset: 0; z-index: 9800; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: rgba(8, 4, 18, 0.96); backdrop-filter: blur(10px); color: var(--c-text); padding: 14px;
 }
-.tut-wrap { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-.tut-head { display: flex; align-items: center; gap: 8; flex-wrap: wrap; position: sticky; top: 0; z-index: 5;
-  background: rgba(6, 3, 12, 0.9); padding: 6px 0; border-bottom: 1px solid var(--c-border); }
-.tut-menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10; }
-.tut-menu-card { text-align: left; background: rgba(180, 79, 255, 0.07); border: 1.5px solid rgba(180, 79, 255, 0.3);
-  border-radius: 14px; padding: 14px; cursor: pointer; color: var(--c-text); transition: all 0.15s; }
-.tut-menu-card:hover { border-color: var(--c-purple); background: rgba(180, 79, 255, 0.16); transform: translateY(-2px); }
-.tut-static { display: flex; flex-direction: column; gap: 8; }
-.tut-block { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--c-border); border-radius: 12px; padding: 10px 12px; }
-.tut-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10; }
-.tut-carditem { display: flex; gap: 10; align-items: flex-start; background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--c-border); border-radius: 12px; padding: 10px; }
-.tut-board { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--c-border); border-radius: 14px;
-  padding: 10px; display: flex; flex-direction: column; gap: 10; }
-.tut-region { position: relative; transition: opacity 0.25s, filter 0.25s; }
-/* Spotlight: dim every region except the current one (no geometry hacks — works on any screen size) */
-[data-tut-act] .tut-region:not(.tut-spot) { opacity: 0.22; filter: grayscale(0.85); }
+.tut-wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; }
+.tut-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 10;
+  background: rgba(12, 6, 26, 0.94); backdrop-filter: blur(8px); padding: 10px 12px; border-radius: 14px; border: 1px solid var(--c-border); box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+.tut-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.tut-tab { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04); color: var(--c-muted); transition: all 0.16s ease; }
+.tut-tab:hover { border-color: rgba(180,79,255,0.5); color: var(--c-text); background: rgba(180,79,255,0.1); }
+.tut-tab.active { background: linear-gradient(135deg, rgba(180,79,255,0.32), rgba(255,79,163,0.28));
+  border-color: #ff4fa3; color: #fff; box-shadow: 0 4px 16px rgba(180,79,255,0.3); }
+.tut-menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 12px; }
+.tut-menu-card { text-align: left; background: linear-gradient(155deg, rgba(180, 79, 255, 0.09), rgba(30, 16, 53, 0.65)); border: 1.5px solid rgba(180, 79, 255, 0.28);
+  border-radius: 16px; padding: 16px; cursor: pointer; color: var(--c-text); transition: all 0.18s ease; position: relative; overflow: hidden; }
+.tut-menu-card:hover { border-color: var(--c-pink); background: linear-gradient(155deg, rgba(180, 79, 255, 0.2), rgba(255, 79, 163, 0.12)); transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,0.45); }
+.tut-static { display: flex; flex-direction: column; gap: 10px; }
+.tut-block { background: rgba(255, 255, 255, 0.045); border: 1px solid var(--c-border); border-radius: 14px; padding: 12px 14px; }
+.tut-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; }
+.tut-carditem { display: flex; gap: 12px; align-items: flex-start; background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--c-border); border-radius: 14px; padding: 12px; transition: border-color 0.16s; }
+.tut-carditem:hover { border-color: rgba(180, 79, 255, 0.5); }
+.tut-board { position: relative; background: rgba(20, 10, 38, 0.72); border: 1.5px solid var(--c-border); border-radius: 16px;
+  padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.tut-region { position: relative; transition: opacity 0.25s, filter 0.25s, box-shadow 0.25s; }
+[data-tut-act] .tut-region:not(.tut-spot) { opacity: 0.24; filter: grayscale(0.8); }
 .tut-region.tut-spot { outline: 3px solid #4fffa0; outline-offset: 4px; border-radius: 14px; box-shadow: 0 0 26px rgba(79, 255, 160, 0.5); }
-/* Live practice zones (purple = valid suggestion, same language as the in-game standard;
-   green appears only once the drop is armed) */
-.tut-zone-hl { border-radius: 14px; outline: 3px dashed rgba(180, 79, 255, 0.85); outline-offset: 4px;
-  animation: drop-target-pulse 1.2s ease-in-out infinite; }
-.tut-card-hl { border-radius: 12px; outline: 2px dashed rgba(180, 79, 255, 0.85); outline-offset: 2px;
-  animation: drop-target-pulse 1.2s ease-in-out infinite; }
+.tut-zone-hl { border-radius: 14px; outline: 3px dashed #4fffa0; outline-offset: 4px;
+  box-shadow: 0 0 20px rgba(79, 255, 160, 0.25); animation: drop-target-pulse 1.2s ease-in-out infinite; }
+.tut-card-hl { border-radius: 12px; outline: 2.5px dashed #ffe066; outline-offset: 3px;
+  box-shadow: 0 0 18px rgba(255, 224, 102, 0.35); animation: drop-target-pulse 1.2s ease-in-out infinite; }
 .tut-banner { background: rgba(255, 224, 102, 0.12); border: 2px solid rgba(255, 224, 102, 0.7);
-  border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5; cursor: pointer; }
-.tut-banner-ok { border-color: #4fffa0; background: rgba(79, 255, 160, 0.1); }
-.tut-handrow { display: flex; gap: 8; flex-wrap: wrap; padding: 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
-.tut-handcard { cursor: pointer; }
-.tut-mini { flex: 1; min-width: 140px; font-size: 11px; color: var(--c-muted); background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--c-border); border-radius: 10px; padding: 8px 10px; }
-.tut-bubble { background: rgba(79, 200, 255, 0.08); border: 1px solid rgba(79, 200, 255, 0.35); color: var(--c-text);
-  border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.65; }
-.tut-nav { display: flex; align-items: center; gap: 10; }
-.tut-bad { color: #ff6b6b; font-weight: 800; font-size: 13px; }
+  border-radius: 14px; padding: 10px 14px; font-size: 13px; line-height: 1.55; cursor: pointer; }
+.tut-banner-ok { border-color: #4fffa0; background: rgba(79, 255, 160, 0.12); }
+.tut-handrow { display: flex; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255,255,255,0.07); align-items: center; }
+.tut-handcard { cursor: pointer; transition: transform 0.15s; }
+.tut-handcard:hover { transform: translateY(-4px); }
+.tut-mini { flex: 1; min-width: 150px; font-size: 11.5px; color: var(--c-muted); background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--c-border); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+.tut-bubble { background: linear-gradient(135deg, rgba(79, 184, 255, 0.11), rgba(180, 79, 255, 0.09)); border: 1px solid rgba(79, 200, 255, 0.4); color: var(--c-text);
+  border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.65; }
+.tut-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tut-bad { color: #ff6b6b; background: rgba(255, 85, 85, 0.12); border: 1px solid rgba(255, 85, 85, 0.35); border-radius: 10px; padding: 7px 12px; font-weight: 800; font-size: 12.5px; }
 .tut-bad-shake { animation: tut-shake 0.4s; }
 @keyframes tut-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-.tut-toast { position: absolute; top: 8px; right: 12px; background: rgba(79, 255, 160, 0.18); color: #4fffa0;
-  border: 1px solid rgba(79, 255, 160, 0.6); border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 800; }
-.tut-ghost { position: fixed; z-index: 260; pointer-events: none; transform: translate(-50%, -60%) rotate(4deg);
-  opacity: 0.92; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6)); }
-.tut-stage { position: relative; border-radius: 12px; overflow: hidden; }
+.tut-toast { position: absolute; top: 10px; right: 12px; z-index: 5; background: rgba(20, 45, 32, 0.95); color: #4fffa0;
+  border: 1.5px solid rgba(79, 255, 160, 0.7); border-radius: 20px; padding: 5px 14px; font-size: 12px; font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,0.5); }
+.tut-ghost { position: fixed; z-index: 9900; pointer-events: none; transform: translate(-50%, -60%) rotate(4deg);
+  opacity: 0.94; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6)); }
+.tut-stage { position: relative; border-radius: 14px; overflow: hidden; background: rgba(16, 8, 32, 0.75); border: 1px solid var(--c-border); }
+.tut-arrow-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px; }
+.tut-arrow-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 14px;
+  background: rgba(255,255,255,0.035); border: 1.5px solid rgba(255,255,255,0.08); cursor: pointer; text-align: left; color: var(--c-text); transition: all 0.16s ease; }
+.tut-arrow-card:hover { transform: translateY(-2px); background: rgba(255,255,255,0.06); }
+@keyframes tut-arrow-dash { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+@keyframes tut-orb-travel { 0% { offset-distance: 0%; opacity: 1; } 90% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes tut-spin-360 { 0% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.22) rotate(180deg); } 100% { transform: scale(1) rotate(360deg); } }
 .tut-danger-demo { position: absolute; inset: 0; pointer-events: none; border-radius: 12px;
   background:
     radial-gradient(ellipse 130% 110% at 50% 50%, transparent 52%, rgba(255, 45, 45, 0.30) 100%),

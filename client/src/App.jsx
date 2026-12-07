@@ -2,7 +2,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMe
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import { AnimSettingsStore, AnimSettingsModal, useAnimSettings, isAnimEnabled } from './animations/AnimSettings';
-import { AnimationOverlay } from './animations/AnimationOverlay';
+import { AnimationOverlay, ARROW_STYLES } from './animations/AnimationOverlay';
 export { shatterBox } from './animations/AnimationOverlay'; // re-exported for the DOM test harness
 import { AudioSettingsStore, SoundEngine } from './audio/SoundEngine';
 import { MusicManager } from './audio/MusicManager';
@@ -739,129 +739,6 @@ function ArtManager({ onClose }) {
   return (
     <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.85)', zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center', padding:10 }} onClick={onClose}>
       <div className="panel art-manager-modal" style={{ width:'100%', maxWidth:640, maxHeight:'92dvh', display:'flex', flexDirection:'column', overflow:'hidden' }} onClick={e=>e.stopPropagation()}>
-
-        {/* iPhone-style Top Push Notification Drawer (target picker, Neigh, pending effect) */}
-      {(() => {
-        const hasNotify = !!(
-          (targetMode === 'player' && opponents.length > 1) ||
-          neighWindow ||
-          superNeighWindow ||
-          (pendingEffect && (isMyEffect || pendingEffect.revealToPlayerId === effectivePid))
-        );
-        const isSideBySide = sidebarOpen && (typeof window === 'undefined' || window.innerWidth > 700 || window.innerHeight <= 520);
-        const notifyLeft = isSideBySide
-          ? `calc((100vw - ${handPx}px - 24px) / 2)`
-          : '50%';
-        const notifyWidth = isSideBySide
-          ? `min(500px, calc(100vw - ${handPx}px - 32px))`
-          : 'min(540px, 94vw)';
-        return (
-          <>
-            <div
-              data-testid="notify-expand-pill"
-              style={{
-                position: 'fixed',
-                top: 8,
-                left: notifyLeft,
-                transform: (hasNotify && notifyCollapsed) ? 'translate(-50%, 0)' : 'translate(-50%, -140%)',
-                opacity: (hasNotify && notifyCollapsed) ? 1 : 0,
-                pointerEvents: (hasNotify && notifyCollapsed) ? 'auto' : 'none',
-                zIndex: 9701,
-                transition: 'left 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease',
-              }}
-            >
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setNotifyCollapsed(false)}
-                style={{
-                  borderRadius: 999,
-                  padding: '6px 16px',
-                  fontSize: 12,
-                  boxShadow: '0 8px 24px rgba(0,0,0,0.65), 0 0 18px rgba(180,79,255,0.45)',
-                }}
-              >
-                🔔 Có thông báo / thao tác — Bấm để mở ▼
-              </button>
-            </div>
-            <div
-              data-testid="top-push-notify"
-              style={{
-                position: 'fixed',
-                top: 8,
-                left: notifyLeft,
-                transform: (hasNotify && !notifyCollapsed) ? 'translate(-50%, 0)' : 'translate(-50%, -125%)',
-                opacity: (hasNotify && !notifyCollapsed) ? 1 : 0,
-                pointerEvents: (hasNotify && !notifyCollapsed) ? 'auto' : 'none',
-                zIndex: 9700,
-                width: notifyWidth,
-                transition: 'left 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease',
-              }}
-            >
-              <div
-                style={{
-                  background: 'rgba(18, 9, 36, 0.94)',
-                  backdropFilter: 'blur(12px)',
-                  border: '1.5px solid rgba(180, 79, 255, 0.55)',
-                  borderRadius: 18,
-                  boxShadow: '0 16px 42px rgba(0, 0, 0, 0.72), 0 0 24px rgba(180, 79, 255, 0.22)',
-                  overflow: 'hidden',
-                  display: 'flex',
-                  flexDirection: 'column',
-                }}
-              >
-                {hasNotify && (
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '5px 12px',
-                      background: 'rgba(255,255,255,0.04)',
-                      borderBottom: '1px solid rgba(255,255,255,0.08)',
-                      fontSize: 10,
-                      color: 'var(--c-muted)',
-                    }}
-                  >
-                    <span style={{ fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase' }}>🔔 Thông báo</span>
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        style={{ fontSize: 10, padding: '2px 8px', lineHeight: 1.3 }}
-                        onClick={() => setNotifyExpanded(e => !e)}
-                        title={notifyExpanded ? 'Thu gọn chiều cao' : 'Mở rộng chiều cao'}
-                      >
-                        {notifyExpanded ? '⤡ Thu' : '⤢ Mở rộng'}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        data-testid="notify-collapse-btn"
-                        style={{ fontSize: 10, padding: '2px 8px', lineHeight: 1.3 }}
-                        onClick={() => setNotifyCollapsed(true)}
-                        title="Trượt lên tạm ẩn"
-                      >
-                        ▲ Ẩn
-                      </button>
-                    </div>
-                  </div>
-                )}
-                <div
-                  ref={setNotifyAnchor}
-                  style={{
-                    maxHeight: notifyExpanded ? '82dvh' : '64dvh',
-                    overflowY: 'auto',
-                    overscrollBehavior: 'contain',
-                    padding: hasNotify ? '8px 10px' : 0,
-                    transition: 'max-height 0.24s ease',
-                  }}
-                />
-              </div>
-            </div>
-          </>
-        );
-      })()}
 
       {/* Header */}
         <div className="art-manager-header" style={{ padding:'12px 16px', borderBottom:'1px solid var(--c-border)', display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexShrink:0 }}>
@@ -2127,87 +2004,281 @@ function JoinScreen({ onJoin, onWatch, onPlayVsBot, initialRoom, onOpenArtManage
 }
 
 // ─── Tutorial ──────────────────────────────────────────────────────────────
-// Interactive onboarding guide launched from the main menu: a chapter menu over a
-// dark backdrop. Static chapters explain rules / card types / effects / tips; the
-// practice chapters ("Cách chơi bài", "Neigh") embed a SIMULATED mini board built
-// from the real Stable + GameCard components, and the learner must perform the
-// current step themselves — switching between CLICK mode and DRAG mode. Each
-// chapter/step spotlights its subject (green ring, everything else dimmed).
+// Redesigned interactive onboarding guide with persistent chapter tabs, real card
+// names/artwork, accurate Unstable Unicorns rules, an interactive Effect Arrow
+// Legend & Live Simulator (colors, tags, 3-step sequential flow), and step-by-step
+// practice boards supporting Click, Drag-and-Drop, and 1-click Auto-Demo.
 const TUT_CARDS = {
-  ub1:    { id:'tu-ub1',    name:'Basic Unicorn',   type:'basic_unicorn',   emoji:'🦄',  description:'Kỳ đà cơ bản — nằm im trong stable và đếm cho đủ bài thắng.' },
-  ubaby:  { id:'tu-baby',   name:'Baby Unicorn',    type:'baby_unicorn',    emoji:'🍼',  description:'Kỳ đà con — mục tiêu ưa thích của mấy lá ăn cắp.' },
-  umag:   { id:'tu-umag',   name:'Magical Unicorn', type:'magical_unicorn', emoji:'🔮',  description:'Kỳ đà phép thuật — có kỹ năng riêng ghi trên lá.' },
-  upg:    { id:'tu-upg',    name:'Rainbow Aura',    type:'upgrade',         emoji:'🌈',  description:'Gắn lên kỳ đà CỦA BẠN để buff nó (nền xanh lá).' },
-  dgr:    { id:'tu-dgr',    name:'Swimming Pool',   type:'downgrade',       emoji:'🏊',  description:'Gắn lên kỳ đà ĐỐI THỦ để debuff nó (nền đỏ).' },
-  blast:  { id:'tu-blast',  name:'Blast Off!',      type:'magic',           emoji:'💥',  description:'Phá hủy 1 lá trên stable đối thủ.' },
-  neigh:  { id:'tu-neigh',  name:'Neigh!',          type:'instant',         emoji:'🙅',  description:'Chặn 1 lá bài đối thủ vừa chơi — chơi được NGOÀI lượt.' },
-  sneigh: { id:'tu-sneigh', name:'Super Neigh',     type:'instant',         emoji:'🙅⚡', description:'Chặn lại một lá Neigh. Chuỗi ai lá cao hơn thắng.' },
+  ub1:    { id:'tu-ub1',    name:'Basic Unicorn (Blue)',   type:'basic_unicorn',   emoji:'🦄',  description:'Kỳ lân cơ bản — không có kỹ năng riêng, đưa vào Chuồng (Stable) để tích đủ số lượng chiến thắng.' },
+  ubaby:  { id:'tu-baby',   name:'Baby Unicorn (Pink)',    type:'baby_unicorn',    emoji:'🐴',  description:'Kỳ lân con — khởi đầu mỗi người có 1 lá từ Nursery; nếu bị trả về tay sẽ quay lại Nursery.' },
+  umag:   { id:'tu-umag',   name:'Magical Flying Unicorn', type:'magical_unicorn', emoji:'🔮',  description:'Kỳ lân phép thuật — mang kỹ năng đặc biệt (khi vào sân, đầu lượt, hoặc nội tại).' },
+  upg:    { id:'tu-upg',    name:'Rainbow Aura',           type:'upgrade',         emoji:'🌈',  description:'Nâng cấp (Upgrade, viền xanh lá) — đặt vào Chuồng để mang lại hiệu ứng có lợi lâu dài.' },
+  dgr:    { id:'tu-dgr',    name:'Barbed Wire',            type:'downgrade',       emoji:'💣',  description:'Bùa xấu (Downgrade, viền đỏ) — thả vào Chuồng đối thủ để gây bất lợi cho họ.' },
+  blast:  { id:'tu-blast',  name:'Unicorn Poison',         type:'magic',           emoji:'🪄',  description:'Phép thuật (Magic, viền vàng) — phát huy hiệu ứng tức thời (như Phá hủy 1 Kỳ lân) rồi vào Discard Pile.' },
+  neigh:  { id:'tu-neigh',  name:'Neigh',                  type:'instant',         emoji:'🙅',  description:'Phản đòn tức thời (Instant, viền cam) — đánh NGOÀI lượt để chặn đứng lá bài đối thủ vừa tung ra.' },
+  sneigh: { id:'tu-sneigh', name:'Super Neigh',            type:'instant',         emoji:'⚡',  description:'Siêu phản đòn — chặn lá bài vừa đánh (kể cả Neigh!) và bản thân Super Neigh không thể bị Neigh lại.' },
 };
 const TUT_BY_ID = Object.values(TUT_CARDS).reduce((a, c) => (a[c.id] = c, a), {});
-const TUT_OPP1 = { id:'tu-opp1', name:'Party Unicorn', type:'basic_unicorn', emoji:'🎉', description:'' };
-const TUT_OPP2 = { id:'tu-opp2', name:'Snail Unicorn', type:'basic_unicorn', emoji:'🐌', description:'' };
+const TUT_OPP1 = { id:'tu-opp1', name:'Basic Unicorn (Red)',   type:'basic_unicorn', emoji:'🦄', description:'Kỳ lân cơ bản của Bob.' };
+const TUT_OPP2 = { id:'tu-opp2', name:'Basic Unicorn (Green)', type:'basic_unicorn', emoji:'🦄', description:'Kỳ lân cơ bản của Bob.' };
 const TUT_HAND = {
   play:  [TUT_CARDS.ub1, TUT_CARDS.upg, TUT_CARDS.blast],
   neigh: [TUT_CARDS.neigh, TUT_CARDS.sneigh, TUT_CARDS.ubaby],
 };
+
+const TUT_ARROW_KEYS = ['destroy', 'sacrifice', 'remove_from_game', 'steal', 'return', 'move', 'place_modifier', 'neigh', 'spell'];
+
 const TUT_PLAY_STEPS = [
-  { say:'Đây là bàn tập giả lập của riêng bạn: trên là stable của Bob (đối thủ), dưới là stable và tay bài của bạn. Bạn đang ở LƯỢT MÌNH — mỗi lượt được chơi tối đa 1 lá.' },
-  { say:'Mở màn bằng cách đưa một chú kỳ đà vào stable.', drill:{ card:TUT_CARDS.ub1, zone:'own' }, apply:{ addMe:['tu-ub1'] } },
-  { say:'Có kỳ đà rồi — buff nó bằng Rainbow Aura (Upgrade). Phải thả ĐÚNG lên lá kỳ đà.', drill:{ card:TUT_CARDS.upg, zone:'own', onCard:'tu-ub1' }, apply:{ addMe:['tu-upg'] } },
-  { say:'Đến lượt Bob: anh ta vừa gắn 🏊 Swimming Pool xuống kỳ đà của bạn — từ giờ nó bị debuff. Bỏ qua cũng được, tới lượt bạn trả đũa!' },
-  { say:'Dùng 💥 Blast Off! phá một kỳ đà của Bob — nhắm ĐÚNG lá trong stable đối thủ.', drill:{ card:TUT_CARDS.blast, zone:'opp', onCard:'tu-opp1' }, apply:{ removeOpp:'tu-opp1' } },
-  { say:'🎉 Quá đỉnh! Bạn vừa chơi đủ cả 3 kiểu: kỳ đà → stable của mình, Upgrade → lên kỳ đà của mình, tấn công → stable đối thủ. Ghi nhớ: mọi chỗ HỢP LỆ đều nhấp nháy XANH LÁ — sai chỗ là không thả được.' },
+  {
+    say: 'Chào mừng đến bàn tập! Phía trên là Chuồng (Stable) của Bob, phía dưới là Chuồng và Tay bài của bạn. Hiện đang là LƯỢT MÌNH — mỗi lượt trong pha Action bạn được đánh 1 lá (hoặc rút thêm 1 lá).',
+    snap: { me: [], opp: [TUT_OPP1, TUT_OPP2], banner: null },
+  },
+  {
+    say: 'Bước 1 — Triệu hồi Kỳ lân: Đưa Basic Unicorn (Blue) từ tay vào Chuồng của bạn.',
+    drill: { card: TUT_CARDS.ub1, zone: 'own' },
+    snap: { me: [], opp: [TUT_OPP1, TUT_OPP2], banner: null },
+    nextSnap: { me: [TUT_CARDS.ub1], opp: [TUT_OPP1, TUT_OPP2], banner: null },
+  },
+  {
+    say: 'Bước 2 — Trang bị Upgrade: Đưa Rainbow Aura vào Chuồng của bạn để bảo vệ mọi Kỳ lân khỏi bị phá hủy (thả vào bất kỳ vị trí nào trong Chuồng của bạn).',
+    drill: { card: TUT_CARDS.upg, zone: 'own' },
+    snap: { me: [TUT_CARDS.ub1], opp: [TUT_OPP1, TUT_OPP2], banner: null },
+    nextSnap: { me: [TUT_CARDS.ub1, TUT_CARDS.upg], opp: [TUT_OPP1, TUT_OPP2], banner: null },
+  },
+  {
+    say: 'Lượt của Bob: Bob vừa thả lá Downgrade 💣 Barbed Wire sang Chuồng của bạn! Từ giờ mỗi khi Kỳ lân ra/vào Chuồng bạn phải bỏ bài. Tới lượt bạn phản công ngay!',
+    snap: { me: [TUT_CARDS.ub1, TUT_CARDS.upg, TUT_CARDS.dgr], opp: [TUT_OPP1, TUT_OPP2], banner: null },
+  },
+  {
+    say: 'Bước 3 — Dùng Magic nhắm mục tiêu: Dùng 🪄 Unicorn Poison nhắm thẳng vào lá Basic Unicorn (Red) đang phát sáng trong Chuồng của Bob để phá hủy nó!',
+    drill: { card: TUT_CARDS.blast, zone: 'opp', onCard: 'tu-opp1' },
+    snap: { me: [TUT_CARDS.ub1, TUT_CARDS.upg, TUT_CARDS.dgr], opp: [TUT_OPP1, TUT_OPP2], banner: null },
+    nextSnap: { me: [TUT_CARDS.ub1, TUT_CARDS.upg, TUT_CARDS.dgr], opp: [TUT_OPP2], banner: null },
+  },
+  {
+    say: '🎉 Xuất sắc! Bạn đã nắm vững cả 3 thao tác cốt lõi: đưa Kỳ lân vào Chuồng, đặt Upgrade/Downgrade vào Chuồng, và nhắm lá bài mục tiêu trên sân đối thủ. Mọi vùng thả hợp lệ trong trận thật luôn phát sáng gợi ý!',
+    snap: { me: [TUT_CARDS.ub1, TUT_CARDS.upg, TUT_CARDS.dgr], opp: [TUT_OPP2], banner: null },
+  },
 ];
+
 const TUT_NEIGH_STEPS = [
-  { say:'Tình huống kinh điển: Bob đang chơi 🌈 Rainbow Aura để buff kỳ đà của anh ta. Nhìn bảng VÀNG phía trên — đó là lời mời chặn.' },
-  { say:'Chặn lại bằng 🙅 Neigh! của bạn (Neigh chơi được NGOÀI lượt).', drill:{ card:TUT_CARDS.neigh, zone:'banner' }, apply:{ banner:'neigh' } },
-  { say:'Bạn Neigh thành công! Nhưng Bob vừa ném ⚡ SUPER NEIGH! phản đòn — nếu không ai chặn lại lá của Bob sẽ thắng thế… mà bạn vẫn còn Super Neigh trên tay.' },
-  { say:'Phản siêu chặn bằng Super Neigh!', drill:{ card:TUT_CARDS.sneigh, zone:'banner' }, apply:{ banner:'super' } },
-  { say:'🎉 Chuỗi Neigh kết thúc với phần thắng thuộc về bạn — lá Rainbow Aura bị chặn vĩnh viễn. Mẹo: chỉ Super Neigh mới thắng Neigh thường, nên đừng vội tiêu Super Neigh vào mấy lá lặt vặt.' },
+  {
+    say: 'Tình huống: Bob vừa tung 🌈 Rainbow Aura để bảo vệ dàn Kỳ lân của anh ta. Ngay lập tức, thanh thông báo đẩy (màu vàng) trượt xuống báo hiệu cửa sổ phản đòn Neigh!',
+    snap: { me: [], opp: [TUT_OPP1], banner: 'play' },
+  },
+  {
+    say: 'Bước 1 — Đánh Neigh ngoài lượt: Chọn/kéo lá 🙅 Neigh trên tay thả vào thanh thông báo vàng phía trên để chặn Rainbow Aura của Bob.',
+    drill: { card: TUT_CARDS.neigh, zone: 'banner' },
+    snap: { me: [], opp: [TUT_OPP1], banner: 'play' },
+    nextSnap: { me: [], opp: [TUT_OPP1], banner: 'neigh' },
+  },
+  {
+    say: 'Kịch tính! Bob không chịu thua và tung một lá 🙅 Neigh khác để chặn ngược lại lá Neigh của bạn! Nếu dừng ở đây thì Rainbow Aura vẫn được vào sân… nhưng bạn đang giữ ⚡ Super Neigh!',
+    snap: { me: [], opp: [TUT_OPP1], banner: 'neigh' },
+  },
+  {
+    say: 'Bước 2 — Chốt hạ bằng Super Neigh: Đưa ⚡ Super Neigh lên thanh thông báo vàng để dập tắt hoàn toàn pha phản đòn của Bob!',
+    drill: { card: TUT_CARDS.sneigh, zone: 'banner' },
+    snap: { me: [], opp: [TUT_OPP1], banner: 'neigh' },
+    nextSnap: { me: [], opp: [TUT_OPP1], banner: 'super' },
+  },
+  {
+    say: '🎉 Chiến thắng chuỗi Neigh! Rainbow Aura của Bob đã bị chặn vĩnh viễn và rơi vào Discard Pile. Mẹo: Super Neigh không thể bị chặn lại, hãy để dành cho những lá bài quyết định trận đấu!',
+    snap: { me: [], opp: [TUT_OPP1], banner: 'super' },
+  },
 ];
+
 const TUT_UI_STEPS = [
-  { spot:'banner', say:'Bảng hướng dẫn (banner) — hiện trên cùng mỗi khi một hiệu ứng tới lượt bạn chọn mục tiêu; nó ghi rõ bạn được chọn gì ("Click an Upgrade card to STEAL it"…), và đếm ngược với những lá bắt buộc.' },
-  { spot:'hand', say:'Tay bài — chơi bài từ đây bằng click hoặc kéo-thả. Giữ 2s trên lá = xem chi tiết. Nút −/▣/⤢ chỉnh độ rộng vùng này; A− đổi khổ bài.' },
-  { spot:'own', say:'Stable của bạn — luôn ghim đáy màn hình. ▼/▲ thu gọn/mở, 📌 ghim mở vĩnh viễn, và Kéo mép trên của bảng này để chỉnh chiều cao (lưu cho lần sau).' },
-  { spot:'opp', say:'Stables đối thủ — tên + huy hiệu trạng thái (đang tới ⏳, vừa Neigh 🙅…), số kỳ đà /7, số bài trên tay họ 🃏. Một số lá cho phép nhìn thấu tay bài đối thủ.' },
-  { spot:'deck', say:'Deck & discard — số bài còn lại trong chồng, và nút mở discard pile xem bài đã bị bỏ.' },
-  { spot:'log', say:'Nhật ký trận — bấm 📜 trên thanh công cụ để mở to, mọi diễn biến (ai chơi gì, ai bị phá…) đều ghi ở đây.' },
-  { spot:'zoom', say:'Zoom — 🔍 trên từng lá để xem full chi tiết; 🔍⤢ phóng cả bàn của một người thành màn hình to (rất hữu ích trên điện thoại), tỉ lệ zoom được nhớ lại.' },
-  { spot:'grips', say:'Thanh phân vùng — vạch dọc giữa bàn chơi và tay bài: chuột kéo ngay, cảm ứng nhấn giữ 2s rồi kéo. Chiều cao stable cũng kéo được. Tất cả đều lưu qua reload.' },
+  { spot:'banner', label:'🔔 Thông báo đẩy', say:'Thanh thông báo đẩy (phong cách iPhone) tự trượt xuống ở phía trên mỗi khi có cửa sổ Neigh hoặc hiệu ứng cần bạn chọn/xác nhận. Có nút ▲ Ẩn tạm và ⤢ Mở rộng, luôn chừa trống vùng Hand bên phải.' },
+  { spot:'hand',   label:'🃏 Ngăn Tay bài',  say:'Ngăn Tay bài + Last Played + Chat ở bên phải: tự động trượt mở khi tới lượt hoặc cần bỏ/chọn bài từ tay, và tự thu gọn để mở rộng bàn đấu khi chờ (bấm 📌 để ghim cố định).' },
+  { spot:'own',    label:'🏠 Chuồng của bạn', say:'Chuồng (Stable) của bạn — nơi chứa Kỳ lân (hàng trên) và Upgrade / Downgrade (hàng dưới). Đủ 7 Kỳ lân (hoặc mốc host cài) là thắng ngay!' },
+  { spot:'opp',    label:'⚔️ Chuồng đối thủ', say:'Chuồng của các đối thủ: hiển thị huy hiệu lượt đi (▶), vừa dùng Neigh (🙅), số Kỳ lân hiện có (🦄/7) và số lá trên tay họ (🃏).' },
+  { spot:'deck',   label:'📦 Deck & 🗑️ Discard', say:'Nhấn vào 📦 hoặc 🗑️ trên thanh header bất kỳ lúc nào để xem danh sách bài trong Pile Line và Discard Pile (lọc All / Base / Expansion, tìm kiếm nhanh).' },
+  { spot:'log',    label:'📜 Nhật ký trận',  say:'Nhật ký ghi lại chi tiết từng hành động (ai đánh lá gì, nhắm vào ai, chuỗi Neigh ra sao) giúp bạn dễ dàng theo dõi toàn cục.' },
+  { spot:'zoom',   label:'🔍 Kính lúp & Cỡ bài', say:'Mỗi lá bài trên sân, trên tay, trên thông báo đẩy hay trong bộ chọn đều có nút 🔍 (hoặc nhấn giữ / chuột phải) để phóng to đọc rõ mô tả. Nút A−/A+ chỉnh cỡ bài từ 30%–154%.' },
+  { spot:'grips',  label:'✨ FX & Âm thanh', say:'Nút ✨ FX trên thanh công cụ cho phép bật/tắt từng nhóm hoạt ảnh (Spotlight, Mũi tên cong, Rung màn hình, Xé bài, Hạt phép) và tùy chỉnh nhạc nền Lofi / âm thanh SFX.' },
 ];
+
 const TUT_EVENTS = [
-  { key:'cast', emoji:'✨', name:'“Activating” — lá đang được chơi', text:'Khi ai đó chơi bài, badge VÀNG "✨ Activating" xuất hiện ngay trong bảng của họ kèm mặt lá — bạn biết họ đang đánh gì mà không cần đọc log.' },
-  { key:'suggest', emoji:'🎯', name:'Gợi ý mục tiêu nhấp nháy xanh', text:'Tới lượt bạn chọn mục tiêu: mọi chỗ hợp lệ — panel stable, viền từng lá, banner — đều nhấp nháy XANH LÁ. Rê chuột/lê bài vào nó sẽ sáng đặc hơn. Sai loại bài sẽ KHÔNG sáng (ví dụ "STEAL an Upgrade" chỉ làm sáng lá Upgrade).' },
-  { key:'danger', emoji:'🚨', name:'Cảnh báo nguy hiểm', text:'Khi một hiệu ứng bất lợi giáng xuống bạn (bài bị phá/bị ăn), màn hình nháy viền đỏ lốm đốm + rung nhẹ — nhìn phát biết ngay, khỏi đọc log.' },
-  { key:'neigh', emoji:'🙅', name:'Chiến tranh Neigh', text:'Khi có người Neigh, banner vàng hiện cho mọi người: ai có Super Neigh còn cơ hội phản đòn, kèm đồng hồ đếm ngược. Hết giờ = chuỗi chốt.' },
-  { key:'fly', emoji:'💨', name:'Bài bay / sự kiện', text:'Bài bị ăn cắp hoặc phá sẽ chạy/ biến mất kèm hiệu ứng trên chính ô của nó, khu vực bị tác động nháy — bạn luôn thấy chuyện gì xảy ra ở stable nào.' },
+  { key:'cast',    emoji:'✨', name:'“Activating” — Xoay 360° & Spotlight lá đang thi triển', text:'Khi bất kỳ ai đánh bài hoặc kích hoạt kỹ năng trên sân, lá bài hiện Spotlight kèm mô tả và xoay 1 vòng 360° phát sáng trước khi bắn hiệu ứng.' },
+  { key:'arrows',  emoji:'🏹', name:'Mũi tên cong chỉ thị mục tiêu & Nhãn Tag màu', text:'Mũi tên phát sáng bay từ nguồn tới đúng mục tiêu kèm nhãn hành động (💥 DESTROY, 🦄 STEAL, ↩️ RETURN, 🙅 NEIGH!...) và tự cuộn dọc màn hình theo mục tiêu.' },
+  { key:'suggest', emoji:'🎯', name:'Viền sáng gợi ý mục tiêu hợp lệ', text:'Khi tới lượt bạn chọn mục tiêu hoặc kéo bài, chỉ những Chuồng / lá bài hợp lệ mới sáng viền nổi bật — giúp không bao giờ bấm nhầm.' },
+  { key:'danger',  emoji:'💥', name:'Chớp báo hiệu 0.5s trước khi Nổ / Xé bài', text:'Trước khi bị Phá hủy hay Hiến tế, lá bài mục tiêu sẽ phập phồng phát sáng cảnh báo ~0.5s rồi mới xé đôi và bung hạt, đợi chạy xong hoàn toàn mới chuyển bước.' },
+  { key:'neigh',   emoji:'🙅', name:'Đấu trí chuỗi Neigh & Super Neigh', text:'Bất kỳ ai cầm Neigh đều nhận được thanh thông báo đẩy để chặn hoặc bỏ qua (Let it play). Ai giữ Neigh có thể nối chuỗi liên hoàn.' },
+  { key:'fly',     emoji:'💨', name:'Đường bay vòng cung khi Rút / Cướp / Trả bài', text:'Lá bài bay theo quỹ đạo vòng cung mượt mà từ Deck, Discard Pile hoặc giữa các Chuồng để mọi người thấy rõ bài đi từ đâu về đâu.' },
 ];
+
 const TUT_CHAPTERS = [
-  { id:'flow',   emoji:'🎯', name:'Luật chơi nhanh',        desc:'Mục tiêu, một lượt gồm những gì, giới hạn tay bài.' },
-  { id:'cards',  emoji:'🃏', name:'Các loại lá bài',         desc:'Unicorn / Upgrade / Downgrade / Magic / Neigh — và cách dùng từng loại.' },
-  { id:'ui',     emoji:'🖥️', name:'Thành phần giao diện',     desc:'Đèn spotlight rọi từng vùng trên màn hình chơi.' },
-  { id:'play',   emoji:'🎮', name:'Cách chơi bài (thực hành)', desc:'Bàn giả lập — tự tay chơi bằng click hoặc kéo-thả.' },
-  { id:'neigh',  emoji:'🙅', name:'Lá bài Neigh (thực hành)', desc:'Chặn đối thủ bằng Neigh rồi Super Neigh — ngay trên bàn tập.' },
-  { id:'events', emoji:'✨', name:'Hiệu ứng & sự kiện',       desc:'Chạy thử từng hiệu ứng trên màn hình và đọc giải thích.' },
-  { id:'tips',   emoji:'💡', name:'Mẹo & tiện ích',           desc:'Zoom, resize, nhật ký, bot, art tùy chỉnh.' },
+  { id:'flow',   emoji:'🎯', badge:'Cơ bản',    name:'Luật chơi nhanh',          desc:'Mục tiêu chiến thắng, 4 pha trong 1 lượt và giới hạn bài trên tay.' },
+  { id:'cards',  emoji:'🃏', badge:'6 Loại bài', name:'Các loại lá bài',          desc:'Baby / Basic / Magical Unicorn, Upgrade, Downgrade, Magic & Instant.' },
+  { id:'arrows', emoji:'🏹', badge:'Trực quan',  name:'Mũi tên & Chuỗi hiệu ứng', desc:'Bảng màu, nhãn Tag của 9 loại mũi tên và quy trình 3 bước hoạt ảnh tuần tự.' },
+  { id:'ui',     emoji:'🖥️', badge:'Tương tác',  name:'Thành phần giao diện',     desc:'Đèn spotlight chỉ dẫn thông báo đẩy, ngăn Hand tự trượt, Pile Line & FX.' },
+  { id:'play',   emoji:'🎮', badge:'Thực hành',  name:'Cách chơi bài (thực hành)', desc:'Tự tay triệu hồi Kỳ lân, đặt Upgrade và dùng Magic phá bài đối thủ.' },
+  { id:'neigh',  emoji:'🙅', badge:'Thực hành',  name:'Lá bài Neigh (thực hành)', desc:'Trải nghiệm chặn bài ngoài lượt và lật kèo chuỗi Neigh bằng Super Neigh.' },
+  { id:'events', emoji:'✨', badge:'Mô phỏng',   name:'Hiệu ứng & sự kiện',       desc:'Bấm chạy thử trực tiếp các hiệu ứng kích hoạt, cảnh báo, xé bài và bay bài.' },
+  { id:'tips',   emoji:'💡', badge:'Mẹo hay',    name:'Mẹo & tiện ích',           desc:'Tối ưu trên điện thoại, chọn nhiều Base Deck, xem Pile Line và luyện với Bot.' },
 ];
+
 const TUT_FLOW = [
-  ['🎯','Mục tiêu','Người đầu tiên có đủ 7 kỳ đà 🦄 trong stable của mình (host đổi được mức thắng) sẽ thắng ván.'],
-  ['🔄','Diễn biến một lượt','Đầu lượt: Vẽ 1 lá → Trong lượt: chơi tối đa 1 lá bài → Cuối lượt: bài excess bị discard. Một số lá có hiệu ứng riêng vào đầu/cuối lượt.'],
-  ['✋','Giới hạn tay bài','Cuối lượt, tay bài nhiều hơn 7 lá → discard xuống đúng 7.'],
-  ['🙅','Neigh & Super Neigh','Bất kỳ ai cũng có thể chặn lá bài vừa được chơi bằng Neigh — NGOÀI lượt của họ. Super Neigh chặn lại Neigh. Ai có lá cao hơn sau chuỗi sẽ thắng thế.'],
-  ['🧠','4 nhóm bài','Unicorns (xây đội hình) · Upgrades (buff mình) · Downgrades (debuff đối thủ) · Magic/Instant (hiệu ứng tức thời — Neigh thuộc nhóm này).'],
+  ['🎯', 'Mục tiêu chiến thắng', 'Người đầu tiên tích lũy đủ 7 Kỳ lân (Unicorn) trong Chuồng (Stable) của mình sẽ giành chiến thắng ngay lập tức! (Chủ phòng có thể chỉnh mốc thắng từ 4–10 tùy số người chơi).'],
+  ['🌅', 'Pha 1 — Đầu lượt (Beginning of Turn)', 'Các lá bài trong Chuồng của bạn có dòng "At the beginning of your turn…" sẽ đồng loạt kích hoạt (nếu có chữ "you may", bạn được tích chọn những lá muốn dùng).'],
+  ['🎴', 'Pha 2 — Rút bài (Draw Phase)', 'Rút 1 lá từ chồng bài (Deck / Pile Line) lên tay.'],
+  ['⚡', 'Pha 3 — Hành động (Action Phase)', 'Chọn 1 trong 2: Đánh 1 lá bài từ trên tay ra (Kỳ lân, Upgrade, Downgrade hoặc Magic) HOẶC Rút thêm 1 lá bài từ Deck.'],
+  ['✋', 'Pha 4 — Cuối lượt (End of Turn)', 'Kiểm tra giới hạn tay bài (mặc định tối đa 7 lá) — nếu cầm nhiều hơn, bạn bỏ bớt xuống còn đúng 7 lá rồi nhường lượt cho người kế tiếp.'],
 ];
+
 const TUT_TIPS = [
-  ['📱','Điện thoại','Xoay ngang + bấm toàn màn hình để thấy đủ bàn; nhấn giữ 2s lá bài = xem chi tiết; nhấn giữ 2s thanh phân vùng = được phép kéo chỉnh.'],
-  ['🖱','Click hay kéo-thả đều được','Sau khi chọn bài (hoặc khi đang lê bài), mọi vùng hợp lệ đều nhấp nháy xanh — cứ thả vào vùng sáng. Cả banner cũng là chỗ thả.'],
-  ['📏','Chỉnh kích thước giao diện','Panel tay bài: nút −/▣/⤢ hoặc kéo vạch phân vùng. Stable của bạn: kéo mép trên bảng. Tỉ lệ zoom bàn & khổ bài đều lưu sau reload.'],
-  ['🔍','Phóng to bàn','🔍⤢ mở cả bàn của một người ở chế độ to — dễ bấm mục tiêu chính xác trên điện thoại.'],
-  ['📜','Đọc lại diễn biến','Nút 📜 mở nhật ký: ai chơi lá nào, ai bị phá gì, chuỗi Neigh ra sao.'],
-  ['🤖','Luyện với Bot','Ở menu chính: Play vs Bot (easy/medium/hard) — bot chơi đúng luật, cực hợp để test mấy lá phức tạp.'],
-  ['🖼','Art tùy chỉnh','"Manage Card Artwork" cho phép upload ảnh riêng cho từng lá — ảnh hiển thị khắp nơi trong game và lưu ngay trong máy bạn.'],
+  ['📱', 'Chơi mượt trên Điện thoại', 'Xoay ngang màn hình và bấm Toàn màn hình để có tầm nhìn rộng nhất. Ngăn Tay bài sẽ tự trượt mở khi tới lượt bạn và tự thu gọn khi chờ để nhường chỗ cho bàn đấu!'],
+  ['🖱️', 'Hỗ trợ cả Chạm/Click lẫn Kéo-thả', 'Bạn có thể chạm chọn lá bài trên tay rồi bấm nút Play / chọn mục tiêu, HOẶC nắm kéo thẳng lá bài thả vào Chuồng / mục tiêu đang phát sáng.'],
+  ['🔔', 'Thanh thông báo đẩy thông minh', 'Khi cần chọn mục tiêu trong khi vẫn muốn nhìn toàn bàn, bấm "▲ Ẩn" trên thanh thông báo đẩy để trượt gọn lên trên, bấm lại pill thông báo để mở xuống bất cứ lúc nào.'],
+  ['🃏', 'Tùy chọn nhiều bộ Base Deck & Expansion', 'Ở phòng chờ, chủ phòng có thể chọn kết hợp giữa 2nd Edition, Control Base Deck, Chaos Base Deck, NSFW Base Deck, Diamond Edition cùng 7 gói Expansion Packs.'],
+  ['📦', 'Tra cứu Pile Line & Discard Pile', 'Bấm trực tiếp vào biểu tượng 📦 hoặc 🗑️ trên góc phải thanh công cụ để lọc xem còn/mất những lá bài nào theo All / Base / Expansion Packs.'],
+  ['🤖', 'Đấu thử với Bot thông minh', 'Từ màn hình chính, bấm "Play vs Bot" (Easy / Medium / Hard) để vào ván ngay lập tức và làm quen với các combo phức tạp.'],
 ];
+
 const TUT_CHAP_STEPS = { play: TUT_PLAY_STEPS, neigh: TUT_NEIGH_STEPS, ui: TUT_UI_STEPS };
+
+function TutorialArrowStage({ arrowKey, onSelectKey, artMap }) {
+  const [runSeq, setRunSeq] = useState(1);
+  const st = ARROW_STYLES[arrowKey] || ARROW_STYLES.destroy;
+  const triggerReplay = (k) => {
+    onSelectKey(k);
+    setRunSeq(s => s + 1);
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {/* 3-Step Sequential Choreography Banner */}
+      <div className="tut-block" style={{ background: 'linear-gradient(135deg, rgba(180,79,255,0.10), rgba(79,184,255,0.08))', borderColor: 'rgba(180,79,255,0.35)' }}>
+        <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 8, color: '#fff' }}>
+          🎬 Quy trình 3 bước hoạt ảnh tuần tự trong trận đấu
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
+          <div style={{ background: 'rgba(0,0,0,0.28)', borderRadius: 10, padding: '8px 10px', borderLeft: '3px solid #ffe066' }}>
+            <div style={{ fontWeight: 800, fontSize: 12, color: '#ffe066' }}>① Kích hoạt nguồn (0.7s)</div>
+            <div style={{ fontSize: 11, color: 'var(--c-muted)', marginTop: 2, lineHeight: 1.45 }}>Lá bài thi triển nổi Spotlight / phóng to & xoay 360° phát sáng để mọi người nhận diện.</div>
+          </div>
+          <div style={{ background: 'rgba(0,0,0,0.28)', borderRadius: 10, padding: '8px 10px', borderLeft: `3px solid ${st.color}` }}>
+            <div style={{ fontWeight: 800, fontSize: 12, color: st.color }}>② Mũi tên & Tag (0.75s)</div>
+            <div style={{ fontSize: 11, color: 'var(--c-muted)', marginTop: 2, lineHeight: 1.45 }}>Tự cuộn dọc tới mục tiêu, vẽ mũi tên cong kèm hạt sáng và nhãn <b>{st.label}</b>.</div>
+          </div>
+          <div style={{ background: 'rgba(0,0,0,0.28)', borderRadius: 10, padding: '8px 10px', borderLeft: '3px solid #ff4fa3' }}>
+            <div style={{ fontWeight: 800, fontSize: 12, color: '#ff4fa3' }}>③ Tác động hoàn tất (~1s)</div>
+            <div style={{ fontSize: 11, color: 'var(--c-muted)', marginTop: 2, lineHeight: 1.45 }}>Mục tiêu chớp cảnh báo ~0.5s rồi mới Xé bài / Nổ / Bay bài xong hẳn mới chuyển lượt.</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Live Interactive SVG Arrow Simulator */}
+      <div className="tut-stage" style={{ padding: '16px 14px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 999, background: 'rgba(16,8,32,0.95)', border: `1.5px solid ${st.color}`, color: '#fff', fontSize: 11.5, fontWeight: 800, boxShadow: `0 0 12px ${st.color}66` }}>
+              {st.label}
+            </span>
+            <b style={{ fontSize: 13.5, color: st.color }}>{st.viTitle}</b>
+          </div>
+          <button type="button" className="btn btn-secondary" style={{ fontSize: 11, padding: '4px 10px' }} onClick={() => setRunSeq(s => s + 1)}>
+            ↻ Phát lại hiệu ứng
+          </button>
+        </div>
+        <div style={{ fontSize: 12, color: 'var(--c-muted)', marginBottom: 12, lineHeight: 1.5 }}>{st.viDesc}</div>
+
+        <div key={`${arrowKey}-${runSeq}`} style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 118, padding: '8px 12px', background: 'rgba(0,0,0,0.28)', borderRadius: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, zIndex: 2 }}>
+            <div style={{ animation: 'tut-spin-360 0.72s cubic-bezier(0.22,1,0.36,1)', borderRadius: 10, boxShadow: `0 0 20px ${st.color}88` }}>
+              <GameCard card={arrowKey === 'neigh' ? TUT_CARDS.neigh : arrowKey === 'place_modifier' ? TUT_CARDS.dgr : TUT_CARDS.blast} small artMap={artMap} />
+            </div>
+            <span style={{ fontSize: 10, color: 'var(--c-muted)', fontWeight: 700 }}>Nguồn kích hoạt</span>
+          </div>
+
+          {/* Animated Curved SVG Arrow in the middle */}
+          <svg viewBox="0 0 280 96" style={{ flex: 1, height: 96, overflow: 'visible', pointerEvents: 'none' }}>
+            <circle cx="14" cy="58" r="7" fill="none" stroke={st.color} strokeWidth="2.5" opacity="0.7" />
+            <path d="M 14 58 Q 140 6 266 58" fill="none" stroke={st.color} strokeWidth="9" strokeLinecap="round" opacity="0.2" />
+            <path
+              d="M 14 58 Q 140 6 266 58"
+              fill="none"
+              stroke={st.color}
+              strokeWidth="3.8"
+              strokeLinecap="round"
+              strokeDasharray="280"
+              style={{ filter: `drop-shadow(0 0 8px ${st.color})`, animation: 'tut-arrow-dash 0.75s cubic-bezier(0.22,1,0.36,1) forwards' }}
+            />
+            <path
+              d="M 14 58 Q 140 6 266 58"
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeDasharray="280"
+              opacity="0.85"
+              style={{ animation: 'tut-arrow-dash 0.75s cubic-bezier(0.22,1,0.36,1) forwards' }}
+            />
+            <g transform="translate(266, 58) rotate(22)">
+              <polygon points="0,0 -15,-7 -11,0 -15,7" fill={st.color} style={{ filter: `drop-shadow(0 0 6px ${st.color})` }} />
+            </g>
+            <circle cx="266" cy="58" r="14" fill="none" stroke={st.color} strokeWidth="2.2" opacity="0.75" strokeDasharray="5 4" />
+            <g transform="translate(140, 22)">
+              <rect x="-56" y="-12" width="112" height="22" rx="11" fill="rgba(16,8,32,0.95)" stroke={st.color} strokeWidth="1.5" />
+              <text x="0" y="3" textAnchor="middle" fill="#fff" fontSize="10.5" fontWeight="800">{st.label}</text>
+            </g>
+          </svg>
+
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, zIndex: 2 }}>
+            <div style={{ borderRadius: 10, outline: `2.5px solid ${st.color}`, outlineOffset: 3, boxShadow: `0 0 22px ${st.color}77` }}>
+              <GameCard card={TUT_OPP1} small artMap={artMap} />
+            </div>
+            <span style={{ fontSize: 10, color: st.color, fontWeight: 800 }}>Mục tiêu</span>
+          </div>
+        </div>
+      </div>
+
+      {/* All 9 Arrow Types Grid */}
+      <div style={{ fontSize: 12, color: 'var(--c-muted)' }}>
+        Nhấn vào bất kỳ thẻ nào bên dưới để xem mô phỏng trực tiếp màu sắc & nhãn Tag của mũi tên đó:
+      </div>
+      <div className="tut-arrow-grid">
+        {TUT_ARROW_KEYS.map((k) => {
+          const item = ARROW_STYLES[k];
+          const active = arrowKey === k;
+          return (
+            <button
+              key={k}
+              type="button"
+              className="tut-arrow-card"
+              onClick={() => triggerReplay(k)}
+              style={{
+                borderColor: active ? item.color : 'rgba(255,255,255,0.09)',
+                boxShadow: active ? `0 0 20px ${item.color}33` : 'none',
+                background: active ? 'rgba(255,255,255,0.07)' : undefined,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%' }}>
+                <span style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 5,
+                  padding: '3px 10px', borderRadius: 999,
+                  background: 'rgba(16, 8, 32, 0.94)',
+                  border: `1.5px solid ${item.color}`,
+                  color: '#fff', fontSize: 11, fontWeight: 800,
+                  boxShadow: `0 0 10px ${item.color}44`,
+                }}>
+                  {item.label}
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10.5, color: item.color, fontWeight: 800 }}>
+                  <span style={{ width: 10, height: 10, borderRadius: '50%', background: item.color, boxShadow: `0 0 8px ${item.color}` }} />
+                  {item.color.toUpperCase()}
+                </span>
+              </div>
+              <div style={{ fontWeight: 800, fontSize: 13, color: '#fff', marginTop: 2 }}>{item.viTitle}</div>
+              <div style={{ fontSize: 11.5, color: 'var(--c-muted)', lineHeight: 1.5 }}>{item.viDesc}</div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function Tutorial({ onClose }) {
   const artMap = useArtMap();
@@ -2220,41 +2291,54 @@ function Tutorial({ onClose }) {
   const [bad, setBad]     = useState(null);           // { msg, n } wrong-action hint
   const [toast, setToast] = useState(null);           // { n } success flash
   const [demo, setDemo]   = useState(null);           // events chapter live demo { key, n }
+  const [arrowDemoKey, setArrowDemoKey] = useState('destroy');
   const [tghost, setTghost] = useState(null);         // drag ghost { cardId, x, y }
   const tdragRef = useRef(null);
 
   const openChap = id => {
     setChap(id); setStep(0); setSel(null); setBad(null); setToast(null); setDemo(null);
-    if (id === 'play')  setPlay({ me:[], opp:[TUT_OPP1, TUT_OPP2], banner:null });
-    if (id === 'neigh') setPlay({ me:[], opp:[TUT_OPP1], banner:'play' });
+    if (id === 'play')  setPlay(TUT_PLAY_STEPS[0].snap);
+    if (id === 'neigh') setPlay(TUT_NEIGH_STEPS[0].snap);
   };
   const steps = TUT_CHAP_STEPS[chap] || [];
   const cur = steps[step];
 
   // auto-clear transient feedback
-  useEffect(() => { if (!bad) return; const t = setTimeout(() => setBad(null), 2600); return () => clearTimeout(t); }, [bad]);
+  useEffect(() => { if (!bad) return; const t = setTimeout(() => setBad(null), 2800); return () => clearTimeout(t); }, [bad]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 900); return () => clearTimeout(t); }, [toast]);
-  useEffect(() => { if (!demo) return; const t = setTimeout(() => setDemo(null), 3400); return () => clearTimeout(t); }, [demo]);
+  useEffect(() => { if (!demo) return; const t = setTimeout(() => setDemo(null), 4200); return () => clearTimeout(t); }, [demo]);
+
+  const syncStepSnap = (targetIdx) => {
+    const s = steps[targetIdx];
+    if (s?.snap) setPlay({ me: [...(s.snap.me || [])], opp: [...(s.snap.opp || [])], banner: s.snap.banner ?? null });
+  };
+
+  const completeDrill = () => {
+    setSel(null); setBad(null); setToast({ n: Date.now() });
+    if (cur?.nextSnap) {
+      setPlay({ me: [...(cur.nextSnap.me || [])], opp: [...(cur.nextSnap.opp || [])], banner: cur.nextSnap.banner ?? null });
+    }
+    setTimeout(() => {
+      setStep(s => {
+        const nextIdx = Math.min(steps.length - 1, s + 1);
+        const ns = steps[nextIdx];
+        if (ns?.snap) setPlay({ me: [...(ns.snap.me || [])], opp: [...(ns.snap.opp || [])], banner: ns.snap.banner ?? null });
+        return nextIdx;
+      });
+    }, 680);
+  };
 
   const tryDrop = (cardId, zone, onCard) => {
     const d = cur?.drill;
     if (!d || !cardId) return;
     let why = null;
-    if (cardId !== d.card.id) why = 'Lá này chưa dùng được ở bước này — hãy tìm lá đang nhấp nháy.';
-    else if (zone !== d.zone) why = d.zone === 'banner' ? 'Phải thả lên BẢNG VÀNG thông báo ở trên cơ!'
-      : d.zone === 'own' ? 'Đặt vào stable của BẠN (vùng nhấp nháy), không phải chỗ khác.'
-      : 'Nhắm stable của BOB — đối thủ cơ!';
-    else if (d.onCard && onCard !== d.onCard) why = 'Thả ĐÚNG lên lá kỳ đà đang sáng, không phải khoảng trống.';
+    if (cardId !== d.card.id) why = 'Lá này chưa dùng được ở bước này — hãy chọn lá đang sáng viền vàng trên tay bài.';
+    else if (zone !== d.zone) why = d.zone === 'banner' ? 'Hãy thả lá Neigh lên THANH THÔNG BÁO VÀNG ở phía trên!'
+      : d.zone === 'own' ? 'Hãy đặt lá bài này vào Chuồng (Stable) CỦA BẠN (vùng đang sáng viền xanh).'
+      : 'Hãy nhắm vào Chuồng của BOB (đối thủ) ở phía trên!';
+    else if (d.onCard && onCard !== d.onCard) why = 'Hãy nhắm ĐÚNG vào lá Kỳ lân đang phát sáng trong Chuồng của Bob.';
     if (why) { setBad({ msg: why, n: Date.now() }); return; }
-    setSel(null); setToast({ n: Date.now() });
-    if (d && cur.apply) setPlay(p => {
-      const n = { ...p, me:[...(p?.me||[])], opp:[...(p?.opp||[])] };
-      if (cur.apply.addMe) n.me.push(...cur.apply.addMe.map(id => TUT_BY_ID[id]).filter(Boolean));
-      if (cur.apply.removeOpp) n.opp = n.opp.filter(c => c.id !== cur.apply.removeOpp);
-      if (cur.apply.banner) n.banner = cur.apply.banner;
-      return n;
-    });
-    setTimeout(() => setStep(s => s + 1), 700);
+    completeDrill();
   };
 
   // drag-mode engine: window listeners re-registered per render so tryDrop closes over the current step
@@ -2265,7 +2349,7 @@ function Tutorial({ onClose }) {
       tdragRef.current = null; setTghost(null);
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const zoneEl = el?.closest?.('[data-tzone]');
-      if (!zoneEl) return;                       // dropped on nothing — no penalty
+      if (!zoneEl) return;
       tryDrop(d.cardId, zoneEl.dataset.tzone, el?.closest?.('[data-card-id]')?.dataset?.cardId);
     };
     window.addEventListener('pointermove', mv);
@@ -2282,7 +2366,10 @@ function Tutorial({ onClose }) {
     if (mode !== 'click') return;
     tryDrop(sel, zone, e.target?.closest?.('[data-card-id]')?.dataset?.cardId);
   };
-  const handCards = (chap === 'play' || chap === 'neigh') ? TUT_HAND[chap] : [];
+  const playedIds = new Set([...(play?.me || []), ...(play?.opp || [])].map(c => c.id));
+  const handCards = (chap === 'play' || chap === 'neigh')
+    ? TUT_HAND[chap].filter(c => !playedIds.has(c.id) && !(chap === 'neigh' && ((play?.banner === 'neigh' && c.id === 'tu-neigh') || (play?.banner === 'super' && (c.id === 'tu-neigh' || c.id === 'tu-sneigh')))))
+    : [];
   const zoneHL = k => (cur?.drill?.zone === k) && !cur?.drill?.onCard && (mode === 'drag' || sel === cur?.drill?.card?.id);
   const tutPlayers = (key) => ({
     bob: { id:'bob', name:'Bob', stable: play?.opp || [], handCount:4, connected:true, isBot: key==='play',
@@ -2290,68 +2377,115 @@ function Tutorial({ onClose }) {
     me:  { id:'me', name:'Bạn', stable: play?.me || [], handCount: handCards.length, connected:true,
            unicornCount: (play?.me||[]).filter(c => ['baby_unicorn','basic_unicorn','magical_unicorn'].includes(c.type)).length },
   });
-  const goPrev = () => { setStep(s => Math.max(0, s - 1)); setSel(null); setBad(null); };
-  const goNext = () => { setStep(s => s + 1); setSel(null); setBad(null); };
+  const goPrev = () => {
+    const prevIdx = Math.max(0, step - 1);
+    setStep(prevIdx); setSel(null); setBad(null);
+    if (isPractice) syncStepSnap(prevIdx);
+  };
+  const goNext = () => {
+    const nextIdx = Math.min(steps.length - 1, step + 1);
+    setStep(nextIdx); setSel(null); setBad(null);
+    if (isPractice) syncStepSnap(nextIdx);
+  };
 
-  const curChap = TUT_CHAPTERS.find(c => c.id === chap);
+  const curChapIdx = TUT_CHAPTERS.findIndex(c => c.id === chap);
+  const curChap = curChapIdx >= 0 ? TUT_CHAPTERS[curChapIdx] : null;
+  const nextChap = curChapIdx >= 0 && curChapIdx < TUT_CHAPTERS.length - 1 ? TUT_CHAPTERS[curChapIdx + 1] : null;
   const isPractice = chap === 'play' || chap === 'neigh';
 
   return (
     <div className="tut-overlay" data-tut-overlay="true">
       <div className="tut-wrap">
+        {/* Sticky Header */}
         <div className="tut-head">
-          {chap && <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={() => openChap(null)}>🏠</button>}
-          <b style={{ fontSize:15 }}>{curChap ? `${curChap.emoji} ${curChap.name}` : '📖 Hướng dẫn chơi — Unstable Unicorns'}</b>
+          {chap && <button className="btn btn-secondary" style={{ fontSize:12, padding:'6px 10px' }} onClick={() => openChap(null)} title="Về trang danh mục">🏠 Danh mục</button>}
+          <b style={{ fontSize:15, color:'#fff' }}>{curChap ? `${curChap.emoji} ${curChap.name}` : '📖 Cẩm nang & Hướng dẫn chơi — Unstable Unicorns'}</b>
           {isPractice && (
             <div data-tut-mode style={{ marginLeft:'auto', display:'flex', gap:4 }}>
-              <button className={`btn ${mode==='click' ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={mode==='click'} onClick={() => setMode('click')}>🖱 Click</button>
-              <button className={`btn ${mode==='drag' ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={mode==='drag'} onClick={() => setMode('drag')}>✋ Kéo-thả</button>
+              <button className={`btn ${mode==='click' ? 'btn-primary' : 'btn-secondary'}`} style={{ fontSize:11, padding:'5px 10px' }} aria-pressed={mode==='click'} onClick={() => setMode('click')}>🖱 Click</button>
+              <button className={`btn ${mode==='drag' ? 'btn-primary' : 'btn-secondary'}`} style={{ fontSize:11, padding:'5px 10px' }} aria-pressed={mode==='drag'} onClick={() => setMode('drag')}>✋ Kéo-thả</button>
             </div>
           )}
-          <button className="btn btn-secondary" style={{ fontSize:12, marginLeft: isPractice ? 6 : 'auto' }} onClick={onClose}>✕ Đóng</button>
+          <button className="btn btn-secondary" style={{ fontSize:12, padding:'6px 12px', marginLeft: isPractice ? 6 : 'auto' }} onClick={onClose}>✕ Đóng</button>
         </div>
 
+        {/* Persistent Quick-Switch Chapter Tabs when inside any chapter */}
+        {chap && (
+          <div className="tut-tabs" role="tablist" aria-label="Chuyển nhanh chương hướng dẫn">
+            {TUT_CHAPTERS.map(c => (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={chap === c.id}
+                className={`tut-tab${chap === c.id ? ' active' : ''}`}
+                onClick={() => openChap(c.id)}
+              >
+                <span>{c.emoji}</span>
+                <span>{c.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Home Chapter Menu */}
         {!chap && (
           <div className="tut-menu" data-tut-menu="true">
-            <div style={{ color:'var(--c-muted)', fontSize:13, marginBottom:10, lineHeight:1.6 }}>
-              Chưa biết bắt đầu từ đâu? Chọn một chủ đề dưới đây — các phần <b>thực hành</b> có bàn chơi giả lập để bạn tự tay thao tác, không sợ làm hỏng ván thật. 🦄
+            <div className="tut-block" style={{ marginBottom: 12, background: 'linear-gradient(135deg, rgba(180,79,255,0.14), rgba(255,79,163,0.08))', borderColor: 'rgba(180,79,255,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+              <div style={{ flex: '1 1 260px' }}>
+                <div style={{ fontWeight: 900, fontSize: 15, color: '#fff', marginBottom: 4 }}>🦄 Mới chơi lần đầu? Chỉ mất 2 phút để nắm toàn bộ!</div>
+                <div style={{ color: 'var(--c-muted)', fontSize: 12.5, lineHeight: 1.55 }}>
+                  Xem nhanh luật cơ bản, giải mã <b>9 màu sắc &amp; nhãn Tag của mũi tên hiệu ứng</b>, hoặc nhảy thẳng vào <b>bàn tập thực hành</b> để tự tay đánh bài và phản đòn Neigh.
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button className="btn btn-primary" style={{ fontSize: 12 }} onClick={() => openChap('play')}>🎮 Thực hành ngay</button>
+                <button className="btn btn-secondary" style={{ fontSize: 12 }} onClick={() => openChap('arrows')}>🏹 Xem bảng mũi tên</button>
+              </div>
             </div>
             <div className="tut-menu-grid">
               {TUT_CHAPTERS.map(c => (
                 <button key={c.id} className="tut-menu-card" onClick={() => openChap(c.id)}>
-                  <div style={{ fontSize:26, marginBottom:6 }}>{c.emoji}</div>
-                  <div style={{ fontWeight:800, fontSize:14, marginBottom:4 }}>{c.name}</div>
-                  <div style={{ fontSize:12, color:'var(--c-muted)', lineHeight:1.5 }}>{c.desc}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                    <span style={{ fontSize: 28 }}>{c.emoji}</span>
+                    <span style={{ fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 999, background: 'rgba(180,79,255,0.18)', color: '#e0b0ff', border: '1px solid rgba(180,79,255,0.35)' }}>
+                      {c.badge}
+                    </span>
+                  </div>
+                  <div style={{ fontWeight:800, fontSize:14.5, marginBottom:5, color:'#fff' }}>{c.name}</div>
+                  <div style={{ fontSize:12, color:'var(--c-muted)', lineHeight:1.55 }}>{c.desc}</div>
                 </button>
               ))}
             </div>
           </div>
         )}
 
+        {/* Chapter 1: Quick Rules */}
         {chap === 'flow' && (
           <div className="tut-static">
             {TUT_FLOW.map(([e, t, s]) => (
               <div key={t} className="tut-block" data-tut-block={t}>
-                <b style={{ fontSize:14 }}>{e} {t}</b>
+                <b style={{ fontSize:14, color:'#fff' }}>{e} {t}</b>
                 <div style={{ fontSize:13, color:'var(--c-muted)', marginTop:4, lineHeight:1.6 }}>{s}</div>
               </div>
             ))}
           </div>
         )}
 
+        {/* Chapter 2: Card Types */}
         {chap === 'cards' && (
           <div className="tut-static">
-            <div style={{ fontSize:12, color:'var(--c-muted)', marginBottom:8, lineHeight:1.6 }}>
-              Mỗi lá có nền màu theo loại. Chọn <b>🎮 Thực hành</b> để tới bàn tập với đúng loại bài này.
+            <div style={{ fontSize:12.5, color:'var(--c-muted)', marginBottom:4, lineHeight:1.6 }}>
+              Mỗi lá bài có màu viền &amp; nhãn loại bài riêng. Nhấn <b>🔍</b> (hoặc chuột phải) trên lá bài khi chơi thật để đọc toàn văn hiệu ứng, hoặc bấm <b>🎮 Thực hành</b> để thử ngay trên bàn tập:
             </div>
             <div className="tut-cards-grid">
               {Object.values(TUT_CARDS).map(c => (
                 <div key={c.id} className="tut-carditem" data-tut-card={c.type}>
                   <GameCard card={c} artMap={artMap} />
                   <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontWeight:800, fontSize:12 }}>{TYPE_LABEL[c.type]} · {c.name}</div>
-                    <div style={{ fontSize:11, color:'var(--c-muted)', lineHeight:1.5, margin:'3px 0 6px' }}>{c.description}</div>
-                    <button className="btn btn-secondary" style={{ fontSize:10, padding:'3px 8px' }}
+                    <div style={{ fontWeight:800, fontSize:13, color:'#fff' }}>{TYPE_LABEL[c.type]} · {c.name}</div>
+                    <div style={{ fontSize:11.5, color:'var(--c-muted)', lineHeight:1.55, margin:'4px 0 8px' }}>{c.description}</div>
+                    <button className="btn btn-secondary" style={{ fontSize:10.5, padding:'4px 10px' }}
                       onClick={() => openChap(c.id === TUT_CARDS.neigh.id || c.id === TUT_CARDS.sneigh.id ? 'neigh' : 'play')}>🎮 Thực hành</button>
                   </div>
                 </div>
@@ -2360,156 +2494,230 @@ function Tutorial({ onClose }) {
           </div>
         )}
 
-        {chap === 'ui' && cur && (
-          <div className="tut-board" data-tut-act={cur.spot || ''} data-tut-mock="true">
-            <div className={`tut-region tut-banner${cur.spot==='banner' ? ' tut-spot':''}`} data-tut-region="banner">
-              ⚡ <b>Example</b> — choose 1 card(s) to DISCARD: <span style={{ color:'#4fffa0' }}>Click any card…</span> <span style={{ fontSize:10, opacity:.7 }}>⏳ 25s</span>
-            </div>
-            <div className={`tut-region${cur.spot==='opp' ? ' tut-spot':''}`} data-tut-region="opp">
-              <Stable player={{ id:'bob', name:'Bob', stable:[TUT_OPP1, TUT_OPP2], handCount:4, connected:true, unicornCount:2 }} winCondition={7} artMap={artMap}
-                statusBadge={{ text:'▶ Currently in turn', bg:'rgba(255,224,102,0.15)', color:'#ffe066', border:'rgba(255,224,102,0.4)' }} />
-            </div>
-            <div className={`tut-region${cur.spot==='own' ? ' tut-spot':''}`} data-tut-region="own">
-              <Stable player={{ id:'me', name:'Bạn', stable:[TUT_CARDS.ub1, TUT_CARDS.upg], handCount:3, connected:true, unicornCount:1 }} isMe winCondition={7} artMap={artMap} />
-            </div>
-            <div className={`tut-region tut-handrow${cur.spot==='hand' ? ' tut-spot':''}`} data-tut-region="hand">
-              {[TUT_CARDS.blast, TUT_CARDS.dgr, TUT_CARDS.neigh].map(c => <GameCard key={c.id} card={c} small artMap={artMap} />)}
-            </div>
-            <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
-              <div className={`tut-region tut-mini${cur.spot==='deck' ? ' tut-spot':''}`} data-tut-region="deck">🂠 Deck 42 · ♻️ Discard 8</div>
-              <div className={`tut-region tut-mini${cur.spot==='log' ? ' tut-spot':''}`} data-tut-region="log">📜 Bob drew a card. · Bạn chơi Rainbow Aura…</div>
-              <div className={`tut-region tut-mini${cur.spot==='zoom' ? ' tut-spot':''}`} data-tut-region="zoom">🔍 xem lá · 🔍⤢ zoom cả bàn</div>
-              <div className={`tut-region tut-mini${cur.spot==='grips' ? ' tut-spot':''}`} data-tut-region="grips">↔️ kéo vạch phân vùng · ↕️ kéo mép trên stable</div>
-            </div>
-          </div>
+        {/* Chapter 3: Effect Arrows (Colors, Tags & 3-Phase Choreography) */}
+        {chap === 'arrows' && (
+          <TutorialArrowStage arrowKey={arrowDemoKey} onSelectKey={setArrowDemoKey} artMap={artMap} />
         )}
 
-        {isPractice && (
-          <div className="tut-board" data-tut-board="true">
-            {chap === 'neigh' && play?.banner && (
-              <div data-tzone="banner" onClick={tapZone('banner')}
-                className={`tut-banner${zoneHL('banner') ? ' tut-zone-hl' : ''}${play.banner === 'super' ? ' tut-banner-ok' : ''}`}>
-                {play.banner === 'play' && <>⚡ <b>Bob</b> đang chơi: 🌈 <b>Rainbow Aura</b> — chặn bằng 🙅 <b>Neigh!</b> rồi thả vào đây</>}
-                {play.banner === 'neigh' && <>🙅 Bạn vừa Neigh! — nhưng Bob chơi ⚡ <b>SUPER NEIGH!</b> phản đòn…</>}
-                {play.banner === 'super' && <>✅ Super Neigh thắng chuỗi — lá của Bob bị chặn vĩnh viễn!</>}
-              </div>
-            )}
-            <div data-tzone="opp" onClick={tapZone('opp')} className={`tut-region${zoneHL('opp') ? ' tut-zone-hl' : ''}${bad && cur?.drill?.zone === 'opp' ? ' tut-bad-shake' : ''}`}>
-              <Stable player={tutPlayers(chap).bob} winCondition={7} artMap={artMap} isCurrentTurn={chap === 'neigh' || (chap === 'play' && step === 3)}
-                highlight={!!cur?.drill?.onCard && cur.drill.zone === 'opp'}
-                dragKind={cur?.drill?.onCard && cur.drill.zone === 'opp' ? 'card' : undefined}
-                dragValidIds={cur?.drill?.onCard ? new Set([cur.drill.onCard]) : undefined} />
-            </div>
-            <div data-tzone="own" onClick={tapZone('own')} className={`tut-region${zoneHL('own') ? ' tut-zone-hl' : ''}${bad && cur?.drill?.zone === 'own' && !cur?.drill?.onCard ? ' tut-bad-shake' : ''}`}>
-              <Stable player={tutPlayers(chap).me} isMe isCurrentTurn={chap === 'play' && step !== 3} winCondition={7} artMap={artMap}
-                allowOwnClick={!!cur?.drill?.onCard && cur.drill.zone === 'own'}
-                dragKind={cur?.drill?.onCard && cur.drill.zone === 'own' ? 'card' : undefined}
-                dragValidIds={cur?.drill?.onCard ? new Set([cur.drill.onCard]) : undefined} />
-            </div>
-            <div className="tut-handrow" data-tzone="hand">
-              {handCards.map(card => (
-                <div key={card.id} data-tut-hand={card.id}
-                  className={`tut-handcard${cur?.drill?.card?.id === card.id ? ' tut-card-hl' : ''}`}
-                  style={{ touchAction:'none' }}
-                  onClick={mode === 'click' ? (e) => { e.stopPropagation(); setSel(card.id); } : undefined}
-                  onPointerDown={mode === 'drag' ? (e) => startTDrag(e, card) : undefined}>
-                  <GameCard card={card} small artMap={artMap} selected={sel === card.id} selectable />
-                </div>
+        {/* Chapter 4: UI Tour */}
+        {chap === 'ui' && cur && (
+          <>
+            <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+              {TUT_UI_STEPS.map((s, idx) => (
+                <button
+                  key={s.spot}
+                  type="button"
+                  className={`btn ${step === idx ? 'btn-primary' : 'btn-secondary'}`}
+                  style={{ fontSize:11, padding:'4px 10px' }}
+                  onClick={() => setStep(idx)}
+                >
+                  {s.label}
+                </button>
               ))}
             </div>
-            {bad && <div key={bad.n} className="tut-bad" data-tut-bad="true">⚠ {bad.msg}</div>}
-            {toast && <div key={toast.n} className="tut-toast" data-tut-toast="true">👍 Đúng rồi!</div>}
-          </div>
+            <div className="tut-board" data-tut-act={cur.spot || ''} data-tut-mock="true">
+              <div className={`tut-region tut-banner${cur.spot==='banner' ? ' tut-spot':''}`} data-tut-region="banner" onClick={() => setStep(0)}>
+                🔔 <b>Thông báo đẩy (iPhone style)</b> — Chọn 1 lá bài để BỎ (DISCARD): <span style={{ color:'#4fffa0' }}>Chạm lá bài hoặc bấm ▲ Ẩn / ⤢ Mở rộng</span>
+              </div>
+              <div className={`tut-region${cur.spot==='opp' ? ' tut-spot':''}`} data-tut-region="opp" onClick={() => setStep(3)}>
+                <Stable player={{ id:'bob', name:'Bob', stable:[TUT_OPP1, TUT_OPP2], handCount:4, connected:true, unicornCount:2 }} winCondition={7} artMap={artMap}
+                  statusBadge={{ text:'▶ Currently in turn', bg:'rgba(255,224,102,0.15)', color:'#ffe066', border:'rgba(255,224,102,0.4)' }} />
+              </div>
+              <div className={`tut-region${cur.spot==='own' ? ' tut-spot':''}`} data-tut-region="own" onClick={() => setStep(2)}>
+                <Stable player={{ id:'me', name:'Bạn', stable:[TUT_CARDS.ub1, TUT_CARDS.upg], handCount:3, connected:true, unicornCount:1 }} isMe winCondition={7} artMap={artMap} />
+              </div>
+              <div className={`tut-region tut-handrow${cur.spot==='hand' ? ' tut-spot':''}`} data-tut-region="hand" onClick={() => setStep(1)}>
+                <div style={{ width:'100%', display:'flex', justifyContent:'space-between', fontSize:10.5, color:'var(--c-muted)', marginBottom:2 }}>
+                  <span>🃏 TAY BÀI CỦA BẠN (tự trượt mở khi tới lượt · bấm 📌 để ghim)</span>
+                  <span>− / ▣ / ⤢ · A− · 📌 · ▶</span>
+                </div>
+                {[TUT_CARDS.blast, TUT_CARDS.dgr, TUT_CARDS.neigh].map(c => <GameCard key={c.id} card={c} small artMap={artMap} />)}
+              </div>
+              <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
+                <div className={`tut-region tut-mini${cur.spot==='deck' ? ' tut-spot':''}`} data-tut-region="deck" onClick={() => setStep(4)}>📦 Pile Line 42 · 🗑️ Discard 8</div>
+                <div className={`tut-region tut-mini${cur.spot==='log' ? ' tut-spot':''}`} data-tut-region="log" onClick={() => setStep(5)}>📜 Nhật ký: Bạn đánh Rainbow Aura…</div>
+                <div className={`tut-region tut-mini${cur.spot==='zoom' ? ' tut-spot':''}`} data-tut-region="zoom" onClick={() => setStep(6)}>🔍 Chi tiết lá · A−/A+ (30%–154%)</div>
+                <div className={`tut-region tut-mini${cur.spot==='grips' ? ' tut-spot':''}`} data-tut-region="grips" onClick={() => setStep(7)}>✨ Cài đặt FX &amp; 🎵 Nhạc Lofi</div>
+              </div>
+            </div>
+          </>
         )}
 
+        {/* Chapters 5 & 6: Interactive Practice Boards (Play & Neigh) */}
+        {isPractice && cur && (
+          <>
+            {/* Instruction Bubble on TOP of the board so users immediately read what to do */}
+            <div className="tut-bubble" data-tut-bubble="true">
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:8, marginBottom:4, flexWrap:'wrap' }}>
+                <span style={{ fontSize:11, fontWeight:800, color:'#4fb8ff', textTransform:'uppercase', letterSpacing:0.6 }}>
+                  Bước {step + 1} / {steps.length}
+                </span>
+                {cur.drill && (
+                  <span style={{ fontSize:11, color:'#ffe066', fontWeight:700 }}>
+                    {mode === 'drag' ? '✋ Giữ & kéo lá viền vàng thả vào vùng sáng xanh' : '🖱 Nhấp chọn lá viền vàng → nhấp vào vùng sáng xanh'}
+                  </span>
+                )}
+              </div>
+              <div>💬 {cur.say}</div>
+            </div>
+
+            <div className="tut-board" data-tut-board="true">
+              {chap === 'neigh' && play?.banner && (
+                <div data-tzone="banner" onClick={tapZone('banner')}
+                  className={`tut-banner${zoneHL('banner') ? ' tut-zone-hl' : ''}${play.banner === 'super' ? ' tut-banner-ok' : ''}`}>
+                  {play.banner === 'play' && <>⚡ <b>Bob</b> đang đánh: 🌈 <b>Rainbow Aura</b> — chọn/kéo 🙅 <b>Neigh</b> thả vào thanh này để chặn!</>}
+                  {play.banner === 'neigh' && <>🙅 Bạn vừa Neigh! Nhưng <b>Bob</b> tung một lá <b>Neigh</b> phản đòn (cần <b>SUPER NEIGH</b> để chốt hạ!)</>}
+                  {play.banner === 'super' && <>✅ <b>Super Neigh</b> thắng tuyệt đối — lá của Bob bị chặn vĩnh viễn!</>}
+                </div>
+              )}
+              <div data-tzone="opp" onClick={tapZone('opp')} className={`tut-region${zoneHL('opp') ? ' tut-zone-hl' : ''}${bad && cur?.drill?.zone === 'opp' ? ' tut-bad-shake' : ''}`}>
+                <Stable player={tutPlayers(chap).bob} winCondition={7} artMap={artMap} isCurrentTurn={chap === 'neigh' || (chap === 'play' && step === 3)}
+                  highlight={!!cur?.drill?.onCard && cur.drill.zone === 'opp'}
+                  dragKind={cur?.drill?.onCard && cur.drill.zone === 'opp' ? 'card' : undefined}
+                  dragValidIds={cur?.drill?.onCard ? new Set([cur.drill.onCard]) : undefined} />
+              </div>
+              <div data-tzone="own" onClick={tapZone('own')} className={`tut-region${zoneHL('own') ? ' tut-zone-hl' : ''}${bad && cur?.drill?.zone === 'own' && !cur?.drill?.onCard ? ' tut-bad-shake' : ''}`}>
+                <Stable player={tutPlayers(chap).me} isMe isCurrentTurn={chap === 'play' && step !== 3} winCondition={7} artMap={artMap}
+                  allowOwnClick={!!cur?.drill?.onCard && cur.drill.zone === 'own'}
+                  dragKind={cur?.drill?.onCard && cur.drill.zone === 'own' ? 'card' : undefined}
+                  dragValidIds={cur?.drill?.onCard ? new Set([cur.drill.onCard]) : undefined} />
+              </div>
+              <div className="tut-handrow" data-tzone="hand">
+                <span style={{ fontSize:10.5, color:'var(--c-muted)', fontWeight:800, marginRight:4 }}>🃏 TAY BÀI:</span>
+                {handCards.map(card => (
+                  <div key={card.id} data-tut-hand={card.id}
+                    className={`tut-handcard${cur?.drill?.card?.id === card.id ? ' tut-card-hl' : ''}`}
+                    style={{ touchAction:'none' }}
+                    onClick={mode === 'click' ? (e) => { e.stopPropagation(); setSel(card.id); } : undefined}
+                    onPointerDown={mode === 'drag' ? (e) => startTDrag(e, card) : undefined}>
+                    <GameCard card={card} small artMap={artMap} selected={sel === card.id} selectable />
+                  </div>
+                ))}
+              </div>
+              {bad && <div key={bad.n} className="tut-bad" data-tut-bad="true">⚠ {bad.msg}</div>}
+              {toast && <div key={toast.n} className="tut-toast" data-tut-toast="true">👍 Chính xác!</div>}
+            </div>
+
+            <div className="tut-nav" data-tut-nav="true">
+              <button className="btn btn-secondary" style={{ fontSize:12 }} disabled={step === 0} onClick={goPrev}>‹ Quay lại</button>
+              <div style={{ flex:1, height:6, borderRadius:999, background:'rgba(255,255,255,0.08)', overflow:'hidden', minWidth:80 }}>
+                <div style={{ height:'100%', width:`${Math.round(((step + 1) / steps.length) * 100)}%`, background:'linear-gradient(90deg,#b44fff,#4fffa0)', transition:'width 0.25s ease' }} />
+              </div>
+              <span style={{ fontSize:11.5, color:'var(--c-muted)', minWidth:44, textAlign:'center' }}>{step + 1} / {steps.length}</span>
+              {cur.drill ? (
+                <>
+                  <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={() => { setSel(null); setBad(null); }}>↻ Thử lại</button>
+                  <button className="btn btn-primary" style={{ fontSize:12 }} onClick={completeDrill} title="Tự động thực hiện mẫu bước này">✨ Làm mẫu</button>
+                </>
+              ) : (
+                step < steps.length - 1
+                  ? <button className="btn btn-primary" style={{ fontSize:12 }} onClick={goNext}>Tiếp ›</button>
+                  : (nextChap
+                      ? <button className="btn btn-primary" style={{ fontSize:12 }} onClick={() => openChap(nextChap.id)}>Qua: {nextChap.name} ›</button>
+                      : <button className="btn btn-primary" style={{ fontSize:12 }} onClick={() => setChap(null)}>🏠 Về danh mục</button>)
+              )}
+            </div>
+          </>
+        )}
+
+        {/* Chapter 7: Events & Live Effect Demos */}
         {chap === 'events' && (
           <div className="tut-static">
-            <div className="tut-stage" data-tut-demo={demo?.key || ''} style={{ minHeight:150, marginBottom:10 }}>
-              {!demo && <div style={{ color:'var(--c-muted)', fontSize:12, padding:24, textAlign:'center' }}>Bấm ▶ Chạy thử ở danh sách dưới — hiệu ứng sẽ mô phỏng lại tại đây và DỪNG LẠI để bạn đọc giải thích.</div>}
+            <div className="tut-stage" data-tut-demo={demo?.key || ''} style={{ minHeight:152, padding:12, marginBottom:4, display:'flex', flexDirection:'column', justifyContent:'center' }}>
+              {!demo && <div style={{ color:'var(--c-muted)', fontSize:12.5, padding:20, textAlign:'center' }}>Nhấn <b>▶ Chạy thử</b> ở bất kỳ mục nào bên dưới để xem mô phỏng trực tiếp ngay tại sân khấu này.</div>}
               {demo?.key === 'cast' && (
                 <Stable player={{ id:'bob', name:'Bob', stable:[TUT_OPP1], handCount:4, connected:true, unicornCount:1 }} winCondition={7} artMap={artMap} castingCard={TUT_CARDS.upg} />
               )}
+              {demo?.key === 'arrows' && (
+                <div key={demo.n} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'6px 14px' }}>
+                  <GameCard card={TUT_CARDS.blast} small artMap={artMap} />
+                  <svg viewBox="0 0 240 76" style={{ flex:1, height:76, overflow:'visible' }}>
+                    <path d="M 12 52 Q 120 4 228 52" fill="none" stroke="#ff4d4f" strokeWidth="3.8" strokeLinecap="round" strokeDasharray="260" style={{ filter:'drop-shadow(0 0 8px #ff4d4f)', animation:'tut-arrow-dash 0.75s ease-out forwards' }} />
+                    <g transform="translate(228, 52) rotate(22)"><polygon points="0,0 -14,-6 -10,0 -14,6" fill="#ff4d4f" /></g>
+                    <g transform="translate(120, 18)">
+                      <rect x="-52" y="-11" width="104" height="20" rx="10" fill="rgba(16,8,32,0.95)" stroke="#ff4d4f" strokeWidth="1.5" />
+                      <text x="0" y="3" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="800">💥 DESTROY</text>
+                    </g>
+                  </svg>
+                  <GameCard card={TUT_OPP1} small artMap={artMap} />
+                </div>
+              )}
               {demo?.key === 'suggest' && (
                 <>
-                  <div className="tut-banner" style={{ marginBottom:8 }}>⚡ Click a Unicorn card in an opponent&apos;s stable to DESTROY it</div>
+                  <div className="tut-banner" style={{ marginBottom:8 }}>🎯 Click a Unicorn card in an opponent&apos;s stable to DESTROY it</div>
                   <Stable player={{ id:'bob', name:'Bob', stable:[TUT_OPP1, TUT_OPP2], handCount:4, connected:true, unicornCount:2 }} winCondition={7} artMap={artMap}
                     highlight dragKind="card" dragValidIds={new Set([TUT_OPP1.id])} dragDim />
                 </>
               )}
               {demo?.key === 'danger' && (
-                <div key={demo.n} className="tut-stage screen-shake" style={{ border:'1px solid var(--c-border)', borderRadius:12, padding:18, background:'rgba(255,255,255,0.04)', fontSize:14 }}>
-                  💥 Blast Off! — kỳ đà của bạn vừa bị phá!
+                <div key={demo.n} className="tut-stage screen-shake" style={{ border:'1px solid rgba(255,85,85,0.5)', borderRadius:12, padding:18, background:'rgba(255,45,45,0.08)', fontSize:14 }}>
+                  💥 <b>Unicorn Poison!</b> — Kỳ lân của bạn chớp đỏ cảnh báo 0.5s rồi bị phá hủy!
                   <div className="tut-danger-demo" />
                 </div>
               )}
               {demo?.key === 'neigh' && (
-                <div key={demo.n} className="tut-banner">🙅 <b>Bob</b> vừa <b>Neigh!</b> lá Rainbow Aura của bạn — bạn còn Super Neigh không? <span style={{ fontSize:10, opacity:.75 }}>⏳ 4s</span></div>
+                <div key={demo.n} className="tut-banner">🙅 <b>Bob</b> vừa đánh <b>Neigh</b> chặn lá Rainbow Aura của bạn — bạn có muốn dùng <b>Super Neigh</b> phản đòn không? <span style={{ fontSize:10, opacity:.75 }}>⏳ 5s</span></div>
               )}
               {demo?.key === 'fly' && (
-                <div key={demo.n} style={{ position:'relative', height:120 }}>
-                  <div className="tut-fly-card" style={{ position:'absolute', left:10, top:16 }}>
+                <div key={demo.n} style={{ position:'relative', height:112 }}>
+                  <div className="tut-fly-card" style={{ position:'absolute', left:14, top:14 }}>
                     <GameCard card={TUT_OPP1} small artMap={artMap} />
                   </div>
-                  <div style={{ position:'absolute', right:10, top:40, fontSize:20 }}>🕵️💨</div>
+                  <div style={{ position:'absolute', right:16, top:38, fontSize:13, fontWeight:800, color:'#4fffa0' }}>🦄 STEAL → Bay sang Chuồng mới!</div>
                 </div>
               )}
             </div>
             {TUT_EVENTS.map(ev => (
-              <div key={ev.key} className="tut-block" style={{ display:'flex', gap:10, alignItems:'flex-start' }} data-tut-event={ev.key}>
-                <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 10px', flexShrink:0 }} onClick={() => setDemo({ key:ev.key, n:Date.now() })}>▶ Chạy thử</button>
-                <div>
-                  <b style={{ fontSize:13 }}>{ev.emoji} {ev.name}</b>
-                  <div style={{ fontSize:12, color:'var(--c-muted)', lineHeight:1.55, marginTop:3 }}>{ev.text}</div>
+              <div key={ev.key} className="tut-block" style={{ display:'flex', gap:12, alignItems:'flex-start', justifyContent:'space-between' }} data-tut-event={ev.key}>
+                <div style={{ display:'flex', gap:10, alignItems:'flex-start', flex:1 }}>
+                  <button className="btn btn-secondary" style={{ fontSize:11, padding:'5px 10px', flexShrink:0 }} onClick={() => setDemo({ key:ev.key, n:Date.now() })}>▶ Chạy thử</button>
+                  <div>
+                    <b style={{ fontSize:13.5, color:'#fff' }}>{ev.emoji} {ev.name}</b>
+                    <div style={{ fontSize:12, color:'var(--c-muted)', lineHeight:1.55, marginTop:3 }}>{ev.text}</div>
+                  </div>
                 </div>
+                {ev.key === 'arrows' && (
+                  <button className="btn btn-primary" style={{ fontSize:11, padding:'5px 10px', flexShrink:0 }} onClick={() => openChap('arrows')}>
+                    🏹 Xem đủ 9 mũi tên
+                  </button>
+                )}
               </div>
             ))}
           </div>
         )}
 
+        {/* Chapter 8: Tips */}
         {chap === 'tips' && (
           <div className="tut-static">
             {TUT_TIPS.map(([e, t, s]) => (
               <div key={t} className="tut-block">
-                <b style={{ fontSize:13 }}>{e} {t}</b>
-                <div style={{ fontSize:12, color:'var(--c-muted)', marginTop:3, lineHeight:1.6 }}>{s}</div>
+                <b style={{ fontSize:13.5, color:'#fff' }}>{e} {t}</b>
+                <div style={{ fontSize:12.5, color:'var(--c-muted)', marginTop:4, lineHeight:1.6 }}>{s}</div>
               </div>
             ))}
           </div>
         )}
 
-        {(chap === 'flow' || chap === 'cards' || chap === 'tips') && (
-          <div style={{ textAlign:'center' }}>
+        {/* Footer Navigation for Static Chapters */}
+        {(chap === 'flow' || chap === 'cards' || chap === 'arrows' || chap === 'events' || chap === 'tips') && (
+          <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, flexWrap:'wrap', marginTop:4 }}>
             <button className="btn btn-secondary" onClick={() => setChap(null)}>🏠 Về danh mục</button>
+            {nextChap && (
+              <button className="btn btn-primary" onClick={() => openChap(nextChap.id)}>
+                Tiếp theo: {nextChap.emoji} {nextChap.name} ›
+              </button>
+            )}
           </div>
         )}
 
-        {isPractice && cur && (
-          <>
-            <div className="tut-bubble" data-tut-bubble="true">
-              💬 {cur.say}
-              {cur.drill && (mode === 'drag'
-                ? ' ✋ Kéo lá đang nhấp nháy trên tay bài thả vào vùng đang sáng.'
-                : ' 🖱 Nhấp vào lá đang nhấp nháy, rồi nhấp vào vùng đang sáng.')}
-            </div>
-            <div className="tut-nav" data-tut-nav="true">
-              <button className="btn btn-secondary" style={{ fontSize:12 }} disabled={step === 0} onClick={goPrev}>‹ Quay lại</button>
-              <span style={{ fontSize:11, color:'var(--c-muted)', minWidth:44, textAlign:'center' }}>{step + 1} / {steps.length}</span>
-              {cur.drill
-                ? <button className="btn btn-secondary" style={{ fontSize:12 }} onClick={() => { setSel(null); setBad(null); }}>↻ Thử lại</button>
-                : (step < steps.length - 1
-                    ? <button className="btn btn-primary" style={{ fontSize:12 }} onClick={goNext}>Tiếp ›</button>
-                    : <button className="btn btn-primary" style={{ fontSize:12 }} onClick={() => setChap(null)}>🏠 Về danh mục</button>)}
-            </div>
-          </>
-        )}
-
+        {/* Footer Navigation for UI Tour */}
         {chap === 'ui' && cur && (
           <div className="tut-nav" data-tut-nav="true">
             <button className="btn btn-secondary" style={{ fontSize:12 }} disabled={step === 0} onClick={goPrev}>‹ Trước</button>
-            <span style={{ fontSize:11, color:'var(--c-muted)', flex:1, lineHeight:1.5 }}>💬 {cur.say}</span>
+            <div className="tut-bubble" style={{ flex:1, padding:'8px 12px', fontSize:12.5 }}>💬 <b>{cur.label}:</b> {cur.say}</div>
             {step < steps.length - 1
               ? <button className="btn btn-primary" style={{ fontSize:12 }} onClick={goNext}>Sau ›</button>
-              : <button className="btn btn-primary" style={{ fontSize:12 }} onClick={() => setChap(null)}>🏠</button>}
+              : <button className="btn btn-primary" style={{ fontSize:12 }} onClick={() => openChap('play')}>🎮 Thực hành ›</button>}
           </div>
         )}
       </div>
@@ -3269,6 +3477,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
   const batchTokensBySeqRef = useRef(new Map());
   const magicBatchTokensRef = useRef(new Map());
   const animTimersRef = useRef([]);
+  const [neighArrowInFlight, setNeighArrowInFlight] = useState(false);
+  const [neighPendingHold, setNeighPendingHold] = useState(false);
+  const neighHoldTimerRef = useRef(null);
+  const neighStageTimersRef = useRef([]);
   const [visualHold, setVisualHold] = useState({
     heldInStable: {},
     hiddenInStable: {},
@@ -4564,7 +4776,11 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
       'sticky_situation',
       'bribe_pay_pick',
     ]);
+    // Every animation scheduled after the Neigh clash is pushed back by `animLead`, so a
+    // successful Neigh plays strictly first: spin → arrow → chains → explode → the rest.
+    let animLead = 0;
     const scheduleAnim = (fn, delay) => {
+      delay = (delay || 0) + animLead;
       if (delay <= 0) { fn(); return; }
       const t = setTimeout(() => {
         animTimersRef.current = animTimersRef.current.filter((x) => x !== t);
@@ -4622,6 +4838,64 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
       const newLogs = (state.log || []).slice(prevLogLen).map((l) => (typeof l === 'string' ? l : l?.msg || l?.text || '')).join(' ').toLowerCase();
       let justSpotlightedId = null;
 
+      // 3. Neigh / Super Neigh clash — runs FIRST and gates everything else.
+      //    Neigh card spins → arrow flies to the contested Activating chip → the chip is
+      //    bound in red chains → (if the Neigh stood) it explodes → only then the follow-up
+      //    effects (destroy events, effect source spin, choose-a-card prompts) start.
+      const neighSuccessNew = !!(state.lastNeighSuccess?.seq && state.lastNeighSuccess.seq !== prev.lastNeighSuccess?.seq);
+      const neighActor = state.superNeighPlayerId || (state.lastNeigh?.ts && state.lastNeigh.ts !== prev.lastNeigh?.ts ? state.lastNeigh.playerId : null);
+      const neighArrowNew = !!(neighActor && (neighActor !== prev.superNeighPlayerId || (state.lastNeigh?.ts && state.lastNeigh.ts !== prev.lastNeigh?.ts)));
+      let neighLead = 0;
+      let neighImpactDelay = 0;
+      if (neighArrowNew) {
+        const neighCard = state.superNeighCard || state.lastNeigh?.card || (state.lastNeigh?.cardName ? { id: null, name: state.lastNeigh.cardName, emoji: '🙅', type: 'instant' } : null);
+        const neighRect = getSourceRect(neighCard, neighActor);
+        const tgtPidN = state.lastNeigh?.targetPlayerId || state.pendingCardPlayerId || state.lastNeighSuccess?.ownerPid || state.currentPlayer;
+        const chainLenN = neighSuccessNew ? (state.lastNeighSuccess.chainLen || 1) : (state.neighChainLength || 1);
+        // The Neigh that hits the ORIGINAL card points at its Activating chip; a counter-Neigh
+        // points at the previous Neigher's board.
+        const aimAtChip = chainLenN <= 1 || (neighSuccessNew && tgtPidN === state.lastNeighSuccess?.ownerPid && chainLenN % 2 === 1 && !state.superNeighWindow);
+        const liveNeighTarget = () => {
+          const chipEl = aimAtChip ? document.querySelector(`[data-cast-for="${tgtPidN}"] .cast-card-face`) : null;
+          const r = chipEl?.getBoundingClientRect() || getStableEl(tgtPidN)?.getBoundingClientRect() || null;
+          return { rect: r, center: getRectCenter(r) || getStableCenter(tgtPidN) };
+        };
+        const from = getRectCenter(neighRect) || getStableCenter(neighActor);
+        if (from) {
+          const showSpin = isAnimEnabled(animSettings, 'cardActivateSpotlight') && !!neighCard && !!neighRect;
+          if (showSpin) {
+            ov.launchFieldSpin(neighRect, neighCard, { color: ARROW_STYLES.neigh.color, badge: ARROW_STYLES.neigh.label, particleTheme: 'neigh', holdMs: 600 });
+          }
+          const arrowDelay = showSpin ? 620 : 0;
+          const travelMs = isAnimEnabled(animSettings, 'targetingArrow') ? 720 : 0;
+          neighImpactDelay = arrowDelay + travelMs;
+          // Hold the red-chain state until the Neigh arrow actually lands on the chip.
+          if (state.superNeighWindow && ((state.neighChainLength || 1) % 2) === 1 && neighImpactDelay > 0) {
+            setNeighArrowInFlight(true);
+            scheduleAnim(() => setNeighArrowInFlight(false), neighImpactDelay);
+          }
+          scheduleAnim(() => {
+            const { rect, center } = liveNeighTarget();
+            if (rect) scheduleScrollTo(rect, 0);
+            if (center) ov.launchArrow(getRectCenter(getSourceRect(neighCard, neighActor)) || from, center, ARROW_STYLES.neigh.color, ARROW_STYLES.neigh.label);
+          }, arrowDelay);
+          scheduleAnim(() => {
+            const { center } = liveNeighTarget();
+            ov.triggerShake(1.15);
+            if (center) ov.burstParticles(center.x, center.y, 'neigh', 26);
+            SoundEngine.playSfx('neigh');
+          }, neighImpactDelay);
+          neighLead = neighImpactDelay + 220;
+        }
+      }
+      if (neighSuccessNew) {
+        // Chains hold for a beat after the arrow lands, then the chip tears apart:
+        // 480ms windup + ~900ms shatter. Follow-up effects (discard/destroy) wait until done.
+        const boomDelay = neighArrowNew ? neighImpactDelay + 620 : 0;
+        neighLead = Math.max(neighLead, boomDelay + 480 + 900);
+      }
+      animLead = neighLead;
+
       const incomingEvents = (state.effectEvents || []).filter((ev) => ev.seq > lastEffectSeqRef.current);
       const magicPlayed = !!(
         state.lastPlayed?.card &&
@@ -4649,6 +4923,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
         !neighVoteOpen &&
         !magicPlayed &&
         incomingEvents.length === 0 &&
+        !neighSuccessNew &&
         state.discardTop &&
         !isNeighCard(state.discardTop) &&
         state.discardTop.id !== prev.discardTop?.id &&
@@ -4795,19 +5070,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
       const spunSourceKeys = new Set();
       if (incomingEvents.length > 0) {
         lastEffectSeqRef.current = incomingEvents[incomingEvents.length - 1].seq;
-        const sourceOrder = new Map();
-        const EVENT_STYLE = {
-          destroy:          { color: '#ff5555', label: '💥 DESTROY',   particle: 'destroy' },
-          remove_from_game: { color: '#ff5555', label: '🚫 REMOVE',    particle: 'destroy' },
-          sacrifice:        { color: '#b44fff', label: '🔥 SACRIFICE', particle: 'sacrifice' },
-          steal:            { color: '#4fffa0', label: '🦄 STEAL',     particle: 'steal' },
-          return:           { color: '#4fb8ff', label: '↩️ RETURN',    particle: 'magic' },
-          place_modifier:   { color: '#ff5555', label: '😈 DOWNGRADE', particle: 'magic' },
-          move:             { color: '#ffe066', label: '🔀 MOVE',      particle: 'magic' },
-          activate:         { color: '#ffe066', label: '✨ ACTIVATE',  particle: 'magic' },
-          spell:            { color: '#ffe066', label: '✨ EFFECT',    particle: 'magic' },
-        };
 
+        let timelineCursor = justSpotlightedId ? 340 : 0;
         let maxFinishDelay = 0;
         let lastBatchEndToken = null;
 
@@ -4817,7 +5081,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           const evToken = tokens?.evToken || null;
           if (tokens?.batchEndToken) lastBatchEndToken = tokens.batchEndToken;
 
-          const st = EVENT_STYLE[ev.kind] || EVENT_STYLE.spell;
+          const st = ARROW_STYLES[ev.kind] || ARROW_STYLES.spell;
           const label = ev.label || st.label;
           const color = st.color;
           const particleTheme = st.particle;
@@ -4828,24 +5092,16 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           if (tgtCid) handledCardIds.add(tgtCid);
 
           const srcKey = `${srcCard?.id || srcCard?.name || srcPid || 'src'}:${srcPid}`;
-          if (!sourceOrder.has(srcKey)) sourceOrder.set(srcKey, { idx: sourceOrder.size, count: 0 });
-          const group = sourceOrder.get(srcKey);
-          const itemIdx = group.count++;
-          const baseDelay = group.idx * 1350;
-
           const canActivate = isAnimEnabled(animSettings, 'cardActivateSpotlight') && !!srcCard;
           const isSelfSacrifice = ev.kind === 'sacrifice' && srcCard?.id && tgtCid && srcCard.id === tgtCid;
           const hasTarget = ev.kind !== 'activate' && !isSelfSacrifice && (!!tgtCid || (!!tgtPid && tgtPid !== srcPid));
-
-          const activateDelay = baseDelay;
-          const arrowDelay = baseDelay + (canActivate ? 740 : 0) + itemIdx * 380;
-          const impactDelay = arrowDelay + (hasTarget && isAnimEnabled(animSettings, 'targetingArrow') ? 760 : 0);
           const isShatterKind = ev.kind === 'destroy' || ev.kind === 'remove_from_game' || ev.kind === 'sacrifice';
-          maxFinishDelay = Math.max(maxFinishDelay, impactDelay + (isShatterKind ? 1080 : 620));
 
+          // Step 1: Source card activation spin (once per source card in chain)
           if (canActivate && !spunSourceKeys.has(srcKey)) {
             spunSourceKeys.add(srcKey);
             if (srcCard.id) lastFieldSpinKeyRef.current = `${srcCard.id}:${ev.kind}:${ev.seq}`;
+            const activateDelay = timelineCursor;
             scheduleAnim(() => {
               const liveSrcRect = getSourceRect(srcCard, srcPid);
               if (liveSrcRect) {
@@ -4853,22 +5109,29 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                 SoundEngine.playSfx('activate');
               }
             }, activateDelay);
+            timelineCursor += 720;
           }
+
+          // Step 2: Scroll to target & launch curved arrow
+          const arrowDelay = timelineCursor;
+          const arrowTravelMs = hasTarget && isAnimEnabled(animSettings, 'targetingArrow') ? 740 : 0;
+          const impactDelay = arrowDelay + arrowTravelMs;
 
           if (hasTarget) {
             scheduleAnim(() => {
               scheduleScrollTo(getLiveCardRect(tgtCid, tgtPid) || getStableEl(tgtPid)?.getBoundingClientRect(), 0);
-            }, Math.max(0, arrowDelay - 160));
+            }, Math.max(0, arrowDelay - 150));
             scheduleAnim(() => {
               const srcCenter = getRectCenter(getSourceRect(srcCard, srcPid)) || getStableCenter(srcPid);
               const tgtCenter = (tgtCid ? getRectCenter(getLiveCardRect(tgtCid, tgtPid)) : null) || getStableCenter(tgtPid);
               if (srcCenter && tgtCenter && (Math.hypot(tgtCenter.x - srcCenter.x, tgtCenter.y - srcCenter.y) > 12 || tgtPid !== srcPid)) {
                 ov.launchArrow(srcCenter, tgtCenter, color, label);
-                scheduleScrollTo(getLiveCardRect(tgtCid, tgtPid) || getStableEl(tgtPid)?.getBoundingClientRect(), 620);
+                scheduleScrollTo(getLiveCardRect(tgtCid, tgtPid) || getStableEl(tgtPid)?.getBoundingClientRect(), 600);
               }
             }, arrowDelay);
           }
 
+          // Step 3: Target impact (windup + shatter, or steal/return flight)
           scheduleAnim(() => {
             const liveTgtRect = (tgtCid ? getLiveCardRect(tgtCid, tgtPid) : null) || getStableEl(tgtPid)?.getBoundingClientRect();
             const liveTgtCenter = getRectCenter(liveTgtRect) || getStableCenter(tgtPid);
@@ -4881,9 +5144,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
             // Release the held/hidden card right at impact time so it vanishes/moves into shatter or flight
             if (evToken) releaseHoldToken(evToken);
 
-            if (ev.kind === 'destroy' || ev.kind === 'remove_from_game' || ev.kind === 'sacrifice') {
+            if (isShatterKind) {
               if (liveTgtRect) {
-                const windupMs = hasTarget ? 220 : 380;
+                const windupMs = hasTarget ? 280 : 420;
                 ov.launchShatter(liveTgtRect, ev.targetCard || { name: 'Card', emoji: '🦄' }, ev.kind === 'sacrifice' ? 'sacrifice' : 'destroy', { windupMs });
                 scheduleAnim(() => {
                   ov.triggerShake(0.95);
@@ -4905,6 +5168,11 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
               SoundEngine.playSfx('magic');
             }
           }, impactDelay);
+
+          // Advance sequential cursor so subsequent targets / triggers wait cleanly
+          const stepSettleMs = isShatterKind ? 900 : (ev.kind === 'activate' ? 120 : 560);
+          timelineCursor = impactDelay + stepSettleMs;
+          maxFinishDelay = Math.max(maxFinishDelay, impactDelay + (isShatterKind ? 1100 : 640));
         });
 
         if (lastBatchEndToken) {
@@ -4945,7 +5213,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
         });
         if (discPid) {
           const prevDiscardIds = new Set((prev.discardPile || []).map((c) => c.id));
-          const playedIds = new Set([state.lastPlayed?.card?.id, state.pendingCard?.id, state.lastNeigh?.card?.id].filter(Boolean));
+          // The Neighed card is torn apart by its own chip sequence — never by the hand→discard tear.
+          const playedIds = new Set([state.lastPlayed?.card?.id, state.pendingCard?.id, state.lastNeigh?.card?.id, prev.pendingCard?.id, neighSuccessNew ? state.lastNeighSuccess?.cardId : null].filter(Boolean));
           const torn = (state.discardPile || [])
             .filter((c) => !handledCardIds.has(c.id) && !playedIds.has(c.id) && !prevStableMap[c.id] && !prevDiscardIds.has(c.id))
             .slice(0, Math.min(discardGrew, discDrop, 3));
@@ -4973,12 +5242,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           const from = getRectCenter(cardRectsRef.current[cid]) || getStableCenter(was.pid);
           const to = getStableCenter(cur.pid);
           if (from && to) {
-            ov.launchArrow(from, to, '#4fffa0', '🦄');
-            scheduleScrollTo(getStableEl(cur.pid)?.getBoundingClientRect(), 460);
+            ov.launchArrow(from, to, ARROW_STYLES.steal.color, ARROW_STYLES.steal.label);
+            scheduleScrollTo(getStableEl(cur.pid)?.getBoundingClientRect(), 600);
             scheduleAnim(() => {
               ov.burstParticles(to.x, to.y, 'steal', 18);
               SoundEngine.playSfx('steal');
-            }, 460);
+            }, 720);
           }
         } else if (!was) {
           const cameFromDiscard = (prev.discardPile || []).some((c) => c.id === cid) || (state.discardCount ?? 0) < (prev.discardCount ?? 0);
@@ -5036,30 +5305,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
         }
       });
 
-      // 3. Neigh / Super Neigh clash (flash/rotate Neigh card first, then draw arrow; no big center popup)
-      const neighActor = state.superNeighPlayerId || (state.lastNeigh?.ts && state.lastNeigh.ts !== prev.lastNeigh?.ts ? state.lastNeigh.playerId : null);
-      if (neighActor && neighActor !== prev.superNeighPlayerId) {
-        const neighCard = state.superNeighCard || state.lastNeigh?.card || (state.lastNeigh?.cardName ? { id: null, name: state.lastNeigh.cardName, emoji: '🙅', type: 'instant' } : null);
-        const neighRect = getSourceRect(neighCard, neighActor);
-        const from = getRectCenter(neighRect) || getStableCenter(neighActor);
-        const to = getStableCenter(state.lastNeigh?.targetPlayerId || state.pendingCardPlayerId || state.currentPlayer);
-        if (from && to) {
-          const showSpin = isAnimEnabled(animSettings, 'cardActivateSpotlight') && !!neighCard && !!neighRect;
-          if (showSpin) {
-            ov.launchFieldSpin(neighRect, neighCard, { color: '#ff9a3c', badge: '🙅 NEIGH!', particleTheme: 'neigh', holdMs: 600 });
-          }
-          const arrowDelay = showSpin ? 580 : 0;
-          scheduleAnim(() => {
-            ov.launchArrow(from, to, '#ff9a3c', '🙅 NEIGH!');
-            scheduleScrollTo(getStableEl(state.lastNeigh?.targetPlayerId || state.pendingCardPlayerId || state.currentPlayer)?.getBoundingClientRect(), 460);
-          }, arrowDelay);
-          scheduleAnim(() => {
-            ov.triggerShake(1.15);
-            ov.burstParticles(to.x, to.y, 'neigh', 26);
-            SoundEngine.playSfx('neigh');
-          }, arrowDelay + 460);
-        }
-      }
+      // (3. Neigh clash runs at the top of this effect — see neighLead.)
 
       // 4. Spell / Effect targeting another player + Field card activation spin (skip un-activated offer/choice menus)
       const eff = state.activeEffect || state.pendingEffect;
@@ -5097,8 +5343,11 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
         if (shouldSpin) {
           lastFieldSpinKeyRef.current = spinKey;
           spinRect = getSourceRect(spinEntry.card, spinEntry.pid || effPid);
-          ov.launchFieldSpin(spinRect, spinEntry.card, { color: '#ffe066', badge: '✨ ACTIVATE' });
-          SoundEngine.playSfx('activate');
+          const spinCard = spinEntry.card; const spinPid = spinEntry.pid || effPid;
+          scheduleAnim(() => {
+            ov.launchFieldSpin(getSourceRect(spinCard, spinPid) || spinRect, spinCard, { color: '#ffe066', badge: '✨ ACTIVATE' });
+            SoundEngine.playSfx('activate');
+          }, 0);
         }
 
         const tgt = eff.targetPlayerId;
@@ -5109,14 +5358,14 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           if (from && to) {
             const arrowDelay = (shouldSpin || magicPlayed) && isAnimEnabled(animSettings, 'cardActivateSpotlight') ? 740 : 0;
             scheduleAnim(() => {
-              ov.launchArrow(from, to, '#ffe066', '✨');
-              scheduleScrollTo(getStableEl(tgt)?.getBoundingClientRect(), 460);
+              ov.launchArrow(from, to, ARROW_STYLES.spell.color, ARROW_STYLES.spell.label);
+              scheduleScrollTo(getStableEl(tgt)?.getBoundingClientRect(), 600);
             }, arrowDelay);
             scheduleAnim(() => {
               ov.triggerShake(0.75);
               ov.burstParticles(to.x, to.y, 'magic', 20);
               SoundEngine.playSfx('magic');
-            }, arrowDelay + 480);
+            }, arrowDelay + 720);
           }
         }
       }
@@ -5217,7 +5466,8 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
   };
   // Odd chain length = the top Neigh is pointed AT the pending card → it sits bound in
   // red chains; a counter-Neigh (even) frees it, and the chains visibly snap off once.
-  const castBlocked = !!(state.superNeighWindow && ((state.neighChainLength || 1) % 2) === 1);
+  const rawCastBlocked = !!(state.superNeighWindow && ((state.neighChainLength || 1) % 2) === 1);
+  const castBlocked = (rawCastBlocked && !neighArrowInFlight) || (castBoom?.stage === 'chained');
   const castBlockedPrevRef = useRef(false);
   const [unchainFxPid, setUnchainFxPid] = useState(null);
   useEffect(() => {
@@ -5232,13 +5482,11 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
   }, [castBlocked, state.neighWindow, state.superNeighWindow, state.pendingCardPlayerId]);
 
   // The server announces every Neigh that actually STOOD (odd chain) via
-  // `lastNeighSuccess`. A Neigh can open and close between two broadcasts — nobody
-  // holds a counter-Neigh, or the neigher is protected by Yay / Elusive Oceloticorn —
-  // so diffing the Neigh-window flags would miss exactly those cases. The seq is the
-  // reliable signal: the first state a client ever sees sets the baseline (so an old
-  // cue never replays after a reconnect/refresh), and only a NEW seq fires. Do not
-  // compare wall-clock timestamps here — a device whose clock is ahead of the server
-  // would reject every fresh cue.
+  // `lastNeighSuccess`. Sequential order when a new Neigh arrow lands:
+  //   1. 'incoming' (gold Activating while Neigh card spins + arrow flies)
+  //   2. 'chained'  (at impactDelay: red + ⛓️⛓️⛓️ chains lock the card)
+  //   3. 'exploding'(620ms later: 💥 Neighed! + shatter tear apart)
+  //   4. Follow-up pendingEffect (discard/destroy prompts) released after shatter completes.
   const lastNeighSuccessSeenRef = useRef(undefined);
   useLayoutEffect(() => {
     const ev = state.lastNeighSuccess;
@@ -5248,13 +5496,52 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
     lastNeighSuccessSeenRef.current = seq;
     if (!ev.card || !ev.ownerPid) return;
     if (state.phase === 'waiting' || state.winner) return;
-    setCastBoom({ pid: ev.ownerPid, card: ev.card, key: seq });
+
+    neighStageTimersRef.current.forEach(clearTimeout);
+    neighStageTimersRef.current = [];
+    clearTimeout(neighHoldTimerRef.current);
+
+    const prev = prevStateRef.current;
+    const neighActor = state.superNeighPlayerId || (state.lastNeigh?.ts && state.lastNeigh.ts !== prev?.lastNeigh?.ts ? state.lastNeigh.playerId : null);
+    const hasNewArrow = !!(prev && neighActor && (neighActor !== prev.superNeighPlayerId || (state.lastNeigh?.ts && state.lastNeigh.ts !== prev.lastNeigh?.ts)));
+
+    if (!hasNewArrow) {
+      // Chains were already on from superNeighWindow (or synthetic state): explode now.
+      setCastBoom({ pid: ev.ownerPid, card: ev.card, key: seq, stage: 'exploding' });
+      if (state.pendingEffect && !state.neighWindow && !state.superNeighWindow) {
+        setNeighPendingHold(true);
+        neighHoldTimerRef.current = setTimeout(() => setNeighPendingHold(false), 1400);
+      }
+      return;
+    }
+
+    const neighCard = state.superNeighCard || state.lastNeigh?.card || (state.lastNeigh?.cardName ? { id: null, name: state.lastNeigh.cardName, emoji: '🙅', type: 'instant' } : null);
+    const hasSpin = !!(isAnimEnabled(animSettings, 'cardActivateSpotlight') && neighCard);
+    const hasArrow = !!isAnimEnabled(animSettings, 'targetingArrow');
+    const impactDelay = (hasSpin ? 620 : 0) + (hasArrow ? 720 : 0);
+    const boomDelay = impactDelay + 620;
+
+    setCastBoom({ pid: ev.ownerPid, card: ev.card, key: seq, stage: impactDelay > 0 ? 'incoming' : 'chained' });
+    if (state.pendingEffect && !state.neighWindow && !state.superNeighWindow) {
+      setNeighPendingHold(true);
+    }
+
+    if (impactDelay > 0) {
+      neighStageTimersRef.current.push(setTimeout(() => {
+        setCastBoom((cb) => (cb && cb.key === seq ? { ...cb, stage: 'chained' } : cb));
+      }, impactDelay));
+    }
+    neighStageTimersRef.current.push(setTimeout(() => {
+      setCastBoom((cb) => (cb && cb.key === seq ? { ...cb, stage: 'exploding' } : cb));
+    }, boomDelay));
+    neighHoldTimerRef.current = setTimeout(() => {
+      setNeighPendingHold(false);
+    }, boomDelay + 1400);
   }, [state.lastNeighSuccess?.seq]);
 
-  // The chip is back in the DOM — puff the card face up, then tear it in half with
-  // the exact same wind-up + shatter effect used by discards/destroys.
+  // Once stage reaches 'exploding', puff the card face up then tear it in half.
   useLayoutEffect(() => {
-    if (!castBoom) return;
+    if (!castBoom || castBoom.stage !== 'exploding') return;
     const ov = animOverlayRef.current;
     const faceEl = typeof document !== 'undefined'
       ? document.querySelector(`[data-cast-for="${castBoom.pid}"] .cast-card-face`)
@@ -5262,8 +5549,6 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
     const rect = faceEl?.getBoundingClientRect() || cardRectsRef.current[castBoom.card?.id] || null;
     const windupMs = 480;
     if (ov && rect) {
-      // Only hide the chip's own card face once the shatter overlay actually took
-      // over — if the user turned the tear effect off, the card face stays visible.
       const started = ov.launchShatter(rect, castBoom.card, 'destroy', { windupMs });
       if (started) {
         setCastTearingPid(castBoom.pid);
@@ -5276,12 +5561,15 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
         return () => { clearTimeout(shakeT); clearTimeout(castBoomTimerRef.current); };
       }
     }
-    // No overlay/rect or effects switched off — still retire the chip.
     clearTimeout(castBoomTimerRef.current);
     castBoomTimerRef.current = setTimeout(() => { setCastBoom(null); setCastTearingPid(null); }, 1500);
     return () => clearTimeout(castBoomTimerRef.current);
-  }, [castBoom?.key]);
-  useEffect(() => () => clearTimeout(castBoomTimerRef.current), []);
+  }, [castBoom?.key, castBoom?.stage]);
+  useEffect(() => () => {
+    clearTimeout(castBoomTimerRef.current);
+    clearTimeout(neighHoldTimerRef.current);
+    neighStageTimersRef.current.forEach(clearTimeout);
+  }, []);
 
   const runTestEffects = () => {
     const ov = animOverlayRef.current;
@@ -5438,7 +5726,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                 statusBadge={null} artMap={artMap} winCondition={winCondition}
                 castingCard={getCastingCardFor(boardZoomPid)} heldCardIds={getHeldCardIdsFor(boardZoomPid)}
                 castBlocked={castBlocked && state.pendingCardPlayerId === boardZoomPid}
-                castExploding={castBoom?.pid === boardZoomPid}
+                castExploding={castBoom?.pid === boardZoomPid && castBoom?.stage === 'exploding'}
                 castTearing={castTearingPid === boardZoomPid}
                 castUnchain={unchainFxPid === boardZoomPid}
                 highlight={panelSuggested(boardZoomPid)}
@@ -5471,7 +5759,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           (targetMode === 'player' && opponents.length > 1) ||
           neighWindow ||
           superNeighWindow ||
-          (pendingEffect && (isMyEffect || pendingEffect.revealToPlayerId === effectivePid))
+          (pendingEffect && !neighPendingHold && (isMyEffect || pendingEffect.revealToPlayerId === effectivePid))
         );
         const isSideBySide = sidebarOpen && (typeof window === 'undefined' || window.innerWidth > 700 || window.innerHeight <= 520);
         const notifyLeft = isSideBySide
@@ -5818,7 +6106,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           )}
 
           {/* Pending effect banner */}
-          {pendingEffect && !neighWindow && !superNeighWindow && (
+          {pendingEffect && !neighPendingHold && !neighWindow && !superNeighWindow && (
             <div data-pending-banner className={`animate-bounce-in${drag?.glowMode === 'banner' ? ' drag-target-panel' : ''}${drag?.over?.banner ? ' drop-armed' : ''}`} style={{ background: isMyEffect ? 'rgba(255,224,102,0.07)' : 'rgba(180,79,255,0.07)', border:`2px solid ${isMyEffect ? 'rgba(255,224,102,0.35)' : 'rgba(180,79,255,0.35)'}`, borderRadius:12, padding:'12px 16px' }}>
               <div style={{ display:'flex', alignItems:'flex-start', gap:10, marginBottom:8 }}>
                 {(() => {
@@ -7231,7 +7519,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                 <Stable key={pid} player={getDisplayPlayer(pid)} isMe={false} isCurrentTurn={isTurn} statusBadge={statusBadge} artMap={artMap}
                   castingCard={getCastingCardFor(pid)}
                   castBlocked={castBlocked && state.pendingCardPlayerId === pid}
-                  castExploding={castBoom?.pid === pid}
+                  castExploding={castBoom?.pid === pid && castBoom?.stage === 'exploding'}
                   castTearing={castTearingPid === pid}
                   castUnchain={unchainFxPid === pid}
                   heldCardIds={getHeldCardIdsFor(pid)}
@@ -7289,7 +7577,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
               <Stable player={getDisplayPlayer(effectivePid)} isMe={true}
                 castingCard={getCastingCardFor(effectivePid)}
                 castBlocked={castBlocked && state.pendingCardPlayerId === effectivePid}
-                castExploding={castBoom?.pid === effectivePid}
+                castExploding={castBoom?.pid === effectivePid && castBoom?.stage === 'exploding'}
                 castTearing={castTearingPid === effectivePid}
                 castUnchain={unchainFxPid === effectivePid}
                 heldCardIds={getHeldCardIdsFor(effectivePid)}

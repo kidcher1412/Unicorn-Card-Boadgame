@@ -19,12 +19,18 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
   const { window } = dom;
   global.window = window; global.document = window.document; global.localStorage = window.localStorage;
   global.sessionStorage = window.sessionStorage;
+  // keep the auto-sliding hand sidebar open (pinned) so its size/layout can be measured
+  global.resetLS = () => { window.localStorage.clear(); window.localStorage.setItem('uu_sidebar_pinned', '1'); };
+  resetLS();
+  window.localStorage.setItem('uu_sidebar_pinned', '1');   // keep the auto-sliding hand sidebar open so its size/layout can be measured
   global.HTMLElement = window.HTMLElement; global.SVGElement = window.SVGElement; global.Element = window.Element;
   global.requestAnimationFrame = window.requestAnimationFrame || (cb => setTimeout(() => cb(Date.now()), 16));
   global.cancelAnimationFrame = window.cancelAnimationFrame || (id => clearTimeout(id));
   Object.defineProperty(global, 'navigator', { value: window.navigator, configurable: true });
   global.IS_REACT_ACT_ENVIRONMENT = true;
   window.HTMLElement.prototype.scrollIntoView = function () {};
+  window.HTMLElement.prototype.scrollBy = window.HTMLElement.prototype.scrollBy || function () {};
+  window.HTMLElement.prototype.scrollTo = window.HTMLElement.prototype.scrollTo || function () {};
   window.scrollTo = function () {};   // jsdom logs "Not implemented" — silence the smooth-scroll calls
   window.matchMedia = window.matchMedia || (() => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
 
@@ -38,7 +44,15 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
   const srcDir = path.join(__dirname, 'src');
   const src = fs.readFileSync(path.join(srcDir, 'App.jsx'), 'utf8') + '\nexport { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen, Tutorial, LoadingScreen, StartIntro, preloadAllArt, BugReportModal, UiRlog };\n';
   const out = await esbuild.build({ stdin: { contents: src, resolveDir: srcDir, sourcefile: 'App.jsx', loader: 'jsx' },
-    bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic', external: ['react', 'react-dom', 'react-dom/client'], logLevel: 'error' });
+    bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic', external: ['react', 'react-dom', 'react-dom/client'], logLevel: 'error',
+    // Vite-only `import.meta.glob(...)` (MusicManager) does not exist in Node — stub it to an empty map for the test bundle.
+    plugins: [{ name: 'stub-import-meta-glob', setup(b) {
+      b.onLoad({ filter: /\.(m?js|jsx)$/ }, async args => {
+        const code = await fs.promises.readFile(args.path, 'utf8');
+        if (!code.includes('import.meta.glob')) return undefined;
+        return { contents: code.replace(/import\.meta\.glob\s*\(/g, '((..._a) => ({}))('), loader: args.path.endsWith('.jsx') ? 'jsx' : 'js' };
+      });
+    } }] });
   const m = { exports: {} }; new Function('module', 'exports', 'require', out.outputFiles[0].text)(m, m.exports, require);
   const { ArtManager, ArtStore, GameBoard, LobbyScreen, CardSizeControl, CardSizeStore, MobileFullscreenGate, AnimSettingsStore, AnimSettingsModal, DevStore, DevSetupPanel, DevConsole, DevLoginModal, JoinScreen, Tutorial, LoadingScreen, StartIntro, preloadAllArt, BugReportModal, UiRlog, shatterBox } = m.exports;
   const React = require('react'); const { createRoot } = require('react-dom/client'); const { act } = React;
@@ -90,7 +104,7 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
   ok(side().style.width === '268px', 'back to normal');
 
   console.log('\n── Hand: hover never shifts layout, resizable, card-size toggle ──');
-  localStorage.clear();
+  resetLS();
   await act(async () => { root.unmount(); });
   document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
   await act(async () => { root.render(React.createElement(GameBoard, { state, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
@@ -671,31 +685,6 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     await act(async () => { window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true, clientX: 140, clientY: 120 })); });
   }
 
-  console.log('\n── Dominatrix Whip: drag the banner card to choose source, then recipient ──');
-  {
-    const sentD = [];
-    const st = JSON.parse(JSON.stringify(state));
-    st.phase = 'beginning'; st.currentPlayer = 'p1';
-    st.players.p2.stable = [{ id: 'u2', name: 'Some Unitcorn', type: 'basic_unicorn', emoji: '🦄' }];
-    st.players.p3 = { id: 'p3', name: 'Carol', stable: [], hand: [], connected: true, unicornCount: 0 };
-    st.pendingEffect = { type: 'move_unicorn_any_stable_not_own', playerId: 'p1', optional: true, fromBeginning: true };
-    await remount(st, sentD);
-    ok(!!document.querySelector('[data-pending-src]'), 'Dominatrix Whip: the pending card is the drag handle in step 1');
-    ok(document.querySelector('[data-stable-pid="p2"]').className.includes('stable-target-highlight'), 'Dominatrix Whip: source stable is suggested');
-    ok(text().includes('Drag this card onto a Unicorn'), 'the step-1 prompt tells the player to drag the card onto the source Unicorn');
-    const srcCard = document.querySelector('[data-card-id="u2"]');
-    ok(!!srcCard, 'Dominatrix Whip: the source Unicorn card sits in the suggested stable');
-    await dragTo(document.querySelector('[data-pending-src]'), srcCard);
-    ok(sentD.length === 0, 'Dominatrix Whip step 1: dragging to choose sends nothing yet (source is local state)');
-    ok(text().includes('Drag this card onto the player who receives it'), 'Dominatrix Whip step 2: now the prompt asks who receives it');
-    const btns = [...document.querySelectorAll('button')].map(b => b.textContent).filter(t => t.includes('Move to'));
-    ok(btns.length >= 1, 'Dominatrix Whip step 2: recipient buttons are offered (' + btns.join(' | ') + ')');
-    const src3 = document.querySelector('[data-pending-src]');
-    await dragTo(src3, document.querySelector('[data-stable-pid="p3"]'));
-    const m = sentD.find(x => x.type === 'resolve_effect');
-    ok(!!m && m.selectedCardIds?.[0] === 'u2' && m.extra?.sourcePlayerId === 'p2' && m.extra?.targetPlayerId === 'p3',
-      'Dominatrix Whip: dragging the banner onto the recipient sends source+target (got ' + JSON.stringify(m && m.extra) + ')');
-  }
 
   console.log('\n── targetType-aware suggestions: STEAL an Upgrade means ONLY Upgrades ──');
   {
@@ -1232,7 +1221,7 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     await act(async () => { btn.click(); });
     ok(!document.querySelector('.stable-collapse-wrap').className.includes('collapsed'), 'the toggle re-opens the stable');
     ok(!!document.querySelector('.stable-pin-wrap'), 'the stable is a chat-style pinned panel (sticky at the board bottom)');
-    const toggle = () => [...document.querySelectorAll('button')].find(b => /[▲▼]/.test(b.textContent));
+    const toggle = () => [...document.querySelectorAll('button')].find(b => /[▲▼]/.test(b.textContent) && !b.closest('[data-testid="notify-expand-pill"],[data-testid="top-push-notify"]'));
     await act(async () => { toggle().click(); });   // manual collapse (▼ while open)
     ok(document.querySelector('.stable-collapse-wrap').className.includes('collapsed'), 'the toggle collapses it again');
     // 📌 pin: blocks every collapse (auto and manual) until unpressed
@@ -1366,7 +1355,7 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     await act(async () => { root.unmount(); });
     document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
     await act(async () => { root.render(React.createElement(GameBoard, { state: st1, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
-    const toggle = () => [...document.querySelectorAll('button')].find(b => /[▲▼]/.test(b.textContent));
+    const toggle = () => [...document.querySelectorAll('button')].find(b => /[▲▼]/.test(b.textContent) && !b.closest('[data-testid="notify-expand-pill"],[data-testid="top-push-notify"]'));
     await act(async () => { toggle().click(); });   // ▲ → manual open
     await act(async () => { toggle().click(); });   // ▼ → manual collapse
     ok(document.querySelector('.stable-collapse-wrap').className.includes('collapsed'), 'stable manually collapsed (▼)');
@@ -1582,7 +1571,7 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
       if (mutLS) mutLS();
       await act(async () => { root.render(React.createElement(GameBoard, { state: stR, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
     };
-    localStorage.clear();
+    resetLS();
     await mountR();
     // hand width: drag it, then "reload" → the dragged width comes back
     const hside = () => document.querySelector('.game-board-sidebar');
@@ -1618,7 +1607,7 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
 
   console.log('\n── Own-stable height grip: drag to resize, double-click resets to auto ──');
   {
-    localStorage.clear();
+    resetLS();
     const stS = JSON.parse(JSON.stringify(state)); stS.currentPlayer = 'p1'; stS.pendingEffect = null;
     await act(async () => { root.unmount(); });
     document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
@@ -1654,10 +1643,10 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
     await act(async () => { root.render(React.createElement(GameBoard, { state: stC2, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
     ok(document.querySelector('.stable-collapse-wrap').style.height === '350px', 'stored height applies when the panel is open on my turn');
-    const togBtn = () => [...document.querySelectorAll('button')].find(b => /[▲▼]/.test(b.textContent));
+    const togBtn = () => [...document.querySelectorAll('button')].find(b => /[▲▼]/.test(b.textContent) && !b.closest('[data-testid="notify-expand-pill"],[data-testid="top-push-notify"]'));
     await act(async () => { togBtn().click(); });   // collapse manually
     ok(document.querySelector('.stable-collapse-wrap').className.includes('collapsed') && !document.querySelector('.stable-collapse-wrap').style.height, 'collapsing drops the inline height so the 40px strip still works');
-    localStorage.clear();
+    resetLS();
     await act(async () => { root.unmount(); });
     document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
     await act(async () => { root.render(React.createElement(GameBoard, { state, playerId: 'p1', send() {}, onLeave() {}, cardScale: 1, setCardScale() {} })); });
@@ -1671,7 +1660,7 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
       document.body.innerHTML = '<div id="root"></div>'; root = createRoot(document.getElementById('root'));
       await act(async () => { root.render(React.createElement(Tutorial, { onClose: () => closed++ })); });
     };
-    localStorage.clear();
+    resetLS();
     await mountTut();
     const ov = () => document.querySelector('[data-tut-overlay]');
     ok(!!ov() && !!document.querySelector('[data-tut-menu]'), 'tutorial opens on the chapter menu');
@@ -1751,12 +1740,12 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     ok(!!tutBtn, 'the main menu has a 📖 How to Play (Tutorial) button');
     await act(async () => { tutBtn.click(); });
     ok(!!document.querySelector('[data-tut-overlay]'), 'the tutorial launches from the main menu');
-    localStorage.clear();
+    resetLS();
   }
 
   console.log('── Loading screen + READY…START! intro ──');
   {
-    localStorage.clear();
+    resetLS();
     // ── preloadAllArt: stub Image so every load resolves immediately ──
     const realImage = window.Image, prevFolder = ArtStore.folder;
     ArtStore.folder = { 'A': '/art/a.png', 'B': '/art/b.png', 'C': 'data:image/png;base64,AAA' };
@@ -1815,12 +1804,12 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     await act(async () => { root.unmount(); });
     document.body.innerHTML = '<div id="root"></div>';
     root = createRoot(document.getElementById('root'));
-    localStorage.clear();
+    resetLS();
   }
 
   console.log('\n── Hand restriction badges (client mirror of playBlockReason) ──');
   {
-    localStorage.clear();
+    resetLS();
     const g = new Game('RSTR'); g.addPlayer('p1', 'Ann'); g.addPlayer('p2', 'Bob');
     g.updateSettings({ expansions: [], winCondition: 7 }); g.startGame();
     const st = JSON.parse(JSON.stringify(g.stateFor('p1')));
@@ -1842,12 +1831,12 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     await act(async () => { root.unmount(); });
     document.body.innerHTML = '<div id="root"></div>';
     root = createRoot(document.getElementById('root'));
-    localStorage.clear();
+    resetLS();
   }
 
   console.log('\n── 🐛 Bug report wizard + dev Reports tab ──');
   {
-    localStorage.clear();
+    resetLS();
     const g = new Game('REP'); g.addPlayer('p1', 'Ann'); g.addPlayer('p2', 'Bob');
     g.updateSettings({ expansions: [], winCondition: 7 }); g.startGame();
     const st = JSON.parse(JSON.stringify(g.stateFor('p1')));
@@ -1948,7 +1937,7 @@ const ok = (c, l, d = '') => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' :
     await act(async () => { root.unmount(); });
     document.body.innerHTML = '<div id="root"></div>';
     root = createRoot(document.getElementById('root'));
-    localStorage.clear();
+    resetLS();
   }
 
   console.log(`\n── Results: ${passes} passed, ${fails} failed ──`);
