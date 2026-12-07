@@ -62,12 +62,11 @@ const ArtStore = {
     const total = unique.length;
     onProgress?.(0, total);
     return new Promise((resolve) => {
-      const safety = setTimeout(resolve, 25000);
       const finishOne = (u) => {
         this._preloaded.add(u);
         done++;
         onProgress?.(done, total);
-        if (done >= total) { clearTimeout(safety); resolve(); }
+        if (done >= total) resolve();
       };
       unique.forEach((u) => {
         try {
@@ -749,11 +748,12 @@ function ArtManager({ onClose }) {
           superNeighWindow ||
           (pendingEffect && (isMyEffect || pendingEffect.revealToPlayerId === effectivePid))
         );
-        const notifyLeft = (sidebarOpen && (typeof window === 'undefined' || window.innerWidth > 700 || window.innerHeight <= 520))
-          ? `calc((100vw - ${handPx}px) / 2)`
+        const isSideBySide = sidebarOpen && (typeof window === 'undefined' || window.innerWidth > 700 || window.innerHeight <= 520);
+        const notifyLeft = isSideBySide
+          ? `calc((100vw - ${handPx}px - 24px) / 2)`
           : '50%';
-        const notifyWidth = (sidebarOpen && (typeof window === 'undefined' || window.innerWidth > 700 || window.innerHeight <= 520))
-          ? `min(540px, calc(100vw - ${handPx}px - 16px))`
+        const notifyWidth = isSideBySide
+          ? `min(500px, calc(100vw - ${handPx}px - 32px))`
           : 'min(540px, 94vw)';
         return (
           <>
@@ -2211,34 +2211,6 @@ const TUT_CHAP_STEPS = { play: TUT_PLAY_STEPS, neigh: TUT_NEIGH_STEPS, ui: TUT_U
 
 function Tutorial({ onClose }) {
   const artMap = useArtMap();
-  const [artPreload, setArtPreload] = useState({ ready: false, done: 0, total: 0 });
-  const preloadedOnceRef = useRef(false);
-  const artReadySentRef = useRef(false);
-  useEffect(() => {
-    if (preloadedOnceRef.current) return;
-    if (!ArtStore.folderInfo) return;
-    const urls = Object.values(artMap || {});
-    preloadedOnceRef.current = true;
-    if (urls.length === 0) {
-      setArtPreload({ ready: true, done: 0, total: 0 });
-      return;
-    }
-    const missing = urls.filter(u => u && !ArtStore._preloaded.has(u));
-    if (missing.length === 0) {
-      setArtPreload({ ready: true, done: urls.length, total: urls.length });
-      return;
-    }
-    setArtPreload({ ready: false, done: 0, total: missing.length });
-    ArtStore.preloadUrls(missing, (done, total) => {
-      setArtPreload(prev => ({ ready: prev.ready || done >= total, done, total }));
-    }).then(() => setArtPreload(prev => ({ ...prev, ready: true })));
-  }, [artMap]);
-  useEffect(() => {
-    if (artPreload.ready && !artReadySentRef.current) {
-      artReadySentRef.current = true;
-      send({ type: 'art_ready' });
-    }
-  }, [artPreload.ready, send]);
   const [chap, setChap]   = useState(null);           // null = chapter menu
   const [step, setStep]   = useState(0);
   const [mode, setModeState] = useState(() => { try { return localStorage.getItem('uu_tut_mode') === 'drag' ? 'drag' : 'click'; } catch { return 'click'; } });
@@ -3313,34 +3285,6 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
   const [localViewPid, setLocalViewPid] = useState(playerId);
   const chatRef = useRef(null);
   const artMap = useArtMap();
-  const [artPreload, setArtPreload] = useState({ ready: false, done: 0, total: 0 });
-  const preloadedOnceRef = useRef(false);
-  const artReadySentRef = useRef(false);
-  useEffect(() => {
-    if (preloadedOnceRef.current) return;
-    if (!ArtStore.folderInfo) return;
-    const urls = Object.values(artMap || {});
-    preloadedOnceRef.current = true;
-    if (urls.length === 0) {
-      setArtPreload({ ready: true, done: 0, total: 0 });
-      return;
-    }
-    const missing = urls.filter(u => u && !ArtStore._preloaded.has(u));
-    if (missing.length === 0) {
-      setArtPreload({ ready: true, done: urls.length, total: urls.length });
-      return;
-    }
-    setArtPreload({ ready: false, done: 0, total: missing.length });
-    ArtStore.preloadUrls(missing, (done, total) => {
-      setArtPreload(prev => ({ ready: prev.ready || done >= total, done, total }));
-    }).then(() => setArtPreload(prev => ({ ...prev, ready: true })));
-  }, [artMap]);
-  useEffect(() => {
-    if (artPreload.ready && !artReadySentRef.current) {
-      artReadySentRef.current = true;
-      send({ type: 'art_ready' });
-    }
-  }, [artPreload.ready, send]);
 
   // In local mode, we view from localViewPid's perspective; otherwise always our own
   const localMode = state.settings?.localMode;
@@ -5432,31 +5376,6 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
       onAnimationEnd={(e) => { if (e.target === e.currentTarget) setShakeKey(0); }}
       style={{ display:'flex', height:'100%', overflow:'hidden', flexDirection:'column' }}>
       <AnimationOverlay ref={animOverlayRef} settings={animSettings} boardRef={boardRef} artMap={artMap} liveTargetArrow={liveTargetArrow} />
-      {(!artPreload.ready || state.allPlayersArtReady === false) && (
-        <div style={{ position:'fixed', inset:0, zIndex:9998, background:'rgba(13,6,24,0.92)', backdropFilter:'blur(6px)', display:'flex', alignItems:'center', justifyContent:'center', padding:16 }}>
-          <div className="panel" style={{ padding:'20px 24px', maxWidth:340, width:'100%', textAlign:'center', border:'1.5px solid rgba(180,79,255,0.5)' }}>
-            <div style={{ fontSize:28, marginBottom:8 }}>🦄</div>
-            <div style={{ fontWeight:800, fontSize:14, marginBottom:6 }}>
-              {!artPreload.ready ? 'Đang tải hình ảnh lá bài…' : 'Đang chờ người chơi khác tải hình…'}
-            </div>
-            <div style={{ fontSize:12, color:'var(--c-muted)', marginBottom:10 }}>
-              {!artPreload.ready
-                ? `${artPreload.done} / ${artPreload.total}`
-                : `${state.artReadyCount || 1} / ${state.artTotalCount || 1} người chơi sẵn sàng`}
-            </div>
-            <div style={{ height:6, borderRadius:999, background:'rgba(255,255,255,0.1)', overflow:'hidden' }}>
-              <div style={{
-                height:'100%',
-                width: !artPreload.ready
-                  ? `${Math.round((artPreload.done / Math.max(1, artPreload.total)) * 100)}%`
-                  : `${Math.round(((state.artReadyCount || 1) / Math.max(1, state.artTotalCount || 1)) * 100)}%`,
-                background:'linear-gradient(90deg,#b44fff,#ff4fa3)',
-                transition:'width 0.15s',
-              }} />
-            </div>
-          </div>
-        </div>
-      )}
       {justStarted && <StartIntro winCondition={state.winCondition} onDone={onIntroDone} />}
       {showAnimSettings && <AnimSettingsModal onClose={()=>setShowAnimSettings(false)} onTestBurst={runTestEffects} />}
       {recentNeigh && !superNeighWindow && (
@@ -5554,11 +5473,12 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           superNeighWindow ||
           (pendingEffect && (isMyEffect || pendingEffect.revealToPlayerId === effectivePid))
         );
-        const notifyLeft = (sidebarOpen && (typeof window === 'undefined' || window.innerWidth > 700 || window.innerHeight <= 520))
-          ? `calc((100vw - ${handPx}px) / 2)`
+        const isSideBySide = sidebarOpen && (typeof window === 'undefined' || window.innerWidth > 700 || window.innerHeight <= 520);
+        const notifyLeft = isSideBySide
+          ? `calc((100vw - ${handPx}px - 24px) / 2)`
           : '50%';
-        const notifyWidth = (sidebarOpen && (typeof window === 'undefined' || window.innerWidth > 700 || window.innerHeight <= 520))
-          ? `min(540px, calc(100vw - ${handPx}px - 16px))`
+        const notifyWidth = isSideBySide
+          ? `min(500px, calc(100vw - ${handPx}px - 32px))`
           : 'min(540px, 94vw)';
         return (
           <>
@@ -7652,34 +7572,6 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
 // ─── Spectator view (read-only, full hand reveal) ────────────────────────────
 function SpectatorBoard({ state, onLeave, cardScale, setCardScale }) {
   const artMap = useArtMap();
-  const [artPreload, setArtPreload] = useState({ ready: false, done: 0, total: 0 });
-  const preloadedOnceRef = useRef(false);
-  const artReadySentRef = useRef(false);
-  useEffect(() => {
-    if (preloadedOnceRef.current) return;
-    if (!ArtStore.folderInfo) return;
-    const urls = Object.values(artMap || {});
-    preloadedOnceRef.current = true;
-    if (urls.length === 0) {
-      setArtPreload({ ready: true, done: 0, total: 0 });
-      return;
-    }
-    const missing = urls.filter(u => u && !ArtStore._preloaded.has(u));
-    if (missing.length === 0) {
-      setArtPreload({ ready: true, done: urls.length, total: urls.length });
-      return;
-    }
-    setArtPreload({ ready: false, done: 0, total: missing.length });
-    ArtStore.preloadUrls(missing, (done, total) => {
-      setArtPreload(prev => ({ ready: prev.ready || done >= total, done, total }));
-    }).then(() => setArtPreload(prev => ({ ...prev, ready: true })));
-  }, [artMap]);
-  useEffect(() => {
-    if (artPreload.ready && !artReadySentRef.current) {
-      artReadySentRef.current = true;
-      send({ type: 'art_ready' });
-    }
-  }, [artPreload.ready, send]);
   const { players, playerOrder, currentPlayer, phase, log, discardTop, discardCount, deckCount,
           spectatorCount, winner, winCondition, pendingEffect, neighWindow, superNeighWindow,
           pendingCard, pendingCardPlayerId, superNeighCard, superNeighPlayerId, neighChainLength } = state;
