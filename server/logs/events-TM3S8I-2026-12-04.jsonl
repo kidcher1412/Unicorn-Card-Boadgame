@@ -1,7 +1,0 @@
-{"roomId":"TM3S8I","seq":1,"t":1796392420610,"kind":"player_join","pid":"1b765ff7-c63c-484b-83f1-445147768c26","name":"SD","isBot":false}
-{"roomId":"TM3S8I","seq":2,"t":1796392420613,"kind":"player_join","pid":"bot_e8negrws","name":"Bot","isBot":true,"botDifficulty":"easy"}
-{"roomId":"TM3S8I","seq":3,"t":1796392420613,"kind":"player_join","pid":"bot_cnzw4nw6","name":"Bot","isBot":true,"botDifficulty":"easy"}
-{"roomId":"TM3S8I","seq":4,"t":1796392420613,"kind":"player_join","pid":"bot_a5w5xh5o","name":"Bot","isBot":true,"botDifficulty":"easy"}
-{"roomId":"TM3S8I","seq":5,"t":1796392420613,"kind":"player_join","pid":"bot_xsslll2p","name":"Bot","isBot":true,"botDifficulty":"easy"}
-{"roomId":"TM3S8I","seq":6,"t":1796392420614,"kind":"player_join","pid":"bot_sbbtvblf","name":"Bot","isBot":true,"botDifficulty":"easy"}
-{"roomId":"TM3S8I","seq":7,"t":1796392421012,"kind":"game_start","baseDecks":["base"],"expansions":[],"deckSize":84,"nurserySize":7,"order":["1b765ff7-c63c-484b-83f1-445147768c26","bot_a5w5xh5o","bot_sbbtvblf","bot_cnzw4nw6","bot_xsslll2p","bot_e8negrws"]}

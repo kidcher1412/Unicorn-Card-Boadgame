@@ -11,11 +11,24 @@ const isBrowserEnv =
 
 const PARTICLE_PALETTES = {
   magic: ['#ffe066', '#b44fff', '#ff4fa3', '#ffffff'],
-  destroy: ['#ff5555', '#ff9a3c', '#ffe066', '#ff2222'],
+  destroy: ['#ff4d4f', '#ff9a3c', '#ffe066', '#ff2222'],
   sacrifice: ['#b44fff', '#ff4fa3', '#ff5555', '#d4b0ff'],
   neigh: ['#ff9a3c', '#ff4fa3', '#ffe066', '#ffffff'],
   steal: ['#4fffa0', '#4fb8ff', '#ff4fa3', '#ffe066'],
   victory: ['#ffe066', '#ff4fa3', '#4fffa0', '#4fb8ff', '#b44fff'],
+};
+
+export const ARROW_STYLES = {
+  destroy:          { color: '#ff4d4f', label: '💥 DESTROY',   particle: 'destroy',   viTitle: 'Phá hủy (Destroy)',       viDesc: 'Bắn tới lá bài trên sân đối thủ, chớp đỏ cảnh báo ~0.5s rồi xé đôi đưa vào Discard Pile.' },
+  sacrifice:        { color: '#b44fff', label: '🔥 SACRIFICE', particle: 'sacrifice', viTitle: 'Hiến tế (Sacrifice)',      viDesc: 'Tự hiến tế lá bài trên sân của mình (hào quang tím) để trả giá hoặc kích hoạt kỹ năng.' },
+  remove_from_game: { color: '#ff2e93', label: '🚫 REMOVE',    particle: 'destroy',   viTitle: 'Loại khỏi trận (Remove)',  viDesc: 'Xóa vĩnh viễn lá bài khỏi ván đấu (Removed from game), không thể hồi sinh.' },
+  steal:            { color: '#4fffa0', label: '🦄 STEAL',     particle: 'steal',     viTitle: 'Cướp bài (Steal)',        viDesc: 'Khóa mục tiêu bằng tia xanh ngọc rồi kéo lá bài bay sang chuồng của người cướp.' },
+  return:           { color: '#4fb8ff', label: '↩️ RETURN',    particle: 'magic',     viTitle: 'Trả về tay (Return)',     viDesc: 'Đẩy lá bài trên sân bay ngược về lại trên tay chủ sở hữu.' },
+  move:             { color: '#38bdf8', label: '🔀 MOVE',      particle: 'magic',     viTitle: 'Dịch chuyển (Move)',      viDesc: 'Chuyển lá Upgrade / Downgrade / Kỳ lân từ chuồng này sang chuồng khác.' },
+  place_modifier:   { color: '#ff7a3c', label: '😈 DOWNGRADE', particle: 'destroy',   viTitle: 'Gắn bùa xấu (Downgrade)', viDesc: 'Thả lá bài bất lợi (Downgrade) sang chuồng đối thủ để kìm hãm.' },
+  neigh:            { color: '#ff9a3c', label: '🙅 NEIGH!',    particle: 'neigh',     viTitle: 'Phản đòn (Neigh!)',       viDesc: 'Bắn tia cam từ người đánh Neigh / Super Neigh để chặn đứng lá bài đang thi triển.' },
+  spell:            { color: '#ffe066', label: '✨ EFFECT',    particle: 'magic',     viTitle: 'Hiệu ứng phép (Effect)',  viDesc: 'Kỹ năng nhắm vào người chơi (ép bỏ bài, xem tay bài, tráo tay bài, mất lượt...).' },
+  activate:         { color: '#ffe066', label: '✨ ACTIVATE',  particle: 'magic',     viTitle: 'Kích hoạt (Activate)',    viDesc: 'Lá bài trên sân phóng to & xoay 360° báo hiệu bắt đầu chuỗi hiệu ứng.' },
 };
 
 const BASE_PARTICLE_OPTIONS = {
@@ -125,17 +138,25 @@ function CardGhostFace({ card, artMap }) {
 
 function SpellArrowItem({ item, onDone }) {
   const pathRef = useRef(null);
+  const coreRef = useRef(null);
   const headRef = useRef(null);
   const wrapRef = useRef(null);
   const reticleRef = useRef(null);
-  const drawMs = item.drawMs || 760;
-  const holdMs = item.holdMs || 1560;
+  const originRef = useRef(null);
+  const orbRef = useRef(null);
+  const badgeRef = useRef(null);
+  const drawMs = item.drawMs || 740;
+  const holdMs = item.holdMs || 1520;
 
   useEffect(() => {
     const pathEl = pathRef.current;
+    const coreEl = coreRef.current;
     const headEl = headRef.current;
     const wrapEl = wrapRef.current;
     const reticleEl = reticleRef.current;
+    const originEl = originRef.current;
+    const orbEl = orbRef.current;
+    const badgeEl = badgeRef.current;
     if (!pathEl || !wrapEl) {
       onDone(item.id);
       return;
@@ -147,18 +168,68 @@ function SpellArrowItem({ item, onDone }) {
     } catch {}
     pathEl.style.strokeDasharray = `${len}`;
     pathEl.style.strokeDashoffset = `${len}`;
+    if (coreEl) {
+      coreEl.style.strokeDasharray = `${len}`;
+      coreEl.style.strokeDashoffset = `${len}`;
+    }
 
     const a1 = animate(pathEl, {
       strokeDashoffset: [len, 0],
       duration: drawMs,
       ease: 'outCubic',
     });
+    const aCore = coreEl
+      ? animate(coreEl, {
+          strokeDashoffset: [len, 0],
+          duration: drawMs,
+          ease: 'outCubic',
+        })
+      : null;
+
+    const aOrigin = originEl
+      ? animate(originEl, {
+          r: [4, 18],
+          opacity: [0.95, 0],
+          duration: Math.min(520, drawMs),
+          ease: 'outQuad',
+        })
+      : null;
+
+    // Travelling energy comet along the bezier curve
+    let rafId = null;
+    const startTs = performance.now();
+    const stepOrb = (now) => {
+      const t = Math.min(1, (now - startTs) / drawMs);
+      const eased = 1 - Math.pow(1 - t, 3);
+      if (orbEl && typeof pathEl.getPointAtLength === 'function') {
+        try {
+          const pt = pathEl.getPointAtLength(eased * len);
+          orbEl.setAttribute('cx', String(pt.x));
+          orbEl.setAttribute('cy', String(pt.y));
+          orbEl.setAttribute('opacity', t < 0.98 ? '1' : '0');
+        } catch {}
+      }
+      if (t < 1) rafId = requestAnimationFrame(stepOrb);
+    };
+    if (orbEl && typeof requestAnimationFrame === 'function') {
+      rafId = requestAnimationFrame(stepOrb);
+    }
 
     const a2 = headEl
       ? animate(headEl, {
-          opacity: [0, 0.4, 1, 1],
-          scale: [0.5, 1.35, 1.05],
+          opacity: [0, 0.35, 1, 1],
+          scale: [0.5, 1.32, 1.05],
           duration: drawMs,
+          ease: 'outBack',
+        })
+      : null;
+
+    const aBadge = badgeEl
+      ? animate(badgeEl, {
+          opacity: [0, 1],
+          scale: [0.72, 1.06, 1],
+          duration: 320,
+          delay: Math.round(drawMs * 0.35),
           ease: 'outBack',
         })
       : null;
@@ -178,7 +249,7 @@ function SpellArrowItem({ item, onDone }) {
     const timer = setTimeout(() => {
       animate(wrapEl, {
         opacity: [1, 0],
-        duration: 380,
+        duration: 360,
         ease: 'inQuad',
         onComplete: () => onDone(item.id),
       });
@@ -187,31 +258,64 @@ function SpellArrowItem({ item, onDone }) {
     return () => {
       clearTimeout(reticleTimer);
       clearTimeout(timer);
-      try { a1?.pause(); a2?.pause(); a3?.pause(); } catch {}
+      if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+      try { a1?.pause(); aCore?.pause(); aOrigin?.pause(); a2?.pause(); aBadge?.pause(); a3?.pause(); } catch {}
     };
   }, [item.id, drawMs, holdMs, onDone]);
 
   const { d, angle } = computeCurvePath(item.from, item.to);
-  const labelY = Math.max(24, item.to.y - 26);
-  const labelW = item.label ? Math.max(54, item.label.length * 8.2 + 18) : 0;
+  const vw = typeof window !== 'undefined' ? window.innerWidth || 1000 : 1000;
+  const labelW = item.label ? Math.max(62, item.label.length * 8.2 + 20) : 0;
+  const labelX = Math.max(labelW / 2 + 10, Math.min(vw - labelW / 2 - 10, item.to.x));
+  const labelY = Math.max(26, item.to.y - 28);
 
   return (
     <g ref={wrapRef}>
+      <circle
+        ref={originRef}
+        cx={item.from.x}
+        cy={item.from.y}
+        r={6}
+        fill="none"
+        stroke={item.color}
+        strokeWidth={2.5}
+        opacity={0.8}
+      />
       <path
         d={d}
         fill="none"
         stroke={item.color}
-        strokeWidth={10}
+        strokeWidth={11}
         strokeLinecap="round"
-        opacity={0.26}
+        opacity={0.22}
       />
       <path
         ref={pathRef}
         d={d}
         fill="none"
         stroke={item.color}
-        strokeWidth={4}
+        strokeWidth={4.2}
         strokeLinecap="round"
+        style={{ filter: `drop-shadow(0 0 10px ${item.color})` }}
+      />
+      <path
+        ref={coreRef}
+        d={d}
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        opacity={0.85}
+      />
+      <circle
+        ref={orbRef}
+        cx={item.from.x}
+        cy={item.from.y}
+        r={5.5}
+        fill="#ffffff"
+        stroke={item.color}
+        strokeWidth={2.5}
+        opacity={0}
         style={{ filter: `drop-shadow(0 0 10px ${item.color})` }}
       />
       <circle
@@ -233,19 +337,20 @@ function SpellArrowItem({ item, onDone }) {
         <polygon points="0,0 -18,-8 -13,0 -18,8" fill={item.color} style={{ filter: `drop-shadow(0 0 8px ${item.color})` }} />
       </g>
       {item.label && (
-        <g>
+        <g ref={badgeRef} style={{ transformOrigin: `${labelX}px ${labelY - 4}px`, opacity: 0 }}>
           <rect
-            x={item.to.x - labelW / 2}
-            y={labelY - 14}
+            x={labelX - labelW / 2}
+            y={labelY - 15}
             width={labelW}
-            height={21}
-            rx={10.5}
-            fill="rgba(16, 8, 32, 0.92)"
+            height={22}
+            rx={11}
+            fill="rgba(16, 8, 32, 0.94)"
             stroke={item.color}
-            strokeWidth={1.5}
+            strokeWidth={1.6}
+            style={{ filter: `drop-shadow(0 4px 10px rgba(0,0,0,0.65))` }}
           />
           <text
-            x={item.to.x}
+            x={labelX}
             y={labelY}
             textAnchor="middle"
             fill="#fff"
@@ -456,19 +561,23 @@ function FlyCardItem({ item, artMap, onDone }) {
     }
     const dx = item.to.x - item.from.x;
     const dy = item.to.y - item.from.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const arcLift = Math.min(68, Math.max(22, dist * 0.16));
     const isReturn = item.kind === 'return';
 
     animate(el, {
-      translateX: [0, dx],
-      translateY: [0, dy],
-      scale: isReturn ? [1, 0.32] : [0.45, 1.04, 0.92],
-      rotate: isReturn ? [0, -14] : [-8, 0],
-      opacity: isReturn ? [1, 0.9, 0] : [0.2, 1, 0],
-      duration: isReturn ? 480 : 420,
+      translateX: [0, dx * 0.5, dx],
+      translateY: [0, dy * 0.5 - arcLift, dy],
+      scale: isReturn ? [1, 0.92, 0.36] : [0.48, 1.08, 0.95],
+      rotate: isReturn ? [0, -8, -14] : [-10, 3, 0],
+      opacity: isReturn ? [1, 0.95, 0] : [0.25, 1, 1, 0],
+      duration: isReturn ? 540 : 500,
       ease: 'outCubic',
       onComplete: () => onDone(item.id),
     });
   }, [item, onDone]);
+
+  const glow = item.kind === 'enter' ? '#4fffa0' : item.kind === 'return' ? '#4fb8ff' : '#ffe066';
 
   return (
     <div
@@ -479,6 +588,8 @@ function FlyCardItem({ item, artMap, onDone }) {
         top: item.from.y - 45,
         width: 64,
         height: 90,
+        borderRadius: 10,
+        boxShadow: `0 8px 24px rgba(0,0,0,0.6), 0 0 18px ${glow}88`,
         pointerEvents: 'none',
         zIndex: 9990,
       }}
@@ -593,13 +704,13 @@ function SpotlightItem({ item, artMap, onDone }) {
     const holdTimer = setTimeout(() => {
       animate(el, {
         opacity: [1, 0],
-        scale: [1, 1.06],
+        scale: [1, 1.05],
         translateY: [0, -14],
-        duration: 420,
+        duration: 380,
         ease: 'inQuad',
         onComplete: () => onDone(item.id),
       });
-    }, 1550);
+    }, 1350);
 
     return () => {
       clearTimeout(holdTimer);
@@ -618,11 +729,11 @@ function SpotlightItem({ item, artMap, onDone }) {
         position: 'fixed',
         inset: 0,
         display: 'flex',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         justifyContent: 'center',
         pointerEvents: 'none',
         zIndex: 9985,
-        padding: 16,
+        padding: 'min(12vh, 68px) 16px 16px',
       }}
     >
       <div
