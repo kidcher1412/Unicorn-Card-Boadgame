@@ -240,6 +240,7 @@ body::before {
   }
   .game-board-sidebar.hand-view-min { height: 28dvh !important; max-height: 28dvh !important; }
   .game-board-sidebar.hand-view-max { height: 62dvh !important; max-height: 62dvh !important; }
+  .game-board-sidebar.sidebar-collapsed { height: 0 !important; max-height: 0 !important; border-top: none !important; }
   .game-board-opponents {
     grid-template-columns: 1fr !important;
     gap: 6px !important;
