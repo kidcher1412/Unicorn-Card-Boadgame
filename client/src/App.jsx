@@ -8,7 +8,7 @@ import { AudioSettingsStore, SoundEngine } from './audio/SoundEngine';
 import { MusicManager } from './audio/MusicManager';
 
 const API_BASE = (import.meta.env?.VITE_SERVER_URL || 'http://localhost:3001').replace(/\/$/, '');
-const APP_VERSION = import.meta.env?.VITE_APP_VERSION || import.meta.env?.VITE_VERSION || 'GUI:2.2.1+API:2.3.1alpha';
+const APP_VERSION = import.meta.env?.VITE_APP_VERSION || import.meta.env?.VITE_VERSION || 'GUI:3.3.1+API:3.5.1alpha';
 
 // ─── Card art store (localStorage, persists across sessions) ─────────────────
 const ArtStore = {
@@ -713,7 +713,114 @@ function ArtManager({ onClose }) {
     <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.85)', zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center', padding:10 }} onClick={onClose}>
       <div className="panel art-manager-modal" style={{ width:'100%', maxWidth:640, maxHeight:'92dvh', display:'flex', flexDirection:'column', overflow:'hidden' }} onClick={e=>e.stopPropagation()}>
 
-        {/* Header */}
+        {/* iPhone-style Top Push Notification Drawer (target picker, Neigh, pending effect) */}
+      {(() => {
+        const hasNotify = !!(
+          (targetMode === 'player' && opponents.length > 1) ||
+          neighWindow ||
+          superNeighWindow ||
+          (pendingEffect && (isMyEffect || pendingEffect.revealToPlayerId === effectivePid))
+        );
+        return (
+          <div
+            data-testid="top-push-notify"
+            style={{
+              position: 'fixed',
+              top: 8,
+              left: '50%',
+              transform: hasNotify
+                ? (notifyCollapsed ? 'translate(-50%, 0)' : 'translate(-50%, 0)')
+                : 'translate(-50%, -140%)',
+              opacity: hasNotify ? 1 : 0,
+              pointerEvents: hasNotify ? 'auto' : 'none',
+              zIndex: 9700,
+              width: 'min(540px, 94vw)',
+              transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease',
+            }}
+          >
+            {hasNotify && notifyCollapsed ? (
+              <div style={{ display: 'flex', justifyContent: 'center' }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  data-testid="notify-expand-pill"
+                  onClick={() => setNotifyCollapsed(false)}
+                  style={{
+                    borderRadius: 999,
+                    padding: '6px 16px',
+                    fontSize: 12,
+                    boxShadow: '0 8px 24px rgba(0,0,0,0.65), 0 0 18px rgba(180,79,255,0.45)',
+                  }}
+                >
+                  🔔 Có thông báo / thao tác — Bấm để mở ▼
+                </button>
+              </div>
+            ) : (
+              <div
+                style={{
+                  background: 'rgba(18, 9, 36, 0.94)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1.5px solid rgba(180, 79, 255, 0.55)',
+                  borderRadius: 18,
+                  boxShadow: '0 16px 42px rgba(0, 0, 0, 0.72), 0 0 24px rgba(180, 79, 255, 0.22)',
+                  overflow: 'hidden',
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
+              >
+                {hasNotify && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '5px 12px',
+                      background: 'rgba(255,255,255,0.04)',
+                      borderBottom: '1px solid rgba(255,255,255,0.08)',
+                      fontSize: 10,
+                      color: 'var(--c-muted)',
+                    }}
+                  >
+                    <span style={{ fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase' }}>🔔 Thông báo</span>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        style={{ fontSize: 10, padding: '2px 8px', lineHeight: 1.3 }}
+                        onClick={() => setNotifyExpanded(e => !e)}
+                        title={notifyExpanded ? 'Thu gọn chiều cao' : 'Mở rộng chiều cao'}
+                      >
+                        {notifyExpanded ? '⤡ Thu' : '⤢ Mở rộng'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        data-testid="notify-collapse-btn"
+                        style={{ fontSize: 10, padding: '2px 8px', lineHeight: 1.3 }}
+                        onClick={() => setNotifyCollapsed(true)}
+                        title="Trượt lên tạm ẩn"
+                      >
+                        ▲ Ẩn
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <div
+                  ref={setNotifyAnchor}
+                  style={{
+                    maxHeight: notifyExpanded ? '62dvh' : '38dvh',
+                    overflowY: 'auto',
+                    padding: hasNotify ? '8px 10px' : 0,
+                    transition: 'max-height 0.22s ease',
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* Header */}
         <div className="art-manager-header" style={{ padding:'12px 16px', borderBottom:'1px solid var(--c-border)', display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexShrink:0 }}>
           <div>
             <div style={{ fontWeight:800, fontSize:17 }}>🖼 Card Art Manager</div>
@@ -3301,8 +3408,47 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
   const [resizingHand, setResizingHand] = useState(false);
   const handDragRef = useRef(null);
   const sidebarRef  = useRef(null);
-  // Portal target for the prompt banners: the overlay pinned over the Last Played area in the hand sidebar.
+  // Portal target for the prompt banners: iPhone-style top push notification drawer.
   const [notifyAnchor, setNotifyAnchor] = useState(null);
+  const [notifyCollapsed, setNotifyCollapsed] = useState(false);
+  const [notifyExpanded, setNotifyExpanded] = useState(false);
+  const notifyKey = `${targetMode || ''}:${!!neighWindow}:${!!superNeighWindow}:${pendingEffect?.type || ''}:${pendingEffect?.playerId || ''}`;
+  useEffect(() => {
+    setNotifyCollapsed(false);
+  }, [notifyKey]);
+
+  // Collapsible & pinnable right sidebar (Hand + Last Played + Chat)
+  const [sidebarPinned, setSidebarPinned] = useState(() => {
+    try {
+      const v = localStorage.getItem('uu_sidebar_pinned');
+      return v === '1';
+    } catch { return false; }
+  });
+  const toggleSidebarPin = () => {
+    setSidebarPinned(prev => {
+      const next = !prev;
+      try { localStorage.setItem('uu_sidebar_pinned', next ? '1' : '0'); } catch {}
+      if (next) setSidebarOpen(true);
+      return next;
+    });
+  };
+  const [sidebarOpen, setSidebarOpen] = useState(() => true);
+  const needsHandForEffect = !!(isMyEffect && pendingEffect && [
+    'discard', 'end_discard', 'discard_extra_turn_pending', 'target_discard',
+    'discard_then_draw_beginning', 'discard_choice', 'discard_then_steal',
+    'discard_remove_from_game', 'discard_then_nursery', 'discard_look_top_three_keep_one',
+    'discard_then_search_upgrade_into_stable', 'discard_two_return_all_opponents_one',
+    'discard_two_steal_any', 'discard_search_magic_play', 'discard_unicorn_revive_unicorn_end_turn',
+    'play_upgrade_from_hand', 'play_basic_from_hand', 'move_hand_to_bottom_deck',
+  ].includes(pendingEffect.type));
+  const needsHandSidebar = !!(isMyTurn || needsHandForEffect);
+  useEffect(() => {
+    if (sidebarPinned) {
+      setSidebarOpen(true);
+    } else {
+      setSidebarOpen(needsHandSidebar);
+    }
+  }, [needsHandSidebar, sidebarPinned]);
   const setHandView = v => {
     setHandViewState(v); setHandWidthState(null); setHandCardsState(null);
     try { localStorage.setItem('uu_hand_view', v); localStorage.removeItem('uu_hand_width'); localStorage.removeItem('uu_hand_cards'); } catch {}
@@ -4650,9 +4796,10 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           const hasTarget = ev.kind !== 'activate' && !isSelfSacrifice && (!!tgtCid || (!!tgtPid && tgtPid !== srcPid));
 
           const activateDelay = baseDelay;
-          const arrowDelay = baseDelay + (canActivate ? 740 : 0) + itemIdx * 340;
-          const impactDelay = arrowDelay + (hasTarget && isAnimEnabled(animSettings, 'targetingArrow') ? 480 : 0);
-          maxFinishDelay = Math.max(maxFinishDelay, impactDelay + 340);
+          const arrowDelay = baseDelay + (canActivate ? 740 : 0) + itemIdx * 380;
+          const impactDelay = arrowDelay + (hasTarget && isAnimEnabled(animSettings, 'targetingArrow') ? 760 : 0);
+          const isShatterKind = ev.kind === 'destroy' || ev.kind === 'remove_from_game' || ev.kind === 'sacrifice';
+          maxFinishDelay = Math.max(maxFinishDelay, impactDelay + (isShatterKind ? 1080 : 620));
 
           if (canActivate && !spunSourceKeys.has(srcKey)) {
             spunSourceKeys.add(srcKey);
@@ -4668,11 +4815,14 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
 
           if (hasTarget) {
             scheduleAnim(() => {
+              scheduleScrollTo(getLiveCardRect(tgtCid, tgtPid) || getStableEl(tgtPid)?.getBoundingClientRect(), 0);
+            }, Math.max(0, arrowDelay - 160));
+            scheduleAnim(() => {
               const srcCenter = getRectCenter(getSourceRect(srcCard, srcPid)) || getStableCenter(srcPid);
               const tgtCenter = (tgtCid ? getRectCenter(getLiveCardRect(tgtCid, tgtPid)) : null) || getStableCenter(tgtPid);
               if (srcCenter && tgtCenter && (Math.hypot(tgtCenter.x - srcCenter.x, tgtCenter.y - srcCenter.y) > 12 || tgtPid !== srcPid)) {
                 ov.launchArrow(srcCenter, tgtCenter, color, label);
-                scheduleScrollTo(getLiveCardRect(tgtCid, tgtPid) || getStableEl(tgtPid)?.getBoundingClientRect(), 460);
+                scheduleScrollTo(getLiveCardRect(tgtCid, tgtPid) || getStableEl(tgtPid)?.getBoundingClientRect(), 620);
               }
             }, arrowDelay);
           }
@@ -4716,7 +4866,11 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
         });
 
         if (lastBatchEndToken) {
-          scheduleAnim(() => releaseHoldToken(lastBatchEndToken), maxFinishDelay);
+          scheduleAnim(() => {
+            releaseHoldToken(lastBatchEndToken);
+            const activeEl = getStableEl(state.currentPlayer || effectivePid);
+            if (activeEl) scheduleScrollTo(activeEl.getBoundingClientRect(), 0);
+          }, maxFinishDelay);
         }
       } else if (magicPlayed) {
         const lp = state.lastPlayed;
@@ -5268,6 +5422,113 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           onClose={()=>setShowDiscardPile(false)}
         />
       )}
+
+      {/* iPhone-style Top Push Notification Drawer (target picker, Neigh, pending effect) */}
+      {(() => {
+        const hasNotify = !!(
+          (targetMode === 'player' && opponents.length > 1) ||
+          neighWindow ||
+          superNeighWindow ||
+          (pendingEffect && (isMyEffect || pendingEffect.revealToPlayerId === effectivePid))
+        );
+        return (
+          <div
+            data-testid="top-push-notify"
+            style={{
+              position: 'fixed',
+              top: 8,
+              left: '50%',
+              transform: hasNotify
+                ? (notifyCollapsed ? 'translate(-50%, 0)' : 'translate(-50%, 0)')
+                : 'translate(-50%, -140%)',
+              opacity: hasNotify ? 1 : 0,
+              pointerEvents: hasNotify ? 'auto' : 'none',
+              zIndex: 9700,
+              width: 'min(540px, 94vw)',
+              transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease',
+            }}
+          >
+            {hasNotify && notifyCollapsed ? (
+              <div style={{ display: 'flex', justifyContent: 'center' }}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  data-testid="notify-expand-pill"
+                  onClick={() => setNotifyCollapsed(false)}
+                  style={{
+                    borderRadius: 999,
+                    padding: '6px 16px',
+                    fontSize: 12,
+                    boxShadow: '0 8px 24px rgba(0,0,0,0.65), 0 0 18px rgba(180,79,255,0.45)',
+                  }}
+                >
+                  🔔 Có thông báo / thao tác — Bấm để mở ▼
+                </button>
+              </div>
+            ) : (
+              <div
+                style={{
+                  background: 'rgba(18, 9, 36, 0.94)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1.5px solid rgba(180, 79, 255, 0.55)',
+                  borderRadius: 18,
+                  boxShadow: '0 16px 42px rgba(0, 0, 0, 0.72), 0 0 24px rgba(180, 79, 255, 0.22)',
+                  overflow: 'hidden',
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
+              >
+                {hasNotify && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '5px 12px',
+                      background: 'rgba(255,255,255,0.04)',
+                      borderBottom: '1px solid rgba(255,255,255,0.08)',
+                      fontSize: 10,
+                      color: 'var(--c-muted)',
+                    }}
+                  >
+                    <span style={{ fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase' }}>🔔 Thông báo</span>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        style={{ fontSize: 10, padding: '2px 8px', lineHeight: 1.3 }}
+                        onClick={() => setNotifyExpanded(e => !e)}
+                        title={notifyExpanded ? 'Thu gọn chiều cao' : 'Mở rộng chiều cao'}
+                      >
+                        {notifyExpanded ? '⤡ Thu' : '⤢ Mở rộng'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        data-testid="notify-collapse-btn"
+                        style={{ fontSize: 10, padding: '2px 8px', lineHeight: 1.3 }}
+                        onClick={() => setNotifyCollapsed(true)}
+                        title="Trượt lên tạm ẩn"
+                      >
+                        ▲ Ẩn
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <div
+                  ref={setNotifyAnchor}
+                  style={{
+                    maxHeight: notifyExpanded ? '62dvh' : '38dvh',
+                    overflowY: 'auto',
+                    padding: hasNotify ? '8px 10px' : 0,
+                    transition: 'max-height 0.22s ease',
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* Header */}
       <div className="game-header" style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', rowGap:6, padding:'7px 14px', background:'rgba(0,0,0,0.5)', borderBottom:'1px solid var(--c-border)', flexShrink:0 }}>
@@ -7002,8 +7263,49 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           )}
         </div>
 
-        {/* Right sidebar — hand + actions + chat */}
-        <div ref={sidebarRef} className={`game-board-sidebar hand-view-${handView}`} style={{ position:'relative', width:handPx, transition: resizingHand ? 'none' : 'width 0.18s ease', flexShrink:0, borderLeft:'1px solid var(--c-border)', display:'flex', flexDirection:'column', overflow:'hidden', background:'rgba(0,0,0,0.25)' }}>
+        {/* Floating button to slide Hand sidebar back in when collapsed */}
+        {!sidebarOpen && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            data-testid="open-sidebar-btn"
+            onClick={() => setSidebarOpen(true)}
+            title="Mở bảng bài trên tay"
+            style={{
+              position: 'fixed',
+              right: 8,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              zIndex: 900,
+              padding: '8px 10px',
+              borderRadius: '12px 0 0 12px',
+              fontSize: 12,
+              boxShadow: '0 6px 20px rgba(0,0,0,0.6)',
+            }}
+          >
+            ◀ 🃏{me?.hand?.length || 0}
+          </button>
+        )}
+
+        {/* Right sidebar — hand + actions + chat (collapsible & pinnable) */}
+        <div
+          ref={sidebarRef}
+          className={`game-board-sidebar hand-view-${handView}`}
+          style={{
+            position: 'relative',
+            width: sidebarOpen ? handPx : 0,
+            minWidth: sidebarOpen ? undefined : 0,
+            opacity: sidebarOpen ? 1 : 0,
+            pointerEvents: sidebarOpen ? 'auto' : 'none',
+            transition: resizingHand ? 'none' : 'width 0.22s ease, opacity 0.18s ease',
+            flexShrink: 0,
+            borderLeft: sidebarOpen ? '1px solid var(--c-border)' : 'none',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            background: 'rgba(0,0,0,0.25)',
+          }}
+        >
           {/* Drag this edge (or focus it and use ←/→) to make the hand panel any width you like */}
           <div className={`hand-resize-handle${resizingHand ? ' dragging' : ''}${handArming ? ' arming' : ''}`}
             role="separator" aria-orientation="vertical" aria-label="Resize hand panel"
@@ -7031,6 +7333,27 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                   className={`btn ${handSmall ? 'btn-primary' : 'btn-secondary'}`}
                   style={{ fontSize:11, padding:'1px 7px', lineHeight:'18px', minWidth:24, marginLeft:3 }}
                   onClick={()=>setHandCards(handSmall ? 'regular' : 'small')}>A−</button>
+                <button
+                  type="button"
+                  data-testid="pin-sidebar-btn"
+                  title={sidebarPinned ? 'Bỏ ghim bảng tay bài' : 'Ghim bảng tay bài cố định'}
+                  aria-pressed={sidebarPinned}
+                  className={`btn ${sidebarPinned ? 'btn-primary' : 'btn-secondary'}`}
+                  style={{ fontSize:11, padding:'1px 6px', lineHeight:'18px', minWidth:24, marginLeft:3 }}
+                  onClick={toggleSidebarPin}
+                >
+                  📌
+                </button>
+                <button
+                  type="button"
+                  data-testid="close-sidebar-btn"
+                  title="Trượt ẩn bảng tay bài để mở rộng sân"
+                  className="btn btn-secondary"
+                  style={{ fontSize:11, padding:'1px 6px', lineHeight:'18px', minWidth:22 }}
+                  onClick={()=>{ if (sidebarPinned) toggleSidebarPin(); setSidebarOpen(false); }}
+                >
+                  ▶
+                </button>
               </div>
             </div>
 
@@ -7147,9 +7470,6 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
 
 
           </div>
-          {/* Notification overlay — pinned to the bottom of the hand panel (the Last Played zone).
-              Banners portal in here and cover Last Played; when empty it is zero-height and inert. */}
-          <div ref={setNotifyAnchor} className="sidebar-notify-overlay" />
           </div>
 
           {/* Chat */}

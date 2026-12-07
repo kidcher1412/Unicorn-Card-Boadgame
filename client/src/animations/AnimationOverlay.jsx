@@ -128,8 +128,8 @@ function SpellArrowItem({ item, onDone }) {
   const headRef = useRef(null);
   const wrapRef = useRef(null);
   const reticleRef = useRef(null);
-  const drawMs = item.drawMs || 480;
-  const holdMs = item.holdMs || 1280;
+  const drawMs = item.drawMs || 760;
+  const holdMs = item.holdMs || 1560;
 
   useEffect(() => {
     const pathEl = pathRef.current;
