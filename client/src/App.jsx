@@ -2216,28 +2216,23 @@ function Tutorial({ onClose }) {
   const artReadySentRef = useRef(false);
   useEffect(() => {
     if (preloadedOnceRef.current) return;
-    const gameCardNames = new Set();
-    (state.deckPile || []).forEach(c => c?.name && gameCardNames.add(c.name));
-    (state.discardPile || []).forEach(c => c?.name && gameCardNames.add(c.name));
-    Object.values(state.players || {}).forEach(p => {
-      (p?.hand || []).forEach(c => c?.name && gameCardNames.add(c.name));
-      (p?.stable || []).forEach(c => c?.name && gameCardNames.add(c.name));
-    });
-    const urls = gameCardNames.size > 0
-      ? [...gameCardNames].map(n => artMap?.[n]).filter(Boolean)
-      : Object.values(artMap || {});
+    if (!ArtStore.folderInfo) return;
+    const urls = Object.values(artMap || {});
+    preloadedOnceRef.current = true;
     if (urls.length === 0) {
-      if (ArtStore.folderInfo) setArtPreload({ ready: true, done: 0, total: 0 });
+      setArtPreload({ ready: true, done: 0, total: 0 });
       return;
     }
-    preloadedOnceRef.current = true;
     const missing = urls.filter(u => u && !ArtStore._preloaded.has(u));
-    if (missing.length === 0) { setArtPreload({ ready: true, done: urls.length, total: urls.length }); return; }
+    if (missing.length === 0) {
+      setArtPreload({ ready: true, done: urls.length, total: urls.length });
+      return;
+    }
     setArtPreload({ ready: false, done: 0, total: missing.length });
     ArtStore.preloadUrls(missing, (done, total) => {
       setArtPreload(prev => ({ ready: prev.ready || done >= total, done, total }));
     }).then(() => setArtPreload(prev => ({ ...prev, ready: true })));
-  }, [artMap, state.deckPile, state.discardPile, state.players]);
+  }, [artMap]);
   useEffect(() => {
     if (artPreload.ready && !artReadySentRef.current) {
       artReadySentRef.current = true;
@@ -3323,28 +3318,23 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
   const artReadySentRef = useRef(false);
   useEffect(() => {
     if (preloadedOnceRef.current) return;
-    const gameCardNames = new Set();
-    (state.deckPile || []).forEach(c => c?.name && gameCardNames.add(c.name));
-    (state.discardPile || []).forEach(c => c?.name && gameCardNames.add(c.name));
-    Object.values(state.players || {}).forEach(p => {
-      (p?.hand || []).forEach(c => c?.name && gameCardNames.add(c.name));
-      (p?.stable || []).forEach(c => c?.name && gameCardNames.add(c.name));
-    });
-    const urls = gameCardNames.size > 0
-      ? [...gameCardNames].map(n => artMap?.[n]).filter(Boolean)
-      : Object.values(artMap || {});
+    if (!ArtStore.folderInfo) return;
+    const urls = Object.values(artMap || {});
+    preloadedOnceRef.current = true;
     if (urls.length === 0) {
-      if (ArtStore.folderInfo) setArtPreload({ ready: true, done: 0, total: 0 });
+      setArtPreload({ ready: true, done: 0, total: 0 });
       return;
     }
-    preloadedOnceRef.current = true;
     const missing = urls.filter(u => u && !ArtStore._preloaded.has(u));
-    if (missing.length === 0) { setArtPreload({ ready: true, done: urls.length, total: urls.length }); return; }
+    if (missing.length === 0) {
+      setArtPreload({ ready: true, done: urls.length, total: urls.length });
+      return;
+    }
     setArtPreload({ ready: false, done: 0, total: missing.length });
     ArtStore.preloadUrls(missing, (done, total) => {
       setArtPreload(prev => ({ ready: prev.ready || done >= total, done, total }));
     }).then(() => setArtPreload(prev => ({ ...prev, ready: true })));
-  }, [artMap, state.deckPile, state.discardPile, state.players]);
+  }, [artMap]);
   useEffect(() => {
     if (artPreload.ready && !artReadySentRef.current) {
       artReadySentRef.current = true;
@@ -7667,28 +7657,23 @@ function SpectatorBoard({ state, onLeave, cardScale, setCardScale }) {
   const artReadySentRef = useRef(false);
   useEffect(() => {
     if (preloadedOnceRef.current) return;
-    const gameCardNames = new Set();
-    (state.deckPile || []).forEach(c => c?.name && gameCardNames.add(c.name));
-    (state.discardPile || []).forEach(c => c?.name && gameCardNames.add(c.name));
-    Object.values(state.players || {}).forEach(p => {
-      (p?.hand || []).forEach(c => c?.name && gameCardNames.add(c.name));
-      (p?.stable || []).forEach(c => c?.name && gameCardNames.add(c.name));
-    });
-    const urls = gameCardNames.size > 0
-      ? [...gameCardNames].map(n => artMap?.[n]).filter(Boolean)
-      : Object.values(artMap || {});
+    if (!ArtStore.folderInfo) return;
+    const urls = Object.values(artMap || {});
+    preloadedOnceRef.current = true;
     if (urls.length === 0) {
-      if (ArtStore.folderInfo) setArtPreload({ ready: true, done: 0, total: 0 });
+      setArtPreload({ ready: true, done: 0, total: 0 });
       return;
     }
-    preloadedOnceRef.current = true;
     const missing = urls.filter(u => u && !ArtStore._preloaded.has(u));
-    if (missing.length === 0) { setArtPreload({ ready: true, done: urls.length, total: urls.length }); return; }
+    if (missing.length === 0) {
+      setArtPreload({ ready: true, done: urls.length, total: urls.length });
+      return;
+    }
     setArtPreload({ ready: false, done: 0, total: missing.length });
     ArtStore.preloadUrls(missing, (done, total) => {
       setArtPreload(prev => ({ ready: prev.ready || done >= total, done, total }));
     }).then(() => setArtPreload(prev => ({ ...prev, ready: true })));
-  }, [artMap, state.deckPile, state.discardPile, state.players]);
+  }, [artMap]);
   useEffect(() => {
     if (artPreload.ready && !artReadySentRef.current) {
       artReadySentRef.current = true;
