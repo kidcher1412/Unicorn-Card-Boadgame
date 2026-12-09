@@ -49,9 +49,10 @@ function threatBonus(game, pid, opid, difficulty) {
     : (game.players[opid]?.stable || []).filter(c => IS_UNICORN(c.type)).length;
   const dist = goal - count;
   if (difficulty === 'hard') {
-    if (dist <= 1) return 12;
-    if (dist === 2) return 5;
-    return count * 1.0;
+    if (dist <= 1) return 18;
+    if (dist === 2) return 9;
+    if (count >= 4) return 6;
+    return count * 1.2;
   }
   // medium
   if (dist <= 1) return 5;
@@ -206,9 +207,11 @@ function takeTurnAction(game, pid, difficulty) {
   const hasLethal = candidates.length > 0 && candidates[0].isLethal;
 
   // Lethal check: hard (100%) and medium (95%) never pass up a winning Unicorn play.
+  const hasPlayableUnicorn = candidates.some(c => IS_UNICORN(c.card.type));
+  const randomDrawProb = (difficulty === 'easy' && hasPlayableUnicorn) ? 0.08 : (cfg.randomness * 0.4);
   const skipForRandomDraw = !hasLethal
-    ? chance(cfg.randomness * 0.4)
-    : (difficulty === 'easy' && chance(0.25));
+    ? chance(randomDrawProb)
+    : (difficulty === 'easy' && chance(0.15));
 
   // Occasionally (more often on Easy) just draw instead of playing, to avoid
   // being a perfectly-optimal machine every single turn.
@@ -341,39 +344,116 @@ function planMagicPlay(game, pid, card, cfg, difficulty = 'medium') {
 
 // ── Neigh / Super Neigh decisions ──────────────────────────────────────────
 
+function effectiveWinGoal(game, pid) {
+  let goal = winGoal(game);
+  if (pid && typeof game._hasPassive === 'function' && game._hasPassive(pid, 'need_one_fewer_with_baby')) {
+    const hasBaby = game.players[pid]?.stable?.some(c => c.type === 'baby_unicorn');
+    if (hasBaby) goal -= 1;
+  }
+  return goal;
+}
+
+function effectiveUnicornGain(game, actorPid, played, targetPlayerId, targetCardId) {
+  if (!played || !actorPid) return 0;
+  if (typeof game._hasPassive === 'function' && game._hasPassive(actorPid, 'unicorns_are_pandas')) return 0;
+  const neutralized = typeof game._unicornsNeutralized === 'function' && game._unicornsNeutralized(actorPid);
+  const gainOf = (c) => {
+    if (!c || !IS_UNICORN(c.type)) return 0;
+    if (!neutralized && (c.effect?.type === 'count_as_two' || c.effect?.type === 'count_double')) return 2;
+    return 1;
+  };
+  if (IS_UNICORN(played.type)) return gainOf(played);
+  const et = played.effect?.type;
+  // Steal / bring-from-discard / swap effects that can add Unicorns to actor's Stable
+  if (et === 'steal' || et === 'steal_unicorn' || et === 'steal_temp') {
+    const tp = targetPlayerId && game.players[targetPlayerId];
+    const tc = tp && targetCardId && tp.stable.find(c => c.id === targetCardId);
+    return tc ? gainOf(tc) : 1;
+  }
+  if (et === 'bring_unicorn_from_discard' || et === 'revive' || et === 'search_unicorn' || et === 'play_from_nursery') {
+    return 1;
+  }
+  return 0;
+}
+
+function isHarmfulToMe(game, pid, played, targetPlayerId, targetCardId) {
+  if (!played) return false;
+  const et = played.effect?.type || '';
+  if (played.type === 'downgrade' && targetPlayerId === pid) return true;
+  if (targetPlayerId === pid) {
+    // Explicit negative targeting effects
+    if (/destroy|steal|sacrifice|return|discard|kill|downgrade|swap|curse|steal_hand/i.test(et)) return true;
+    // Any magic card targeting me unless it's clearly beneficial
+    if (played.type === 'magic' && !/draw|upgrade|revive|heal|protect/i.test(et)) return true;
+    // Unicorn enter-trigger targeting me (e.g. destroy/steal/return/discard)
+    if (IS_UNICORN(played.type) && played.effect?.trigger === 'on_enter') return true;
+  }
+  // Mass-harm magic cards (e.g. everyone sacrifices, destroy all, etc.) when I have unicorns to lose
+  const myCount = typeof game._unicornCount === 'function' ? game._unicornCount(pid) : 0;
+  if (myCount > 0 && /all_sacrifice|destroy_all|sacrifice_each|everyone_sacrifice/i.test(et)) return true;
+  return false;
+}
+
+function pickNeighCard(game, pid, preferSuper, allowSuper = true) {
+  const hand = game.players[pid]?.hand || [];
+  const playable = hand.filter(c =>
+    (c.effect?.type === 'neigh' || c.effect?.type === 'neigh_remove_from_game') &&
+    !game.playBlockReason(pid, c)
+  );
+  if (!playable.length) return { card: null, count: 0 };
+  const superCard = playable.find(c => c.effect?.type === 'neigh_remove_from_game');
+  const normalCard = playable.find(c => c.effect?.type === 'neigh');
+  const card = preferSuper
+    ? (superCard || normalCard)
+    : (allowSuper ? (normalCard || superCard) : normalCard);
+  return { card: card || null, count: playable.length };
+}
+
 function maybeNeigh(game, pid, difficulty) {
   const cfg = difficultyConfig(difficulty);
-  const hand = game.players[pid].hand;
-  const neighCard = hand.find(c => c.effect?.type === 'neigh' || c.effect?.type === 'neigh_remove_from_game');
-  if (!neighCard) return false;
-  if (game.playBlockReason(pid, neighCard)) return false; // Brain Freeze / Elusive Oceloticorn: can't answer at all
   const played = game.pendingCard?.card;
   const actorPid = game.pendingCard?.playerId;
-  if (!played || !actorPid) return false;
+  if (!played || !actorPid || actorPid === pid) return false;
 
-  const goal = winGoal(game);
+  const targetPlayerId = game.pendingCard?.targetPlayerId || null;
+  const targetCardId = game.pendingCard?.targetCardId || null;
+  const actorGoal = effectiveWinGoal(game, actorPid);
   const actorCount = typeof game._unicornCount === 'function' ? game._unicornCount(actorPid) : 0;
-  const oppWinThreat = IS_UNICORN(played.type) && (actorCount + unicornGain(played) >= goal);
-  const oppNearWin = actorCount >= goal - 2;
-  const threatensMe = game.pendingCard?.targetPlayerId === pid;
+  const gain = effectiveUnicornGain(game, actorPid, played, targetPlayerId, targetCardId);
+  const oppWinThreat = gain > 0 && (actorCount + gain >= actorGoal);
+  const oppNearWin = (actorCount >= actorGoal - 2 || actorCount >= 4) && !(typeof game._hasPassive === 'function' && game._hasPassive(actorPid, 'unicorns_are_pandas'));
+  const threatensMe = isHarmfulToMe(game, pid, played, targetPlayerId, targetCardId);
   const isStrongUpgrade = played.type === 'upgrade' && played.effect?.trigger === 'passive';
-  const isBigPlay = cardValue(played) >= 4 || played.type === 'magic' || isStrongUpgrade;
+  const isBigPlay = cardValue(played) >= 4 || played.type === 'magic' || isStrongUpgrade || gain >= 2;
+  const anyOppNearWin = game.playerOrder.some(o => o !== pid && typeof game._unicornCount === 'function' && game._unicornCount(o) >= 4);
+
+  const allowSuper = difficulty !== 'hard' || oppWinThreat;
+  const { card: neighCard, count: neighCount } = pickNeighCard(game, pid, oppWinThreat && difficulty === 'hard', allowSuper);
+  if (!neighCard) return false;
 
   let shouldNeigh = false;
   let reason = 'save_neigh';
   if (difficulty === 'hard') {
+    const spareFactor = neighCount >= 2 ? 1.15 : 0.75; // conserve last Neigh for critical moments
     if (oppWinThreat) { shouldNeigh = true; reason = 'block_win'; }
-    else if (threatensMe && (played.type === 'magic' || played.type === 'downgrade')) { shouldNeigh = chance(0.9); reason = 'protect_self'; }
-    else if (oppNearWin && (IS_UNICORN(played.type) || isBigPlay)) { shouldNeigh = chance(0.8); reason = 'slow_leader'; }
-    else if (isBigPlay) { shouldNeigh = chance(0.45); reason = 'block_big_play'; }
-    // Otherwise save Neigh (don't waste it on a harmless Turn 1 Basic Unicorn).
+    else if (oppNearWin && (gain > 0 || isBigPlay)) { shouldNeigh = chance(Math.min(0.95, 0.85 * spareFactor)); reason = 'slow_leader'; }
+    else if (threatensMe) { shouldNeigh = chance(Math.min(0.92, 0.8 * spareFactor)); reason = 'protect_self'; }
+    else if (isBigPlay && neighCount >= 2) { shouldNeigh = chance(0.35); reason = 'block_big_play'; }
+    // Otherwise save Neigh (don't waste it on harmless or self-beneficial plays).
   } else if (difficulty === 'medium') {
-    if (oppWinThreat) { shouldNeigh = chance(0.85); reason = 'block_win'; }
-    else if (threatensMe) { shouldNeigh = chance(0.55); reason = 'protect_self'; }
-    else if (isBigPlay || (oppNearWin && IS_UNICORN(played.type))) { shouldNeigh = chance(cfg.neighChance); reason = 'block_threat'; }
+    if (oppWinThreat) { shouldNeigh = chance(0.9); reason = 'block_win'; }
+    else if (threatensMe) { shouldNeigh = chance(0.6); reason = 'protect_self'; }
+    else if ((oppNearWin && (gain > 0 || isBigPlay)) || (isBigPlay && (!anyOppNearWin || neighCount >= 2))) {
+      const reserveFactor = (anyOppNearWin && neighCount <= 1) ? 0.35 : (neighCount >= 2 ? 0.85 : 0.5);
+      shouldNeigh = chance(cfg.neighChance * reserveFactor);
+      reason = 'block_threat';
+    }
   } else {
-    // easy
-    if (oppWinThreat || threatensMe || IS_UNICORN(played.type) || played.type === 'magic') {
+    // easy: small chance to block an imminent win, otherwise rare random neighs
+    if (oppWinThreat && chance(0.18)) {
+      shouldNeigh = true;
+      reason = 'block_win';
+    } else if (oppWinThreat || threatensMe || IS_UNICORN(played.type) || played.type === 'magic') {
       shouldNeigh = chance(cfg.neighChance);
       reason = 'easy_random';
     }
@@ -406,27 +486,54 @@ function botPassNeigh(game, pid) {
 
 function maybeSuperNeigh(game, pid, difficulty) {
   const cfg = difficultyConfig(difficulty);
-  const hand = game.players[pid].hand;
-  const neighCard = hand.find(c => c.effect?.type === 'neigh' || c.effect?.type === 'neigh_remove_from_game');
-  if (!neighCard) return false;
-  if (game.playBlockReason(pid, neighCard)) return false; // same restrictions as a normal Neigh answer
   const originalPlayerId = game.pendingCard?.playerId;
   const played = game.pendingCard?.card;
+  if (!played || !originalPlayerId) return false;
+
+  const targetPlayerId = game.pendingCard?.targetPlayerId || null;
+  const targetCardId = game.pendingCard?.targetCardId || null;
   const iPlayedIt = originalPlayerId === pid;
+  const chainLen = (game.neighChain || []).length;
+  // Odd chainLen => original card is currently CANCELLED; even chainLen => original card WILL RESOLVE.
+  const currentlyCancelled = chainLen % 2 === 1;
+
+  const myGoal = effectiveWinGoal(game, pid);
   const myCount = typeof game._unicornCount === 'function' ? game._unicornCount(pid) : 0;
-  const myLethal = iPlayedIt && played && IS_UNICORN(played.type) && (myCount + unicornGain(played) >= winGoal(game));
+  const myGain = iPlayedIt ? effectiveUnicornGain(game, pid, played, targetPlayerId, targetCardId) : 0;
+  const myLethal = iPlayedIt && myGain > 0 && (myCount + myGain >= myGoal);
+
+  const actorGoal = effectiveWinGoal(game, originalPlayerId);
+  const actorCount = typeof game._unicornCount === 'function' ? game._unicornCount(originalPlayerId) : 0;
+  const oppGain = !iPlayedIt ? effectiveUnicornGain(game, originalPlayerId, played, targetPlayerId, targetCardId) : 0;
+  const oppWinThreat = !iPlayedIt && oppGain > 0 && (actorCount + oppGain >= actorGoal);
+  const threatensMe = !iPlayedIt && isHarmfulToMe(game, pid, played, targetPlayerId, targetCardId);
+
+  const preferSuper = difficulty === 'hard' && (myLethal || oppWinThreat);
+  const allowSuper = difficulty !== 'hard' || myLethal || oppWinThreat;
+  const { card: neighCard, count: neighCount } = pickNeighCard(game, pid, preferSuper, allowSuper);
+  if (!neighCard) return false;
 
   let shouldSuper = false;
   let reason = 'save_super_neigh';
   if (difficulty === 'hard') {
-    if (myLethal) { shouldSuper = true; reason = 'protect_lethal'; }
-    else if (iPlayedIt && played && cardValue(played) >= 3) { shouldSuper = chance(0.85); reason = 'protect_key_play'; }
-    else if (iPlayedIt) { shouldSuper = chance(0.5); reason = 'protect_play'; }
+    if (iPlayedIt && currentlyCancelled) {
+      if (myLethal) { shouldSuper = true; reason = 'protect_lethal'; }
+      else if (cardValue(played) >= 3 || myGain >= 2) { shouldSuper = chance(neighCount >= 2 ? 0.9 : 0.75); reason = 'protect_key_play'; }
+      else if (neighCount >= 2) { shouldSuper = chance(0.45); reason = 'protect_play'; }
+    } else if (!iPlayedIt && !currentlyCancelled) {
+      // Opponent counter-Neigh'd and their card is about to resolve again!
+      if (oppWinThreat) { shouldSuper = true; reason = 'reblock_win'; }
+      else if (threatensMe) { shouldSuper = chance(0.8); reason = 'reblock_harm'; }
+    }
   } else if (difficulty === 'medium') {
-    if (myLethal) { shouldSuper = chance(0.85); reason = 'protect_lethal'; }
-    else if (iPlayedIt) { shouldSuper = chance(0.45); reason = 'protect_play'; }
+    if (iPlayedIt && currentlyCancelled) {
+      if (myLethal) { shouldSuper = chance(0.85); reason = 'protect_lethal'; }
+      else { shouldSuper = chance(0.45); reason = 'protect_play'; }
+    } else if (!iPlayedIt && !currentlyCancelled && oppWinThreat) {
+      shouldSuper = chance(0.75); reason = 'reblock_win';
+    }
   } else {
-    shouldSuper = iPlayedIt && chance(cfg.neighChance);
+    shouldSuper = iPlayedIt && currentlyCancelled && chance(cfg.neighChance);
     reason = 'easy_random';
   }
 
@@ -603,6 +710,67 @@ const TIER1_HANDLERS = {
     if (t) return { sel: [mine.id], extra: { targetPlayerId: t.targetPlayerId, targetCardId: t.targetCardId } };
     const other = opponentsByThreat(game, pid)[0];     // nobody has an Upgrade to take: moving the Downgrade alone is still fine
     return other ? { sel: [mine.id], extra: { targetPlayerId: other } } : { extra: { skip: true } };
+  },
+  move_downgrade_to_opponent: (game, pid) => {
+    const mine = game.players[pid].stable.filter(c => c.type === 'downgrade');
+    for (const dg of mine) {
+      const opp = opponentsByThreat(game, pid).find(o => !game._cardEntryBlocker(dg, o));
+      if (opp) return { sel: [dg.id], extra: { targetPlayerId: opp } };
+    }
+    return { extra: { skip: true } };
+  },
+  foxicorn_shuffle_draw3: (game, pid) => {
+    const opps = opponentsByThreat(game, pid);
+    const bigHandOpp = opps.find(o => (game.players[o]?.hand?.length || 0) >= 4);
+    if (bigHandOpp) return { extra: { targetPlayerId: bigHandOpp } };
+    if ((game.players[pid]?.hand?.length || 0) <= 2) return { extra: { targetPlayerId: pid } };
+    return opps.length ? { extra: { targetPlayerId: opps[0] } } : { extra: { targetPlayerId: pid } };
+  },
+  lady_justice: (game, pid, eff) => {
+    const sizes = game.playerOrder.map(p => ({
+      p,
+      list: game.players[p].stable.filter(c => game._isTargetableUnicorn(p, c)),
+    }));
+    const max = sizes.reduce((a, b) => (b.list.length > a.list.length ? b : a));
+    if (!max || !max.list.length) return { extra: { skip: true } };
+    if (max.p === pid && eff.optional) return { extra: { skip: true } };
+    const chosen = max.p === pid ? worstFrom(max.list) : bestFrom(max.list);
+    return chosen ? { sel: [chosen.id] } : { extra: { skip: true } };
+  },
+  sacrifice_n_destroy_n: (game, pid, eff, cfg, difficulty) => {
+    const validPool = opponentsByThreat(game, pid).filter(o => !game._destroyTargetError(pid, o));
+    if (!eff.sacrificeDone) {
+      const target = bestStableTarget(game, pid, { playerPool: validPool, difficulty });
+      if (!target || !game.players[pid].stable.length) return { extra: { skip: true } };
+      const dg = game.players[pid].stable.find(c => c.type === 'downgrade');
+      const sac = dg || worstFrom(game.players[pid].stable);
+      return sac ? { sel: [sac.id] } : { extra: { skip: true } };
+    }
+    const target = bestStableTarget(game, pid, { playerPool: validPool, difficulty });
+    return target
+      ? { extra: { targetPlayerId: target.targetPlayerId, targetCardId: target.targetCardId } }
+      : { extra: { skip: true } };
+  },
+  cc_destroy_or_search: (game, pid, eff, cfg, difficulty) => {
+    const validPool = opponentsByThreat(game, pid).filter(o => !game._destroyTargetError(pid, o));
+    const target = bestStableTarget(game, pid, { targetType: 'unicorn', playerPool: validPool, difficulty });
+    const leaderCount = validPool.length && typeof game._unicornCount === 'function' ? game._unicornCount(validPool[0]) : 0;
+    if (target && (leaderCount >= 4 || cardValue(target.card) >= 4)) {
+      return { extra: { choice: 'destroy' } };
+    }
+    return { extra: { choice: 'search' } };
+  },
+  unicorns_forever: (game, pid, eff) => {
+    const best = bestFrom(eff.options || []);
+    return best ? { sel: [best.id] } : null;
+  },
+  draw_reveal_if_unicorn_upgrade_downgrade_into_stable: () => ({ extra: {} }),
+  choose_opponent_pull_random: (game, pid, eff) => {
+    const opp = opponentsByThreat(game, pid).find(o => {
+      const h = game.players[o]?.hand || [];
+      return eff.unicornOnly ? h.some(c => IS_UNICORN(c.type)) : h.length > 0;
+    });
+    return opp ? { extra: { targetPlayerId: opp } } : { extra: { skip: true } };
   },
   from_discard_pick: pickFromOptionsHandler,
   search_nightmare_downgrade_into_stable: pickFromOptionsHandler,

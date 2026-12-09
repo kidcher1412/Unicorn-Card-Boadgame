@@ -100,6 +100,7 @@ class Game {
     this.log = [];
     this.pendingEffect = null;
     this.pendingEffectQueue = [];
+    this._turnEffectCounts = Object.create(null);
     this.neighWindow = false;
     this.neighWindowOpenedAt = null; // Date.now() timestamp of when neighWindow/superNeighWindow
                                       // most recently opened — used to enforce a minimum time
@@ -343,6 +344,7 @@ class Game {
     this.log = [];
     this.pendingEffect = null;
     this.pendingEffectQueue = [];
+    this._turnEffectCounts = Object.create(null);
     this.pendingCard = null;
     this.neighWindow = false;
     this.neighWindowOpenedAt = null;
@@ -609,6 +611,23 @@ class Game {
     if (eff && eff.sourceType == null && this._srcType) eff.sourceType = this._srcType;   // ...and its card type (The Tiniest Unicorn)
     if (eff && eff.sourceCard == null && this._srcCard) eff.sourceCard = this._compactCard(this._srcCard);
     if (eff && eff.sourceCardId == null && this._srcCard?.id) eff.sourceCardId = this._srcCard.id;
+    // Per-turn effect loop guard: prevents infinite self-retriggering loops
+    // (e.g. Dark Angel Unicorn sacrificing and reviving itself, or Nightmare's Conjuring chains).
+    if (eff && eff.type) {
+      if (!this._turnEffectCounts) this._turnEffectCounts = Object.create(null);
+      const loopKey = `${eff.playerId || ''}|${eff.type}|${eff.sourceCardId || eff.sourceName || eff.source || ''}`;
+      const seen = (this._turnEffectCounts[loopKey] || 0) + 1;
+      this._turnEffectCounts[loopKey] = seen;
+      if (seen > 8) {
+        if (Array.isArray(eff.options) && eff.options.length && !String(eff.type).includes('discard')) {
+          this.deck.push(...eff.options);
+        }
+        const src = eff.sourceName || eff.sourceCard?.name || eff.source || eff.type;
+        this.addLog(`Loop guard: skipped repeated ${src} (${eff.type}) this turn`);
+        this.recordEvent('loop_guard', { pid: eff.playerId || null, effType: eff.type, sourceCard: src, count: seen });
+        return null;
+      }
+    }
     if (eff && !eff._puAsked
         && ['discard','discard_choice','end_discard','target_discard','force_discard'].includes(eff.type)
         && this._parallelUniversicornEligible(eff.playerId)) {
@@ -1661,7 +1680,7 @@ class Game {
     const result = this._resolveCardEffect(pid, card, targetPlayerId, targetCardId);
     if (result?.error) return result;
     if (_free) {
-      const w0 = !!this.winner, w = this.winner || this._checkWin();
+      const w0 = !!this.winner, w = this.winner || (!this._hasMandatoryPending() ? this._checkWin() : null);
       if (w) { this.phase=PHASES.GAME_OVER; this.winner=w; if(!w0){this.addLog(`🎉 ${this.players[w].name} wins!`); this.recordEvent('game_over', { winnerPid: w });} return {ok:true,gameOver:true,winner:w}; }
       if (!this.pendingEffect) this._afterFree(_free, false);   // effects the card queued carry on by themselves via _effectDone
       return { ok:true, pendingEffect: !!this.pendingEffect };
@@ -1669,7 +1688,7 @@ class Game {
     this.actionsUsedThisTurn++;
     const maxActions = 1 + this.extraActionsThisTurn;
     const alreadyWon = !!this.winner;
-    const win = this.winner || this._checkWin();
+    const win = this.winner || (!this._hasMandatoryPending() ? this._checkWin() : null);
     if (win) { this.phase=PHASES.GAME_OVER; this.winner=win; if(!alreadyWon){this.addLog(`🎉 ${this.players[win].name} wins!`); this.recordEvent('game_over', { winnerPid: win });} return {ok:true,gameOver:true,winner:win}; }
     if (!this.pendingEffect) {
       if (this.actionsUsedThisTurn < maxActions) return { ok:true, pendingEffect: false }; // stay in action (Double Dutch)
@@ -2535,7 +2554,7 @@ class Game {
         });
       }
       this._reconcileLinkedSteals();
-      if (!r?.error) {
+      if (!r?.error && !this._hasMandatoryPending()) {
         const win = this.winner || this._checkWin();
         if (win) {
           if (!this.winner) { this.winner = win; this.addLog(`🎉 ${this.players[win].name} wins!`); this.recordEvent('game_over', { winnerPid: win }); }
@@ -3096,6 +3115,13 @@ class Game {
       if (!sel.length) return {error:'Select a unicorn to sacrifice (Tiny Stable)'};
       if (player.stable.find(c=>c.id===sel[0]&&this._isTargetableUnicorn(pid,c))) {
         if (!this._maybeIntercept('destroy', pid, pid, sel[0], false, {resumeType:'sacrifice'})) this._sacrificeCard(pid,sel[0]);
+      }
+      // Re-check Tiny Stable limit (e.g. if a 2-Unicorn card pushed count to 7 and sacrificing a 1-Unicorn leaves 6 > 5)
+      if (this._hasPassive(pid,'tiny_stable_limit')) {
+        const limit = this._getPassives(pid).find(p=>p.type==='tiny_stable_limit')?.limit||5;
+        if (this._unicornCount(pid) > limit && player.stable.some(c=>this._isTargetableUnicorn(pid,c))) {
+          this._queueEffect({ type:'sacrifice_unicorn_tiny_stable', playerId:pid, reactive:true });
+        }
       }
       return done();
     }
@@ -5356,7 +5382,7 @@ class Game {
         this.addLog(`${player.name} adds ${card.emoji} ${card.name} to stable`);
         this._onUnicornEntered(pid, card);
         this._enterTrigger(card, pid, tPid, tCid);
-        if (!this.winner) {
+        if (!this.winner && !this._hasMandatoryPending()) {
           const w = this._checkWin();
           if (w) { this.winner = w; this.phase = PHASES.GAME_OVER; this.addLog(`🎉 ${this.players[w].name} wins!`); this.recordEvent('game_over', { winnerPid:w }); }
         }
@@ -5684,6 +5710,7 @@ class Game {
       this._endTurnAfterEffects = false;
       this._salvageQueuedOptions();
       this.turnNumber = (this.turnNumber || 0) + 1;
+      this._turnEffectCounts = Object.create(null);
       this.phase = PHASES.BEGINNING; this.pendingEffectQueue = [];
       this.addLog(`${this.players[currentPid].name} takes an extra turn!`);
       this.recordEvent('turn', { pid: this.currentPlayer, phase: this.phase, extraTurn: true });
@@ -5695,6 +5722,7 @@ class Game {
     this._endTurnAfterEffects = false;
     this.currentPlayerIndex=(this.currentPlayerIndex+1)%this.playerOrder.length;
     this.turnNumber = (this.turnNumber || 0) + 1;
+    this._turnEffectCounts = Object.create(null);
     this._salvageQueuedOptions();
     this.phase=PHASES.BEGINNING;this.pendingEffectQueue=[];
     const next=this.players[this.currentPlayer];
@@ -5703,11 +5731,25 @@ class Game {
     this._beginningPhase();
   }
 
+  _hasMandatoryPending() {
+    const isBlocking = (e) => e && !e.optional && e.type !== 'end_discard';
+    if (isBlocking(this.pendingEffect)) return true;
+    return this.pendingEffectQueue.some(isBlocking);
+  }
+
   _unicornCount(pid) {
-    let n=0;
-    for(const card of this.players[pid].stable){
-      if(!IS_UNICORN(card.type))continue;
-      n+=(card.effect?.type==='count_as_two'||card.effect?.type==='count_double')?2:1;
+    const p = this.players[pid];
+    if (!p) return 0;
+    // Pandamonium: all Unicorns in your Stable are considered Pandas, not Unicorns.
+    if (this._hasPassive(pid, 'unicorns_are_pandas')) return 0;
+    // Blinding Light: all Unicorn cards in your Stable are Basic Unicorns with NO effects
+    // (so 2-Unicorn cards like Ginormous Unicorn / Sweet Old Ladycorn only count as 1).
+    const neutralized = this._unicornsNeutralized(pid);
+    let n = 0;
+    for (const card of p.stable) {
+      if (!IS_UNICORN(card.type)) continue;
+      if (!neutralized && (card.effect?.type === 'count_as_two' || card.effect?.type === 'count_double')) n += 2;
+      else n += 1;
     }
     return n;
   }

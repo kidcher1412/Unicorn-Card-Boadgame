@@ -132,7 +132,7 @@ function simulate(g, ids, maxSteps = 3000) {
   // sacrifice_basic_draw_three: used to have no feasibility check at all —
   // a player with zero Basic Unicorns in their stable had no way to resolve it.
   const g = setup(2);
-  g.phase = 'action'; g.currentPlayerIndex = 0;
+  g.phase = 'action'; g.currentPlayerIndex = g.playerOrder.indexOf('p1');
   g.players['p1'].stable = [{ id: 'm1', type: 'magical_unicorn', name: 'X', emoji: '🦄', effect: null, description: '', expansion: null }];
   g.pendingEffect = { type: 'sacrifice_basic_draw_three', playerId: 'p1' };
   const r = g.resolvePendingEffect('p1', [], {});
@@ -162,7 +162,7 @@ function simulate(g, ids, maxSteps = 3000) {
   // (revive-from-discard, search-and-place, sacrifice-then-revive, etc.)
   // would silently set winner in the background while the game kept running.
   const g = setup(2);
-  g.phase = 'action'; g.currentPlayerIndex = 0;
+  g.phase = 'action'; g.currentPlayerIndex = g.playerOrder.indexOf('p1');
   for (let i = 0; i < 6; i++) g.players['p1'].stable.push({ id: 'u' + i, type: 'basic_unicorn', name: 'BU', emoji: '🦄', effect: null, description: '', expansion: null });
   g._placeCard('p1', { id: 'winner', type: 'basic_unicorn', name: 'BU', emoji: '🦄', effect: null, description: '', expansion: null }, null, null);
   (g.winner === 'p1' && g.phase === 'game_over')
@@ -394,6 +394,141 @@ function simulate(g, ids, maxSteps = 3000) {
   const hasBotEvent = (g.events || []).some(e => e.kind === 'bot_decision' && e.cat === 'bot' && e.pid === botId);
   hasBotEvent ? pass('bot_decision: recorded with category "bot"')
               : fail('bot_decision log', 'no bot_decision event found');
+}
+
+// ─── Unicorn counting & win-condition regression tests ────────────────────────
+{
+  // Blinding Light neutralizes 2-Unicorn cards (Ginormous Unicorn counts as 1, not 2)
+  const g = setup(2);
+  g.startGame();
+  const mk = (id, type, effect = null, name = id) => ({ id, type, name, emoji: '🦄', effect, description: '', expansion: null });
+  g.players['p1'].stable = [
+    mk('gino', 'magical_unicorn', { trigger: 'passive', type: 'count_as_two', restriction: 'cannot_play_neigh' }, 'Ginormous Unicorn'),
+    mk('bl', 'downgrade', { trigger: 'passive', type: 'unicorns_are_basic' }, 'Blinding Light'),
+  ];
+  g._unicornCount('p1') === 1
+    ? pass('_unicornCount: Blinding Light reduces Ginormous Unicorn from 2 to 1')
+    : fail('_unicornCount Blinding Light', `got ${g._unicornCount('p1')}`);
+}
+{
+  // Pandamonium makes _unicornCount return 0 (consistent with _checkWin and client display)
+  const g = setup(2);
+  g.startGame();
+  const mk = (id, type, effect = null, name = id) => ({ id, type, name, emoji: '🦄', effect, description: '', expansion: null });
+  g.players['p1'].stable = [
+    mk('u1', 'basic_unicorn'), mk('u2', 'basic_unicorn'),
+    mk('panda', 'downgrade', { trigger: 'passive', type: 'unicorns_are_pandas' }, 'Pandamonium'),
+  ];
+  const st = g.stateFor('p1');
+  (g._unicornCount('p1') === 0 && st.players['p1'].unicornCount === 0 && !g._checkWin())
+    ? pass('_unicornCount: Pandamonium reports 0 unicorns on server & client state')
+    : fail('_unicornCount Pandamonium', `count=${g._unicornCount('p1')} client=${st.players['p1'].unicornCount}`);
+}
+{
+  // Tiny Stable + Ginormous Unicorn: entering at 5/7 -> 7 must NOT win prematurely, and sacrificing a 1-Unicorn (leaving 6 > 5) must queue another sacrifice
+  const g = setup(2);
+  g.startGame();
+  const mk = (id, type, effect = null, name = id) => ({ id, type, name, emoji: '🦄', effect, description: '', expansion: null });
+  g.pendingEffect = null; g.pendingCard = null; g.neighWindow = false;
+  g.phase = 'action'; g.currentPlayerIndex = g.playerOrder.indexOf('p1');
+  g.players['p1'].stable = [
+    mk('ts', 'downgrade', { trigger: 'passive', type: 'tiny_stable_limit', limit: 5 }, 'Tiny Stable'),
+    ...[1,2,3,4,5].map(i => mk('u' + i, 'basic_unicorn')),
+  ];
+  g.players['p1'].hand = [mk('gino', 'magical_unicorn', { trigger: 'passive', type: 'count_as_two', restriction: 'cannot_play_neigh' }, 'Ginormous Unicorn')];
+  g.players['p2'].hand = [];
+  g.playCard('p1', 'gino');
+  if (g.neighWindow) g.resolveNeigh('p1', true);
+  const blockedPrematureWin = !g.winner && g.pendingEffect?.type === 'sacrifice_unicorn_tiny_stable';
+  g.resolvePendingEffect('p1', ['u1'], { targetCardId: 'u1' }); // 7 -> 6, still > 5!
+  const retriggered = !g.winner && g.pendingEffect?.type === 'sacrifice_unicorn_tiny_stable' && g._unicornCount('p1') === 6;
+  g.resolvePendingEffect('p1', ['u2'], { targetCardId: 'u2' }); // 6 -> 5, now legal
+  const settledAt5 = !g.winner && !g.pendingEffect && g._unicornCount('p1') === 5;
+  (blockedPrematureWin && retriggered && settledAt5)
+    ? pass('Tiny Stable + Ginormous Unicorn: no premature win, re-triggers sacrifice down to 5')
+    : fail('Tiny Stable + Ginormous', JSON.stringify({ blockedPrematureWin, retriggered, settledAt5, winner: g.winner, count: g._unicornCount('p1'), pe: g.pendingEffect?.type }));
+}
+{
+  // Stealing a 2-Unicorn card at 5/7 wins immediately
+  const g = setup(2);
+  g.startGame();
+  const mk = (id, type, effect = null, name = id) => ({ id, type, name, emoji: '🦄', effect, description: '', expansion: null });
+  g.pendingEffect = null; g.pendingCard = null; g.neighWindow = false;
+  g.phase = 'action'; g.currentPlayerIndex = g.playerOrder.indexOf('p1');
+  g.players['p1'].stable = [1,2,3,4,5].map(i => mk('p1u' + i, 'basic_unicorn'));
+  g.players['p2'].stable = [mk('gino', 'magical_unicorn', { trigger: 'passive', type: 'count_as_two', restriction: 'cannot_play_neigh' }, 'Ginormous Unicorn')];
+  g.players['p1'].hand = [mk('steal_m', 'magic', { type: 'steal', targetType: 'unicorn' }, 'Unicorn Swap')];
+  g.players['p2'].hand = [];
+  g.playCard('p1', 'steal_m', 'p2', 'gino');
+  if (g.neighWindow) g.resolveNeigh('p1', true);
+  (g.winner === 'p1' && g.phase === 'game_over' && g._unicornCount('p1') === 7)
+    ? pass('steal 2-Unicorn at 5/7: wins cleanly with unicornCount=7')
+    : fail('steal 2-Unicorn win', `winner=${g.winner} phase=${g.phase} count=${g._unicornCount('p1')}`);
+}
+{
+  // Hard bot: Neighs opponent playing 2-Unicorn lethal at 5/7, preferring Super Neigh
+  const g = setup(1);
+  const botId = g.addBot('HardBot', 'hard').playerId;
+  g.startGame();
+  const mk = (id, type, effect = null, name = id) => ({ id, type, name, emoji: '🦄', effect, description: '', expansion: null });
+  g.pendingEffect = null; g.pendingCard = null; g.neighWindow = false;
+  g.phase = 'action'; g.currentPlayerIndex = g.playerOrder.indexOf('p1');
+  g.players['p1'].stable = [1,2,3,4,5].map(i => mk('p1u' + i, 'basic_unicorn'));
+  g.players['p1'].hand = [mk('gino', 'magical_unicorn', { trigger: 'passive', type: 'count_as_two', restriction: 'cannot_play_neigh' }, 'Ginormous Unicorn')];
+  g.players[botId].hand = [
+    mk('n_norm', 'instant', { type: 'neigh' }, 'Neigh'),
+    mk('n_super', 'instant', { type: 'neigh_remove_from_game' }, 'Super Neigh'),
+  ];
+  g.playCard('p1', 'gino');
+  const _rnd = Math.random; Math.random = () => 0.99;
+  try { runBotStep(g, botId, 'hard'); } finally { Math.random = _rnd; }
+  const usedSuper = !g.players[botId].hand.some(c => c.id === 'n_super') && g.players[botId].hand.some(c => c.id === 'n_norm');
+  (usedSuper && !g.winner)
+    ? pass('hard bot: blocks 2-Unicorn lethal at 5/7 and prefers Super Neigh')
+    : fail('hard bot 2-Unicorn lethal', `usedSuper=${usedSuper} winner=${g.winner}`);
+}
+{
+  // Hard bot: does NOT waste Neigh on opponent with Pandamonium playing a Basic Unicorn
+  const g = setup(1);
+  const botId = g.addBot('HardBot', 'hard').playerId;
+  g.startGame();
+  const mk = (id, type, effect = null, name = id) => ({ id, type, name, emoji: '🦄', effect, description: '', expansion: null });
+  g.pendingEffect = null; g.pendingCard = null; g.neighWindow = false;
+  g.phase = 'action'; g.currentPlayerIndex = g.playerOrder.indexOf('p1');
+  g.players['p1'].stable = [
+    mk('panda', 'downgrade', { trigger: 'passive', type: 'unicorns_are_pandas' }, 'Pandamonium'),
+    ...[1,2,3,4,5,6].map(i => mk('p1u' + i, 'basic_unicorn')),
+  ];
+  g.players['p1'].hand = [mk('u7', 'basic_unicorn', null, 'Basic Unicorn')];
+  g.players[botId].hand = [mk('n1', 'instant', { type: 'neigh' }, 'Neigh')];
+  g.playCard('p1', 'u7');
+  runBotStep(g, botId, 'hard');
+  (g.players[botId].hand.some(c => c.id === 'n1') && !g.winner)
+    ? pass('hard bot: saves Neigh when opponent has Pandamonium (cannot win)')
+    : fail('hard bot Pandamonium save', `keptNeigh=${g.players[botId].hand.some(c => c.id === 'n1')} winner=${g.winner}`);
+}
+{
+  // Hard bot: counter-Neighs (Super Neigh) to protect its own lethal Unicorn
+  const g = setup(1);
+  const botId = g.addBot('HardBot', 'hard').playerId;
+  g.startGame();
+  const mk = (id, type, effect = null, name = id) => ({ id, type, name, emoji: '🦄', effect, description: '', expansion: null });
+  g.pendingEffect = null; g.pendingCard = null; g.neighWindow = false;
+  g.phase = 'action'; g.currentPlayerIndex = g.playerOrder.indexOf(botId);
+  g.players[botId].stable = [1,2,3,4,5,6].map(i => mk('bu' + i, 'basic_unicorn'));
+  g.players[botId].hand = [
+    mk('win_u', 'basic_unicorn', null, 'Winning Unicorn'),
+    mk('bot_sn', 'instant', { type: 'neigh_remove_from_game' }, 'Super Neigh'),
+  ];
+  g.players['p1'].hand = [mk('p1_n', 'instant', { type: 'neigh' }, 'Neigh')];
+  g.playCard(botId, 'win_u');
+  g.playInstant('p1', 'p1_n'); // p1 Neighs bot's winning Unicorn -> superNeighWindow opens
+  const _rnd = Math.random; Math.random = () => 0.99;
+  try { runBotStep(g, botId, 'hard'); } finally { Math.random = _rnd; }
+  if (g.superNeighWindow || g.neighWindow) g.resolveNeigh(botId, true);
+  (g.winner === botId && g.phase === 'game_over')
+    ? pass('hard bot: counter-Neighs with Super Neigh to protect own lethal play')
+    : fail('hard bot counter-neigh lethal', `winner=${g.winner} phase=${g.phase}`);
 }
 
 // ─── Results ──────────────────────────────────────────────────────────────────
