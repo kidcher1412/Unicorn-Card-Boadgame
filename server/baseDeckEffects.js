@@ -451,6 +451,31 @@ const BASE_EFFECT_OVERRIDES = {
   'trapped chest': { type: IN,
     effect: { type:'trapped_chest' },
     description: 'Play this card when another player tries to DRAW a card. That player must DISCARD a card instead.' },
+
+  // ─── Batch 4: Control & Chaos base deck overrides (fixing heuristic fallback) ─
+  'unicorn of conniving artistry': { type: MU,
+    effect: { trigger:'enter', type: EFFECTS.SACRIFICE, targetType:'unicorn', shieldType:'conniving_artistry' },
+    description: 'When this card enters your Stable, SACRIFICE a Unicorn card. If a Unicorn card in your Stable would be destroyed, you may SACRIFICE an Upgrade or Downgrade card instead.' },
+
+  'dread pirate unicorn': { type: MU,
+    effect: { trigger:'passive', type:'double_all_discards' },
+    description: 'Each time any player (including you) would DISCARD a card, that player must DISCARD 2 cards instead.' },
+
+  'foxicorn': { type: MU,
+    effect: { trigger:'enter', type:'foxicorn_shuffle_draw3', optional:true },
+    description: 'When this card enters your Stable, you may choose any player. That player must shuffle their hand into the deck, then DRAW 3 cards.' },
+
+  'objection': { type: UP,
+    effect: { trigger:'passive', type:'objection_block_neigh' },
+    description: 'When any other player tries to play a Neigh card, you may DISCARD a card. If you do, stop that card from being played and return the Neigh card to that player\'s hand. That player cannot play a Neigh card this turn.' },
+
+  'unicorn of foreboding doom': { type: MU,
+    effect: { trigger:'enter', type: EFFECTS.SACRIFICE, targetType:'unicorn', passive:{ type:'foreboding_doom_on_upgrade' } },
+    description: 'When this card enters your Stable, SACRIFICE a Unicorn card. When any player plays an Upgrade card into their Stable, you may DISCARD a card. If you do, search the deck for a Downgrade card and bring it into that player\'s Stable, then shuffle the deck.' },
+
+  'extra life': { type: UP,
+    effect: { trigger:'passive', type:'extra_life_revive' },
+    description: 'If a Unicorn card is sacrificed or destroyed, then bring that Unicorn card from the discard pile into your Stable.' },
 };
 
 module.exports = { BASE_EFFECT_OVERRIDES };

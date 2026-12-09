@@ -330,6 +330,72 @@ function simulate(g, ids, maxSteps = 3000) {
     : fail('own-window note', JSON.stringify(ro));
 }
 
+// ─── 4. Strategic AI & logging regression tests ──────────────────────────────
+{
+  // Hard bot: always plays a lethal Unicorn instead of random-drawing
+  const g = setup(1);
+  const botId = g.addBot('HardBot', 'hard').playerId;
+  g.startGame();
+  const mk = (id, type, effect = null, name = id) => ({ id, type, name, emoji: '🦄', effect, description: '', expansion: null });
+  g.pendingEffect = null; g.pendingCard = null; g.neighWindow = false;
+  g.phase = 'action';
+  g.currentPlayerIndex = g.playerOrder.indexOf(botId);
+  g.players[botId].stable = [1,2,3,4,5,6].map(i => mk('u' + i, 'basic_unicorn'));
+  g.players[botId].hand = [mk('win_u', 'basic_unicorn', null, 'Winning Unicorn')];
+  const _rnd = Math.random; Math.random = () => 0.001; // would trigger random draw if lethal check were missing
+  try { runBotStep(g, botId, 'hard'); } finally { Math.random = _rnd; }
+  const playedWin = g.pendingCard?.card?.id === 'win_u' || g.winner === botId;
+  playedWin ? pass('hard bot: always plays lethal Unicorn (never random-draws)')
+            : fail('hard bot lethal', `winner=${g.winner} pc=${g.pendingCard?.card?.id}`);
+}
+{
+  // Hard bot: 100% Neighs an opponent's winning Unicorn
+  const g = setup(1);
+  const botId = g.addBot('HardBot', 'hard').playerId;
+  g.startGame();
+  const mk = (id, type, effect = null, name = id) => ({ id, type, name, emoji: '🦄', effect, description: '', expansion: null });
+  g.pendingEffect = null; g.pendingCard = null; g.neighWindow = false;
+  g.phase = 'action';
+  g.currentPlayerIndex = g.playerOrder.indexOf('p1');
+  g.players['p1'].stable = [1,2,3,4,5,6].map(i => mk('p1u' + i, 'basic_unicorn'));
+  g.players['p1'].hand = [mk('p1win', 'basic_unicorn', null, 'Winning Unicorn')];
+  g.players[botId].hand = [mk('n1', 'instant', { type: 'neigh' }, 'Neigh')];
+  g.playCard('p1', 'p1win');
+  const _rnd = Math.random; Math.random = () => 0.99; // would fail any probabilistic neigh check
+  try { runBotStep(g, botId, 'hard'); } finally { Math.random = _rnd; }
+  (g.neighChain.length === 1 && g.superNeighWindow)
+    ? pass('hard bot: 100% Neighs opponent winning Unicorn')
+    : fail('hard bot block_win neigh', `chain=${g.neighChain.length} super=${g.superNeighWindow}`);
+}
+{
+  // Non-Neigh Instant cards are never attempted as an Action phase play
+  const g = setup(1);
+  const botId = g.addBot('HardBot', 'hard').playerId;
+  g.startGame();
+  const mk = (id, type, effect = null, name = id) => ({ id, type, name, emoji: '⚡', effect, description: '', expansion: null });
+  g.pendingEffect = null; g.pendingCard = null; g.neighWindow = false;
+  g.phase = 'action';
+  g.currentPlayerIndex = g.playerOrder.indexOf(botId);
+  g.players[botId].hand = [mk('fg', 'instant', { type: 'flare_gun' }, 'Flare Gun')];
+  runBotStep(g, botId, 'hard');
+  (g.players[botId].hand.some(c => c.id === 'fg') && !g.pendingCard)
+    ? pass('bot never plays non-Neigh Instant cards in Action phase')
+    : fail('bot non-Neigh instant', JSON.stringify(g.players[botId].hand.map(c => c.id)));
+}
+{
+  // bot_decision event is recorded cleanly
+  const g = setup(1);
+  const botId = g.addBot('HardBot', 'hard').playerId;
+  g.startGame();
+  g.pendingEffect = null; g.pendingCard = null; g.neighWindow = false;
+  g.phase = 'action';
+  g.currentPlayerIndex = g.playerOrder.indexOf(botId);
+  runBotStep(g, botId, 'hard');
+  const hasBotEvent = (g.events || []).some(e => e.kind === 'bot_decision' && e.cat === 'bot' && e.pid === botId);
+  hasBotEvent ? pass('bot_decision: recorded with category "bot"')
+              : fail('bot_decision log', 'no bot_decision event found');
+}
+
 // ─── Results ──────────────────────────────────────────────────────────────────
 console.log(`\n── Results: ${passed} passed, ${failed} failed ──`);
 if (failed > 0) process.exitCode = 1;
