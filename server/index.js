@@ -838,17 +838,19 @@ wss.on('connection', ws => {
       const room_obj = rooms[roomId]; if (!room_obj) return;
       const game = room_obj.game;
 
-      const send_err = e => {
+      const send_err = (e, skipNotify = false) => {
         // The user-visible toast is itself a logged event: reports can show what a
-        // player was told, not just what they did.
-        try { game.recordEvent('notify', { pid: playerId, note: 'error', text: String(e).slice(0, 200) }); } catch { /* ignore */ }
+        // player was told, not just what they did. Skip when action_error was just recorded.
+        if (!skipNotify) {
+          try { game.recordEvent('notify', { pid: playerId, note: 'error', text: String(e).slice(0, 200) }); } catch { /* ignore */ }
+        }
         ws.send(JSON.stringify({ type:'error', error:e }));
       };
       const handle = (fn, ...args) => {
         const r = fn(...args);
         if (r?.error) {
           try { game.recordEvent?.('action_error', { pid: playerId, action: type, error: r.error }); } catch { /* ignore */ }
-          send_err(r.error); broadcastState(roomId);
+          send_err(r.error, true); broadcastState(roomId);
         }
         else {
           broadcastState(roomId);
@@ -909,7 +911,9 @@ wss.on('connection', ws => {
         case 'ui_event': {
           // One on-screen interaction (click, modal open, animation…) folded into
           // the global match log so reports carry the user's side of the story.
+          // Skip high-frequency animation / art-preload noise to keep logs focused.
           if (!isNonEmptyString(msg.ev, 48)) break;
+          if (msg.ev === 'anim' || msg.ev === 'send:art_progress' || msg.ev === 'recv:art_progress') break;
           try { game.recordEvent('ui_event', { pid: playerId, ev: msg.ev, d: msg.d == null ? undefined : String(msg.d).slice(0, 160) }); } catch { /* ignore */ }
           break;
         }

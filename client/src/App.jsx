@@ -1153,6 +1153,12 @@ function ExpCard({ id, enabled, onToggle, disabled }) {
 
 // ─── Card Zoom modal ──────────────────────────────────────────────────────────
 function CardZoom({ card, artMap, onClose }) {
+  useEffect(() => {
+    if (!card) return;
+    const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [card, onClose]);
   if (!card) return null;
   const art = artMap?.[card.name] || null;
   const bg  = TYPE_BG[card.type]  || '#1e1035';
@@ -1281,6 +1287,11 @@ function DiscardPileBrowser({ pile, deckPile = [], debugMode = false, initialTab
 function DeckPickerModal({ deck, artMap, onZoom, onTake, onClose }) {
   const [query, setQuery] = useState('');
   const [takenIds, setTakenIds] = useState(() => new Set());
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
   const q = query.trim().toLowerCase();
   const filtered = !q ? deck : deck.filter(c =>
     c.name.toLowerCase().includes(q) ||
@@ -1403,6 +1414,7 @@ function DevSetupPanel({ onCreate, busy }) {
   const [decks, setDecks]         = useState(['2nd_edition']);
   const [exps, setExps]           = useState([]);
   const [win, setWin]             = useState(7);
+  const [debugMode, setDebugMode] = useState(true);
   const toggle = (arr, setArr, id) => setArr(arr.includes(id) ? arr.filter(x=>x!==id) : [...arr, id]);
   const chip = (on, color) => ({
     fontSize:10, padding:'4px 8px', borderRadius:6, cursor:'pointer', fontWeight:700,
@@ -1419,6 +1431,9 @@ function DevSetupPanel({ onCreate, busy }) {
           className="input" style={{ width:52, padding:'4px 6px', fontSize:12 }} />
         <label style={{ fontSize:11, color:'var(--c-muted)', display:'flex', alignItems:'center', gap:4, cursor:'pointer' }}>
           <input type="checkbox" checked={includeMe} onChange={e=>setIncludeMe(e.target.checked)} /> me at the table
+        </label>
+        <label style={{ fontSize:11, color:'#ff9a3c', display:'flex', alignItems:'center', gap:4, cursor:'pointer' }} title="Enable in-game Debug panel (draw specific card, skip turn, etc.)">
+          <input type="checkbox" checked={debugMode} onChange={e=>setDebugMode(e.target.checked)} /> 🐛 debug
         </label>
         <label style={{ fontSize:11, color:'var(--c-muted)' }}>Win</label>
         <input type="number" min="4" max="9" value={win} onChange={e=>setWin(Math.max(4, Math.min(9, +e.target.value||7)))}
@@ -1440,8 +1455,8 @@ function DevSetupPanel({ onCreate, busy }) {
         ))}
       </div>
       <button className="btn" style={{ width:'100%', justifyContent:'center', background:'rgba(255,154,60,0.18)', border:'1.5px solid rgba(255,154,60,0.5)', color:'#ff9a3c', fontWeight:800 }}
-        disabled={busy || !decks.length} onClick={()=>onCreate({ botCount, includeMe, difficulty, decks, exps, win })}>
-        {busy ? '⏳ Building table…' : `🎲 ${includeMe ? 'Play vs ' + botCount + ' bots' : botCount + ' bots vs each other (I watch)'}`}
+        disabled={busy || !decks.length} onClick={()=>onCreate({ botCount, includeMe, difficulty, decks, exps, win, debugMode })}>
+        {busy ? '⏳ Building table…' : `🎲 ${includeMe ? 'Play vs ' + botCount + (botCount === 1 ? ' bot' : ' bots') : botCount + (botCount === 1 ? ' bot' : ' bots') + ' vs each other (I watch)'}`}
       </button>
     </div>
   );
@@ -1451,6 +1466,9 @@ function DevConsole({ send, state, devEvents, reports, reportsOpen, reportDetail
   const [open, setOpen]           = useState(false);
   const [tab, setTab]             = useState('events'); // 'events' | 'reports'
   const [filter, setFilter]       = useState('');
+  const [catFilter, setCatFilter] = useState('all');
+  const [hideUi, setHideUi]       = useState(true);
+  const [expandedKey, setExpandedKey] = useState(null);
   const [autoScroll, setAutoScroll] = useState(true);
   const [rCopied, setRCopied]     = useState(false);
   const bodyRef = useRef(null);
@@ -1470,7 +1488,12 @@ function DevConsole({ send, state, devEvents, reports, reportsOpen, reportDetail
   })();
   const kinds = [...new Set(merged.map(e => e.kind))];
   const fl = filter.trim().toLowerCase();
-  const visible = fl ? merged.filter(e => (e.kind + ' ' + JSON.stringify(e)).toLowerCase().includes(fl)) : merged;
+  const visible = merged.filter(e => {
+    if (hideUi && (e.cat === 'ui' || e.kind === 'ui_event')) return false;
+    if (catFilter !== 'all' && (e.cat || (e.src === 'client' ? 'ui' : 'flow')) !== catFilter) return false;
+    if (fl && !(e.kind + ' ' + (e.cat || '') + ' ' + JSON.stringify(e)).toLowerCase().includes(fl)) return false;
+    return true;
+  });
 
   useEffect(() => {
     if (open && autoScroll && bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
@@ -1523,10 +1546,12 @@ function DevConsole({ send, state, devEvents, reports, reportsOpen, reportDetail
 
   const fmt = e => {
     const time = new Date(e.t).toLocaleTimeString();
-    const { seq, t, src, kind, ...rest } = e;
+    const { seq, t, src, kind, cat, turn, phase, ...rest } = e;
+    const full = JSON.stringify(rest, null, 2);
     let payload = JSON.stringify(rest);
     if (payload && payload.length > 140) payload = payload.slice(0, 140) + '…';
-    return { time, kind, payload };
+    const metaTag = (turn != null || phase) ? `T${turn ?? '?'}/${phase || '?'}` : '';
+    return { time, kind, cat: cat || (src === 'client' ? 'ui' : ''), metaTag, payload, full };
   };
 
   return (
@@ -1560,24 +1585,55 @@ function DevConsole({ send, state, devEvents, reports, reportsOpen, reportDetail
             <button className="btn btn-secondary" style={{ padding:'2px 8px', fontSize:12, marginLeft:'auto' }} onClick={()=>setOpen(false)}>✕</button>
           </div>
           {tab === 'events' && (<>
-          <div style={{ padding:'6px 12px', borderBottom:'1px solid rgba(255,255,255,0.08)' }}>
+          <div style={{ padding:'6px 12px', borderBottom:'1px solid rgba(255,255,255,0.08)', display:'flex', flexDirection:'column', gap:6 }}>
             <input placeholder={`filter… (${kinds.length} kinds)`} value={filter} onChange={e=>setFilter(e.target.value)}
               style={{ width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.15)',
                 borderRadius:6, padding:'4px 8px', color:'#e8e0f5', fontSize:11, outline:'none' }} />
+            <div style={{ display:'flex', gap:4, flexWrap:'wrap', alignItems:'center' }}>
+              {['all','action','effect','prompt','neigh','block','bot','sys'].map(c => (
+                <button key={c} type="button" onClick={()=>setCatFilter(c)}
+                  style={{ padding:'1px 6px', fontSize:10, borderRadius:4, cursor:'pointer',
+                    background: catFilter===c ? 'rgba(255,154,60,0.32)' : 'rgba(255,255,255,0.06)',
+                    border: `1px solid ${catFilter===c ? 'rgba(255,154,60,0.7)' : 'rgba(255,255,255,0.12)'}`,
+                    color: catFilter===c ? '#ffd09b' : '#c8bfe0' }}>
+                  {c}
+                </button>
+              ))}
+              <label style={{ display:'flex', alignItems:'center', gap:4, cursor:'pointer', marginLeft:'auto', fontSize:10, opacity:0.85 }}>
+                <input type="checkbox" checked={hideUi} onChange={e=>setHideUi(e.target.checked)} /> hide ui
+              </label>
+            </div>
           </div>
           <div ref={bodyRef} style={{ flex:1, overflowY:'auto', padding:'4px 0' }}>
             {visible.map((e, i) => {
-              const { time, kind, payload } = fmt(e);
-              const clr = e.src === 'client' ? '#4fb8ff' : (kind === 'game_over' || kind === 'action_error' || kind === 'error' ? '#ff5555' : '#4fffa0');
+              const rowKey = e.src + ':' + e.seq + ':' + i;
+              const isExp = expandedKey === rowKey;
+              const { time, kind, cat, metaTag, payload, full } = fmt(e);
+              const catColor = { block:'#ff5555', error:'#ff5555', neigh:'#ffe066', ui:'#4fb8ff', prompt:'#b44fff', net:'#ff9a3c', report:'#ff4fa3', bot:'#38e8ff', sys:'#9ea7ff' }[cat];
+              const clr = e.src === 'client' ? '#4fb8ff' : (kind === 'game_over' || kind === 'action_error' || kind === 'error' ? '#ff5555' : (catColor || '#4fffa0'));
               return (
-                <div key={e.src + ':' + e.seq + ':' + i} style={{ display:'flex', gap:8, padding:'2px 12px', borderBottom:'1px solid rgba(255,255,255,0.04)' }}>
-                  <span style={{ opacity:0.5, flexShrink:0 }}>{time}</span>
-                  <span style={{ color:clr, fontWeight:700, flexShrink:0, minWidth:110 }}>{e.src === 'client' ? '⇡ ' : ''}{kind}</span>
-                  <span style={{ opacity:0.85, wordBreak:'break-all' }}>{payload}</span>
+                <div key={rowKey} onClick={()=>setExpandedKey(isExp ? null : rowKey)} title="Click to expand/collapse full JSON"
+                  style={{ padding:'2px 12px', borderBottom:'1px solid rgba(255,255,255,0.04)', cursor:'pointer', background: isExp ? 'rgba(255,154,60,0.08)' : 'transparent' }}>
+                  <div style={{ display:'flex', gap:6, alignItems:'baseline' }}>
+                    <span style={{ opacity:0.5, flexShrink:0 }}>{time}</span>
+                    {metaTag && <span style={{ opacity:0.65, fontSize:10, flexShrink:0, color:'#b8b0d0' }}>{metaTag}</span>}
+                    <span style={{ color:clr, fontWeight:700, flexShrink:0, minWidth:118 }}>{e.src === 'client' ? '⇡ ' : ''}{cat ? `${cat}:` : ''}{kind}</span>
+                    <span style={{ opacity:0.85, wordBreak:'break-all' }}>{payload}</span>
+                  </div>
+                  {isExp && (
+                    <div style={{ margin:'4px 0 4px 64px', position:'relative' }}>
+                      <button type="button" className="btn btn-secondary"
+                        onClick={ev => { ev.stopPropagation(); navigator.clipboard?.writeText?.(full); }}
+                        style={{ position:'absolute', top:4, right:4, padding:'1px 6px', fontSize:9 }}>
+                        📋 Copy
+                      </button>
+                      <pre style={{ margin:0, padding:'6px 8px', background:'rgba(0,0,0,0.45)', borderRadius:6, fontSize:10, color:'#d9f3ff', whiteSpace:'pre-wrap', wordBreak:'break-all' }}>{full}</pre>
+                    </div>
+                  )}
                 </div>
               );
             })}
-            {!visible.length && <div style={{ padding:16, opacity:0.5, textAlign:'center' }}>No events yet{fl ? ' matching filter' : ''}.</div>}
+            {!visible.length && <div style={{ padding:16, opacity:0.5, textAlign:'center' }}>No events yet{fl || catFilter !== 'all' ? ' matching filter' : ''}.</div>}
           </div>
           </>)}
           {tab === 'reports' && (
@@ -3018,9 +3074,14 @@ function LobbyScreen({ players, isHost, roomId, onStart, onSettings, settings, o
                 { key:'debugMode', icon:'🐛', label:'Debug Mode', desc:'Host can see all cards, skip turns, draw specific cards' },
               ].map(({ key, icon, label, desc }) => {
                 const enabled = settings?.[key] || false;
+                const toggleMode = () => onSettings({ expansions:exps, baseDecks, winCondition:winCond, [key]:!enabled, ...(key==='localMode'?{}:{localMode:settings?.localMode||false}), ...(key==='debugMode'?{}:{debugMode:settings?.debugMode||false}) });
                 return (
                   <div key={key}
-                    onClick={() => onSettings({ expansions:exps, baseDecks, winCondition:winCond, [key]:!enabled, ...(key==='localMode'?{}:{localMode:settings?.localMode||false}), ...(key==='debugMode'?{}:{debugMode:settings?.debugMode||false}) })}
+                    role="checkbox"
+                    aria-checked={enabled}
+                    tabIndex={0}
+                    onClick={toggleMode}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMode(); } }}
                     style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', borderRadius:8, cursor:'pointer',
                       background: enabled?'rgba(79,255,160,0.08)':'rgba(255,255,255,0.03)',
                       border:`1.5px solid ${enabled?'rgba(79,255,160,0.4)':'rgba(255,255,255,0.08)'}`,
@@ -5794,7 +5855,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                   boxShadow: '0 8px 24px rgba(0,0,0,0.65), 0 0 18px rgba(180,79,255,0.45)',
                 }}
               >
-                🔔 Có thông báo / thao tác — Bấm để mở ▼
+                🔔 Action / Notification — Click to open ▼
               </button>
             </div>
             <div
@@ -5884,6 +5945,9 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
           <span className="font-title game-header-title" style={{ fontSize:15, color:'var(--c-purple)' }}>Unstable Unicorns</span>
           {localMode && <span style={{ fontSize:10, background:'rgba(79,255,160,0.15)', color:'var(--c-green)', borderRadius:4, padding:'2px 6px', fontWeight:700 }}>🖥️ LOCAL</span>}
           {debugMode && <button className="btn btn-secondary" style={{ fontSize:10, padding:'3px 8px', color:'var(--c-orange)' }} onClick={()=>setShowDebug(v=>!v)}>🐛 DEBUG</button>}
+          {debugMode && state.debugInfo?.deckTop?.length > 0 && (
+            <button className="btn btn-secondary" style={{ fontSize:10, padding:'3px 8px', color:'var(--c-orange)', borderColor:'rgba(255,154,60,0.4)' }} onClick={()=>setShowDeckPicker(true)} title="Open full deck picker">🃏 Deck</button>
+          )}
           <CardSizeControl cardScale={cardScale} setCardScale={setCardScale} compact />
           <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 9px' }} onClick={()=>setShowAnimSettings(true)} title="Animation & 8-bit Sound Settings">✨ FX</button>
           <button className="btn btn-secondary" style={{ fontSize:11, padding:'4px 8px', opacity: bgmOn ? 1 : 0.55 }} onClick={toggleBgmQuick} title={bgmOn ? 'Mute 8-bit music' : 'Play 8-bit music'}>{bgmOn ? '🎵' : '🔇'}</button>
@@ -6211,7 +6275,7 @@ function GameBoard({ state, playerId, send, onLeave, cardScale, setCardScale, ju
                   pendingEffect.type==='discard_n_others_discard_n'   ? 'Select any number of cards to DISCARD (opponents discard same):' :
                   pendingEffect.type==='discard_n_draw_n_extra_turn'  ? 'Select any number of cards to DISCARD (draw same + extra turn):' :
                   pendingEffect.type==='fuck_marry_kill'              ? (!pendingEffect.discardStepDone?'Fuck. Marry. Kill. — choose who you Force to DISCARD (above):':!pendingEffect.step1Done?'Select a card from hand to GIVE to a player:':'Now click a unicorn to DESTROY:') :
-                  pendingEffect.type==='sacrifice_n_destroy_n'        ? 'Select unicorns to sacrifice:' :
+                  pendingEffect.type==='sacrifice_n_destroy_n'        ? 'Select cards from YOUR stable to sacrifice:' :
                   pendingEffect.type==='choose_players_draw_each'     ? 'Choose which players each draw 1 card (Unicorn Rainbow Princess):' :
                   pendingEffect.type==='choose_players_force_sacrifice' ? `Prismatic Bray — choose up to ${pendingEffect.maxPlayers} player${pendingEffect.maxPlayers===1?'':'s'} to SACRIFICE a Unicorn:` :
                   pendingEffect.type==='discard_unicorn_revive_unicorn_end_turn' ? (!pendingEffect.discardDone?'Select a Unicorn from hand to DISCARD, then revive one (Zombie Unicorn — ends your turn):':'Pick a unicorn from discard to REVIVE into your stable:') :
@@ -8080,7 +8144,7 @@ export default function App() {
     }
     if (pendingDevPlan.current) {
       const plan = pendingDevPlan.current; pendingDevPlan.current = null;
-      send({ type:'update_settings', settings: { baseDecks: plan.decks, expansions: plan.exps, winCondition: plan.win } });
+      send({ type:'update_settings', settings: { baseDecks: plan.decks, expansions: plan.exps, winCondition: plan.win, debugMode: !!plan.debugMode } });
       for (let i = 0; i < plan.botCount; i++) send({ type:'add_bot', difficulty: plan.difficulty });
       setTimeout(() => send({ type:'start_game' }), 400);
       setDevBusy(false);
