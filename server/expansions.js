@@ -765,7 +765,7 @@ function nightmaresExpansion() {
       'If this card is destroyed, you may remove a card in any player\'s Stable from the game.','😈',1,X),
 
     ...c(MU,'Jack the Reapercorn',
-      { trigger:'enter', type:'draw_if_neigh_draw_again' },
+      { trigger:'enter', type:'draw_if_neigh_draw_again', optional:true },
       'When this enters your Stable, DRAW a card. If that card is a Neigh card, you may reveal it and DRAW a second card.','🔪',1,X),
 
     ...c(MU,'Phantom Unicorn',

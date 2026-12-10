@@ -1219,3 +1219,113 @@ T('Unicorn Cuckold: fires through a REAL steal effect (Seductive Unicorn takes a
   A(inS(g, 'p2', 'v'), 'Seductive did not take the Unicorn');
   A(pt(g) === 'from_discard_pick' && g.pendingEffect.playerId === 'p1', 'real steal did not trigger Cuckold: ' + pt(g));
 });
+
+console.log('\n── Beginning-phase nested enter triggers: No Strings Attached + Rainbow Unicorn (bug report B3RDPF) ──');
+T('No Strings Attached stealing Rainbow Unicorn + play_basic_from_hand advances to Draw phase (does not skip turn)', () => {
+  const g = world();
+  const nsa = { id: 'NSA', type: 'upgrade', name: 'No Strings Attached', emoji: '🎀',
+    description: 'If this card is in your Stable at the beginning of your turn, you may steal a Unicorn card from another player\'s Stable until the end of your turn.',
+    effect: { type: 'steal_unicorn_temp', trigger: 'beginning', optional: true } };
+  const rainbow = { id: 'RU', type: 'magical_unicorn', name: 'Rainbow Unicorn', emoji: '🌈',
+    description: 'When this card enters your Stable, you may bring a Basic Unicorn card from your hand directly into your Stable.',
+    effect: { type: 'play_basic_from_hand', trigger: 'enter', optional: true } };
+  putS(g, 'p1', nsa);
+  putH(g, 'p1', bu('b1'));
+  putH(g, 'p1', bu('b2'));
+  putS(g, 'p2', rainbow);
+
+  begin(g);
+  opt(g, 'NSA');
+  A(pt(g) === 'steal_unicorn_temp' && g.pendingEffect.playerId === 'p1', 'expected steal_unicorn_temp, got: ' + pt(g));
+  R(g, 'p1', [], { targetPlayerId: 'p2', targetCardId: 'RU' });
+  A(pt(g) === 'play_basic_from_hand' && g.pendingEffect.playerId === 'p1', 'expected play_basic_from_hand, got: ' + pt(g));
+  A(g.pendingEffect.fromBeginning === true, 'nested enter trigger should inherit fromBeginning: true');
+  R(g, 'p1', ['b1']);
+
+  A(g.phase === 'draw', 'phase should advance to draw (not end), got: ' + g.phase);
+  A(g.currentPlayer === 'p1', 'thief should not lose their turn, currentPlayer: ' + g.currentPlayer);
+  A(inS(g, 'p1', 'RU'), 'Rainbow Unicorn should remain in thief stable during Draw/Action');
+  A(inS(g, 'p1', 'b1'), 'Basic Unicorn played via Rainbow Unicorn should be in thief stable');
+
+  // Verify thief can actually take Draw and Action phases, and Rainbow Unicorn returns at End phase
+  const hBefore = handN(g, 'p1');
+  A(!hasErr(g.drawCard('p1')), 'thief should be able to draw in Draw phase');
+  A(handN(g, 'p1') === hBefore + 1, 'thief hand should grow by 1');
+  A(g.phase === 'action', 'phase should be action after draw, got: ' + g.phase);
+  A(inS(g, 'p1', 'RU'), 'Rainbow Unicorn should still be in thief stable during Action phase');
+  play(g, 'p1', 'b2');
+  A(inS(g, 'p2', 'RU') && !inS(g, 'p1', 'RU'), 'Rainbow Unicorn should return to owner at End phase');
+  A(g.currentPlayer === 'p2', 'turn should advance to p2 after thief finishes Action phase');
+});
+
+console.log('\n── Steal & blocked-entry regression tests ──');
+T('play_basic_from_hand: rejected (card stays in hand, not silently discarded) when Queen Bee or Extreme Adventurer blocks Basic Unicorns', () => {
+  // Opponent has Queen Bee Unicorn
+  const g = world();
+  stab(g, 'p2', 'Queen Bee Unicorn', 'QB');
+  putH(g, 'p1', bu('b1'));
+  give(g, 'p1', 'Rainbow Unicorn', 'RU');
+  play(g, 'p1', 'RU');
+  A(pt(g) === 'play_basic_from_hand', 'expected play_basic_from_hand, got: ' + pt(g));
+  const r = res(g, 'p1', ['b1']);
+  A(hasErr(r), 'expected error when Queen Bee blocks Basic Unicorn');
+  A(inH(g, 'p1', 'b1') && !inD(g, 'b1') && !inS(g, 'p1', 'b1'), 'Basic Unicorn must stay in hand, not be discarded');
+  R(g, 'p1', [], { skip: true });
+
+  // Player has Extreme Adventurer Unicorn
+  const h = world();
+  stab(h, 'p1', 'Extreme Adventurer Unicorn', 'EA');
+  putH(h, 'p1', bu('b2'));
+  give(h, 'p1', 'Rainbow Unicorn', 'RU');
+  play(h, 'p1', 'RU');
+  A(pt(h) === 'play_basic_from_hand', 'expected play_basic_from_hand, got: ' + pt(h));
+  const r2 = res(h, 'p1', ['b2']);
+  A(hasErr(r2), 'expected error when Extreme Adventurer blocks Basic Unicorn');
+  A(inH(h, 'p1', 'b2') && !inD(h, 'b2') && !inS(h, 'p1', 'b2'), 'Basic Unicorn must stay in hand, not be discarded');
+});
+
+T('Ugly Holiday Sweater: blocks stealing a Unicorn (including via No Strings Attached), but does NOT block stealing an Upgrade/Downgrade', () => {
+  const g = world();
+  stab(g, 'p2', 'Ugly Holiday Sweater', 'UHS');
+  putS(g, 'p2', bu('v'));
+  putS(g, 'p2', upg('up'));
+  putS(g, 'p2', dwn('dn'));
+
+  const rUni = g._stealCard('p1', 'p2', 'v');
+  A(rUni.blocked && inS(g, 'p2', 'v'), 'Unicorn must not be stolen through Ugly Holiday Sweater');
+
+  const rUpg = g._stealCard('p1', 'p2', 'up');
+  A(rUpg.stolen && inS(g, 'p1', 'up') && !inS(g, 'p2', 'up'), 'Upgrade must be stealable through Ugly Holiday Sweater');
+
+  const rDwn = g._stealCard('p1', 'p2', 'dn');
+  A(rDwn.stolen && inS(g, 'p1', 'dn') && !inS(g, 'p2', 'dn'), 'Downgrade must be stealable through Ugly Holiday Sweater');
+
+  // Via No Strings Attached (steal_unicorn_temp)
+  const h = world();
+  const nsa = { id: 'NSA', type: 'upgrade', name: 'No Strings Attached', emoji: '🎀',
+    description: 'If this card is in your Stable at the beginning of your turn, you may steal a Unicorn card from another player\'s Stable until the end of your turn.',
+    effect: { type: 'steal_unicorn_temp', trigger: 'beginning', optional: true } };
+  putS(h, 'p1', nsa);
+  stab(h, 'p2', 'Ugly Holiday Sweater', 'UHS');
+  putS(h, 'p2', bu('v2'));
+  begin(h);
+  opt(h, 'NSA');
+  A(pt(h) === 'steal_unicorn_temp', 'expected steal_unicorn_temp, got: ' + pt(h));
+  const rNsa = res(h, 'p1', [], { targetPlayerId: 'p2', targetCardId: 'v2' });
+  A(hasErr(rNsa), 'No Strings Attached must be blocked by Ugly Holiday Sweater');
+  A(inS(h, 'p2', 'v2') && !inS(h, 'p1', 'v2'), 'Unicorn must remain in p2 stable');
+});
+
+T('Stealing a Basic Unicorn is blocked when thief has Extreme Adventurer or opponent has Queen Bee', () => {
+  const g = world();
+  stab(g, 'p1', 'Extreme Adventurer Unicorn', 'EA');
+  putS(g, 'p2', bu('b1'));
+  const r1 = g._stealCard('p1', 'p2', 'b1');
+  A(r1.blocked && inS(g, 'p2', 'b1') && !inS(g, 'p1', 'b1'), 'Extreme Adventurer must block stealing a Basic Unicorn');
+
+  const h = world(3);
+  stab(h, 'p3', 'Queen Bee Unicorn', 'QB');
+  putS(h, 'p2', bu('b2'));
+  const r2 = h._stealCard('p1', 'p2', 'b2');
+  A(r2.blocked && inS(h, 'p2', 'b2') && !inS(h, 'p1', 'b2'), 'Queen Bee must block stealing a Basic Unicorn into another player\'s Stable');
+});

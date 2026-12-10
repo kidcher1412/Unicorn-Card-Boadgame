@@ -555,6 +555,8 @@ class Game {
     if (extra.targetPlayerId === pid) return { error:`You can't steal from your own Stable — pick a ${label} in another player's Stable` };
     if (card.type !== type) return { error:`${card.name} isn't a ${label} — pick a ${label} in another player's Stable` };
     if (!this._isTargetableUnicorn(extra.targetPlayerId, card)) return { error:`${card.name} can't be targeted right now — pick another ${label}` };
+    const blk = this._stealBlockReason(pid, extra.targetPlayerId, card);
+    if (blk) return { error: blk };
     return {};
   }
 
@@ -607,6 +609,7 @@ class Game {
   }
 
   _queueEffect(eff) {
+    if (eff && eff.fromBeginning === undefined && this.phase === PHASES.BEGINNING) eff.fromBeginning = true;
     if (eff && eff.sourceName == null && this._srcName) eff.sourceName = this._srcName;   // which card's effect this is (Dragon Slayer)
     if (eff && eff.sourceType == null && this._srcType) eff.sourceType = this._srcType;   // ...and its card type (The Tiniest Unicorn)
     if (eff && eff.sourceCard == null && this._srcCard) eff.sourceCard = this._compactCard(this._srcCard);
@@ -790,6 +793,10 @@ class Game {
     this.addLog(`${this.players[byPid].name} destroys all basics in ${tp.name}'s stable`);
   }
   _effectDone() {
+    if (this.phase === PHASES.BEGINNING) {
+      this._effectDoneBeginning(this.currentPlayer);
+      return;
+    }
     this.pendingEffect = null;
     if (this.pendingEffectQueue.length > 0) {
       this.pendingEffect = this.pendingEffectQueue.shift();
@@ -2671,24 +2678,29 @@ class Game {
       if (extra?.intercept) {
         const ci = player.hand.findIndex(c=>c.id===eff.interceptCardId);
         if (ci===-1) return { error:'Intercept card not in hand' };
-        const interceptCard = player.hand.splice(ci,1)[0];
-        this.discard.push(interceptCard);
         const fromP = this.players[action.tPid];
         const idx = fromP?.stable.findIndex(c=>c.id===action.tCid) ?? -1;
+        if (idx !== -1 && kind==='steal') {
+          const blk = this._stealBlockReason(pid, action.tPid, fromP.stable[idx]);
+          if (blk) return { error: blk };
+        }
+        const interceptCard = player.hand.splice(ci,1)[0];
+        this.discard.push(interceptCard);
         if (idx !== -1) {
-          const grabbed = fromP.stable.splice(idx,1)[0];
-          this._onUnicornLeft(action.tPid, grabbed);  // the original owner lost it, whichever way it went
           if (kind==='steal') {
-            player.stable.push(grabbed);
-            this.addLog(`${player.name} plays ${interceptCard.emoji} ${interceptCard.name} — intercepts and steals ${grabbed.emoji} ${grabbed.name} instead!`);
-            this._emitEffectEvent({ kind:'steal', actorId:pid, sourceCard:this._compactCard(interceptCard), sourcePlayerId:pid, targetPlayerId:action.tPid, targetCardId:grabbed.id, targetCard:this._compactCard(grabbed) });
-            this._onUnicornEntered(pid, grabbed);   // the interceptor's Stable gained a Unicorn
-            this._enterTrigger(grabbed, pid, null, null);
-            this._onStolenTriggers(action.tPid, grabbed);   // the victim was robbed all the same
+            const targetCard = fromP.stable[idx];
+            this._stealCard(pid, action.tPid, action.tCid, {
+              sourceCard: interceptCard,
+              logMessage: `${player.name} plays ${interceptCard.emoji} ${interceptCard.name} — intercepts and steals ${targetCard.emoji} ${targetCard.name} instead!`
+            });
           } else {
+            const grabbed = fromP.stable.splice(idx,1)[0];
+            this._onUnicornLeft(action.tPid, grabbed);  // the original owner lost it, whichever way it went
+            this._fireLeavesStableTrigger(action.tPid, grabbed);
             player.hand.push(grabbed);
             this.addLog(`${player.name} plays ${interceptCard.emoji} ${interceptCard.name} — adds ${grabbed.emoji} ${grabbed.name} to hand instead!`);
             this._emitEffectEvent({ kind:'return', actorId:pid, sourceCard:this._compactCard(interceptCard), sourcePlayerId:pid, targetPlayerId:action.tPid, targetCardId:grabbed.id, targetCard:this._compactCard(grabbed) });
+            this._reconcileLinkedSteals();
           }
         } else {
           this.addLog(`${interceptCard.name}: nothing to intercept — card already gone`);
@@ -2735,6 +2747,10 @@ class Game {
       if (ids.length !== need) return {error:`Choose exactly ${need} card${need===1?'':'s'}`};
       const chosen = ids.map(id=>eff.options.find(c=>c.id===id));
       if (chosen.some(c=>!c)) return {error:'Invalid selection'};
+      if (eff.intoStable) {
+        const dest = eff.placeInPlayer || pid;
+        for (const c of chosen) { const blk = this._stableEntryBlocker(c, dest); if (blk) return { error: blk }; }
+      }
       this.deck.push(...eff.options.filter(c=>!ids.includes(c.id))); this.deck = shuffle(this.deck);
       for (const c of chosen) { if (eff.intoStable) this._placeCard(eff.placeInPlayer||pid, c, null, null); else player.hand.push(c); }
       this.addLog(`${player.name} searches the deck and takes ${chosen.map(c=>c.name).join(', ')}`);
@@ -2745,6 +2761,11 @@ class Game {
       if (sel.length>0 && eff.options) {
         const chosen = eff.options.find(c=>c.id===sel[0]);
         if (chosen) {
+          if (eff.intoStable) {
+            const dest = eff.placeInPlayer || pid;
+            const blk = this._stableEntryBlocker(chosen, dest);
+            if (blk) return { error: blk };
+          }
           const rest = eff.options.filter(c=>c.id!==chosen.id);
           if (eff.intoStable) { const dest = eff.placeInPlayer || pid; this._placeCard(dest, chosen, null, null); this.addLog(`${player.name} → ${chosen.emoji} ${chosen.name} into ${dest===pid?'their':this.players[dest].name+"'s"} stable`); }
           else { player.hand.push(chosen); this.addLog(`${player.name} → ${chosen.name} to hand`); }
@@ -2786,6 +2807,9 @@ class Game {
       if (ids.length !== need) return {error:`Choose exactly ${need} card${need===1?'':'s'}`};
       const chosen = ids.map(id=>eff.options.find(c=>c.id===id && this._matchesTargetType(c,eff.targetType)));
       if (chosen.some(c=>!c)) return {error:'Invalid selection'};
+      if (eff.intoStable) {
+        for (const c of chosen) { const blk = this._stableEntryBlocker(c, pid); if (blk) return { error: blk }; }
+      }
       for (const c of chosen) { if (eff.intoStable) this._placeCard(pid,c,null,null); else player.hand.push(c); this.addLog(`${player.name} takes ${c.name} from the discard pile`); }
       this.discard.push(...eff.options.filter(c=>!ids.includes(c.id)));
       return eff.fromBeginning ? doneB() : done();
@@ -2800,6 +2824,10 @@ class Game {
           if (!typeOk) chosen = null; // reject a mismatched selection rather than placing/handing it out
         }
         if (chosen) {
+          if (eff.intoStable) {
+            const blk = this._stableEntryBlocker(chosen, pid);
+            if (blk) return { error: blk };
+          }
           const rest = eff.options.filter(c=>c.id!==chosen.id);
           if (eff.intoStable) { this._placeCard(pid, chosen, null, null); this.addLog(`${player.name} revives ${chosen.emoji} ${chosen.name} into stable`); }
           else { player.hand.push(chosen); this.addLog(`${player.name} takes ${chosen.name} from discard`); }
@@ -3868,6 +3896,7 @@ class Game {
 
     if (eff.type==='play_upgrade_from_hand'&&eff.playerId===pid) {
       if (extra?.skip) return eff.fromBeginning ? doneB() : done();
+      if (this._hasPassive(pid, 'cannot_play_upgrades')) return { error: 'Broken Stable prevents playing Upgrades' };
       if(!sel.length)return {error:'Select an Upgrade card from hand'};
       const di=player.hand.findIndex(c=>c.id===sel[0]&&c.type===CARD_TYPES.UPGRADE);
       if(di===-1)return {error:'That isn\'t an Upgrade — select an Upgrade card from your hand'};
@@ -3880,6 +3909,8 @@ class Game {
       if(!sel.length)return {error:'Select a Basic Unicorn card from hand'};
       const di=player.hand.findIndex(c=>c.id===sel[0]&&c.type===CARD_TYPES.BASIC_UNICORN);
       if(di===-1)return {error:'Select a Basic Unicorn'};
+      const blk = this._stableEntryBlocker(player.hand[di], pid);
+      if (blk) return { error: blk };
       const card=player.hand.splice(di,1)[0];this._placeCard(pid,card,null,null);this.addLog(`${player.name} plays ${card.emoji} ${card.name} from hand`);
       return eff.fromBeginning ? doneB() : done();
     }
@@ -4080,13 +4111,12 @@ class Game {
       if (extra?.use) {
         const tp=this.players[eff.tPid]; const idx=tp?.stable.findIndex(c=>c.id===eff.tCid)??-1;
         if (idx!==-1) {
-          const grabbed=tp.stable.splice(idx,1)[0];
-          this._onUnicornLeft(eff.tPid,grabbed);
-          player.stable.push(grabbed);
-          this.addLog(`${player.name} accepts the Betrayal — STEALS ${grabbed.name} instead of destroying it!`);
-          this._onUnicornEntered(pid,grabbed);
-          this._enterTrigger(grabbed,pid,null,null);
-          this._onStolenTriggers(eff.tPid, grabbed);
+          const targetCard = tp.stable[idx];
+          const blk = this._stealBlockReason(pid, eff.tPid, targetCard);
+          if (blk) return { error: blk };
+          this._stealCard(pid, eff.tPid, eff.tCid, {
+            logMessage: `${player.name} accepts the Betrayal — STEALS ${targetCard.name} instead of destroying it!`
+          });
         } else this.addLog(`${eff.source||'Unicorn of Betrayal'}: nothing to steal — card already gone`);
         return finish();
       }
@@ -4423,19 +4453,14 @@ class Game {
       if (!extra?.targetPlayerId||!extra?.targetCardId) return {error:'Click a Basic Unicorn to steal temporarily'};
       const chk=this._checkStealPick(pid, extra, CARD_TYPES.BASIC_UNICORN, 'Basic Unicorn'); if (chk.error) return chk;
       const tp=this.players[extra.targetPlayerId];
-      const si=tp.stable.findIndex(c=>c.id===extra.targetCardId&&c.type===CARD_TYPES.BASIC_UNICORN);
-      if(si!==-1){
-        const stolen=tp.stable.splice(si,1)[0];
-        player.stable.push({...stolen,_tempFrom:extra.targetPlayerId});
-        if(!this.tempSteals)this.tempSteals=[];
+      const targetCard=tp.stable.find(c=>c.id===extra.targetCardId&&c.type===CARD_TYPES.BASIC_UNICORN);
+      if (targetCard) {
         // Linked to the card that stole it: it goes back ONLY when that card leaves this Stable (see _reconcileLinkedSteals).
-        this.tempSteals.push({pid,cardId:stolen.id,returnTo:extra.targetPlayerId,sourceCardId:eff.sourceCardId});
-        this.addLog(`${player.name}: Naked Narwhal steals ${stolen.name} (returns if Naked Narwhal leaves their Stable)`);
-        this._emitEffectEvent({ kind:'steal', actorId:pid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:pid, targetPlayerId:extra.targetPlayerId, targetCardId:stolen.id, targetCard:this._compactCard(stolen) });
-        this._onUnicornLeft(extra.targetPlayerId, stolen);
-        this._onUnicornEntered(pid, stolen);
-        this._enterTrigger(stolen, pid, null, null);
-        this._onStolenTriggers(extra.targetPlayerId, stolen);
+        this._stealCard(pid, extra.targetPlayerId, targetCard.id, {
+          tempFrom: extra.targetPlayerId,
+          tempStealEntry: { pid, cardId: targetCard.id, returnTo: extra.targetPlayerId, sourceCardId: eff.sourceCardId },
+          logMessage: `${player.name}: Naked Narwhal steals ${targetCard.name} (returns if Naked Narwhal leaves their Stable)`
+        });
       }
       return done();
     }
@@ -4446,19 +4471,14 @@ class Game {
       if (!extra?.targetPlayerId||!extra?.targetCardId) return {error:'Click a Baby Unicorn to steal temporarily'};
       const chk=this._checkStealPick(pid, extra, CARD_TYPES.BABY_UNICORN, 'Baby Unicorn'); if (chk.error) return chk;
       const tp=this.players[extra.targetPlayerId];
-      const si=tp.stable.findIndex(c=>c.id===extra.targetCardId&&c.type===CARD_TYPES.BABY_UNICORN);
-      if(si!==-1){
-        const stolen=tp.stable.splice(si,1)[0];
-        player.stable.push({...stolen,_tempFrom:extra.targetPlayerId});
-        if(!this.tempSteals)this.tempSteals=[];
+      const targetCard=tp.stable.find(c=>c.id===extra.targetCardId&&c.type===CARD_TYPES.BABY_UNICORN);
+      if (targetCard) {
         // Linked to the card that stole it: it goes back ONLY when that card leaves this Stable (see _reconcileLinkedSteals).
-        this.tempSteals.push({pid,cardId:stolen.id,returnTo:extra.targetPlayerId,sourceCardId:eff.sourceCardId});
-        this.addLog(`${player.name}: Free Candy Unicorn steals ${stolen.name} (returns if Free Candy Unicorn leaves their Stable)`);
-        this._emitEffectEvent({ kind:'steal', actorId:pid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:pid, targetPlayerId:extra.targetPlayerId, targetCardId:stolen.id, targetCard:this._compactCard(stolen) });
-        this._onUnicornLeft(extra.targetPlayerId, stolen);
-        this._onUnicornEntered(pid, stolen);
-        this._enterTrigger(stolen, pid, null, null);
-        this._onStolenTriggers(extra.targetPlayerId, stolen);
+        this._stealCard(pid, extra.targetPlayerId, targetCard.id, {
+          tempFrom: extra.targetPlayerId,
+          tempStealEntry: { pid, cardId: targetCard.id, returnTo: extra.targetPlayerId, sourceCardId: eff.sourceCardId },
+          logMessage: `${player.name}: Free Candy Unicorn steals ${targetCard.name} (returns if Free Candy Unicorn leaves their Stable)`
+        });
       }
       return done();
     }
@@ -4471,16 +4491,13 @@ class Game {
       const card=tp?.stable.find(c=>c.id===extra.targetCardId);
       if (!tp || tp===player || !card || !IS_UNICORN(card.type)) return {error:"Pick a Unicorn in ANOTHER player's Stable"};
       if (!this._isTargetableUnicorn(extra.targetPlayerId, card)) return {error:`${card.name} can't be targeted right now`};
-      const si=tp.stable.findIndex(c=>c.id===extra.targetCardId);
-      const stolen=tp.stable.splice(si,1)[0];
-      player.stable.push({...stolen,_tempFrom:extra.targetPlayerId});
-      if(!this.tempSteals)this.tempSteals=[];
-      this.tempSteals.push({pid,cardId:stolen.id,returnTo:extra.targetPlayerId,endOfTurnPid:pid});
-      this.addLog(`${player.name}: No Strings Attached steals ${stolen.name} until end of turn`);
-      this._onUnicornLeft(extra.targetPlayerId, stolen);
-      this._onUnicornEntered(pid, stolen);
-      this._enterTrigger(stolen, pid, null, null);
-      this._onStolenTriggers(extra.targetPlayerId, stolen);
+      const blk = this._stealBlockReason(pid, extra.targetPlayerId, card);
+      if (blk) return { error: blk };
+      this._stealCard(pid, extra.targetPlayerId, card.id, {
+        tempFrom: extra.targetPlayerId,
+        tempStealEntry: { pid, cardId: card.id, returnTo: extra.targetPlayerId, endOfTurnPid: pid },
+        logMessage: `${player.name}: No Strings Attached steals ${card.name} until end of turn`
+      });
       return doneB();
     }
 
@@ -4995,6 +5012,8 @@ class Game {
         if(!sel.length) return {error:'Select a Basic Unicorn from your hand'};
         const di=player.hand.findIndex(c=>c.id===sel[0]&&c.type===CARD_TYPES.BASIC_UNICORN);
         if(di===-1) return {error:'Select a Basic Unicorn'};
+        const blk = this._stableEntryBlocker(player.hand[di], pid);
+        if (blk) return { error: blk };
         const basic=player.hand.splice(di,1)[0]; this._placeCard(pid,basic,null,null);
         this.addLog(`${player.name}: First Mer-mate — plays ${basic.emoji} ${basic.name} free`);
       } else return {error:'Choose: [a] Draw 2 cards  or  [b] Play a Basic Unicorn from hand'};
@@ -5114,6 +5133,38 @@ class Game {
     if (this._hasPassive(toPid,'downgrades_have_no_effect'))
       return `${t.name} is protected by Dragon's Blessing — Downgrades have no effect there`;
     return null;
+  }
+
+  // Unified check for whether `card` is forbidden from entering `destPid`'s Stable
+  // (via play-from-hand effect, search/revive into Stable, or steal).
+  _stableEntryBlocker(card, destPid) {
+    if (!card || !this.players[destPid]) return 'Invalid target player';
+    if (card.type === CARD_TYPES.BABY_UNICORN && this.playerOrder.some(p => this._hasPassive(p, 'block_babies_all_stables')))
+      return `Eunuchorn blocks Baby Unicorns from entering any Stable`;
+    if (card.type === CARD_TYPES.BASIC_UNICORN) {
+      for (const p of this.playerOrder) {
+        if (p !== destPid && this._hasPassive(p, 'block_basic_to_others'))
+          return `${this.players[p].name}'s Queen Bee Unicorn blocks Basic Unicorns`;
+      }
+      if (this._hasPassive(destPid, 'block_basic_unicorns_own_stable'))
+        return `Extreme Adventurer Unicorn blocks Basic Unicorns from entering ${this.players[destPid].name}'s Stable`;
+    }
+    if (card.type === CARD_TYPES.MAGICAL_UNICORN && this._hasPassive(destPid, 'block_magical_unicorns'))
+      return `Humbug blocks Magical Unicorn cards from entering ${this.players[destPid].name}'s Stable`;
+    if (card.type === CARD_TYPES.DOWNGRADE) return this._cardEntryBlocker(card, destPid);
+    return null;
+  }
+
+  // Unified check for whether `byPid` is forbidden from stealing `card` from `fromPid`.
+  _stealBlockReason(byPid, fromPid, card) {
+    if (!card || !this.players[fromPid] || !this.players[byPid]) return 'Invalid steal target';
+    if (this._hasPassive(byPid, 'cannot_steal'))
+      return `Paladin Unicorn prevents ${this.players[byPid].name} from stealing cards`;
+    if (IS_UNICORN(card.type) && this._hasPassive(fromPid, 'unicorns_cannot_be_stolen'))
+      return `${this.players[fromPid].name}'s Ugly Holiday Sweater prevents their Unicorns from being stolen`;
+    if (this._babyShielded(fromPid, card))
+      return `${card.name} is protected (Nutcrackercorn)`;
+    return this._stableEntryBlocker(card, byPid);
   }
 
   // ── "Would this play be refused right now?" ─────────────────────────────────
@@ -5585,20 +5636,27 @@ class Game {
 
   _stealCard(...a) { const cardName = this.players[a[1]]?.stable?.find(c => c.id === a[2])?.name || null; const sourceCard = this._srcCard?.name || this._srcName || null; const r = this._stealCardImpl(...a); this._reconcileLinkedSteals(); if (r?.stolen) { this.recordEvent('steal', { byPid:a[0], fromPid:a[1], cardId:a[2], cardName, sourceCard }); this._snowmancorn(a[0], a[2]); } return r; }
 
-  _stealCardImpl(byPid, fromPid, cid) {
-    if(this._hasPassive(fromPid,'unicorns_cannot_be_stolen')){this.addLog(`Steal blocked!`);return { blocked:true };}
+  _stealCardImpl(byPid, fromPid, cid, opts = {}) {
     const from=this.players[fromPid],to=this.players[byPid];
-    const idx=from.stable.findIndex(c=>c.id===cid);if(idx===-1)return { blocked:true };
-    if(this._babyShielded(fromPid,from.stable[idx])){this.addLog(`Steal blocked — ${from.stable[idx].name} is protected (Nutcrackercorn)!`);return { blocked:true };}
+    const idx=from?.stable.findIndex(c=>c.id===cid) ?? -1;
+    if(!from || !to || idx===-1)return { blocked:true };
+    const targetCard = from.stable[idx];
+    const blockReason = this._stealBlockReason(byPid, fromPid, targetCard);
+    if (blockReason) { this.addLog(`Steal blocked — ${blockReason}`); return { blocked:true, reason:blockReason }; }
     const stolen=from.stable.splice(idx,1)[0];
-    to.stable.push(stolen);
-    this.addLog(`${to.name} steals ${stolen.emoji} ${stolen.name} from ${from.name}`);
-    this._emitEffectEvent({ kind:'steal', actorId:byPid, sourceCard:this._compactCard(this._srcCard), sourcePlayerId:byPid, targetPlayerId:fromPid, targetCardId:stolen.id, targetCard:this._compactCard(stolen) });
+    to.stable.push(opts.tempFrom ? { ...stolen, _tempFrom: opts.tempFrom } : stolen);
+    if (opts.tempStealEntry) {
+      if (!this.tempSteals) this.tempSteals = [];
+      this.tempSteals.push(opts.tempStealEntry);
+    }
+    this.addLog(opts.logMessage || `${to.name} steals ${stolen.emoji} ${stolen.name} from ${from.name}`);
+    this._emitEffectEvent({ kind:'steal', actorId:byPid, sourceCard:this._compactCard(opts.sourceCard || this._srcCard), sourcePlayerId:byPid, targetPlayerId:fromPid, targetCardId:stolen.id, targetCard:this._compactCard(stolen) });
     this._onUnicornLeft(fromPid, stolen);   // Barbed Wire on the victim (Unicorn cards only)
     this._fireLeavesStableTrigger(fromPid, stolen);
     this._onStealOrDestroy(byPid);          // Naughty List on the thief
     this._onUnicornEntered(byPid, stolen);  // ...and the thief's Stable just GAINED a Unicorn:
                                             // Barbed Wire / Tiny Stable / Gingerbread Stable
+    if (stolen.type === CARD_TYPES.DOWNGRADE) this._onDowngradeEntered(byPid, stolen);
     // A card's "when this enters your Stable" effect fires whenever it enters ANY
     // stable, not just when originally played from hand — including via steal.
     this._enterTrigger(stolen, byPid, null, null);
